@@ -1,0 +1,71 @@
+{% load crispy_forms_tags %}
+{% load bootstrap %}
+{% load static %}
+
+<!-- Modal -->
+<div id="repr_setting_modal">
+    <div class="modal fade" id="ReprSettingModal" tabindex="-1" aria-labelledby="ReprSettingModalLabel" aria-hidden="true" style="z-index: 1050">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="display: flex; justify-content: center; padding: 10px;">
+                    <h5 class="modal-title" id="ReprSettingModalLabel">Representation Setting</h5>
+                </div>
+                <div class="modal-body" style="padding-bottom: 5px;">
+                    <div style="padding: 0px 0px 5px 0px;">
+                        Opacity
+                    </div>
+                    <div style="display: flex; justify-content: center;">
+                        <div ref="show_opacity" style="padding-right: 20px;"></div>
+                        <input v-model="opacity" type="range" class="range" min="0.01" max="1.00" step="0.01" id="opacity" ref="opacity" style="width: 52%">
+                    </div>
+                    <hr>
+                </div>
+                <div style="display: flex; justify-content: flex-end; align-items: center; padding: 6px;">
+                    <button ref="close_repr_setting_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let repr_setting_modal = createApp({
+        delimiters: ["[[", "]]"],
+        data() {
+            return {
+                opacity: 1,
+
+                struc_index: null,
+                type_index: null,
+                chain: null,
+                res_index: null,
+                atom: null,
+            }
+        },
+        watch: {
+            opacity(new_opacity_value) {
+                this.change_opacity(false)
+            },
+        },
+        methods: {
+            get_pos(struc_index, type_index) {
+                this.struc_index = struc_index
+                this.type_index = type_index 
+            },
+
+            change_opacity(init) {
+                this.$refs.show_opacity.textContent = this.opacity
+                if (init) {
+                    this.$refs.opacity.value = this.opacity
+                } else {
+                    room.change_opacity(this.opacity, this.struc_index, this.type_index)
+                }
+                
+            },
+
+        },
+        mounted() {
+            this.change_opacity(true)
+        },  
+    }).mount("#repr_setting_modal");
+</script>

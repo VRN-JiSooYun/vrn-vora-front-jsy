@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load bootstrap %}
+{% load static %}
+{% block content %}
+
+<script src='{% static "js/ngl.js" %}'></script>
+
+<div id="room" style="margin-left: -15px; margin-right: -15px;">
+  <div>
+    <div id="info" ref="info" style="display: none; padding: 0px 6px 0px 6px; margin-left: 0px; margin-bottom: -47px; position: absolute; z-index: 2; background-color: black; color: white; opacity: 0.4; font-size: 30px;"></div>
+    <div id="viewport" ref="viewport" style="border: 2.5px solid #EBEFF5; position: relative; z-index: 1;" @dragenter="onDragenter" @dragover="onDragover" @dragleave="onDragleave" @drop="onDrop"></div>
+  </div>
+</div>
+
+<script>
+  let viewer_popup_pdb_name = "1XKK"
+  let viewer_popup_chain_name = ""
+  let room = createApp({
+    delimiters: ["[[", "]]"],
+    data() {
+      return {
+        // stage, comps는 Vue 반응형 변수에 포함되면 안 된다 (그냥 createApp 함수의 this.변수)
+        // stage: null,
+        // comps: [],
+
+        stage_params: {
+          backgroundColor: 'white',
+          quality: "high",
+          impostor: true,
+          cameraType: "perspective", //orthographic //perspective
+          mousePreset: 'pymol'
+        },
+
+        rep_params: {
+          "protein": {sele: "protein", colorScheme: 'Sstruc', smoothSheet: true, aspectRatio: 5, multipleBond: 'symmetric', side: 'back', depthWrite: true}, // depthWrite: fade away, side: 가 뭘까
+          "ligand": {sele: "ligand", colorScheme: 'element', colorValue: "cyan", multipleBond: 'symmetric', radiusSize: '0.23'},
+          "ion": {sele: "ion", colorScheme: 'element', radiusSize: 0.2, multipleBond: 'symmetric'},
+          "water": {sele: "water", colorScheme: 'element', radiusSize: 0.08}
+        },
+      
+        strucs: [],
+
+        hide_default: {0: {}, 1: {}, 2: {}, 3: {}},
+        
+        atomRules: [],
+
+        file_visibles: [],
+        type_visibles: [],
+        chain_visibles: [],
+        res_visibles: [],
+        atom_visibles: [],
+
+        protein_atom_list: [],
+
+        pymol_mouse_preset:
+        [
+          ['drag-left', 'rotateDrag'],
+          ['drag-left-ctrl', 'rotateComponentDrag'],
+          ['drag-left-shift', 'zRotateDrag'],
+          ['drag-middle', 'panDrag'],
+          ['drag-middle-ctrl', 'panComponentDrag'],
+          ['drag-right', 'zoomDrag'],
+
+
+          ['scroll', 'focusScroll'],
+          ['scroll-ctrl', 'zoomScroll'],
+          ['scroll-shift', 'clipNearScroll'],
+
+          ['clickPick-middle', 'movePick'],
+          // ['clickPick-middle', 'tooltipPick'],
+
+        ],
+      };
+    },
+    methods: {
+      init_stage() {
+        this.stage = new NGL.Stage(this.$refs.viewport, this.stage_params);
+        this.viewport_controls_resize();
+        window.addEventListener('resize', this.viewport_controls_resize)
+      },
+
+      viewport_controls_resize() {
+        // 여기서 $refs는 Vue가 DOM에 접근할 수 있게 해주는
+        this.$refs.viewport.style.width = window.innerWidth + 'px'
+        this.$refs.viewport.style.height = window.innerHeight + 'px'
+        this.stage.handleResize();
+      },
+
+      make_protein_atom_set(json) { // contact용 
+        protein_atoms = []
+        Object.values(json[0]).forEach(res_atom => {
+          Object.values(res_atom).forEach(atoms => {
+            protein_atoms.push(Object.keys(atoms))
+          })
+        })
+        return protein_atoms
+      },
+
+      load_file(file_name, params) {
+        this.stage.loadFile(file_name)
+          .then((component) => { // 화살표 함수를 사용해야 this가 vue의 this로 인식된다
+            this.file_visibles.push(true)
+            this.type_visibles.push([])
+            this.chain_visibles.push([[], [], [], []])
+            this.res_visibles.push([[], [], [], []])
+            this.atom_visibles.push([[], [], [], []])
+            this.atomRules.push([[], [], [], []])
+
+            if (file_name.split('.').reverse()[0] == 'pqr') {
+              component.addRepresentation("surface", params);
+            } else {
+              comp = {}
+              // comp['protein'] = component.addRepresentation("cartoon", { color: 'lightgreen' });
+              comp['protein'] = component.addRepresentation("cartoon", params["protein"]);
+              comp['ligand'] = component.addRepresentation('licorice', params["ligand"]);
+              comp['ion'] = component.addRepresentation('ball+stick', params["ion"]);
+              comp['water'] = component.addRepresentation('ball+stick', params["water"]);
+
+              this.comps.push(comp)
+            }
+            component.autoView();
+            console.log("comps", this.comps)
+
+            json = this.structure2json(component.structure)
+            // console.log("json:", json)
+            json.forEach((type, index) => {
+              if (Object.keys(type).length === 0) {
+                this.type_visibles[this.type_visibles.length - 1].push(undefined)
+              } else {
+                this.type_visibles[this.type_visibles.length - 1].push(true)
+              }
+            })
+            
+            this.strucs.push(json)
+            this.make_protein_atom_set(json)
+            this.protein_atom_list.push(protein_atoms.flat())
+            console.log("strucs:", this.strucs)
+            console.log("type_visibles:", this.type_visibles)
+            console.log("chain_visibles:", this.chain_visibles)
+            console.log("res_visibles:", this.res_visibles)
+            console.log("atom_visibles:", this.atom_visibles)
+            console.log("atomRules:", this.atomRules)
+
+            this.contact()
+            this.set_mouse()
+          })
+          .catch(error => {
+            console.error("Error loading file:", error);
+          });
+        
+      },
+
+      send_comp(structure) {
+        // console.log('structure:', structure)
+        structure = JSON.stringify(structure);
+        axios.post('/vde/vde_comp/', {'structure': structure}, {headers: {'Content-Type': 'multipart/form-data', 'X-CSRFToken': "{{ csrf_token }}"}}
+          ).then((response) => {
+          }).catch((error) => {
+            console.log('error:', error);
+            reject(error);
+          })
+      },
+
+      structure2json(structure) {
+        com_protein = {}
+        com_ligand = {}
+        com_ion = {}
+        com_water = {}
+
+        hide_res = JSON.parse(JSON.stringify(this.hide_default));
+        hide_atom = JSON.parse(JSON.stringify(this.hide_default));
+
+        structure.eachResidue((res) => {
+          if (res.isPolymer()) {
+            this.fill_hide(hide_res, hide_atom, res, 0)
+            this.fill_structure_json(res, com_protein)
+
+          } else {
+            if (res.isIon()) {
+              this.fill_hide(hide_res, hide_atom, res, 2)
+              this.fill_structure_json(res, com_ion)
+            } else if (res.isWater()) {
+              this.fill_hide(hide_res, hide_atom, res, 3)
+              this.fill_structure_json(res, com_water)
+            } else {
+              this.fill_hide(hide_res, hide_atom, res, 1)
+              this.fill_structure_json(res, com_ligand)
+            }
+          }
+        })
+
+        // console.log("chain_visibles:", this.chain_visibles)
+        return [com_protein, com_ligand, com_ion, com_water]
+        // return [com_protein, com_ligand, com_ion, com_water].filter(obj => Object.keys(obj).length > 0);
+      },
+
+      fill_structure_json(res, dict) {
+        if (!dict.hasOwnProperty(res.chainname)) {
+          dict[res.chainname] = {}
+        }
+        
+        if (!dict[res.chainname].hasOwnProperty(res.resname+res.resno)) {
+          dict[res.chainname][res.resname+res.resno] = {}
+        }
+        res.eachAtom(atom_proxy => {
+          dict[res.chainname][res.resname+res.resno][atom_proxy.index] = atom_proxy.atomname
+        })
+        // dict[res.chainname][res.resname+res.resno] = res.getAtomnameList()
+      },
+
+      fill_hide(hide_res, hide_atom, res, com_index) {
+        if (!hide_res[com_index].hasOwnProperty(res.chainname)) {
+          hide_res[com_index][res.chainname] = false
+          hide_atom[com_index][res.chainname] = {}
+
+          this.chain_visibles[this.chain_visibles.length - 1][com_index].push(true);
+          this.res_visibles[this.res_visibles.length - 1][com_index][res.chainname] = {}
+          this.atom_visibles[this.atom_visibles.length - 1][com_index][res.chainname] = {}
+          this.atomRules[this.atomRules.length - 1][com_index][res.chainname] = {}
+        }
+        hide_atom[com_index][res.chainname][res.resname+res.resno] = false;
+        this.res_visibles[this.res_visibles.length - 1][com_index][res.chainname][res.resname+res.resno] = true;
+        this.atom_visibles[this.atom_visibles.length - 1][com_index][res.chainname][res.resname+res.resno] = {};
+        this.atomRules[this.atomRules.length - 1][com_index][res.chainname][res.resname+res.resno] = [];
+        res.eachAtom(atom => {
+          this.atom_visibles[this.atom_visibles.length - 1][com_index][res.chainname][res.resname+res.resno][atom.atomname] = true;
+          this.atomRules[this.atomRules.length - 1][com_index][res.chainname][res.resname+res.resno].push(atom.index)
+        })
+      },
+      
+      contact() {
+        comp_index = 0
+        ligand_index = 1
+        radius = 4
+        Object.values(this.strucs[comp_index][ligand_index]).forEach(res_atoms => {
+          console.log("res_atoms:", res_atoms)
+          Object.values(res_atoms).forEach(atoms => {
+            selection_query = '@'+Object.keys(atoms).join(',')
+            // console.log("selection_query:", selection_query)
+            class_sele = new NGL.Selection(selection_query)
+            atomSet = this.stage.compList[comp_index].structure.getAtomSetWithinSelection(class_sele, radius)
+            contact_rep = this.stage.compList[comp_index].addRepresentation("contact",
+              {
+                sele: atomSet.toSeleString(),
+                radiusSize: 0.07,
+                weakHydrogenBond: false,
+                waterHydrogenBond: false, //water 간의 interaction
+                backboneHydrogenBond: true,
+                hydrophobic: true,
+                ionicInteraction: true,
+              }
+            );
+            // console.log("contact_rep:", contact_rep.repr)
+
+            intersection = this.protein_atom_list[comp_index].filter(elem => new Set(atomSet.toArray()).has(parseInt(elem)));
+            repr_atoms = []
+            intersection.forEach(elem => {
+              this.stage.compList[comp_index].structure.getAtomProxy(elem).residue.eachAtom(atom => {
+                repr_atoms.push(atom.index)
+              })
+            })
+            repr_atoms = Array.from(new Set(repr_atoms))
+            this.stage.compList[comp_index].addRepresentation("licorice", {sele: `@${repr_atoms.join(',')}`, colorScheme: 'element', smoothSheet: true, aspectRatio: 5, multipleBond: 'symmetric'});
+          })
+        })  
+      },
+
+      set_mouse() {
+        this.stage.mouseControls.clear()
+        this.pymol_mouse_preset.forEach(item => {
+          this.stage.mouseControls.add(item[0], NGL.MouseActions[item[1]]);
+        })
+        this.set_hover()
+      },
+
+      set_hover() {
+        info = this.$refs['info']
+        this.stage.signals.hovered.add(hover => {
+          if (hover) {
+           if (hover.atom) {
+            info.innerText = "ATOM: " + hover.atom.qualifiedName();
+            info.style.display = 'block';
+           } else if (hover.bond) {
+            info.innerText = "BOND: " + hover.bond.atom1.qualifiedName() + ' - ' + hover.bond.atom2.qualifiedName();
+            info.style.display = 'block';
+           }
+          } else {
+            info.style.display = 'none';
+          }
+        });
+      },
+
+    },
+    mounted() {
+      this.comps = []
+      this.init_stage();
+      this.load_file(`http://files.rcsb.org/download/${viewer_popup_pdb_name}.cif`, this.rep_params)
+    }
+  }).mount('#room')
+</script>
+
+{% endblock content %}

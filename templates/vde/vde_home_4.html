@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load bootstrap %}
+{% load static %}
+{% block content %}
+
+<script type="text/javascript" src="{% static 'js/molstar.js' %}"></script>
+
+<div style="display: flex; align-items: start;">
+    <div style="height: 1000px; width: 20%;">control panel</div>
+    <div id="viewer" style="height: 1000px; width: 80%; background-color: black;"></div>
+</div>
+
+<script type="text/javascript">
+    console.log("molstar:", molstar)
+    // console.log("molstarLib:", molstarLib)
+    // viewer init 중 하나의 방법
+    // molstarLib.initViewer('viewer')
+    // .then(function(plugin) {
+    //     console.log("plugin:", plugin)
+
+    //     // const url = 'https://models.rcsb.org/1tqn.bcif'
+    //     const url = 'https://files.rcsb.org/download/1tqn.bcif'
+    //     loadStructure 함수로 bcif 파일 다운받는 방법 보기 //molstar_output.js
+    //     molstarLib.loadStructure(plugin, url, { isBinary: true })
+    //     .then(function(preset) {
+    //         console.log("preset:", preset.representation.components.polymer)
+                
+    //         const ligandData = plugin.managers.structure.hierarchy.selection.structures[0]?.components[1]?.cell.obj?.data;
+    //         console.log("ligandData:", ligandData)
+    //         const ligandLoci = molstarLib.elemLoci(ligandData);
+    //         console.log("ligandLoci:", ligandLoci)
+    //         // plugin.managers.camera.focusLoci(ligandLoci);
+    //         plugin.managers.interactivity.lociSelects.select({ loci: ligandLoci });
+
+    //         molstarLib.setSelectColor(plugin, molstarLib.ColorNames.green)
+
+    //         const sData = plugin.managers.structure
+    //         console.log("sData:", sData)
+    //     })
+
+    //     plugin.behaviors.interaction.click.subscribe(
+    //         function(event) {
+    //             console.log(event)
+    //             console.log(plugin.managers.structure.hierarchy.selection.structures)
+    //             if (plugin.managers.structure.hierarchy.selection.structures.length > 0) {
+    //                 console.log(plugin.managers.structure.hierarchy.selection.structures[0].components[1].cell);
+    //             }
+    //         }
+    //     )
+    // })
+
+    molstar.Viewer.create('viewer', {
+        layoutIsExpanded: true,
+        layoutShowControls: false,
+        layoutShowRemoteState: true,
+        layoutShowSequence: true,
+        layoutShowLog: true,
+        layoutShowLeftPanel: true,
+
+        viewportShowExpand: true,
+        viewportShowSelectionMode: true,
+        viewportShowAnimation: false,
+
+        pdbProvider: 'rcsb',
+        emdbProvider: 'rcsb',
+    }).then(function(viewer) {
+        console.log("viewer:", viewer)
+
+        viewer.loadPdb('6lub', 'backbone');
+        // viewer.loadEmdb('EMD-30210', { detail: 6 });
+    })
+    
+    
+
+</script>
+
+{% endblock content %}

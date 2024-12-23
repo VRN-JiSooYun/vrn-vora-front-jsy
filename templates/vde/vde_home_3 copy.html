@@ -1,0 +1,787 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load bootstrap %}
+{% load static %}
+{% block content %}
+
+<script src='{% static "js/ngl.js" %}'></script>
+
+<div id="room" style="margin-left: -15px; margin-right: -15px;">
+  <div>
+    <table class="table table-dark">
+        <tr>
+          <td>
+            메뉴1
+          </td>
+          <td>
+            메뉴2
+          </td>
+        </tr>
+    </table>
+  </div>
+
+  <div style="display: flex; justify-content: space-between;">
+    <div id="controls" ref="controls" style="overflow-y: scroll;">
+      <div v-for="(struc, strucs_index) in strucs" :key="strucs_index"> 
+        <table v-if="strucs_index == 0" class="table table-dark table-hover" style="margin-bottom: 0px;">
+          <tbody>
+            <tr>
+              <td style="display: flex; justify-content: space-between;">
+                <div class="form-check">
+                  <input v-model="file_visibles[strucs_index]" @change="toggleFileVisibility(strucs_index)" class="form-check-input" type="checkbox" id="flexCheckIndeterminate" style=" cursor:pointer;" :ref="`${strucs_index}`" checked>
+                </div>
+                <div>
+                  [[ loaded_names[0] ]]
+                </div>
+                <div @click="toggleTypeTableVisibility(strucs_index)" style="cursor:pointer;" >
+                  <svg v-if="typeHidden[strucs_index] == false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                    <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                  </svg>
+                  <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
+                    <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
+                  </svg>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table v-else-if="strucs_index !== 0" class="table table-dark table-hover" style="margin-bottom: 0px; border-top: 4px solid white;">
+          <tbody>
+            <tr>
+              <td style="display: flex; justify-content: space-between;">
+                <div class="form-check">
+                  <input v-model="file_visibles[strucs_index]" @change="toggleFileVisibility(strucs_index)" class="form-check-input" type="checkbox" id="flexCheckIndeterminate" style=" cursor:pointer;" :ref="`${strucs_index}`" checked>
+                </div>
+                <div>
+                [[ loaded_names[strucs_index] ]]
+                </div>
+                <div @click="toggleTypeTableVisibility(strucs_index)" style="cursor:pointer;" >
+                  <svg v-if="typeHidden[strucs_index] == false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                    <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                  </svg>
+                  <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
+                    <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
+                  </svg>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div v-for="(component, com_index) in struc" :key="com_index">
+
+          <table class="table table-dark table-hover" style="margin-bottom: 0px; border-top: 2px solid #95999c;">
+            <tbody v-if="Object.keys(component).length > 0">
+              <tr v-show="typeHidden[strucs_index]">
+                <td v-if="com_index == 0" style="display: flex;">
+                  <div class="form-check">
+                    <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 0)" class="form-check-input" type="checkbox" :ref="strucs_index + '_protein'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
+                  </div>
+                  <div>
+                    Protein
+                  </div>
+                  <div @click="toggleChainTableVisibility(strucs_index, com_index)" style="margin-left: auto; cursor:pointer;" >
+                    <svg v-if="chainHidden[strucs_index][com_index] == false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                      <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                    </svg>
+                    <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
+                      <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
+                    </svg>
+                  </div>
+                </td>
+                <td v-if="com_index == 1" style="display: flex;">
+                  <div class="form-check">
+                    <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 1)" class="form-check-input" type="checkbox" :ref="strucs_index + '_ligand'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
+                  </div>
+                  <div>
+                    Ligand
+                  </div>
+                  <div @click="toggleChainTableVisibility(strucs_index, com_index)" style="margin-left: auto; cursor:pointer;">
+                    <svg v-if="chainHidden[strucs_index][com_index] == false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                      <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                    </svg>
+                    <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
+                      <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
+                    </svg>
+                  </div>
+                </td>
+                <td v-if="com_index == 2" style="display: flex;">
+                  <div class="form-check">
+                    <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 2)" class="form-check-input" type="checkbox" :ref="strucs_index + '_ion'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
+                  </div>
+                  <div>
+                    Ion
+                  </div>
+                  <div @click="toggleChainTableVisibility(strucs_index, com_index)" style="margin-left: auto; cursor:pointer;">
+                    <svg v-if="chainHidden[strucs_index][com_index] == false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                      <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                    </svg>
+                    <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
+                      <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
+                    </svg>
+                  </div>
+                </td>
+                <td v-if="com_index == 3" style="display: flex;">
+                  <div class="form-check">
+                    <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 3)" class="form-check-input" type="checkbox" :ref="strucs_index + '_water'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
+                  </div>
+                  <div>
+                    Water
+                  </div>
+                  <div @click="toggleChainTableVisibility(strucs_index, com_index)" style="margin-left: auto; cursor:pointer;">
+                    <svg v-if="chainHidden[strucs_index][com_index] == false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                      <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                    </svg>
+                    <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
+                      <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
+                    </svg>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <div>
+            <table class="table table-dark table-hover" v-if="Object.keys(component).length > 0" v-for="(res_atoms, chain, chain_index) in component" :key="chain" style="margin-bottom: 0px;">
+              <tbody v-for="(atoms, res, res_index) in res_atoms" key="res">
+                <tr v-show="typeHidden[strucs_index] && chainHidden[strucs_index][com_index]" v-if="res_index == 0">
+                  <td style="display: flex;">
+                    <div class="form-check">
+                      <input v-model="chain_visibles[strucs_index][com_index][chain_index]" @change="toggleChainVisibility(strucs_index, com_index, chain_index, chain)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
+                    </div>
+                    <div style="padding-left: 20%;">
+                      [[ chain ]]
+                    </div>
+                    <div @click="toggleResidueTableVisibility(strucs_index, com_index, chain)" style="margin-left: auto; cursor:pointer;">
+                      <svg v-if="!residueHidden[strucs_index][com_index][chain]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                        <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                      </svg>
+                      <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
+                        <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
+                      </svg>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-show="typeHidden[strucs_index] && chainHidden[strucs_index][com_index] && residueHidden[strucs_index][com_index][chain]">
+                  <td style="display: flex;">
+                    <div class="form-check">
+                      <input v-model="res_visibles[strucs_index][com_index][chain][res]" @change="toggleResidueVisibility(strucs_index, com_index, chain_index, chain, res)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index + '_' + res" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
+                    </div>
+                    <div style="padding-left: 40%;">
+                      [[ res ]]
+                    </div>
+                    <div @click="toggleAtomTableVisibility(strucs_index, com_index, chain, res)" style="margin-left: auto; cursor:pointer;" v-if="com_index == 0 || com_index == 1">
+                      <svg v-if="!atomHidden[strucs_index][com_index][chain][res]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                        <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                      </svg>
+                      <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
+                        <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
+                      </svg>
+                    </div>
+                  </td>
+                </tr>
+                <tr v-show="typeHidden[strucs_index] && chainHidden[strucs_index][com_index] && residueHidden[strucs_index][com_index][chain] && atomHidden[strucs_index][com_index][chain][res]" v-if="com_index == 0 || com_index == 1" v-for="(atom, nothing) in atoms" key="nothing">
+                  <td style="display: flex;">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index + '_' + res + '_' + atom" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
+                    </div>
+                    <div style="padding-left: 65%;">
+                      [[ atom ]]
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+        
+      </div>
+    </div>
+    <div id="viewport" ref="viewport"></div>
+  </div>
+</div>
+
+
+<style>
+    input.form-check-input {
+    margin-top: 3px;
+  }
+</style>
+
+<!-- <style>
+  td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px; 
+    overflow: hidden;
+    padding: 0px 12px 0px 12px !important;
+    margin-top: 0px;
+  }
+  div.form-check {
+    padding-bottom: 13px
+  }
+  input.form-check-input {
+    margin-top: 0px;
+  }
+  svg {
+    padding-bottom: 1px;
+  }
+</style> -->
+
+<script>
+  let components = []
+  let room = createApp({
+    delimiters: ["[[", "]]"],
+    data() {
+      return {
+        // stage, comps는 Vue 반응형 변수에 포함되면 안 된다 (그냥 createApp 함수의 this.변수)
+        // stage: null,
+        // comps: [],
+
+        rep_params: {
+          "protein": {sele: "protein", colorScheme: 'Sstruc', smoothSheet: true, aspectRatio: 5},
+          "ligand": {sele: "ligand", colorScheme: 'element'},
+          "ion": {sele: "ion", colorScheme: 'element', radiusSize: 0.3},
+          "water": {sele: "water", colorScheme: 'element', radiusSize: 0.08}
+        },
+        surface_params: {surfaceType: "av", radiusType: "explicit", colorScheme: "electrostatic", scaleFactor: 4.0, opacity: 0.5, colorDomain: [-30, 30], colorScale: 'rwb'},
+        
+
+        loaded_names: [],
+        strucs: [],
+
+        typeHidden: [],
+        chainHidden: [],
+        residueHidden: [],
+        atomHidden: [],
+        hide_default: {0: {}, 1: {}, 2: {}, 3: {}},
+        
+        chainResidueAtomRules: {},
+        file_visibles: [],
+        type_visibles: [],
+        chain_visibles: [],
+        res_visibles: [],
+      };
+    },
+    methods: {
+      init_stage() {
+        this.stage = new NGL.Stage(this.$refs.viewport, { backgroundColor: 'white' });
+        this.viewport_controls_resize();
+        window.addEventListener('resize', this.viewport_controls_resize)
+      },
+
+      viewport_controls_resize() {
+        // 여기서 $refs는 Vue가 DOM에 접근할 수 있게 해주는
+
+        controlsWidth = '300px';
+        viewportWidth = window.innerWidth - parseInt(controlsWidth) + 'px';
+        allHeight = window.innerHeight * 0.8 + 'px';
+        
+        this.$refs.controls.style.width = controlsWidth
+        this.$refs.controls.style.height = allHeight
+
+        this.$refs.viewport.style.width = viewportWidth
+        this.$refs.viewport.style.height = allHeight
+
+        this.stage.handleResize();
+      },
+
+      load_files(file_names, params) {
+        file_names.forEach((file_name) => {
+          this.load_file(file_name, params);
+        });
+      },
+
+      load_file(file_name, params) {
+        this.stage.loadFile(file_name)
+          .then((component) => { // 화살표 함수를 사용해야 this가 vue의 this로 인식된다
+            this.file_visibles.push(true)
+            this.type_visibles.push([])
+            this.chain_visibles.push([[], [], [], []])
+            this.res_visibles.push([[], [], [], []])
+
+            this.loaded_names.push(file_name.split('/').reverse()[0])
+            if (file_name.split('.').reverse()[0] == 'pqr') {
+              component.addRepresentation("surface", params);
+            } else {
+              comp = {}
+              comp['protein'] = component.addRepresentation("cartoon", params["protein"]);
+              comp['ligand'] = component.addRepresentation('licorice', params["ligand"]);
+              comp['ion'] = component.addRepresentation('ball+stick', params["ion"]);
+              comp['water'] = component.addRepresentation('ball+stick', params["water"]);
+              this.comps.push(comp)
+            }
+            component.autoView();
+            components.push(component)
+            console.log("components:", components)
+            console.log("comps", this.comps)
+
+            json = this.structure2json(component.structure)
+            json.forEach((type, index) => {
+              if (Object.keys(type).length === 0) {
+                this.type_visibles[this.type_visibles.length - 1].push(undefined)
+              } else {
+                this.type_visibles[this.type_visibles.length - 1].push(true)
+              }
+            })
+            
+            this.strucs.push(json)
+            this.typeHidden.push(true)
+            this.chainHidden.push({0: true, 1: true, 2: true, 3: true})
+            // console.log(this.strucs)
+            console.log("chain_visibles:", this.chain_visibles)
+            console.log("res_visibles:", this.res_visibles)
+          })
+          .catch(error => {
+            console.error("Error loading file:", error);
+          });
+      },
+
+      send_comp(structure) {
+        // console.log('structure:', structure)
+        structure = JSON.stringify(structure);
+        axios.post('/vde/vde_comp/', {'structure': structure}, {headers: {'Content-Type': 'multipart/form-data', 'X-CSRFToken': "{{ csrf_token }}"}}
+          ).then((response) => {
+          }).catch((error) => {
+            console.log('error:', error);
+            reject(error);
+          })
+      },
+
+      structure2json(structure) {
+        com_protein = {}
+        com_ligand = {}
+        com_ion = {}
+        com_water = {}
+
+        hide_res = JSON.parse(JSON.stringify(this.hide_default));
+        hide_atom = JSON.parse(JSON.stringify(this.hide_default));
+
+        structure.eachResidue((res) => {
+          if (res.isPolymer()) {
+            this.fill_hide(hide_res, hide_atom, res, 0)
+            this.fill_structure_json(res, com_protein)
+
+          } else {
+            if (res.isIon()) {
+              this.fill_hide(hide_res, hide_atom, res, 2)
+              this.fill_structure_json(res, com_ion)
+            } else if (res.isWater()) {
+              this.fill_hide(hide_res, hide_atom, res, 3)
+              this.fill_structure_json(res, com_water)
+            } else {
+              this.fill_hide(hide_res, hide_atom, res, 1)
+              this.fill_structure_json(res, com_ligand)
+            }
+          }
+        })
+        this.residueHidden.push(hide_res)
+        this.atomHidden.push(hide_atom)
+        // console.log("chain_visibles:", this.chain_visibles)
+        return [com_protein, com_ligand, com_ion, com_water]
+        // return [com_protein, com_ligand, com_ion, com_water].filter(obj => Object.keys(obj).length > 0);
+      },
+
+      fill_structure_json(res, dict) {
+        if (!dict.hasOwnProperty(res.chainname)) {
+          dict[res.chainname] = {}
+        }
+        dict[res.chainname][res.resname+res.resno] = res.getAtomnameList()
+      },
+
+      fill_hide(hide_res, hide_atom, res, com_index) {
+        if (!hide_res[com_index].hasOwnProperty(res.chainname)) {
+          hide_res[com_index][res.chainname] = false
+          hide_atom[com_index][res.chainname] = {}
+
+          this.chain_visibles[this.chain_visibles.length - 1][com_index].push(true);
+          this.res_visibles[this.res_visibles.length - 1][com_index][res.chainname] = {}
+        }
+        hide_atom[com_index][res.chainname][res.resname+res.resno] = false
+        this.res_visibles[this.res_visibles.length - 1][com_index][res.chainname][res.resname+res.resno] = true;
+      },
+
+      toggleTypeTableVisibility(strucs_index) {        
+        this.typeHidden[strucs_index] = !this.typeHidden[strucs_index];
+      },
+
+      toggleChainTableVisibility(strucs_index, com_index) {        
+        this.chainHidden[strucs_index][com_index] = !this.chainHidden[strucs_index][com_index];
+      },
+
+      toggleResidueTableVisibility(strucs_index, com_index, chainname) {        
+        this.residueHidden[strucs_index][com_index][chainname] = !this.residueHidden[strucs_index][com_index][chainname];
+      },
+
+      toggleAtomTableVisibility(strucs_index, com_index, chainname, res_name_num) {        
+        this.atomHidden[strucs_index][com_index][chainname][res_name_num] = !this.atomHidden[strucs_index][com_index][chainname][res_name_num];
+      },
+
+      change_type_num2string(num) {
+        num = Number(num)
+        if (num == 0) {
+          return "protein"
+        } else if (num == 1) {
+          return "ligand"
+        } else if (num == 2) {
+          return "ion"
+        } else if (num == 3) {
+          return "water"
+        }
+      },
+
+      change_type_string2num(string) {
+        if (string == 'protein') {
+          return 0
+        } else if (string == "ligand") {
+          return 1
+        } else if (string == "ion") {
+          return 2
+        } else if (string == 'water') {
+          return 3
+        }
+      },
+
+      get_rid_of_undefined(arr) {
+        return arr.filter(value => value !== undefined);
+      },
+
+      set_arr_chain_file_visibles(strucs_index) {
+        chain_arr = []
+        this.chain_visibles[strucs_index].forEach((vals) => {
+          chain_arr = chain_arr.concat(Array.from(new Set(vals)))
+        })
+        return Array.from(new Set(chain_arr))
+      },
+
+      set_arr_chain_type_visibles(strucs_index, type) {
+        return Array.from(new Set(this.chain_visibles[strucs_index][type]))
+      },
+
+      makeQuery(strucs_index, type, chainResidueAtomRules={}) {
+        console.log("chainResidueAtomRules:", JSON.stringify(chainResidueAtomRules))
+        typeString = this.change_type_num2string(type);
+        queries = Object.entries(chainResidueAtomRules[strucs_index][type]).map(([chainName, rule]) => {
+          queryParts = [];
+          
+          if (rule.exclude && rule.exclude.length > 0) {
+            excludeResidueAtom = rule.exclude.map(item => {
+              if (item.residue && item.atoms) {
+                return `(${item.residue} and not (${item.atoms.join('or')}))`;
+              } else if (item.residue) {
+                return `${item.residue}`;
+              }
+              return null;
+            }).filter(query => query !== null);
+            queryParts.push(`not (:${chainName} and (${excludeResidueAtom.join(" or ")}))`);
+          }
+
+          if (rule.include && rule.include.length > 0) {
+            includeResidueAtom = rule.include.map(item => {
+              if (item.residue && item.atoms) {
+                return `(${item.residue} and (${item.atoms.join(" or ")}))`;
+              } else if (item.residue) {
+                return `${item.residue}`;
+              }
+              return null;
+            }).filter(part => part !== null);
+            queryParts.push(`((:${chainName} and (${includeResidueAtom.join(" or ")})) or not :${chainName})`);
+          }
+
+          if (rule.exclude && rule.exclude.length === 0 && !rule.include) {
+            queryParts.push(`not :${chainName}`);
+          }
+
+          return queryParts.join(" and ");
+        }).filter(query => query !== "");
+        
+        if (queries.length > 0) {
+          finalQuery = `${typeString} and ${queries.join(" and ")}`;
+        } else {
+          finalQuery = typeString;
+        }
+        return finalQuery
+      },
+
+      toggleFileVisibility(strucs_index) {
+        // 실제 뷰포트
+        ['protein', 'ligand', 'ion', 'water'].forEach(type => {
+          this.comps[strucs_index][type].setVisibility(this.file_visibles[strucs_index]);
+        })
+
+        // 하위 체크박스 모두
+        Object.entries(this.$refs).forEach(([key, val]) => {
+          if (key.split('_')[0] == strucs_index) {
+            if (Array.isArray(val) && val.length > 0) {
+              val[0].indeterminate = false
+              val[0].checked = this.file_visibles[strucs_index];
+            }
+          }
+        })
+
+        // 하위 값
+        this.type_visibles[strucs_index] = this.type_visibles[strucs_index].map(val => (val === undefined ? val : this.file_visibles[strucs_index]))
+        for (let index = 0; index < 4; index++) {
+          this.chain_visibles[strucs_index][index] = this.chain_visibles[strucs_index][index].map(() => this.file_visibles[strucs_index]);
+        } 
+      },
+
+      toggleTypeVisibility(strucs_index, type) {
+        // 실제 뷰포트
+        this.comps[strucs_index][this.change_type_num2string(type)].setVisibility(this.type_visibles[strucs_index][type]);
+        this.comps[strucs_index][this.change_type_num2string(type)].setSelection(this.change_type_num2string(type))
+        if (this.chainResidueAtomRules[strucs_index]) {
+          if (this.chainResidueAtomRules[strucs_index][type]) {
+            delete this.chainResidueAtomRules[strucs_index][type]
+          }
+        }
+        
+        // 체크박스 조작
+        type_set_arr = this.get_rid_of_undefined(Array.from(new Set(this.type_visibles[strucs_index])))
+        if (type_set_arr.length == 1) {
+          this.$refs[strucs_index][0].indeterminate = false
+          this.$refs[strucs_index][0].checked = type_set_arr[0]
+        } else {
+          this.$refs[strucs_index][0].indeterminate = true
+        }
+
+        // 하위 체크박스 모두
+        Object.entries(this.$refs).forEach(([key, val]) => {
+          if (Array.isArray(val) && val.length > 0) {
+            if (key.split('_')[0] == strucs_index && key.split('_')[1] == type) {
+              this.$refs[key][0].checked = this.type_visibles[strucs_index][type];
+            }
+          }
+        })
+
+        // 하위 값
+        this.chain_visibles[strucs_index][type] = this.chain_visibles[strucs_index][type].map(() => this.type_visibles[strucs_index][type]);
+      },
+
+      addChain(strucs_index, type, chain_name, rule) {
+        if (!this.chainResidueAtomRules.hasOwnProperty(strucs_index)) {
+          this.chainResidueAtomRules[strucs_index] = {}
+        }
+
+        if (!this.chainResidueAtomRules[strucs_index].hasOwnProperty(type)) {
+          this.chainResidueAtomRules[strucs_index][type] = {}
+        }
+
+        if (!this.chainResidueAtomRules[strucs_index][type].hasOwnProperty(chain_name)) {
+          this.chainResidueAtomRules[strucs_index][type][chain_name] = {}
+        }
+
+        this.chainResidueAtomRules[strucs_index][type][chain_name][rule] = []
+      },
+
+      removeChain(strucs_index, type, chain_name, rule) {
+        delete this.chainResidueAtomRules[strucs_index][type][chain_name][rule]
+        if (Object.keys(this.chainResidueAtomRules[strucs_index][type][chain_name]).length === 0) {
+          delete this.chainResidueAtomRules[strucs_index][type][chain_name]
+          // 왜 더 지우면 안 될까?
+        }
+      },
+
+      toggleChainVisibility(strucs_index, type, chain, chain_name) {
+
+        // -------------------------------------------------------------------------------------------------------------------------
+        // 실제 뷰포트
+        if (this.type_visibles[strucs_index][type]) { // 상위 항목이 켜져있고
+          rule = 'exclude'
+          if (this.chain_visibles[strucs_index][type][chain]) { // 현재 항목이 켜지면
+            this.removeChain(strucs_index, type, chain_name, rule) // 항목 제거
+          } else { // 현재 항목이 꺼지면
+            this.addChain(strucs_index, type, chain_name, rule) // 항목 추가
+          }
+        } else { // 상위 항목이 켜져있고
+          rule = 'include'
+          if (this.chain_visibles[strucs_index][type][chain]) { // 현재 항목이 켜지면
+              this.addChain(strucs_index, type, chain_name, rule) // 항목 추가
+          } else { // 현재 항목이 꺼지면
+            this.removeChain(strucs_index, type, chain_name, rule) // 항목 제거
+          }
+        }
+        query = this.makeQuery(strucs_index, type, this.chainResidueAtomRules)
+        this.comps[strucs_index][this.change_type_num2string(type)].setSelection(query)
+        // ------------------------------------------------------------------------------------------------------------------------
+        
+        // file 체크박스 조작
+        chain_file_set_arr = this.set_arr_chain_file_visibles(strucs_index)
+        if (chain_file_set_arr.length == 1) {
+          this.$refs[strucs_index][0].indeterminate = false
+          this.$refs[strucs_index][0].checked = chain_file_set_arr[0]
+        } else {
+          this.$refs[strucs_index][0].indeterminate = true
+        }
+
+        // type 체크박스 조작
+        chain_type_set_arr = this.set_arr_chain_type_visibles(strucs_index, type)
+        if (chain_type_set_arr.length == 1) {
+          this.$refs[`${strucs_index}_${this.change_type_num2string(type)}`][0].indeterminate = false
+          this.$refs[`${strucs_index}_${this.change_type_num2string(type)}`][0].checked = chain_type_set_arr[0]
+        } else {
+          this.$refs[`${strucs_index}_${this.change_type_num2string(type)}`][0].indeterminate = true
+        }
+
+        // 하위 체크박스 모두
+        Object.entries(this.$refs).forEach(([key, val]) => {
+          if (Array.isArray(val) && val.length > 0) {
+            if (key.split('_')[0] == strucs_index && key.split('_')[1] == type && key.split('_')[2] == chain) {
+              val[0].checked = this.chain_visibles[strucs_index][type][chain];
+            }
+          }
+        })
+
+        // 하위 값
+      },
+
+      extractString(text) {
+        return text.substring(3);
+      },
+      
+
+      addRes(strucs_index, type, chain_name, rule, res) {
+        if (!this.chainResidueAtomRules.hasOwnProperty(strucs_index)) {
+          this.chainResidueAtomRules[strucs_index] = {}
+        }
+
+        if (!this.chainResidueAtomRules[strucs_index].hasOwnProperty(type)) {
+          this.chainResidueAtomRules[strucs_index][type] = {}
+        }
+
+        if (!this.chainResidueAtomRules[strucs_index][type].hasOwnProperty(chain_name)) {
+          this.chainResidueAtomRules[strucs_index][type][chain_name] = {}
+        }
+        
+        if (!this.chainResidueAtomRules[strucs_index][type][chain_name].hasOwnProperty(rule)) {
+          this.chainResidueAtomRules[strucs_index][type][chain_name][rule] = []
+        }
+        this.chainResidueAtomRules[strucs_index][type][chain_name][rule].push({residue: this.extractString(res)})
+        // console.log(this.chainResidueAtomRules)
+      },
+
+      removeRes(strucs_index, type, chain_name, rule, res) {
+        this.chainResidueAtomRules[strucs_index][type][chain_name][rule] = this.chainResidueAtomRules[strucs_index][type][chain_name][rule].filter(item => item.residue !== this.extractString(res))
+        if (Object.keys(this.chainResidueAtomRules[strucs_index][type][chain_name][rule]).length === 0) {
+          delete this.chainResidueAtomRules[strucs_index][type][chain_name][rule]
+          if (Object.keys(this.chainResidueAtomRules[strucs_index][type][chain_name]).length === 0) {
+          delete this.chainResidueAtomRules[strucs_index][type][chain_name]
+          }
+        }
+      },
+
+      toggleResidueVisibility(strucs_index, type, chain, chain_name, res) {
+        // 실제 뷰포트 ----- 시작
+        if (this.chain_visibles[strucs_index][type][chain]) { // 상위 항목이 켜져있고
+          rule = 'exclude'
+          if (this.res_visibles[strucs_index][type][chain_name][res]) { // 현재 항목이 켜지면
+            this.removeRes(strucs_index, type, chain_name, rule, res) // 항목 제거
+          } else { // 현재 항목이 꺼지면
+            this.addRes(strucs_index, type, chain_name, rule, res) // 항목 추가
+          }
+        } else { // 상위 항목이 꺼져있고
+          rule = 'include'
+          if (this.res_visibles[strucs_index][type][chain_name][res]) { // 현재 항목이 꺼지면
+            this.addRes(strucs_index, type, chain_name, rule, res) // 항목 추가
+          } else { // 현재 항목이 커지면
+            this.removeRes(strucs_index, type, chain_name, rule, res)// 항목 제거
+          }
+        }
+        query = this.makeQuery(strucs_index, type, this.chainResidueAtomRules)
+        this.comps[strucs_index][this.change_type_num2string(type)].setSelection(query)
+        // 실제 뷰포트 ----- 끝
+
+        // // 실제 뷰포트
+        // if (this.chain_visibles[strucs_index][type][chain]) {
+        //   if (this.res_visibles[strucs_index][type][chain_name][res]) {
+        //     this.removeFromCache(strucs_index, this.change_type_num2string(type), 'residue', `${type}_${chain}_${res}`)
+        //   } else {
+        //     this.addToCache(strucs_index, this.change_type_num2string(type), 'residue', `${type}_${chain}_${res}`, `not (:${chain_name} and ${this.extractString(res)})`)
+        //   }
+        //   resQueries =  Array.from(this.queryCaches[strucs_index][this.change_type_num2string(type)].residue.values()).join(' and ');
+        //   chainQueries = Array.from(this.queryCaches[strucs_index][this.change_type_num2string(type)].chain.values()).join(' and ');
+
+        //   select_qurey = `${this.change_type_num2string(type)} and (${chainQueries} and ${resQueries})`
+        //   this.comps[strucs_index][this.change_type_num2string(type)].setSelection(select_qurey)
+
+        // } else {
+        //   // this.comps[strucs_index][this.change_type_num2string(type)].setVisibility(true)
+        //   // this.removeFromCache(strucs_index, this.change_type_num2string(type), 'chain', `${type}_${chain}`)
+        //   if (this.res_visibles[strucs_index][type][chain_name][res]) {
+        //     this.addToCache(strucs_index, this.change_type_num2string(type), 'residue', `${type}_${chain}_${res}`, `(:${chain_name} and ${this.extractString(res)})`)
+        //   } else {
+        //     this.removeFromCache(strucs_index, this.change_type_num2string(type), 'residue', `${type}_${chain}_${res}`)
+        //   }
+        //   resQueries =  Array.from(this.queryCaches[strucs_index][this.change_type_num2string(type)].residue.values()).join(' or ');
+        //   chainQueries = Array.from(this.queryCaches[strucs_index][this.change_type_num2string(type)].chain.values()).join(' and ');
+
+        //   select_qurey = `${this.change_type_num2string(type)} and (${chainQueries} or ${resQueries})`
+        //   this.comps[strucs_index][this.change_type_num2string(type)].setSelection(select_qurey)
+        // }
+
+        // if (resQueries === "") {
+        //   select_qurey = `${this.change_type_num2string(type)}`
+        //   this.comps[strucs_index][this.change_type_num2string(type)].setSelection(select_qurey)
+        //   // if (!this.res_visibles[strucs_index][type][chain_name][res]) {
+        //   //   this.comps[strucs_index][this.change_type_num2string(type)].setVisibility(false)
+        //   // }
+        // } else {
+        //   select_qurey = `${this.change_type_num2string(type)} and (${chainQueries} and ${resQueries})`
+        //   this.comps[strucs_index][this.change_type_num2string(type)].setSelection(select_qurey)
+        // }
+        // console.log("select_qurey:", select_qurey)
+        
+        // console.log("res_visibles:", this.res_visibles)
+
+        // // file 체크박스 조작
+        // chain_file_set_arr = this.set_arr_chain_file_visibles(strucs_index)
+        // if (chain_file_set_arr.length == 1) {
+        //   this.$refs[strucs_index][0].indeterminate = false
+        //   this.$refs[strucs_index][0].checked = chain_file_set_arr[0]
+        // } else {
+        //   this.$refs[strucs_index][0].indeterminate = true
+        // }
+
+        // // type 체크박스 조작
+        // chain_type_set_arr = this.set_arr_chain_type_visibles(strucs_index, type)
+        // if (chain_type_set_arr.length == 1) {
+        //   this.$refs[`${strucs_index}_${this.change_type_num2string(type)}`][0].indeterminate = false
+        //   this.$refs[`${strucs_index}_${this.change_type_num2string(type)}`][0].checked = chain_type_set_arr[0]
+        // } else {
+        //   this.$refs[`${strucs_index}_${this.change_type_num2string(type)}`][0].indeterminate = true
+        // }
+
+        // // 하위 체크박스 모두
+        // Object.entries(this.$refs).forEach(([key, val]) => {
+        //   if (Array.isArray(val) && val.length > 0) {
+        //     if (key.split('_')[0] == strucs_index && key.split('_')[1] == type && key.split('_')[2] == chain) {
+        //       val[0].checked = this.chain_visibles[strucs_index][type][chain];
+        //     }
+        //   }
+        // })
+
+        // 하위 값
+      },
+
+    },
+    mounted() {
+      // console.log(NGL)
+      this.comps = []
+      this.init_stage();
+      
+      this.load_file("http://files.rcsb.org/download/5VDE.pdb", this.rep_params);
+
+      // files = ["http://files.rcsb.org/download/5VDE.pdb", "http://files.rcsb.org/download/6LUB.pdb"]
+      // this.load_files(files, this.rep_params);
+
+      // this.load_file("/media/VDE/M12.mol.pdb", this.rep_params);
+      // this.load_file("/media/VDE/M12.mol.pdb.pqr", this.surface_params);
+      // this.send_comp()
+    }
+  }).mount('#room')
+</script>
+
+{% endblock content %}
