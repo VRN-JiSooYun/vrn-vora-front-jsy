@@ -8,7 +8,7 @@
 
 <div id="room" style="margin-left: -15px; margin-right: -15px;">
   <div>
-    <div id="info" ref="info" style="display: none; padding: 0px 6px 0px 6px; margin-left: 0px; margin-bottom: -47px; position: absolute; z-index: 2; background-color: black; color: white; opacity: 0.4; font-size: 30px;"></div>
+    <div id="hover_info" ref="hover_info" style="display: none; padding: 0px 6px 0px 6px; margin-left: 0px; margin-bottom: -47px; position: absolute; z-index: 2; background-color: black; color: white; opacity: 0.4; font-size: 30px;"></div>
     <div id="viewport" ref="viewport" style="border: 2.5px solid #EBEFF5; position: relative; z-index: 1;" @dragenter="onDragenter" @dragover="onDragover" @dragleave="onDragleave" @drop="onDrop"></div>
   </div>
 </div>
@@ -56,20 +56,19 @@
         pymol_mouse_preset:
         [
           ['drag-left', 'rotateDrag'],
-          ['drag-left-ctrl', 'rotateComponentDrag'],
+          // ['drag-left-ctrl', 'rotateComponentDrag'],
           ['drag-left-shift', 'zRotateDrag'],
           ['drag-middle', 'panDrag'],
-          ['drag-middle-ctrl', 'panComponentDrag'],
+          // ['drag-middle-ctrl', 'panComponentDrag'],
           ['drag-right', 'zoomDrag'],
-
 
           ['scroll', 'focusScroll'],
           ['scroll-ctrl', 'zoomScroll'],
           ['scroll-shift', 'clipNearScroll'],
 
           ['clickPick-middle', 'movePick'],
+          ['clickPick-right-ctrl', 'measurePick'],
           // ['clickPick-middle', 'tooltipPick'],
-
         ],
       };
     },
@@ -251,7 +250,8 @@
                 ionicInteraction: true,
               }
             );
-            // console.log("contact_rep:", contact_rep.repr)
+            // console.log("contact_rep:", contact_rep.repr.getContactData(this.stage.compList[comp_index].structure))
+            // console.log('stage', this.stage.compList[comp_index].reprList[4])
 
             intersection = this.protein_atom_list[comp_index].filter(elem => new Set(atomSet.toArray()).has(parseInt(elem)));
             repr_atoms = []
@@ -275,18 +275,18 @@
       },
 
       set_hover() {
-        info = this.$refs['info']
+        hover_info = this.$refs['hover_info']
         this.stage.signals.hovered.add(hover => {
           if (hover) {
            if (hover.atom) {
-            info.innerText = "ATOM: " + hover.atom.qualifiedName();
-            info.style.display = 'block';
+            hover_info.innerText = "ATOM: " + hover.atom.qualifiedName();
+            hover_info.style.display = 'block';
            } else if (hover.bond) {
-            info.innerText = "BOND: " + hover.bond.atom1.qualifiedName() + ' - ' + hover.bond.atom2.qualifiedName();
-            info.style.display = 'block';
+            hover_info.innerText = "BOND: " + hover.bond.atom1.qualifiedName() + ' - ' + hover.bond.atom2.qualifiedName();
+            hover_info.style.display = 'block';
            }
           } else {
-            info.style.display = 'none';
+            hover_info.style.display = 'none';
           }
         });
       },

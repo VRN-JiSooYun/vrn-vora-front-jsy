@@ -10,5 +10,6 @@ urlpatterns = [
     path('get_mouse_settings', get_mouse_settings, name = 'get-mouse-settings'),
     path('change_user_mouse_setting', change_user_mouse_setting, name = 'change-user-mouse-setting'),
     path('change_user_rotate_speed_setting', change_user_rotate_speed_setting, name = 'change-user-rotate-speed-setting'),
+    path('change_user_view_quality_setting', change_user_view_quality_setting, name = 'change-user-view-quality-setting'),
     path('vde_file_upload', vde_file_upload, name='vde-file-upload'),
 ]

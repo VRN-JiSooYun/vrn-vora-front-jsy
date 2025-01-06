@@ -8,7 +8,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header" style="display: flex; justify-content: center; padding: 10px;">
-                    <h5 class="modal-title" id="settingModalLabel">Mouse Setting</h5>
+                    <h5 class="modal-title" id="settingModalLabel">Personal Setting</h5>
                 </div>
                 <div class="modal-body" style="padding-bottom: 5px;">
                     <div>
@@ -43,6 +43,39 @@
                         <input v-model="rotate_speed" @change="change_rotate_speed" type="range" class="range" min="0.01" max="2.00" step="0.01" id="rotate_speed" ref="rotate_speed" style="width: 52%">
                     </div>
                     <hr>
+                    <div style="padding: 0px 0px 5px 0px;">
+                        Quality
+                    </div>
+                    <div style="display: flex; justify-content: space-around;">
+                        <div class="form-check">
+                            <input v-model="selected_view_quality_setting" value="auto" class="form-check-input" type="radio" name="flexRadioDefault" id="quality_auto" ref="quality_auto">
+                            <label class="form-check-label" for="quality_auto">
+                                Auto
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input v-model="selected_view_quality_setting" value="low" class="form-check-input" type="radio" name="flexRadioDefault" id="quality_low" ref="quality_low">
+                            <label class="form-check-label" for="quality_low">
+                                Low
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input v-model="selected_view_quality_setting" value="medium" class="form-check-input" type="radio" name="flexRadioDefault" id="quality_medium" ref="quality_medium">
+                            <label class="form-check-label" for="quality_medium">
+                                Medium
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input v-model="selected_view_quality_setting" value="high" class="form-check-input" type="radio" name="flexRadioDefault" id="quality_high" ref="quality_high">
+                            <label class="form-check-label" for="quality_high">
+                                High
+                            </label>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; margin-top: 5px;">
+                        <div>※ 새로고침 후에 적용됩니다</div>
+                    </div>
+                    <hr style="margin-top: -0.3px;">
                 </div>
                 <div>
                     
@@ -62,6 +95,7 @@
             return {
                 rotate_speed : null,
                 selected_mouse_setting: 'pymol',
+                selected_view_quality_setting: 'auto',
 
                 number2setting_values: {
                     pymol: [
@@ -105,26 +139,35 @@
             selected_mouse_setting(newPresetName) {
                 this.change_user_mouse_setting(newPresetName)
             },
+            selected_view_quality_setting(newViewQuality) {
+                // console.log("newViewQuality", newViewQuality)
+                this.change_view_quality_setting(newViewQuality)
+            },
         },
         methods: {
+            // 유저 셋팅 가져오기
             init_user_settings() {
                 // console.log('init_user_settings start')
                 axios.get('/vde/get_mouse_settings')
                 .then((response) => {
+                    // 회전 속도 가져오기
                     this.rotate_speed = response.data.rotate_speed
                     this.$refs.show_rotate_speed.textContent = this.rotate_speed
                     this.$refs.rotate_speed.value = this.rotate_speed
                     room.set_rotate_speed(this.rotate_speed)
 
+                    // 마우스 프리셋 가져오기
                     mouse_preset_name = response.data.preset_name
-                    this.selected_mouse_setting = mouse_preset_name
                     this.$refs[mouse_preset_name].checked = true
+                    this.selected_mouse_setting = mouse_preset_name // selected_mouse_setting 변수가 바뀌면 자동으로 뷰포트에도 셋팅
 
-                    setting_values = this.number2setting_values[mouse_preset_name]
-                    room.clear_mouse_default()
                     room.clickPick_init()
                     room.double_clickPick_init()
-                    room.set_mouse(setting_values)
+
+                    // 뷰 퀄리티 가져오기
+                    view_quality = response.data.view_quality
+                    this.$refs[`quality_${view_quality}`].checked = true
+                    this.selected_view_quality_setting = view_quality
                 })
                 .catch(() => {
                     console.log('Error while getting user setting on mouse setting modal')
@@ -149,10 +192,11 @@
                     console.log('Error! change_user_mouse_setting failed')
                 })
             },
+
             // 회전 속도 셋팅
             change_rotate_speed() {
                 // console.log(this.rotate_speed)
-                this.$refs.show_rotate_speed.textContent = this.rotate_speed
+                this.$refs.show_rotate_speed.textContent = this.rotate_speed // input값이 변경되면 this.rotate_speed엔 새 값 부여 change_rotate_speed 함수 실행
                 axios.post('/vde/change_user_rotate_speed_setting', {
                     'newRotateSpeed': this.rotate_speed
                 }, {
@@ -162,18 +206,36 @@
                 }})
                 .then((response) => {
                     newRotateSpeed = response.data.rotate_speed
-                    room.set_rotate_speed(newRotateSpeed)
+                    room.set_rotate_speed(newRotateSpeed) // 바뀐 값 뷰포트에 설정
                     console.log('user rotate speed setting changed')
                 })
                 .catch(() => {
-                    console.log('Error! change_user_mouse_setting failed')
+                    console.log('Error! change_rotate_speed failed')
                 })
-                
-                
+            },
+
+
+            change_view_quality_setting(newViewQuality) {
+                axios.post('/vde/change_user_view_quality_setting', {
+                    'newViewQuality': newViewQuality
+                }, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                    'X-CSRFToken': "{{ csrf_token }}"
+                }})
+                .then((response) => {
+                    newViewQuality = response.data.view_quality
+                    room.set_viewport_quality(newViewQuality) // 바뀐 값 뷰포트에 설정
+                    console.log('view quality setting changed')
+                })
+                .catch(() => {
+                    console.log('Error! change_viewport_quality_setting failed')
+                })
             },
         },
         mounted() {
             // console.log("mouse_setting:", this.$refs)
+            this.init_user_settings()
             this.init_user_settings()
         },
     }).mount("#setting_modal");

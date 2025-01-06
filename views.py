@@ -57,6 +57,17 @@ def change_user_rotate_speed_setting(request):
     vdeSettings.objects.filter(user=user_name).update(**{'rotate_speed': rotate_speed})
     print("db rotate speed setting changed")
     update_json = {"rotate_speed": vdeSettings.objects.get(user=user_name).rotate_speed}
+    return JsonResponse(update_json)    
+
+@login_required(login_url='/security/login/')
+def change_user_view_quality_setting(request):
+    user_name = request.user
+    print(request.user)
+    print(request.POST.get('newViewQuality'))
+    view_quality = request.POST.get('newViewQuality')
+    vdeSettings.objects.filter(user=user_name).update(**{'view_quality': view_quality})
+    print("db view quality setting changed")
+    update_json = {"view_quality": vdeSettings.objects.get(user=user_name).view_quality}
     return JsonResponse(update_json)
 
 @login_required(login_url='/security/login/')
