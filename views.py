@@ -36,13 +36,16 @@ def vde_home_4(request):
 
 @login_required(login_url='/security/login/')
 def get_mouse_settings(request):
+    # print('get_mouse_settings start!')
     user_name = request.user
+    # print("user_name:", user_name)
     mouse_settings = model_to_dict(vdeSettings.objects.get(user=user_name))
     # print("mouse_settings:", mouse_settings)
     return JsonResponse(mouse_settings)
 
 @login_required(login_url='/security/login/')
 def change_user_mouse_setting(request):
+    print('change_user_mouse_setting start!')
     user_name = request.user
     preset_name = request.POST.get('newPresetName')
     vdeSettings.objects.filter(user=user_name).update(**{'preset_name': preset_name})

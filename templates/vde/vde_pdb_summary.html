@@ -33,12 +33,51 @@
         },
 
         rep_params: {
-          "protein": {sele: "protein", colorScheme: 'Sstruc', smoothSheet: true, aspectRatio: 5, multipleBond: 'symmetric', side: 'back', depthWrite: true}, // depthWrite: fade away, side: 가 뭘까
+          "protein": {sele: "protein", colorScheme: 'modelindex', colorScale: "Set3", smoothSheet: true, aspectRatio: 5, multipleBond: 'symmetric', side: 'front', depthWrite: true}, // depthWrite: fade away, side: 가 뭘까
           "ligand": {sele: "ligand", colorScheme: 'element', colorValue: "cyan", multipleBond: 'symmetric', radiusSize: '0.23'},
           "ion": {sele: "ion", colorScheme: 'element', radiusSize: 0.2, multipleBond: 'symmetric'},
           "water": {sele: "water", colorScheme: 'element', radiusSize: 0.08}
         },
-      
+        
+        // <option value="OrRd">[S] Orange-Red</option>
+        // <option value="PuBu">[S] Purple-Blue</option>
+        // <option value="BuPu">[S] Blue-Purple</option>
+        // <option value="Oranges">[S] Oranges</option>
+        // <option value="BuGn">[S] Blue-Green</option>
+        // <option value="YlOrBr">[S] Yellow-Orange-Brown</option>
+        // <option value="YlGn">[S] Yellow-Green</option>
+        // <option value="Reds">[S] Reds</option>
+        // <option value="RdPu">[S] Red-Purple</option>
+        // <option value="Greens">[S] Greens</option>
+        // <option value="YlGnBu">[S] Yellow-Green-Blue</option>
+        // <option value="Purples">[S] Purples</option>
+        // <option value="GnBu">[S] Green-Blue</option>
+        // <option value="Greys">[S] Greys</option>
+        // <option value="YlOrRd">[S] Yellow-Orange-Red</option>
+        // <option value="PuRd">[S] Purple-Red</option>
+        // <option value="Blues">[S] Blues</option>
+        // <option value="PuBuGn">[S] Purple-Blue-Green</option>
+        // <option value="Viridis">[D] Viridis</option> 빛나는 샛노랑
+        // <option value="Spectral">[D] Spectral</option> 눈이 편안한 보라와 파랑사이
+        // <option value="RdYlGn">[D] Red-Yellow-Green</option>
+        // <option value="RdBu">[D] Red-Blue</option>
+        // <option value="PiYG">[D] Pink-Yellowgreen</option>
+        // <option value="PRGn">[D] Purplered-Green</option>
+        // <option value="RdYlBu">[D] Red-Yellow-Blue</option>
+        // <option value="BrBG">[D] Brown-Bluegreen</option>
+        // <option value="RdGy">[D] Red-Grey</option>
+        // <option value="PuOr">[D] Purple-Orange</option>
+        // <option value="Set1">[Q] Set1</option>
+        // <option value="Set2">[Q] Set2</option>
+        // <option value="Set3">[Q] Set3</option> 많이 흰노랑
+        // <option value="Dark2">[Q] Dark2</option>
+        // <option value="Paired">[Q] Paired</option>
+        // <option value="Pastel1">[Q] Pastel1</option>
+        // <option value="Pastel2">[Q] Pastel2</option>
+        // <option value="Accent">[Q] Accent</option>
+        // <option value="rainbow">[?] Rainbow</option>
+        // <option value="rwb">[?] Red-White-Blue</option>
+
         strucs: [],
 
         hide_default: {0: {}, 1: {}, 2: {}, 3: {}},

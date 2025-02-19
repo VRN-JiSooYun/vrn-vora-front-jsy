@@ -37,6 +37,11 @@
             Interactions
           </a>
         </td>
+        <td>
+          <a @click="tab_popup" style="cursor: pointer;">
+            pdb summary
+          </a>
+        </td>
       </tr>
   </table>
 
@@ -67,7 +72,7 @@
           </tbody>
         </table>
 
-        <table v-else-if="strucs_index !== 0" class="table table-dark table-hover" style="margin-bottom: 0px; border-top: 4px solid white;">
+        <table v-else-if="strucs_index !== 0" class="table table-dark table-hover" style="margin-bottom: 0px; border-top: 4px solid #95999c;">
           <tbody>
             <tr>
               <td style="display: flex; justify-content: space-between;">
@@ -99,8 +104,8 @@
                   <div class="form-check">
                     <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 0)" class="form-check-input" type="checkbox" :ref="strucs_index + '_protein'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
-                  <div>Protein</div>
-                  <div style="display: flex; margin-left: auto; cursor:pointer;">
+                  <div style="padding-left: 5%;">Protein</div>
+                  <div style="display: flex; margin-left: auto; cursor:pointer; align-items: center;">
                     <!-- type setting -->
                     <div style="margin-right: 25px;">
                       <svg data-toggle="modal" data-target="#ReprSettingModal" @click="send_repr_setting(strucs_index, 'protein')" style="padding-bottom: 2px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear-fill" viewBox="0 0 16 16">
@@ -119,10 +124,10 @@
                   <div class="form-check">
                     <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 1)" class="form-check-input" type="checkbox" :ref="strucs_index + '_ligand'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
-                  <div>
+                  <div style="padding-left: 5%;">
                     Ligand
                   </div>
-                  <div style="display: flex; margin-left: auto; cursor:pointer;">
+                  <div style="display: flex; margin-left: auto; cursor:pointer; align-items: center;">
                     <!-- type setting -->
                     <div style="margin-right: 25px;">
                       <!-- <svg data-toggle="modal" data-target="#ReprSettingModal" @click="send_repr_setting(strucs_index, 'ligand')" style="padding-bottom: 2px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear-fill" viewBox="0 0 16 16">
@@ -141,10 +146,10 @@
                   <div class="form-check">
                     <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 2)" class="form-check-input" type="checkbox" :ref="strucs_index + '_ion'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
-                  <div>
+                  <div style="padding-left: 5%;">
                     Ion
                   </div>
-                  <div style="display: flex; margin-left: auto; cursor:pointer;">
+                  <div style="display: flex; margin-left: auto; cursor:pointer; align-items: center;">
                     <!-- type setting -->
                     <div style="margin-right: 25px;">
                       <!-- <svg data-toggle="modal" data-target="#ReprSettingModal" @click="send_repr_setting(strucs_index, 'ion')" style="padding-bottom: 2px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear-fill" viewBox="0 0 16 16">
@@ -163,10 +168,10 @@
                   <div class="form-check">
                     <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 3)" class="form-check-input" type="checkbox" :ref="strucs_index + '_water'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
-                  <div>
+                  <div style="padding-left: 5%;">
                     Water
                   </div>
-                  <div style="display: flex; margin-left: auto; cursor:pointer;">
+                  <div style="display: flex; margin-left: auto; cursor:pointer; align-items: center;">
                     <!-- type setting -->
                     <div style="margin-right: 25px;">
                       <!-- <svg data-toggle="modal" data-target="#ReprSettingModal" @click="send_repr_setting(strucs_index, 'water')" style="padding-bottom: 2px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear-fill" viewBox="0 0 16 16">
@@ -193,8 +198,8 @@
                     <div class="form-check">
                       <input v-model="chain_visibles[strucs_index][com_index][chain_index]" @change="toggleChainVisibility(strucs_index, com_index, chain_index, chain)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                     </div>
-                    <div style="padding-left: 20%;">
-                      [[ chain ]]
+                    <div style="padding-left: 15%;">
+                      Chain: [[ chain ]]
                     </div>
                     <div @click="toggleResidueTableVisibility(strucs_index, com_index, chain)" style="margin-left: auto; cursor:pointer;">
                       <svg v-if="!residueHidden[strucs_index][com_index][chain]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
@@ -211,8 +216,8 @@
                     <div class="form-check">
                       <input v-model="res_visibles[strucs_index][com_index][chain][res]" @change="toggleResidueVisibility(strucs_index, com_index, chain_index, chain, res)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index + '_' + res" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                     </div>
-                    <div style="padding-left: 40%;">
-                      [[ res ]]
+                    <div style="padding-left: 24%;">
+                      [[ chain ]] :&nbsp;&nbsp;[[ res ]]
                     </div>
                     <div @click="toggleAtomTableVisibility(strucs_index, com_index, chain, res)" style="margin-left: auto; cursor:pointer;" v-if="com_index == 0 || com_index == 1">
                       <svg v-if="!atomHidden[strucs_index][com_index][chain][res]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
@@ -226,10 +231,13 @@
                 </tr>
                 <tr v-show="typeHidden[strucs_index] && chainHidden[strucs_index][com_index] && residueHidden[strucs_index][com_index][chain] && atomHidden[strucs_index][com_index][chain][res]" v-if="com_index == 0 || com_index == 1" v-for="(atom, atom_index, nothing) in atoms" key="nothing">
                   <td style="display: flex;">
-                    <div class="form-check">
+                    <!-- <div class="form-check">
                       <input v-model="atom_visibles[strucs_index][com_index][chain][res][atom]" @change="toggleAtomVisibility(strucs_index, com_index, chain_index, chain, res, atom, atom_index)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index + '_' + res + '_' + atom" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
+                    </div> -->
+                    <div v-if=atom_proxy_list style="padding-left: 46%;">
+                      [[ atom ]]
                     </div>
-                    <div style="padding-left: 65%;">
+                    <div style="padding-left: 46%;">
                       [[ atom ]]
                     </div>
                   </td>
@@ -241,9 +249,96 @@
       </div>
     </div>
     <div>
-      <div id="viewport" ref="viewport" style="border: 2.5px solid #EBEFF5; position: relative; z-index: 1;" @dragenter="onDragenter" @dragover="onDragover" @dragleave="onDragleave" @drop="onDrop"></div>
-      <div id="info" ref="info" style="display: none; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -20px; position: absolute; z-index: 2; background-color: black; color: white; opacity: 0.4;"></div>
-      <div id="info" ref="info_2" style="display: none;"></div>
+      <div style="position: relative;">
+        <div style="position: absolute; z-index: 100; top: 0px; left: 0px; width: 100%; height:100%; pointer-events: none;
+              background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150'%3E%3Ctext x='30' y='0' transform='rotate(30)' fill='%23c9c9c9' fill-opacity='0.5' font-size='15'%3E{{request.user.member.member_name}}%3C/text%3E%3Ctext x='30' y='20' transform='rotate(30)' fill='%23c9c9c9' fill-opacity='0.5' font-size='20'%3E{{request.user.username}}%3C/text%3E%3C/svg%3E&quot;);">
+        </div>
+        <div id="viewport" ref="viewport" style="border: 2.5px solid #EBEFF5; position: relative; z-index: 1;" @dragenter="onDragenter" @dragover="onDragover" @dragleave="onDragleave" @drop="onDrop"></div>
+      </div>
+      
+      <div id="hover_info_background" ref="hover_info_background" style="display: none; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -47px; position: absolute; z-index: 2; background-color: black; opacity: 0.7;"></div>
+      <!-- % 기준 ui -->
+      <!-- <div id="hover_info" ref="hover_info" style="display: flex; justify-content: space-evenly; align-items: center; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -47px; position: absolute; z-index: 3; color: white; font-size: 20px; width: 21%;">
+        <div style="display: flex; width: 17.5%;">
+          <div id="hover_atomelement" ref="hover_atomelement" style="font-size: 30px; text-align: center; color: #feeeba; width: 50%;"></div>
+          <div style="font-size: 13px;  width: 50%; margin-left: -8%;">
+            <div style="text-align: center;">&nbsp</div>
+            <div id="hover_atomname" ref="hover_atomname" style="text-align: center; color: #feeeba;"></div>
+          </div>
+        </div>
+        <div style=" width: 12.5%;">
+          <div id="hover_atomindex" ref="hover_atomindex" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">ATOM</div>
+        </div>
+        <div style=" width: 20%;">
+          <div id="hover_res" ref="hover_res" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">RESIDUE</div>
+        </div>
+        <div style=" width: 12.5%;">
+          <div id="hover_chain" ref="hover_chain" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">CHAIN</div>
+        </div>
+        <div style=" width: 12.5%;">
+          <div id="hover_entry" ref="hover_entry" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">ENTRY</div>
+        </div>
+        <div style=" width: 12.5%;">
+          <div id="hover_X" ref="hover_X" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">X</div>
+        </div>
+        <div style=" width: 12.5%;">
+          <div id="hover_Y" ref="hover_Y" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">Y</div>
+        </div>
+      </div> -->
+      <div id="hover_info" ref="hover_info" style="display: flex; justify-content: space-evenly; align-items: center; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -47px; position: absolute; z-index: 3; color: white; font-size: 20px;">
+        <div style="display: flex;">
+          <div id="hover_atomelement" ref="hover_atomelement" style="font-size: 30px; text-align: center; color: #feeeba;"></div>
+          &nbsp
+          <div style="font-size: 13px;">
+            <div style="text-align: center;">&nbsp</div>
+            <div id="hover_atomname" ref="hover_atomname" style="text-align: center; color: #feeeba;"></div>
+          </div>
+        </div>
+        &nbsp&nbsp&nbsp
+        <div>
+          <div id="hover_atomindex" ref="hover_atomindex" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">ATOM</div>
+        </div>
+        &nbsp&nbsp&nbsp
+        <div>
+          <div id="hover_res" ref="hover_res" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">RESIDUE</div>
+        </div>
+        &nbsp&nbsp&nbsp
+        <div>
+          <div id="hover_chain" ref="hover_chain" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">CHAIN</div>
+        </div>
+        &nbsp&nbsp&nbsp
+        <div>
+          <div id="hover_entry" ref="hover_entry" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">ENTRY</div>
+        </div>
+        &nbsp&nbsp&nbsp
+        <div>
+          <div id="hover_X" ref="hover_X" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">X</div>
+        </div>
+        &nbsp&nbsp&nbsp
+        <div>
+          <div id="hover_Y" ref="hover_Y" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">Y</div>
+        </div>
+        &nbsp&nbsp&nbsp
+        <div>
+          <div id="hover_Z" ref="hover_Z" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">Z</div>
+        </div>
+      </div>
+      <div id="info_2" ref="info_2" style="display: none;"></div>
+      <div id="info_3" ref="info_3" style="display: none;"></div>
+      <div>[[ atomProxyList2string(atom_proxy_list) ]]</div>
     </div>
   </div>
 </div>
@@ -256,6 +351,16 @@
 </style>
 
 <style>
+  #controls td {
+    line-height: 1.5;
+    padding: 1px 12px 1px 12px;
+    border: 0px;
+  }
+
+  #controls tbody {
+    border: 0px;
+  }
+
   /* td {
     display: flex;
     align-items: center;
@@ -277,6 +382,7 @@
 </style>
 
 <script>
+  // this.stage.compList 와 this.comps는 같다
   let components = []
   let room = createApp({
     delimiters: ["[[", "]]"],
@@ -291,15 +397,12 @@
           quality: "low",
           impostor: true,
           cameraType: "orthographic", //orthographic //perspective
+
         },
-        rep_params: {
-          "protein": {sele: "protein", colorScheme: 'Sstruc', smoothSheet: true, aspectRatio: 5, multipleBond: 'symmetric', side: 'front', depthWrite: true}, // depthWrite: fade away, side: 가 뭘까
-          "ligand": {sele: "ligand", colorScheme: 'element', colorValue: "cyan", multipleBond: 'symmetric', radiusSize: '0.23'},
-          "ion": {sele: "ion", colorScheme: 'element', radiusSize: 0.2},
-          "water": {sele: "water", colorScheme: 'element', radiusSize: 0.06}
-        },
+
         surface_params: {surfaceType: "av", radiusType: "explicit", colorScheme: "electrostatic", scaleFactor: 4.0, opacity: 0.5, colorDomain: [-30, 30], colorScale: 'rwb'},
 
+        loaded_pdb_len: 0,
         loaded_names: [],
         strucs: [],
 
@@ -318,15 +421,287 @@
         atom_visibles: [],
 
         protein_atom_list: [],
+        ligand_atom_list: [],
+        ion_atom_list: [],
+        water_atom_list: [],
 
+        atom_proxy_list: [],
         pickList: [],
         pickNameList: [],
-        pickResidue: [],
+        isDoubleClick: false,
+        
+        // <option value="OrRd">[S] Orange-Red</option>
+        // <option value="PuBu">[S] Purple-Blue</option>
+        // <option value="BuPu">[S] Blue-Purple</option>
+        // <option value="Oranges">[S] Oranges</option>
+        // <option value="BuGn">[S] Blue-Green</option>
+        // <option value="YlOrBr">[S] Yellow-Orange-Brown</option>
+        // <option value="YlGn">[S] Yellow-Green</option>
+        // <option value="Reds">[S] Reds</option>
+        // <option value="RdPu">[S] Red-Purple</option>
+        // <option value="Greens">[S] Greens</option>
+        // <option value="YlGnBu">[S] Yellow-Green-Blue</option>
+        // <option value="Purples">[S] Purples</option>
+        // <option value="GnBu">[S] Green-Blue</option>
+        // <option value="Greys">[S] Greys</option>
+        // <option value="YlOrRd">[S] Yellow-Orange-Red</option>
+        // <option value="PuRd">[S] Purple-Red</option>
+        // <option value="Blues">[S] Blues</option>
+        // <option value="PuBuGn">[S] Purple-Blue-Green</option>
+        // <option value="Viridis">[D] Viridis</option> 빛나는 샛노랑
+        // <option value="Spectral">[D] Spectral</option> 눈이 편안한 보라와 파랑사이
+        // <option value="RdYlGn">[D] Red-Yellow-Green</option>
+        // <option value="RdBu">[D] Red-Blue</option>
+        // <option value="PiYG">[D] Pink-Yellowgreen</option>
+        // <option value="PRGn">[D] Purplered-Green</option>
+        // <option value="RdYlBu">[D] Red-Yellow-Blue</option>
+        // <option value="BrBG">[D] Brown-Bluegreen</option>
+        // <option value="RdGy">[D] Red-Grey</option>
+        // <option value="PuOr">[D] Purple-Orange</option>
+        // <option value="Set1">[Q] Set1</option>
+        // <option value="Set2">[Q] Set2</option>
+        // <option value="Set3">[Q] Set3</option> 많이 흰노랑
+        // <option value="Dark2">[Q] Dark2</option>
+        // <option value="Paired">[Q] Paired</option>
+        // <option value="Pastel1">[Q] Pastel1</option>
+        // <option value="Pastel2">[Q] Pastel2</option>
+        // <option value="Accent">[Q] Accent</option>
+        // <option value="rainbow">[?] Rainbow</option>
+        // <option value="rwb">[?] Red-White-Blue</option>
+
+        click_pick_color: 'black',
+
+        protein_color_list: [
+          0x33ff33, 
+          // "#00ffff", cyan
+          0xff33cc,
+          0xffff00,
+          0xff9999,
+          0xe5e5e5,
+          0x7f7fff,
+          0xff7f00,
+          0x7fff7f,
+          0x199999,
+          0xff007f,
+          0xffdd5e,
+          0x8c3f99,
+          0xb2b2b2,
+          0x007fff,
+          0xc4b200,
+          0x8cb266,
+          0x00bfbf,
+          0xb27f7f,
+          0xfcd1a5,
+          0xff7f7f,
+          0xffbfdd,
+          // "#7fffff", aquamarine
+          0xffff7f,
+          0x00ff7f,
+          0x337fcc,
+          0xd8337f,
+          0xbfff3f,
+          0xff7fff,
+          0xd8d8ff,
+          0x3fffbf,
+          0xb78c4c,
+          0x339933,
+          0x66b2b2,
+          0xba8c84,
+          0x84bf00,
+          0xb24c66,
+          0x7f7f7f,
+          0x3f3fa5,
+          0xa5512b,
+        ],
+
+        Ox2sharp_hex: {
+          0x33ff33: '#33ff33', 
+          // "#00ffff", cyan
+          0xff33cc: '#ff33cc',
+          0xffff00: '#ffff00',
+          0xff9999: '#ff9999',
+          0xe5e5e5: '#e5e5e5',
+          0x7f7fff: '#7f7fff',
+          0xff7f00: '#ff7f00',
+          0x7fff7f: '#7fff7f',
+          0x199999: '#199999',
+          0xff007f: '#ff007f',
+          0xffdd5e: '#ffdd5e',
+          0x8c3f99: '#8c3f99',
+          0xb2b2b2: '#b2b2b2',
+          0x007fff: '#007fff',
+          0xc4b200: '#c4b200',
+          0x8cb266: '#8cb266',
+          0x00bfbf: '#00bfbf',
+          0xb27f7f: '#b27f7f',
+          0xfcd1a5: '#fcd1a5',
+          0xff7f7f: '#ff7f7f',
+          0xffbfdd: '#ffbfdd',
+          // "#7fffff", aquamarine
+          0xffff7f: '#ffff7f',
+          0x00ff7f: '#00ff7f',
+          0x337fcc: '#337fcc',
+          0xd8337f: '#d8337f',
+          0xbfff3f: '#bfff3f',
+          0xff7fff: '#ff7fff',
+          0xd8d8ff: '#d8d8ff',
+          0x3fffbf: '#3fffbf',
+          0xb78c4c: '#b78c4c',
+          0x339933: '#339933',
+          0x66b2b2: '#66b2b2',
+          0xba8c84: '#ba8c84',
+          0x84bf00: '#84bf00',
+          0xb24c66: '#b24c66',
+          0x7f7f7f: '#7f7f7f',
+          0x3f3fa5: '#3f3fa5',
+          0xa5512b: '#a5512b',
+        },
+        element_colors: {
+          'H': 0xFFFFFF,
+          'HE': 0xD9FFFF,
+          'LI': 0xCC80FF,
+          'BE': 0xC2FF00,
+          'B': 0xFFB5B5,
+          'C': 0x00ffff, // 0x909090
+          'N': 0x3050F8,
+          'O': 0xFF0D0D,
+          'F': 0x90E050,
+          'NE': 0xB3E3F5,
+          'NA': 0xAB5CF2,
+          'MG': 0x8AFF00,
+          'AL': 0xBFA6A6,
+          'SI': 0xF0C8A0,
+          'P': 0xFF8000,
+          'S': 0xFFFF30,
+          'CL': 0x1FF01F,
+          'AR': 0x80D1E3,
+          'K': 0x8F40D4,
+          'CA': 0x3DFF00,
+          'SC': 0xE6E6E6,
+          'TI': 0xBFC2C7,
+          'V': 0xA6A6AB,
+          'CR': 0x8A99C7,
+          'MN': 0x9C7AC7,
+          'FE': 0xE06633,
+          'CO': 0xF090A0,
+          'NI': 0x50D050,
+          'CU': 0xC88033,
+          'ZN': 0x7D80B0,
+          'GA': 0xC28F8F,
+          'GE': 0x668F8F,
+          'AS': 0xBD80E3,
+          'SE': 0xFFA100,
+          'BR': 0xA62929,
+          'KR': 0x5CB8D1,
+          'RB': 0x702EB0,
+          'SR': 0x00FF00,
+          'Y': 0x94FFFF,
+          'ZR': 0x94E0E0,
+          'NB': 0x73C2C9,
+          'MO': 0x54B5B5,
+          'TC': 0x3B9E9E,
+          'RU': 0x248F8F,
+          'RH': 0x0A7D8C,
+          'PD': 0x006985,
+          'AG': 0xC0C0C0,
+          'CD': 0xFFD98F,
+          'IN': 0xA67573,
+          'SN': 0x668080,
+          'SB': 0x9E63B5,
+          'TE': 0xD47A00,
+          'I': 0x940094,
+          'XE': 0x940094,
+          'CS': 0x57178F,
+          'BA': 0x00C900,
+          'LA': 0x70D4FF,
+          'CE': 0xFFFFC7,
+          'PR': 0xD9FFC7,
+          'ND': 0xC7FFC7,
+          'PM': 0xA3FFC7,
+          'SM': 0x8FFFC7,
+          'EU': 0x61FFC7,
+          'GD': 0x45FFC7,
+          'TB': 0x30FFC7,
+          'DY': 0x1FFFC7,
+          'HO': 0x00FF9C,
+          'ER': 0x00E675,
+          'TM': 0x00D452,
+          'YB': 0x00BF38,
+          'LU': 0x00AB24,
+          'HF': 0x4DC2FF,
+          'TA': 0x4DA6FF,
+          'W': 0x2194D6,
+          'RE': 0x267DAB,
+          'OS': 0x266696,
+          'IR': 0x175487,
+          'PT': 0xD0D0E0,
+          'AU': 0xFFD123,
+          'HG': 0xB8B8D0,
+          'TL': 0xA6544D,
+          'PB': 0x575961,
+          'BI': 0x9E4FB5,
+          'PO': 0xAB5C00,
+          'AT': 0x754F45,
+          'RN': 0x428296,
+          'FR': 0x420066,
+          'RA': 0x007D00,
+          'AC': 0x70ABFA,
+          'TH': 0x00BAFF,
+          'PA': 0x00A1FF,
+          'U': 0x008FFF,
+          'NP': 0x0080FF,
+          'PU': 0x006BFF,
+          'AM': 0x545CF2,
+          'CM': 0x785CE3,
+          'BK': 0x8A4FE3,
+          'CF': 0xA136D4,
+          'ES': 0xB31FD4,
+          'FM': 0xB31FBA,
+          'MD': 0xB30DA6,
+          'NO': 0xBD0D87,
+          'LR': 0xC70066,
+          'RF': 0xCC0059,
+          'DB': 0xD1004F,
+          'SG': 0xD90045,
+          'BH': 0xE00038,
+          'HS': 0xE6002E,
+          'MT': 0xEB0026,
+          'DS': 0xFFFFFF,
+          'RG': 0xFFFFFF,
+          'CN': 0xFFFFFF,
+          'UUT': 0xFFFFFF,
+          'FL': 0xFFFFFF,
+          'UUP': 0xFFFFFF,
+          'LV': 0xFFFFFF,
+          'UUH': 0xFFFFFF,
+          'D': 0xFFFFC0,
+          'T': 0xFFFFA0,
+        },
       };
     },
     methods: {
+      atomProxyList2string(atomProxyList) {
+        atom_string = []
+        atomProxyList.forEach(ap => {
+          console.log(ap.modelIndex)
+          console.log(ap.type)
+          console.log(ap.chainname)
+          console.log(ap.resno)
+          console.log(ap.index)
+          atom_string.push(`${ap.modelIndex}_${ap.resno}_${ap.index}`)
+        })
+      },
+
       extractString(text) {
         return text.substring(3);
+      },
+      
+      make_color() {
+        schemeId = NGL.ColormakerRegistry.addSelectionScheme([[`${this.protein_color_list[this.loaded_pdb_len]}`, "all"]], 'pymolColor');
+        this.loaded_pdb_len = this.loaded_pdb_len + 1;
+        print("loaded_pdb_len:", this.loaded_pdb_len)
+        print("pymol color schemeId:", schemeId)
+        // return schemeId
       },
 
       init_stage() {
@@ -395,91 +770,269 @@
       //   });
       // },
 
-      clickPick_init() {
-        this.pickList = []
-        this.pickNameList = []
-        this.stage.signals.clicked.add(pickingProxy => {
-          if (pickingProxy) {
-            if (pickingProxy.mouse.which == 1) {
-              if (!pickingProxy.mouse.doubleClickPending) {
-                if (pickingProxy.shiftKey) {
-                //   if (pickingProxy.atom) {
-                //     atom = pickingProxy.atom
-                //   } else if (pickingProxy.bond) {
-                //     atom = pickingProxy.closestBondAtom
-                //   }
-                  console.log("clickPick with shift:")
-
-                } else {
-                  atom = null
-                  if (pickingProxy.atom) {
-                    atom = pickingProxy.atom
-                  } else if (pickingProxy.bond) {
-                    atom = pickingProxy.bond.closestBondAtom
-                  }
-                  // 클릭시 색 변환까지 했음
-                  atom_index = atom.index
-                  schemeId = NGL.ColormakerRegistry.addSelectionScheme([['black', `@${atom_index}`]], 'Click Based Coloring') //#0CDD08
-                  console.log("schemeId:", schemeId)
-                  this.comps[0].protein.setParameters({color: schemeId})
-                  // if (centerStructure != null) {
-                  //   centerStructure.addEventListener('mousedown', function(){
-                  //     stage.animationControls.move(pickingProxy.position.clone(), 100)
-                  //   })
-                  // }
-                }
+      click_element_color(atom_index_list, element_colors) {
+          // console.log("colormaker atomindex", atom_index)
+          return NGL.ColormakerRegistry.addScheme(
+              function(params){
+                  this.atomColor = function(atom){
+                      index = atom.index
+                      element = atom.element
+                      if (atom_index_list.includes(index)) {
+                          return this.click_pick_color
+                      } else {
+                          return element_colors[element]
+                      }
+                  };
               }
-            // } else if (pickingProxy.mouse.which == 3) {
-            //   if (!pickingProxy.mouse.doubleClickPending) {
-            //     if (this.stage.mouseObserver.ctrlKey) {
-            //       NGL.MouseActions.measurePick(this.stage, pickingProxy)
-            //     }
-            //   }
+          );
+      },
+
+      //
+      getColorChange() { // comp_index와 atom_index가 사실 매개변수로 들어가야 한다
+        color_order = comp_index % 38
+        Ox_hex_code = this.protein_color_list[color_order]
+        sharp_hex_code = this.Ox2sharp_hex[Ox_hex_code]
+
+        atom_index_list = []
+        this.atom_proxy_list.forEach(ap => atom_index_list.push(ap.index))
+        console.log("atom_index_list.join():", atom_index_list.join())
+
+        return {
+            'protein': () => NGL.ColormakerRegistry.addSelectionScheme([
+                [this.click_pick_color, `@${atom_index_list.join()}`],
+                [sharp_hex_code, '*']
+            ], 'Protein Click Based Coloring'),
+            'ligand': () => this.click_element_color(atom_index_list, this.element_colors),
+            'ion': () => this.click_element_color(atom_index_list, this.element_colors),
+            'water': () => NGL.ColormakerRegistry.addSelectionScheme([
+                [this.click_pick_color, `@${atom_index_list.join()}`],
+                ['red', '*']
+            ], 'Protein Click Based Coloring')
+        }
+      },
+
+      // clickPick_init에서 클릭 된 아톰을 제외하고 모두 원래 색으로 변경시키는 함수
+      resetOtherColors(comp_index, comp_type) {
+        // 모든 컴포넌트 인덱스 배열 생성
+        allCompIndexes = [...Array(load_modal.scheme_id_list.length).keys()]
+        allCompIndexes.forEach(currentCompIndex => {
+          console.log("currentCompIndex:", currentCompIndex)
+          
+          // this.comps[currentCompIndex]가 존재하는지 먼저 확인
+          if (!this.comps[currentCompIndex]) return
+          
+          ['protein', 'ligand', 'ion', 'water'].forEach(currentType => {
+
+            // 클릭된 컴포넌트의 클릭된 타입은 건너뛰기
+            if (currentCompIndex === comp_index && currentType === comp_type) return
+
+            // protein인 경우와 아닌 경우 분리하여 처리
+            if (currentType === 'protein') {
+              this.comps[currentCompIndex][currentType]?.setParameters({
+                color: load_modal.scheme_id_list[currentCompIndex]
+              })
+            } else {
+              this.comps[currentCompIndex][currentType]?.setParameters({
+                colorScheme: 'element'
+              })
+            }
+          })
+        })
+      },
+
+      // 여기서부터 수정 시작
+      updateAtomSelection(atom_proxy, pickingProxy, shift) {
+        console.log("atom_proxy.length:", atom_proxy.length)
+        if (atom_proxy.length === 1) {
+          atom_proxy = atom_proxy[0]
+          pickingProxy = pickingProxy[0]
+          if (this.atom_proxy_list.includes(atom_proxy)) {
+              // 이미 클릭했던 아톰이면 리스트에서 제외
+              this.atom_proxy_list = this.atom_proxy_list.filter(ap => ap !== atom_proxy)
+              this.pickList = this.pickList.filter(pp => pp !== pickingProxy)
+          } else {
+              if (shift) { // 처음 누적 클릭했던 아톰이면 리스트에 추가
+                this.atom_proxy_list.push(atom_proxy)
+                this.pickList.push(pickingProxy)
+              } else { // 처음 클릭했던 아톰이면 리스트 치환
+                this.atom_proxy_list = [atom_proxy]
+                this.pickList = [pickingProxy]
+              }
+          }
+        } else {
+          if (shift) { // 처음 누적 클릭했던 아톰이면 리스트에 추가
+            this.atom_proxy_list = this.atom_proxy_list.concat(atom_proxy)
+            this.pickList = this.pickList.concat(pickingProxy)
+          } else { // 처음 클릭했던 아톰이면 리스트 치환
+            this.atom_proxy_list = atom_proxy
+            this.pickList = pickingProxy
+            console.log("this.atom_proxy_list:", this.atom_proxy_list)
+          }
+        }
+        // 여기에 선택 - hieracy 연동
+      },
+
+      updateComponentColor(comp_index, comp_type) {
+        console.log("updateComponentColor_atom_index_list.length:", this.atom_proxy_list.length)
+          if (this.atom_proxy_list.length == 0) {
+              // 선택된 atom이 없을 때 기본 색상으로 복원
+              if (comp_type === 'protein') { // 클릭한 아톰의 타입이 프로틴일 때는 로드 모달에 정의해놓은 색을 가져와서 (representation)파라미터를 바꾼다
+                  this.comps[comp_index][comp_type].setParameters({
+                      color: load_modal.scheme_id_list[comp_index]
+                  })
+              } else { // 클릭한 아톰의 타입이 다른 거 일 때는 어차피 컬러스키마 element임
+                  this.comps[comp_index][comp_type].setParameters({
+                      colorScheme: 'element'
+                  })
+              }
+          } else {
+              // 선택된 atom이 있을 때 해당 색상으로 변경
+              console.log("comp_type:", comp_type)
+              schemeId = this.getColorChange()[comp_type]()
+              this.comps[comp_index][comp_type].setParameters({
+                  color: schemeId
+              })
+          }
+      },
+
+      clickPick_init() {
+        info_2 = this.$refs['info_2']
+        this.stage.signals.clicked.add(pickingProxy => {
+          if (pickingProxy) { // 구조를 클릭 했을 때
+            if (pickingProxy.mouse.which == 1) { // 좌클릭을 했을 때
+                // 더블클릭이 발생하지 않았을 때만 단일 클릭 처리
+                if (!pickingProxy.mouse.doubleClickPending) { // 더블클릭이 아닐 때
+                  if (!this.isDoubleClick) { // 더블클릭이 아닐 때
+
+                    // atom이던 bond던 다 atom으로 간주하기
+                    atom = pickingProxy.atom ?? pickingProxy.closestBondAtom
+                    
+                    // 클릭 된 atom의 인덱스
+                    atom_index = atom.index
+                    // 클릭 된 atom이 몇 번 째 component인지
+                    uuid = pickingProxy.component.uuid
+                    comp_index = components.findIndex(component => component.uuid === uuid)
+                    // 클릭 된 atom이 어느 type인지
+                    comp_type = this.change_type_num2string([this.protein_atom_list, this.ligand_atom_list, this.ion_atom_list, this.water_atom_list].findIndex(atom_list => atom_list[comp_index].includes(`${atom_index}`)))
+                    // 누적 클릭인지 아닌지
+                    add_click = pickingProxy.shiftKey || pickingProxy.ctrlKey;
+                    
+                    // 이거 하는 중!! 끝!!
+                    if (comp_type === 'protein') { // 어차피 다른건 protien2
+                      atom_proxy_list = []
+                      atom.residue.eachAtom(ap => {
+                        atom_proxy_list.push({...ap})
+                      })
+                      console.log("atom_proxy_list:", atom_proxy_list)
+                      pickingProxy_list = [pickingProxy]
+                      this.updateAtomSelection(atom_proxy_list, pickingProxy_list, add_click)
+                      this.updateComponentColor(comp_index, comp_type)                      
+                    } else {
+                      this.updateAtomSelection([atom], [pickingProxy], add_click)
+                      this.updateComponentColor(comp_index, comp_type)
+                    }
+                    
+                    // 누적 클릭이 아닐 시 클릭 된 컴포넌트의 타입 제외하곤 모두 원래대로 색 변경
+                    if (!add_click) this.resetOtherColors(comp_index, comp_type)
+                    
+                    info_2.style.display = "block"
+                  }
+                }
             }
           } else {
-            // if (this.stage.mouseObserver.shiftKey) {
+            // 배경을 클릭했을 때 모두 원래 상태로 돌아오게 하는 것
+            this.atom_proxy_list = []
+            this.resetOtherColors(null, null) //매개변수가 comp_index, comp_type인데 해당 컴포넌트의 타입만 제외하고 원상복귀 시키는 함수라 모두 null로 지정해서 모든 컴포넌트의 타입을 원상복귀
+            if (this.stage.mouseObserver.shiftKey) {
               
-            // } else {
-            //   this.pickList = [];
-            //   this.pickNameList = [];
-            //   info.style.display = 'none';
-            // }
+            } else {
+              this.pickList = [];
+              info_2.style.display = 'none';
+            }
           }
         });
       },
 
       double_clickPick_init() {
-        info_2 = this.$refs['info_2'] 
-        this.pickResidue = []
         this.stage.mouseObserver.signals.doubleClicked.add((x, y) => {
           pickingProxy = this.stage.pickingControls.pick(x, y)
-          if (this.stage.mouseObserver.which == 1) {
-            atom_list = []
-            if (pickingProxy) {
-              if (!pickingProxy.ctrlKey) {this.pickResidue = []}
-              if (pickingProxy.atom) {
-                atom = pickingProxy.atom
-              } else if (pickingProxy.bond) {
-                atom = pickingProxy.closestBondAtom
-              }
-              residue = atom.residue
-              residue.eachAtom((ap) => {atom_list.push(ap.index)})
-              this.pickResidue.push(atom_list.join(',')) //나중에 array로 변경해서 flat() 하기 쉽게하기
-              info_2.innerText = `JSON.stringify(this.pickResidue)`
-              info_2.style.display = 'none' //block 
-            } else {
-              if (!this.stage.mouseObserver.ctrlKey) {
-                this.pickResidue = []
-                atom_list = []
-                info_2.style.display = 'none'
-              }
-            }
-          } else if (this.stage.mouseObserver.which == 3) {
-            if (pickingProxy) {
-              this.stage.animationControls.move(pickingProxy.position.clone(), 100)
+          if (this.stage.mouseObserver.which == 1) { // 좌더블클릭일 때
+            if (pickingProxy) { // 구조를 클릭했을 때
+              this.isDoubleClick = true
+             
+              atom = pickingProxy.atom ?? pickingProxy.closestBondAtom
+              atom_proxy_list = []
+              atom.residue.eachAtom(ap => {
+                atom_proxy_list.push({...ap})
+              })
+              pickingProxy_list = [pickingProxy]
+              
+              
+              // 클릭 된 atom의 인덱스
+              atom_index = atom.index
+              // 클릭 된 atom이 몇 번 째 component인지
+              uuid = pickingProxy.component.uuid
+              comp_index = components.findIndex(component => component.uuid === uuid)
+              // 클릭 된 atom이 어느 type인지
+              comp_type = this.change_type_num2string([this.protein_atom_list, this.ligand_atom_list, this.ion_atom_list, this.water_atom_list].findIndex(atom_list => atom_list[comp_index].includes(`${atom_index}`)))
+              // 누적 클릭인지 아닌지
+              add_click = pickingProxy.shiftKey || pickingProxy.ctrlKey;
+              // console.log(pickingProxy.mouse.doubleClickPending)
+              // console.log("pickingProxy_list:", pickingProxy_list)
+              this.updateAtomSelection(atom_proxy_list, pickingProxy_list, add_click)
+              this.updateComponentColor(comp_index, comp_type)
+
+              if (!add_click) this.resetOtherColors(comp_index, comp_type)
+              this.$refs['info_2'].style.display = "block"
+
+              setTimeout(() => {
+                this.isDoubleClick = false
+                console.log("this.isDoubleClick:", this.isDoubleClick)
+              }, 50)
             }
           }
-        });
+        })
+      },
+
+      ceil(number) {
+        return (Math.ceil(number * 10000) / 10000).toFixed(3)
+      },
+
+      hover_init() {
+        hover_info = this.$refs['hover_info']
+        background = this.$refs['hover_info_background'] 
+        this.stage.mouseObserver.signals.hovered.add((x, y) => {
+          pickingProxy = this.stage.pickingControls.pick(x, y)
+          if (pickingProxy) {
+              if (pickingProxy.contact) {
+
+              } else {
+                // atom이던 bond던 다 atom으로 간주하기
+                atom = pickingProxy.atom ?? pickingProxy.closestBondAtom
+                // 클릭 된 atom이 몇 번 째 component인지
+                uuid = pickingProxy.component.uuid
+                comp_index = components.findIndex(component => component.uuid === uuid)
+                
+                this.$refs['hover_atomelement'].innerText = atom.element
+                this.$refs['hover_atomname'].innerText = atom.atomname
+                this.$refs['hover_atomindex'].innerText = atom.index
+                this.$refs['hover_res'].innerText = `${atom.resname} ${atom.resno}`
+                this.$refs['hover_chain'].innerText = atom.chainname
+                this.$refs['hover_entry'].innerText = this.loaded_names[comp_index].split('.')[0].toUpperCase()
+                this.$refs['hover_X'].innerText = this.ceil(atom.x).toString()
+                this.$refs['hover_Y'].innerText = this.ceil(atom.y).toString()
+                this.$refs['hover_Z'].innerText = this.ceil(atom.z).toString()
+                
+                hover_info.style.display = "flex"
+                background.style.width = `${hover_info.offsetWidth}px`
+                background.style.height = `${hover_info.offsetHeight}px`
+                background.style.display = "block"
+              }
+          } else {
+            hover_info.style.display = "none"
+            background.style.display = "none"
+          }
+        })
       },
 
       viewport_controls_resize() {
@@ -504,14 +1057,15 @@
         });
       },
 
-      make_protein_atom_set(json) {
-        protein_atoms = []
-        Object.values(json[0]).forEach(res_atom => {
+      make_atom_set(json, mode) {
+        mode = ['protein', 'ligand', 'ion', 'water'].indexOf(mode)
+        atomSet = []
+        Object.values(json[mode]).forEach(res_atom => {
           Object.values(res_atom).forEach(atoms => {
-            protein_atoms.push(Object.keys(atoms))
+            atomSet.push(Object.keys(atoms))
           })
         })
-        return protein_atoms
+        return atomSet.flat()
       },
 
       load_file(file_name, params) {
@@ -544,7 +1098,7 @@
             console.log("comps", this.comps)
 
             json = this.structure2json(component.structure)
-            // console.log("json:", json)
+            console.log("json:", json)
             json.forEach((type, index) => {
               if (Object.keys(type).length === 0) {
                 this.type_visibles[this.type_visibles.length - 1].push(undefined)
@@ -554,18 +1108,23 @@
             })
             
             this.strucs.push(json)
-            this.make_protein_atom_set(json)
-            this.protein_atom_list.push(protein_atoms.flat())
+            this.protein_atom_list.push(this.make_atom_set(json, 'protein'))
+            this.ligand_atom_list.push(this.make_atom_set(json, 'ligand'))
+            this.ion_atom_list.push(this.make_atom_set(json, 'ion'))
+            this.water_atom_list.push(this.make_atom_set(json, 'water'))
             this.typeHidden.push(true)
             this.chainHidden.push({0: true, 1: true, 2: true, 3: true})
+            console.log("component.structure:", component.structure)
             console.log("strucs:", this.strucs)
             console.log("type_visibles:", this.type_visibles)
             console.log("chain_visibles:", this.chain_visibles)
             console.log("res_visibles:", this.res_visibles)
             console.log("atom_visibles:", this.atom_visibles)
             console.log("atomRules:", this.atomRules)
-
-
+            console.log("protein_atom_list:", this.protein_atom_list)
+            console.log("ligand_atom_list:", this.ligand_atom_list)
+            console.log("ion_atom_list:", this.ion_atom_list)
+            console.log("water_atom_list:", this.water_atom_list)
           })
           .catch(error => {
             console.error("Error loading file:", error);
@@ -1010,7 +1569,7 @@
       },
 
       set_mouse(setting_values) {
-        console.log("set_mouse start")
+        this.stage.mouseControls.clear()
         this.stage.mouseControls.clear()
         setting_values.forEach(item => {
           // if (item[1] == "measurePick") {
@@ -1054,16 +1613,21 @@
       
       contact() {
         // console.log(components[0].structure.getSequence())
+        console.log("this.pickList len:", this.pickList.length)
+        console.log("this.pickList:", this.pickList)
         pick_uuid = this.pickList.reverse()[0].component.uuid
         struc_index = components.findIndex(component => component.uuid === pick_uuid);
-        // console.log("struc_index:", struc_index)
+        console.log("struc_index:", struc_index)
 
-        if (this.pickResidue.length == 1) {
-          selection_query = `@${this.pickResidue[0]}`
-          // console.log("selection_query:", selection_query)
+        if (this.pickList.length == 1) {
+          atom_index_list = []
+          this.atom_proxy_list.forEach(ap => {atom_index_list.push(ap.index)})
+          console.log(atom_index_list)
+          selection_query = `@${atom_index_list.join()}`
+          console.log("selection_query:", selection_query)
 
           class_sele = new NGL.Selection(selection_query)
-          // console.log("class_sele:", class_sele)
+          console.log("class_sele:", class_sele)
 
           radius = 4
           atomSet = components[struc_index].structure.getAtomSetWithinSelection(class_sele, radius)
@@ -1078,7 +1642,7 @@
               ionicInteraction: true,
             }
           );
-          // console.log("contact_rep:", contact_rep.repr)
+          console.log("contact_rep:", contact_rep.repr)
 
           intersection = this.protein_atom_list[struc_index].filter(elem => new Set(atomSet.toArray()).has(parseInt(elem)));
           repr_atoms = []
@@ -1089,6 +1653,8 @@
           })
           repr_atoms = Array.from(new Set(repr_atoms))
           components[struc_index].addRepresentation("licorice", {sele: `@${repr_atoms.join(',')}`, colorScheme: 'element', smoothSheet: true, aspectRatio: 5, multipleBond: 'symmetric'}); //두께 변경
+          console.log(components)
+
         }
         // 한 번 더 누르면 그 주위 residue까지 내타내기
       },
@@ -1107,11 +1673,16 @@
         this.comps[struc_index][type_index].setParameters({'opacity': opacity})
       },
       // repr setting ------
+
+      tab_popup() {
+        window.open('http://172.16.1.88:8000/vde/5', '네이버팝업', 'width=700px,height=800px,scrollbars=no');
+      },
     },
     mounted() {
       console.log("NGL:", NGL)
       this.comps = []
       this.init_stage();
+      setting_modal.init_user_settings()
       
       // this.load_file("http://files.rcsb.org/download/3G6Z.pdb", this.rep_params);
 

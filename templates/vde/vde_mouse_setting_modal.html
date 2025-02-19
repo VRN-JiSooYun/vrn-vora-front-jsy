@@ -16,13 +16,15 @@
                     </div>
                     <div style="display: flex; justify-content: space-around;">
                         <div class="form-check">
-                            <input v-model="selected_mouse_setting" value="pymol" class="form-check-input" type="radio" name="flexRadioDefault" id="pymol" ref="pymol">
+                            <input v-model="selected_mouse_setting" value="pymol" class="form-check-input"
+                            type="radio" name="MousePresetSettingRadio" id="pymol" ref="pymol">
                             <label class="form-check-label" for="pymol">
                                 PyMOL
                             </label>
                         </div>
                         <div class="form-check">
-                            <input v-model="selected_mouse_setting" value="chip" class="form-check-input" type="radio" name="flexRadioDefault" id="chip" ref="chip">
+                            <input v-model="selected_mouse_setting" value="chip" class="form-check-input"
+                            type="radio" name="MousePresetSettingRadio" id="chip" ref="chip">
                             <label class="form-check-label" for="chip">
                                 Chip
                             </label>
@@ -48,25 +50,29 @@
                     </div>
                     <div style="display: flex; justify-content: space-around;">
                         <div class="form-check">
-                            <input v-model="selected_view_quality_setting" value="auto" class="form-check-input" type="radio" name="flexRadioDefault" id="quality_auto" ref="quality_auto">
+                            <input v-model="selected_view_quality_setting" value="auto" class="form-check-input"
+                            type="radio" name="strucResolutionQualityRadio" id="quality_auto" ref="quality_auto">
                             <label class="form-check-label" for="quality_auto">
                                 Auto
                             </label>
                         </div>
                         <div class="form-check">
-                            <input v-model="selected_view_quality_setting" value="low" class="form-check-input" type="radio" name="flexRadioDefault" id="quality_low" ref="quality_low">
+                            <input v-model="selected_view_quality_setting" value="low" class="form-check-input"
+                            type="radio" name="strucResolutionQualityRadio" id="quality_low" ref="quality_low">
                             <label class="form-check-label" for="quality_low">
                                 Low
                             </label>
                         </div>
                         <div class="form-check">
-                            <input v-model="selected_view_quality_setting" value="medium" class="form-check-input" type="radio" name="flexRadioDefault" id="quality_medium" ref="quality_medium">
+                            <input v-model="selected_view_quality_setting" value="medium" class="form-check-input"
+                            type="radio" name="strucResolutionQualityRadio" id="quality_medium" ref="quality_medium">
                             <label class="form-check-label" for="quality_medium">
                                 Medium
                             </label>
                         </div>
                         <div class="form-check">
-                            <input v-model="selected_view_quality_setting" value="high" class="form-check-input" type="radio" name="flexRadioDefault" id="quality_high" ref="quality_high">
+                            <input v-model="selected_view_quality_setting" value="high" class="form-check-input"
+                            type="radio" name="strucResolutionQualityRadio" id="quality_high" ref="quality_high">
                             <label class="form-check-label" for="quality_high">
                                 High
                             </label>
@@ -94,7 +100,7 @@
         data() {
             return {
                 rotate_speed : null,
-                selected_mouse_setting: 'pymol',
+                selected_mouse_setting: '',
                 selected_view_quality_setting: 'auto',
 
                 number2setting_values: {
@@ -126,7 +132,7 @@
                         ['scroll-shift', 'zoomFocusScroll'],
 
                         ['clickPick-middle', 'movePick'],
-                        ['clickPick-right-ctrl', 'measurePick'],
+                        // ['clickPick-right-ctrl', 'measurePick'],
                         // stage.mouseControls.add('clickPick-right-ctrl', function(stage, pickingProxy) {
                         //     NGL.MouseActions.measurePick(stage, pickingProxy)
                         // });
@@ -147,22 +153,25 @@
         methods: {
             // 유저 셋팅 가져오기
             init_user_settings() {
-                // console.log('init_user_settings start')
+                console.log('init_user_settings start')
                 axios.get('/vde/get_mouse_settings')
                 .then((response) => {
                     // 회전 속도 가져오기
                     this.rotate_speed = response.data.rotate_speed
                     this.$refs.show_rotate_speed.textContent = this.rotate_speed
                     this.$refs.rotate_speed.value = this.rotate_speed
+                    console.log("rotate_speed:", this.rotate_speed)
                     room.set_rotate_speed(this.rotate_speed)
 
                     // 마우스 프리셋 가져오기
                     mouse_preset_name = response.data.preset_name
+                    console.log("mouse_preset_name:", mouse_preset_name)
                     this.$refs[mouse_preset_name].checked = true
                     this.selected_mouse_setting = mouse_preset_name // selected_mouse_setting 변수가 바뀌면 자동으로 뷰포트에도 셋팅
 
                     room.clickPick_init()
                     room.double_clickPick_init()
+                    room.hover_init()
 
                     // 뷰 퀄리티 가져오기
                     view_quality = response.data.view_quality
@@ -171,7 +180,7 @@
                 })
                 .catch(() => {
                     console.log('Error while getting user setting on mouse setting modal')
-                })  
+                })
             },
             // 마우스 셋팅
             change_user_mouse_setting(newPresetName) {
@@ -234,9 +243,10 @@
             },
         },
         mounted() {
-            // console.log("mouse_setting:", this.$refs)
-            this.init_user_settings()
-            this.init_user_settings()
+            // room에서 include vde_mouse_setting_modal.html 를 하기 때문에 
+            // room instance보다 setting_modal이 먼저 load됨,
+            // 그래서 room mounted에서 init_user_settings()를 호출한다
+            // this.init_user_settings() 
         },
     }).mount("#setting_modal");
 </script>

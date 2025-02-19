@@ -61,13 +61,54 @@
         data() {
             return {
                 file_download_name: "",
+
+                rep_params: {
+                    "protein": {
+                        sele: "protein", smoothSheet: true, aspectRatio: 5,
+                        multipleBond: 'symmetric', side: 'front', depthWrite: true, // depthWrite: fade away, side: 가 뭘까
+                    },
+                    "ligand": {
+                        sele: "ligand", colorScheme: 'element', colorValue: "cyan",
+                        multipleBond: 'symmetric', radiusSize: '0.23',
+                    },
+                    "ion": {
+                        sele: "ion", colorScheme: 'element', radiusSize: 0.2,
+                    },
+                    "water": {
+                        sele: "water", colorScheme: 'element', radiusSize: 0.06,
+                    }
+                },
+
+                scheme_id_list: [],
             };
         },
         methods: {
+            add_color(hex_code) {
+                return NGL.ColormakerRegistry.addScheme(
+                    function(params){
+                        this.atomColor = function(atom){
+                            return hex_code
+                        };
+                    }
+                );
+            },
+
+            make_color() {
+                color_order = room.comps.length % 38
+                hex_code = room.protein_color_list[color_order] // 38을 나눈 나머지 값으로 대체
+                schemeId = this.add_color(hex_code)
+                room.loaded_pdb_len = room.loaded_pdb_len + 1;
+                this.scheme_id_list.push(schemeId)
+                return schemeId
+            },
+
             fileDownload() {
+                schemeId = this.make_color()
+                this.rep_params.protein.color = schemeId
+                // console.log("schemeId_added:", this.rep_params.protein.color)
                 download_url = `http://files.rcsb.org/download/${this.file_download_name}.cif`
                 this.file_download_name = ""
-                room.load_file(download_url, room.rep_params)
+                room.load_file(download_url, this.rep_params)
                 this.$refs.close_modal.click();
             },
 
@@ -95,7 +136,7 @@
                         console.log('file upload complete')
                         file_paths = response.data["file_paths"]
                         file_paths.forEach(file_path => {
-                            room.load_file(file_path, room.rep_params)
+                            room.load_file(file_path, this.rep_params)
                         })
                     }).catch((error) => {
                         console.log('Error file upload fail:\n' + error);

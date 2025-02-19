@@ -67,7 +67,7 @@
         };
     });
     
-    fileDownload.addEventListener('click', function(){
+    fileDownload.addEventListener('click', function() {
         put_protein_name_on_page();
     });
 
@@ -76,7 +76,7 @@
     }
 
     const fileUpload = document.getElementById('fileUpload');
-    fileUpload.addEventListener('change', function(event){
+    fileUpload.addEventListener('change', function(event) {
       let formData = new FormData();
       const files = event.target.files;
       for (var i = 0; i < files.length; i++) {
