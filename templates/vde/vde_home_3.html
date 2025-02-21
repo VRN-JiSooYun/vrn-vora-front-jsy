@@ -104,13 +104,23 @@
                   <div class="form-check">
                     <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 0)" class="form-check-input" type="checkbox" :ref="strucs_index + '_protein'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
-                  <div style="padding-left: 5%;">Protein</div>
+                  
+                  <div style="padding-left: 5%; display: flex; align-items: left;">
+                    <div style="width: 30px; display: flex; align-items: center;">
+                      <img src="/media/VDE/Protein_icon_7.png" style="width: 90%; height: auto;">
+                    </div>
+                    <span style="padding-left: 10%;">
+                      Protein
+                    </span>
+                  </div>
                   <div style="display: flex; margin-left: auto; cursor:pointer; align-items: center;">
                     <!-- type setting -->
                     <div style="margin-right: 25px;">
-                      <svg data-toggle="modal" data-target="#ReprSettingModal" @click="send_repr_setting(strucs_index, 'protein')" style="padding-bottom: 2px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear-fill" viewBox="0 0 16 16">
-                        <path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z"/>
-                      </svg>
+                      <span style="width: 10%;"></span>
+                        <svg data-toggle="modal" data-target="#ReprSettingModal" @click="send_repr_setting(strucs_index, 'protein')" style="padding-bottom: 2px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear-fill" viewBox="0 0 16 16">
+                          <path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z"/>
+                        </svg>
+                      </span>
                     </div>
                     <svg @click="toggleChainTableVisibility(strucs_index, com_index)" v-if="chainHidden[strucs_index][com_index] == false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
                       <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
@@ -124,8 +134,13 @@
                   <div class="form-check">
                     <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 1)" class="form-check-input" type="checkbox" :ref="strucs_index + '_ligand'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
-                  <div style="padding-left: 5%;">
-                    Ligand
+                  <div style="padding-left: 5%; display: flex; align-items: left;">
+                    <div style="width: 30px; display: flex; align-items: center;">
+                      <img src="/media/VDE/Ligand_icon_3.png" style="width: 100%; height: auto; margin-left: -3px;">
+                    </div>
+                    <span style="padding-left: 10%;">
+                      Ligand
+                    </span>
                   </div>
                   <div style="display: flex; margin-left: auto; cursor:pointer; align-items: center;">
                     <!-- type setting -->
@@ -146,10 +161,18 @@
                   <div class="form-check">
                     <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 2)" class="form-check-input" type="checkbox" :ref="strucs_index + '_ion'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
-                  <div style="padding-left: 5%;">
+                  <div style="padding-left: 5%; display: flex; align-items: left;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-plus-circle-fill" viewBox="0 0 16 16" style="padding-top: 5px">
+                      <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/>
+                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16" style="padding-top: 5px; margin-left: -3px;">
+                      <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1z"/>
+                    </svg>
+                    <span style="padding-left: 10%;">
                     Ion
+                    </span>
                   </div>
-                  <div style="display: flex; margin-left: auto; cursor:pointer; align-items: center;">
+                  <div style="display: flex; margin-left: auto; cursor: pointer; align-items: center;">
                     <!-- type setting -->
                     <div style="margin-right: 25px;">
                       <!-- <svg data-toggle="modal" data-target="#ReprSettingModal" @click="send_repr_setting(strucs_index, 'ion')" style="padding-bottom: 2px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear-fill" viewBox="0 0 16 16">
@@ -168,8 +191,18 @@
                   <div class="form-check">
                     <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 3)" class="form-check-input" type="checkbox" :ref="strucs_index + '_water'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
-                  <div style="padding-left: 5%;">
-                    Water
+                  <div style="padding-left: 5%; display: flex; align-items: center;">
+                    <div style="width: 30px; display: flex;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" class="bi bi-droplet-fill" viewBox="0 0 16 16" style="padding-bottom: 2px">
+                        <path d="M8 16a6 6 0 0 0 6-6c0-1.655-1.122-2.904-2.432-4.362C10.254 4.176 8.75 2.503 8 0c0 0-6 5.686-6 10a6 6 0 0 0 6 6M6.646 4.646l.708.708c-.29.29-1.128 1.311-1.907 2.87l-.894-.448c.82-1.641 1.717-2.753 2.093-3.13"/>
+                      </svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-droplet-fill" viewBox="0 0 16 16" style="padding-bottom: 2px; margin-left: -5px;">
+                        <path d="M8 16a6 6 0 0 0 6-6c0-1.655-1.122-2.904-2.432-4.362C10.254 4.176 8.75 2.503 8 0c0 0-6 5.686-6 10a6 6 0 0 0 6 6M6.646 4.646l.708.708c-.29.29-1.128 1.311-1.907 2.87l-.894-.448c.82-1.641 1.717-2.753 2.093-3.13"/>
+                      </svg>
+                    </div>
+                    <span style="padding-left: 10%;">
+                      Water
+                    </span>
                   </div>
                   <div style="display: flex; margin-left: auto; cursor:pointer; align-items: center;">
                     <!-- type setting -->
@@ -199,6 +232,9 @@
                       <input v-model="chain_visibles[strucs_index][com_index][chain_index]" @change="toggleChainVisibility(strucs_index, com_index, chain_index, chain)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                     </div>
                     <div style="padding-left: 15%;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="white" viewBox="0 0 640 512">
+                        <path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/>
+                      </svg>
                       Chain: [[ chain ]]
                     </div>
                     <div @click="toggleResidueTableVisibility(strucs_index, com_index, chain)" style="margin-left: auto; cursor:pointer;">
@@ -216,7 +252,10 @@
                     <div class="form-check">
                       <input v-model="res_visibles[strucs_index][com_index][chain][res]" @change="toggleResidueVisibility(strucs_index, com_index, chain_index, chain, res)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index + '_' + res" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                     </div>
-                    <div style="padding-left: 24%;">
+                    <div style="padding-left: 24%; display: flex; align-items: left;">
+                      <div style="width: 30px; display: flex; align-items: center;">
+                        <img src="/media/VDE/Residue_icon_4.png" style="width: 100%; height: auto;">
+                      </div>
                       [[ chain ]] :&nbsp;&nbsp;[[ res ]]
                     </div>
                     <div @click="toggleAtomTableVisibility(strucs_index, com_index, chain, res)" style="margin-left: auto; cursor:pointer;" v-if="com_index == 0 || com_index == 1">
@@ -230,16 +269,23 @@
                   </td>
                 </tr>
                 <tr v-show="typeHidden[strucs_index] && chainHidden[strucs_index][com_index] && residueHidden[strucs_index][com_index][chain] && atomHidden[strucs_index][com_index][chain][res]" v-if="com_index == 0 || com_index == 1" v-for="(atom, atom_index, nothing) in Object.values(atoms)" key="nothing">
-                  <td style="display: flex;">
-                    <!-- <div class="form-check">
+                  <!-- <div class="form-check">
                       <input v-model="atom_visibles[strucs_index][com_index][chain][res][atom]" @change="toggleAtomVisibility(strucs_index, com_index, chain_index, chain, res, atom, atom_index)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index + '_' + res + '_' + atom" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                     </div> -->
-                    <div v-if="atom.isClicked" style="padding-left: 46%; color: yellow;">
+                  <td v-if="typeof(atom) === 'object'">
+                    <span style="padding-left: 46%;"></span>
+                    <span v-if="atom.isClicked" style="text-align: center; background-color: #a8a8a8; color: black;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="8.5" height="8.5" fill="currentColor" class="bi bi-circle-fill" viewBox="0 0 16 16" style="padding-bottom: 4px">
+                        <circle cx="8" cy="8" r="8"/>
+                      </svg>
                       [[ atom.atomname ]]
-                    </div>
-                    <div v-else style="padding-left: 46%;">
+                    </span>
+                    <span v-else style="text-align: center; color: white;">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="8.5" height="8.5" fill="currentColor" class="bi bi-circle-fill" viewBox="0 0 16 16" style="padding-bottom: 4px">
+                        <circle cx="8" cy="8" r="8"/>
+                      </svg>
                       [[ atom.atomname ]]
-                    </div>
+                    </span>
                   </td>
                 </tr>
               </tbody>
@@ -1134,6 +1180,7 @@
           dict[res.chainname][res.resname+res.resno][atom_proxy.index]['atomname'] = atom_proxy.atomname
           dict[res.chainname][res.resname+res.resno][atom_proxy.index]['isClicked'] = false
         })
+        dict[res.chainname][res.resname+res.resno]['isClicked'] = 0 // 0: not clicked, 1:half clicked 2:full clicked
         // dict[res.chainname][res.resname+res.resno] = res.getAtomnameList()
       },
 
