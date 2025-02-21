@@ -229,16 +229,16 @@
                     </div>
                   </td>
                 </tr>
-                <tr v-show="typeHidden[strucs_index] && chainHidden[strucs_index][com_index] && residueHidden[strucs_index][com_index][chain] && atomHidden[strucs_index][com_index][chain][res]" v-if="com_index == 0 || com_index == 1" v-for="(atom, atom_index, nothing) in atoms" key="nothing">
+                <tr v-show="typeHidden[strucs_index] && chainHidden[strucs_index][com_index] && residueHidden[strucs_index][com_index][chain] && atomHidden[strucs_index][com_index][chain][res]" v-if="com_index == 0 || com_index == 1" v-for="(atom, atom_index, nothing) in Object.values(atoms)" key="nothing">
                   <td style="display: flex;">
                     <!-- <div class="form-check">
                       <input v-model="atom_visibles[strucs_index][com_index][chain][res][atom]" @change="toggleAtomVisibility(strucs_index, com_index, chain_index, chain, res, atom, atom_index)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index + '_' + res + '_' + atom" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                     </div> -->
-                    <div v-if=atom_proxy_list style="padding-left: 46%;">
-                      [[ atom ]]
+                    <div v-if="atom.isClicked" style="padding-left: 46%; color: yellow;">
+                      [[ atom.atomname ]]
                     </div>
-                    <div style="padding-left: 46%;">
-                      [[ atom ]]
+                    <div v-else style="padding-left: 46%;">
+                      [[ atom.atomname ]]
                     </div>
                   </td>
                 </tr>
@@ -257,40 +257,6 @@
       </div>
       
       <div id="hover_info_background" ref="hover_info_background" style="display: none; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -47px; position: absolute; z-index: 2; background-color: black; opacity: 0.7;"></div>
-      <!-- % 기준 ui -->
-      <!-- <div id="hover_info" ref="hover_info" style="display: flex; justify-content: space-evenly; align-items: center; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -47px; position: absolute; z-index: 3; color: white; font-size: 20px; width: 21%;">
-        <div style="display: flex; width: 17.5%;">
-          <div id="hover_atomelement" ref="hover_atomelement" style="font-size: 30px; text-align: center; color: #feeeba; width: 50%;"></div>
-          <div style="font-size: 13px;  width: 50%; margin-left: -8%;">
-            <div style="text-align: center;">&nbsp</div>
-            <div id="hover_atomname" ref="hover_atomname" style="text-align: center; color: #feeeba;"></div>
-          </div>
-        </div>
-        <div style=" width: 12.5%;">
-          <div id="hover_atomindex" ref="hover_atomindex" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
-          <div style="text-align: center; font-size: 12px;">ATOM</div>
-        </div>
-        <div style=" width: 20%;">
-          <div id="hover_res" ref="hover_res" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
-          <div style="text-align: center; font-size: 12px;">RESIDUE</div>
-        </div>
-        <div style=" width: 12.5%;">
-          <div id="hover_chain" ref="hover_chain" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
-          <div style="text-align: center; font-size: 12px;">CHAIN</div>
-        </div>
-        <div style=" width: 12.5%;">
-          <div id="hover_entry" ref="hover_entry" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
-          <div style="text-align: center; font-size: 12px;">ENTRY</div>
-        </div>
-        <div style=" width: 12.5%;">
-          <div id="hover_X" ref="hover_X" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
-          <div style="text-align: center; font-size: 12px;">X</div>
-        </div>
-        <div style=" width: 12.5%;">
-          <div id="hover_Y" ref="hover_Y" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
-          <div style="text-align: center; font-size: 12px;">Y</div>
-        </div>
-      </div> -->
       <div id="hover_info" ref="hover_info" style="display: flex; justify-content: space-evenly; align-items: center; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -47px; position: absolute; z-index: 3; color: white; font-size: 20px;">
         <div style="display: flex;">
           <div id="hover_atomelement" ref="hover_atomelement" style="font-size: 30px; text-align: center; color: #feeeba;"></div>
@@ -336,9 +302,6 @@
           <div style="text-align: center; font-size: 12px;">Z</div>
         </div>
       </div>
-      <div id="info_2" ref="info_2" style="display: none;"></div>
-      <div id="info_3" ref="info_3" style="display: none;"></div>
-      <div>[[ atomProxyList2string(atom_proxy_list) ]]</div>
     </div>
   </div>
 </div>
@@ -425,6 +388,7 @@
         ion_atom_list: [],
         water_atom_list: [],
 
+        atom_strings: [],
         atom_proxy_list: [],
         pickList: [],
         pickNameList: [],
@@ -679,17 +643,41 @@
         },
       };
     },
+
     methods: {
+      color_hieracy_atom(strings) {
+        strings.forEach(string => {
+            ss = string.split('_')
+            struc_index = ss[0]
+            type_index = ss[1]
+            chain = ss[2]
+            residue = ss[3]
+            atom_index = ss[4]
+            this.strucs[struc_index][type_index][chain][residue][atom_index]['isClicked'] = true
+          }
+        )
+      },
+
+      uncolor_hieracy_atom(strings) {
+        strings.forEach(string => {
+            ss = string.split('_')
+            struc_index = ss[0]
+            type_index = ss[1]
+            chain = ss[2]
+            residue = ss[3]
+            atom_index = ss[4]
+            this.strucs[struc_index][type_index][chain][residue][atom_index]['isClicked'] = false
+          }
+        )
+      },
+
       atomProxyList2string(atomProxyList) {
-        atom_string = []
+        atom_strings = []
         atomProxyList.forEach(ap => {
-          console.log(ap.modelIndex)
-          console.log(ap.type)
-          console.log(ap.chainname)
-          console.log(ap.resno)
-          console.log(ap.index)
-          atom_string.push(`${ap.modelIndex}_${ap.resno}_${ap.index}`)
+          atom_string = `${ap.modelIndex}_${this.change_type_string2num(ap.type)}_${ap.chainname}_${ap.resname}${ap.resno}_${ap.index}`
+          atom_strings.push(atom_string)
         })
+        return atom_strings
       },
 
       extractString(text) {
@@ -709,66 +697,6 @@
         this.viewport_controls_resize();
         window.addEventListener('resize', this.viewport_controls_resize)
       },
-
-      // clickPick_init() {
-      //   info = this.$refs['info']
-      //   this.pickList = []
-      //   this.pickNameList = []
-      //   this.stage.signals.clicked.add(pickingProxy => {
-      //     if (pickingProxy) {
-      //       if (pickingProxy.mouse.which == 1) {
-      //         if (!pickingProxy.mouse.doubleClickPending) {
-      //           if (pickingProxy.shiftKey) {
-      //             if (pickingProxy.atom) {
-      //               atom = pickingProxy.atom
-      //               this.pickList.push(pickingProxy)
-      //               this.pickNameList.push(atom.qualifiedName())
-      //             } else if (pickingProxy.bond) {
-      //               bond = pickingProxy.bond
-      //               this.pickList.push(pickingProxy)
-      //               this.pickNameList.push(bond.atom1.qualifiedName() + ' - ' + bond.atom2.qualifiedName())   
-      //             }
-      //             info.innerText = this.pickNameList.toString()
-      //             info.style.display = "block"
-      //           } else {
-      //             if (pickingProxy.atom) {
-      //               atom = pickingProxy.atom
-      //               this.pickList = [pickingProxy]
-      //               this.pickNameList = [atom.qualifiedName()]
-      //               info.innerText = "ATOM: " + this.pickNameList.toString();
-      //               info.style.display = "block"        
-      //             } else if (pickingProxy.bond) {
-      //               bond = pickingProxy.bond
-      //               this.pickList = [pickingProxy]
-      //               this.pickNameList = [bond.atom1.qualifiedName() + ' - ' + bond.atom2.qualifiedName()]
-      //               info.innerText = "BOND: " + this.pickNameList.toString();
-      //               info.style.display = "block"
-      //             }
-      //             // if (centerStructure != null) {
-      //             //   centerStructure.addEventListener('mousedown', function(){
-      //             //     stage.animationControls.move(pickingProxy.position.clone(), 100)
-      //             //   })
-      //             // }
-      //           }
-      //         }
-      //       // } else if (pickingProxy.mouse.which == 3) {
-      //       //   if (!pickingProxy.mouse.doubleClickPending) {
-      //       //     if (this.stage.mouseObserver.ctrlKey) {
-      //       //       NGL.MouseActions.measurePick(this.stage, pickingProxy)
-      //       //     }
-      //       //   }
-      //       }
-      //     } else {
-      //       if (this.stage.mouseObserver.shiftKey) {
-              
-      //       } else {
-      //         this.pickList = [];
-      //         this.pickNameList = [];
-      //         info.style.display = 'none';
-      //       }
-      //     }
-      //   });
-      // },
 
       click_element_color(atom_index_list, element_colors) {
           // console.log("colormaker atomindex", atom_index)
@@ -795,7 +723,7 @@
 
         atom_index_list = []
         this.atom_proxy_list.forEach(ap => atom_index_list.push(ap.index))
-        console.log("atom_index_list.join():", atom_index_list.join())
+        // console.log("atom_index_list.join():", atom_index_list.join())
 
         return {
             'protein': () => NGL.ColormakerRegistry.addSelectionScheme([
@@ -816,8 +744,6 @@
         // 모든 컴포넌트 인덱스 배열 생성
         allCompIndexes = [...Array(load_modal.scheme_id_list.length).keys()]
         allCompIndexes.forEach(currentCompIndex => {
-          console.log("currentCompIndex:", currentCompIndex)
-          
           // this.comps[currentCompIndex]가 존재하는지 먼저 확인
           if (!this.comps[currentCompIndex]) return
           
@@ -842,7 +768,8 @@
 
       // 여기서부터 수정 시작
       updateAtomSelection(atom_proxy, pickingProxy, shift) {
-        console.log("atom_proxy.length:", atom_proxy.length)
+        this.uncolor_hieracy_atom(this.atomProxyList2string(this.atom_proxy_list))
+        // console.log("atom_proxy_length:", atom_proxy.length)
         if (atom_proxy.length === 1) {
           atom_proxy = atom_proxy[0]
           pickingProxy = pickingProxy[0]
@@ -866,14 +793,14 @@
           } else { // 처음 클릭했던 아톰이면 리스트 치환
             this.atom_proxy_list = atom_proxy
             this.pickList = pickingProxy
-            console.log("this.atom_proxy_list:", this.atom_proxy_list)
+            // console.log("this.atom_proxy_list:", this.atom_proxy_list)
           }
         }
-        // 여기에 선택 - hieracy 연동
+        this.color_hieracy_atom(this.atomProxyList2string(this.atom_proxy_list))
       },
 
       updateComponentColor(comp_index, comp_type) {
-        console.log("updateComponentColor_atom_index_list.length:", this.atom_proxy_list.length)
+        // console.log("updateComponentColor_atom_index_list.length:", this.atom_proxy_list.length)
           if (this.atom_proxy_list.length == 0) {
               // 선택된 atom이 없을 때 기본 색상으로 복원
               if (comp_type === 'protein') { // 클릭한 아톰의 타입이 프로틴일 때는 로드 모달에 정의해놓은 색을 가져와서 (representation)파라미터를 바꾼다
@@ -887,7 +814,6 @@
               }
           } else {
               // 선택된 atom이 있을 때 해당 색상으로 변경
-              console.log("comp_type:", comp_type)
               schemeId = this.getColorChange()[comp_type]()
               this.comps[comp_index][comp_type].setParameters({
                   color: schemeId
@@ -896,7 +822,6 @@
       },
 
       clickPick_init() {
-        info_2 = this.$refs['info_2']
         this.stage.signals.clicked.add(pickingProxy => {
           if (pickingProxy) { // 구조를 클릭 했을 때
             if (pickingProxy.mouse.which == 1) { // 좌클릭을 했을 때
@@ -921,34 +846,47 @@
                     if (comp_type === 'protein') { // 어차피 다른건 protien2
                       atom_proxy_list = []
                       atom.residue.eachAtom(ap => {
-                        atom_proxy_list.push({...ap})
+                        atom_proxy_list.push({
+                          modelIndex: ap.modelIndex,
+                          type: comp_type,
+                          chainname: ap.chainname,
+                          resname: atom.resname,
+                          resno: ap.resno,
+                          index: ap.index
+                        })
                       })
-                      console.log("atom_proxy_list:", atom_proxy_list)
                       pickingProxy_list = [pickingProxy]
                       this.updateAtomSelection(atom_proxy_list, pickingProxy_list, add_click)
                       this.updateComponentColor(comp_index, comp_type)                      
                     } else {
-                      this.updateAtomSelection([atom], [pickingProxy], add_click)
+                      atom2 = {
+                        modelIndex: atom.modelIndex,
+                        type: comp_type,
+                        chainname: atom.chainname,
+                        resname: atom.resname,
+                        resno: atom.resno,
+                        index: atom.index
+                      }
+                      this.updateAtomSelection([atom2], [pickingProxy], add_click)
                       this.updateComponentColor(comp_index, comp_type)
                     }
                     
                     // 누적 클릭이 아닐 시 클릭 된 컴포넌트의 타입 제외하곤 모두 원래대로 색 변경
                     if (!add_click) this.resetOtherColors(comp_index, comp_type)
-                    
-                    info_2.style.display = "block"
                   }
                 }
             }
           } else {
             // 배경을 클릭했을 때 모두 원래 상태로 돌아오게 하는 것
+            this.uncolor_hieracy_atom(this.atomProxyList2string(this.atom_proxy_list))
             this.atom_proxy_list = []
             this.resetOtherColors(null, null) //매개변수가 comp_index, comp_type인데 해당 컴포넌트의 타입만 제외하고 원상복귀 시키는 함수라 모두 null로 지정해서 모든 컴포넌트의 타입을 원상복귀
-            if (this.stage.mouseObserver.shiftKey) {
+            this.pickList = [];
+            // if (this.stage.mouseObserver.shiftKey) {
               
-            } else {
-              this.pickList = [];
-              info_2.style.display = 'none';
-            }
+            // } else {
+
+            // }
           }
         });
       },
@@ -963,7 +901,14 @@
               atom = pickingProxy.atom ?? pickingProxy.closestBondAtom
               atom_proxy_list = []
               atom.residue.eachAtom(ap => {
-                atom_proxy_list.push({...ap})
+                atom_proxy_list.push({
+                  modelIndex: ap.modelIndex,
+                  type: comp_type,
+                  chainname: ap.chainname,
+                  resname: atom.resname,
+                  resno: ap.resno,
+                  index: ap.index
+                })
               })
               pickingProxy_list = [pickingProxy]
               
@@ -983,11 +928,10 @@
               this.updateComponentColor(comp_index, comp_type)
 
               if (!add_click) this.resetOtherColors(comp_index, comp_type)
-              this.$refs['info_2'].style.display = "block"
 
               setTimeout(() => {
                 this.isDoubleClick = false
-                console.log("this.isDoubleClick:", this.isDoubleClick)
+                // console.log("this.isDoubleClick:", this.isDoubleClick)
               }, 50)
             }
           }
@@ -1186,7 +1130,9 @@
           dict[res.chainname][res.resname+res.resno] = {}
         }
         res.eachAtom(atom_proxy => {
-          dict[res.chainname][res.resname+res.resno][atom_proxy.index] = atom_proxy.atomname
+          dict[res.chainname][res.resname+res.resno][atom_proxy.index] = {}
+          dict[res.chainname][res.resname+res.resno][atom_proxy.index]['atomname'] = atom_proxy.atomname
+          dict[res.chainname][res.resname+res.resno][atom_proxy.index]['isClicked'] = false
         })
         // dict[res.chainname][res.resname+res.resno] = res.getAtomnameList()
       },
