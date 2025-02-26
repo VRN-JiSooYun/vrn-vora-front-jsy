@@ -56,7 +56,13 @@
                 <div class="form-check">
                   <input v-model="file_visibles[strucs_index]" @change="toggleFileVisibility(strucs_index)" class="form-check-input" type="checkbox" id="flexCheckIndeterminate" style=" cursor:pointer;" :ref="`${strucs_index}`" checked>
                 </div>
-                <div>
+                <div v-if="strucs_model_type[0]['isClicked'] == 0">
+                  [[ loaded_names[0] ]]
+                </div>
+                <div v-else-if="strucs_model_type[0]['isClicked'] == 1" style="color: lightgreen;">
+                  [[ loaded_names[0] ]]
+                </div>
+                <div v-else-if="strucs_model_type[0]['isClicked'] == 2" style="color: yellow;">
                   [[ loaded_names[0] ]]
                 </div>
                 <div @click="toggleTypeTableVisibility(strucs_index)" style="cursor:pointer;" >
@@ -79,8 +85,14 @@
                 <div class="form-check">
                   <input v-model="file_visibles[strucs_index]" @change="toggleFileVisibility(strucs_index)" class="form-check-input" type="checkbox" id="flexCheckIndeterminate" style=" cursor:pointer;" :ref="`${strucs_index}`" checked>
                 </div>
-                <div>
-                [[ loaded_names[strucs_index] ]]
+                <div v-if="strucs_model_type[strucs_index]['isClicked'] == 0">
+                  [[ loaded_names[strucs_index] ]]
+                </div>
+                <div v-else-if="strucs_model_type[strucs_index]['isClicked'] == 1" style="color: yellow">
+                  [[ loaded_names[strucs_index] ]]
+                </div>
+                <div v-else-if="strucs_model_type[strucs_index]['isClicked'] == 2" style="color: lightgreen">
+                  [[ loaded_names[strucs_index] ]]
                 </div>
                 <div @click="toggleTypeTableVisibility(strucs_index)" style="cursor:pointer;" >
                   <svg v-if="typeHidden[strucs_index] == false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
@@ -98,18 +110,23 @@
         <div v-for="(component, com_index) in struc" :key="com_index">
 
           <table class="table table-dark table-hover" style="margin-bottom: 0px; border-top: 2px solid #95999c;">
-            <tbody v-if="Object.keys(component).length > 0">
+            <tbody v-if="Object.keys(component).length > 1">
               <tr v-show="typeHidden[strucs_index]">
                 <td v-if="com_index == 0" style="display: flex;">
                   <div class="form-check">
                     <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 0)" class="form-check-input" type="checkbox" :ref="strucs_index + '_protein'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
-                  
                   <div style="padding-left: 5%; display: flex; align-items: left;">
                     <div style="width: 30px; display: flex; align-items: center;">
                       <img src="/media/VDE/Protein_icon_7.png" style="width: 90%; height: auto;">
                     </div>
-                    <span style="padding-left: 10%;">
+                    <span v-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 0" style="padding-left: 10%;">
+                      Protein
+                    </span>
+                    <span v-else-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 1" style="padding-left: 10%; color: yellow">
+                      Protein
+                    </span>
+                    <span v-else-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 2" style="padding-left: 10%; color: lightgreen">
                       Protein
                     </span>
                   </div>
@@ -138,7 +155,13 @@
                     <div style="width: 30px; display: flex; align-items: center;">
                       <img src="/media/VDE/Ligand_icon_3.png" style="width: 100%; height: auto; margin-left: -3px;">
                     </div>
-                    <span style="padding-left: 10%;">
+                    <span v-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 0" style="padding-left: 10%;">
+                      Ligand
+                    </span>
+                    <span v-else-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 1" style="padding-left: 10%; color: yellow">
+                      Ligand
+                    </span>
+                    <span v-else-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 2" style="padding-left: 10%; color: lightgreen">
                       Ligand
                     </span>
                   </div>
@@ -162,15 +185,23 @@
                     <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 2)" class="form-check-input" type="checkbox" :ref="strucs_index + '_ion'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
                   <div style="padding-left: 5%; display: flex; align-items: left;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-plus-circle-fill" viewBox="0 0 16 16" style="padding-top: 5px">
-                      <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/>
-                    </svg>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16" style="padding-top: 5px; margin-left: -3px;">
-                      <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1z"/>
-                    </svg>
-                    <span style="padding-left: 10%;">
-                    Ion
-                    </span>
+                    <div style="display: flex; align-items: center;"></div>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle-fill" viewBox="0 0 16 16" style="padding-top: 5px">
+                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z"/>
+                      </svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-dash-circle-fill" viewBox="0 0 16 16" style="padding-top: 5px;">
+                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1z"/>
+                      </svg>
+                      <span v-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 0" style="padding-left: 15%;">
+                        Ion
+                      </span>
+                      <span v-else-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 1" style="padding-left: 15%; color: yellow">
+                        Ion
+                      </span>
+                      <span v-else-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 2" style="padding-left: 15%; color: lightgreen">
+                        Ion
+                      </span>
+                    </div>
                   </div>
                   <div style="display: flex; margin-left: auto; cursor: pointer; align-items: center;">
                     <!-- type setting -->
@@ -200,7 +231,13 @@
                         <path d="M8 16a6 6 0 0 0 6-6c0-1.655-1.122-2.904-2.432-4.362C10.254 4.176 8.75 2.503 8 0c0 0-6 5.686-6 10a6 6 0 0 0 6 6M6.646 4.646l.708.708c-.29.29-1.128 1.311-1.907 2.87l-.894-.448c.82-1.641 1.717-2.753 2.093-3.13"/>
                       </svg>
                     </div>
-                    <span style="padding-left: 10%;">
+                    <span v-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 0" style="padding-left: 10%;">
+                      Water
+                    </span>
+                    <span v-else-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 1" style="padding-left: 10%; color: yellow">
+                      Water
+                    </span>
+                    <span v-else-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 2" style="padding-left: 10%; color: lightgreen">
                       Water
                     </span>
                   </div>
@@ -231,11 +268,22 @@
                     <div class="form-check">
                       <input v-model="chain_visibles[strucs_index][com_index][chain_index]" @change="toggleChainVisibility(strucs_index, com_index, chain_index, chain)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                     </div>
-                    <div style="padding-left: 15%;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="white" viewBox="0 0 640 512">
-                        <path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/>
-                      </svg>
-                      Chain: [[ chain ]]
+                    <div style="padding-left: 15%; display: flex; align-items: left;">
+                      <div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="white" viewBox="0 0 640 512">
+                          <path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/>
+                        </svg>
+                      </div>
+                      <div v-if="res_atoms.isClicked === 0">
+                        &nbsp Chain: [[ chain ]]
+                      </div>
+                      <div v-else-if="res_atoms.isClicked === 1" style="color: yellow;">
+                        &nbsp Chain: [[ chain ]]
+                      </div>
+                      <div v-else-if="res_atoms.isClicked === 2" style="color: lightgreen;">
+                        &nbsp Chain: [[ chain ]]
+                      </div>
+                        
                     </div>
                     <div @click="toggleResidueTableVisibility(strucs_index, com_index, chain)" style="margin-left: auto; cursor:pointer;">
                       <svg v-if="!residueHidden[strucs_index][com_index][chain]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
@@ -248,25 +296,33 @@
                   </td>
                 </tr>
                 <tr v-show="typeHidden[strucs_index] && chainHidden[strucs_index][com_index] && residueHidden[strucs_index][com_index][chain]">
-                  <td style="display: flex;">
-                    <div class="form-check">
-                      <input v-model="res_visibles[strucs_index][com_index][chain][res]" @change="toggleResidueVisibility(strucs_index, com_index, chain_index, chain, res)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index + '_' + res" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
-                    </div>
-                    <div style="padding-left: 24%; display: flex; align-items: left;">
-                      <div style="width: 30px; display: flex; align-items: center;">
-                        <img src="/media/VDE/Residue_icon_4.png" style="width: 100%; height: auto;">
+                    <td v-if="res !== 'isClicked'" style="display: flex;">
+                      <div class="form-check">
+                        <input v-model="res_visibles[strucs_index][com_index][chain][res]" @change="toggleResidueVisibility(strucs_index, com_index, chain_index, chain, res)" class="form-check-input" type="checkbox" :ref="strucs_index + '_' + com_index + '_' + chain_index + '_' + res" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                       </div>
-                      [[ chain ]] :&nbsp;&nbsp;[[ res ]]
-                    </div>
-                    <div @click="toggleAtomTableVisibility(strucs_index, com_index, chain, res)" style="margin-left: auto; cursor:pointer;" v-if="com_index == 0 || com_index == 1">
-                      <svg v-if="!atomHidden[strucs_index][com_index][chain][res]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
-                        <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
-                      </svg>
-                      <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
-                        <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
-                      </svg>
-                    </div>
-                  </td>
+                      <div style="padding-left: 24%; display: flex; align-items: left;">
+                        <div style="width: 30px; display: flex; align-items: center;">
+                          <img src="/media/VDE/Residue_icon_4.png" style="width: 100%; height: auto;">
+                        </div>
+                        <span v-if="atoms.isClicked == 0" style="width: 40px; display: flex; align-items: center; white-space: nowrap;">
+                          [[ chain ]] :&nbsp;&nbsp;[[ res ]]
+                        </span>
+                        <span v-else-if="atoms.isClicked == 1" style="width: 40px; display: flex; align-items: center; white-space: nowrap; color: yellow;">
+                          [[ chain ]] :&nbsp;&nbsp;[[ res ]]
+                        </span>
+                        <span v-else-if="atoms.isClicked == 2" style="width: 40px; display: flex; align-items: center; white-space: nowrap; color: lightgreen;">
+                          [[ chain ]] :&nbsp;&nbsp;[[ res ]]
+                        </span>
+                      </div>
+                      <div @click="toggleAtomTableVisibility(strucs_index, com_index, chain, res)" style="margin-left: auto; cursor:pointer;" v-if="com_index == 0 || com_index == 1">
+                        <svg v-if="!atomHidden[strucs_index][com_index][chain][res]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                          <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
+                        </svg>
+                        <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
+                          <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
+                        </svg>
+                      </div>
+                    </td>
                 </tr>
                 <tr v-show="typeHidden[strucs_index] && chainHidden[strucs_index][com_index] && residueHidden[strucs_index][com_index][chain] && atomHidden[strucs_index][com_index][chain][res]" v-if="com_index == 0 || com_index == 1" v-for="(atom, atom_index, nothing) in Object.values(atoms)" key="nothing">
                   <!-- <div class="form-check">
@@ -274,17 +330,17 @@
                     </div> -->
                   <td v-if="typeof(atom) === 'object'">
                     <span style="padding-left: 46%;"></span>
-                    <span v-if="atom.isClicked" style="text-align: center; background-color: #a8a8a8; color: black;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="8.5" height="8.5" fill="currentColor" class="bi bi-circle-fill" viewBox="0 0 16 16" style="padding-bottom: 4px">
-                        <circle cx="8" cy="8" r="8"/>
-                      </svg>
-                      [[ atom.atomname ]]
-                    </span>
-                    <span v-else style="text-align: center; color: white;">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="8.5" height="8.5" fill="currentColor" class="bi bi-circle-fill" viewBox="0 0 16 16" style="padding-bottom: 4px">
-                        <circle cx="8" cy="8" r="8"/>
-                      </svg>
-                      [[ atom.atomname ]]
+                      <span  style="text-align: center;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="8.5" height="8.5" fill="currentColor" class="bi bi-circle-fill" viewBox="0 0 16 16" style="padding-bottom: 4px; color: white;">
+                          <circle cx="8" cy="8" r="8"/>
+                        </svg>
+                      </span>
+                      <span v-if="atom.isClicked" style="text-align: center; color: lightgreen;">
+                        [[ atom.atomname ]]
+                      </span>
+                      <span v-else style="text-align: center; color: white;">
+                        [[ atom.atomname ]]
+                      </span>
                     </span>
                   </td>
                 </tr>
@@ -414,6 +470,7 @@
         loaded_pdb_len: 0,
         loaded_names: [],
         strucs: [],
+        strucs_model_type: [],
 
         typeHidden: [],
         chainHidden: [],
@@ -695,13 +752,36 @@
         strings.forEach(string => {
             ss = string.split('_')
             struc_index = ss[0]
+            console.log(struc_index)
             type_index = ss[1]
-            chain = ss[2]
+            chain_name = ss[2]
             residue = ss[3]
             atom_index = ss[4]
-            this.strucs[struc_index][type_index][chain][residue][atom_index]['isClicked'] = true
+            this.strucs[struc_index][type_index][chain_name][residue][atom_index]['isClicked'] = true
+
+            res = this.strucs[struc_index][type_index][chain_name][residue]
+            chain = this.strucs[struc_index][type_index][chain_name]
+            type = this.strucs[struc_index][type_index]
+            model = this.strucs_model_type[struc_index]
+            this.strucs[struc_index][type_index][chain_name][residue]['isClicked'] = this.change_struc_isClicked(res)
+            this.strucs[struc_index][type_index][chain_name]['isClicked'] = this.change_struc_isClicked(chain)
+            this.strucs_model_type[struc_index][type_index]['isClicked'] = this.change_struc_isClicked(type)
+            this.strucs_model_type[struc_index]['isClicked'] = this.change_struc_isClicked(model)
+            this.strucs[struc_index][type_index][chain_name][residue][atom_index]['isClicked'] = true // forceUpdate
           }
         )
+      },
+
+      change_struc_isClicked(hierarchy) {
+        Keys = Object.keys(hierarchy).filter(key => key !== 'isClicked' && typeof hierarchy[key] === 'object');
+        clickedCount = Keys.reduce((count, Key) => { return count + (hierarchy[Key]['isClicked'] ? 1 : 0); }, 0);
+        if (clickedCount === Keys.length) {
+          // 모든 원자가 클릭된 경우
+          return 2;
+        } else {
+          // 일부 원자만 클릭된 경우
+          return 1;
+        }
       },
 
       uncolor_hieracy_atom(strings) {
@@ -709,10 +789,14 @@
             ss = string.split('_')
             struc_index = ss[0]
             type_index = ss[1]
-            chain = ss[2]
+            chain_name = ss[2]
             residue = ss[3]
             atom_index = ss[4]
-            this.strucs[struc_index][type_index][chain][residue][atom_index]['isClicked'] = false
+            this.strucs[struc_index][type_index][chain_name][residue][atom_index]['isClicked'] = false
+            this.strucs[struc_index][type_index][chain_name][residue]['isClicked'] = 0;
+            this.strucs[struc_index][type_index][chain_name]['isClicked'] = 0;
+            this.strucs_model_type[struc_index][type_index]['isClicked'] = 0;
+            this.strucs_model_type[struc_index]['isClicked'] = 0;
           }
         )
       },
@@ -887,13 +971,12 @@
                     comp_type = this.change_type_num2string([this.protein_atom_list, this.ligand_atom_list, this.ion_atom_list, this.water_atom_list].findIndex(atom_list => atom_list[comp_index].includes(`${atom_index}`)))
                     // 누적 클릭인지 아닌지
                     add_click = pickingProxy.shiftKey || pickingProxy.ctrlKey;
-                    
-                    // 이거 하는 중!! 끝!!
+
                     if (comp_type === 'protein') { // 어차피 다른건 protien2
                       atom_proxy_list = []
                       atom.residue.eachAtom(ap => {
                         atom_proxy_list.push({
-                          modelIndex: ap.modelIndex,
+                          modelIndex: comp_index,
                           type: comp_type,
                           chainname: ap.chainname,
                           resname: atom.resname,
@@ -906,7 +989,7 @@
                       this.updateComponentColor(comp_index, comp_type)                      
                     } else {
                       atom2 = {
-                        modelIndex: atom.modelIndex,
+                        modelIndex: comp_index,
                         type: comp_type,
                         chainname: atom.chainname,
                         resname: atom.resname,
@@ -945,10 +1028,15 @@
               this.isDoubleClick = true
              
               atom = pickingProxy.atom ?? pickingProxy.closestBondAtom
+              
+              // 클릭 된 atom이 몇 번 째 component인지
+              uuid = pickingProxy.component.uuid
+              comp_index = components.findIndex(component => component.uuid === uuid)
+              
               atom_proxy_list = []
               atom.residue.eachAtom(ap => {
                 atom_proxy_list.push({
-                  modelIndex: ap.modelIndex,
+                  modelIndex: comp_index,
                   type: comp_type,
                   chainname: ap.chainname,
                   resname: atom.resname,
@@ -1096,7 +1184,13 @@
                 this.type_visibles[this.type_visibles.length - 1].push(true)
               }
             })
-            
+            this.strucs_model_type.push({
+                0: {isClicked: 0},
+                1: {isClicked: 0},
+                2: {isClicked: 0},
+                3: {isClicked: 0},
+                isClicked: 0
+              })
             this.strucs.push(json)
             this.protein_atom_list.push(this.make_atom_set(json, 'protein'))
             this.ligand_atom_list.push(this.make_atom_set(json, 'ligand'))
@@ -1139,6 +1233,7 @@
         com_ion = {}
         com_water = {}
 
+
         hide_res = JSON.parse(JSON.stringify(this.hide_default));
         hide_atom = JSON.parse(JSON.stringify(this.hide_default));
 
@@ -1170,6 +1265,7 @@
       fill_structure_json(res, dict) {
         if (!dict.hasOwnProperty(res.chainname)) {
           dict[res.chainname] = {}
+          dict[res.chainname]['isClicked'] = 0
         }
         
         if (!dict[res.chainname].hasOwnProperty(res.resname+res.resno)) {
