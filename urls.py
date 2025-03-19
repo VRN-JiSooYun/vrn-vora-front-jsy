@@ -12,4 +12,9 @@ urlpatterns = [
     path('change_user_rotate_speed_setting', change_user_rotate_speed_setting, name = 'change-user-rotate-speed-setting'),
     path('change_user_view_quality_setting', change_user_view_quality_setting, name = 'change-user-view-quality-setting'),
     path('vde_file_upload', vde_file_upload, name='vde-file-upload'),
+    path('eps', eps, name='eps'),
+    path('pka_adjustment', pka_adjustment, name='pka_adjustment'),
+    path('docking', docking, name='docking'),
+    path('docking_status', docking_status, name='docking_status'),
+    path('smiles_valid_check', smiles_valid_check, name='smiles_valid_check'),
 ]

@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ObjectDoesNotExist
-from django.shortcuts import render
+from django.shortcuts import render, HttpResponse
 from django.forms.models import model_to_dict
 from django.http import JsonResponse
 from django.conf import settings
@@ -8,7 +8,15 @@ from django.core.files.storage import FileSystemStorage
 
 from VDE.models import vdeSettings
 
-import os
+import os, requests, json, io, time
+from datetime import datetime
+
+eps_url = "http://172.16.1.202:8080/prediction"
+pka_adjustment_url = "http://172.16.1.203:8000/pka/"
+docking_url = "http://172.16.1.203:8000/dock/"
+docking_status_url = "http://172.16.1.203:8000/status/"
+docking_result_url = "http://172.16.1.203:8000/result/"
+smiles_validate_url = "http://172.16.1.203:8000/smiles/validate"
 
 # Create your views here.
 @login_required(login_url='/security/login/')
@@ -60,7 +68,7 @@ def change_user_rotate_speed_setting(request):
     vdeSettings.objects.filter(user=user_name).update(**{'rotate_speed': rotate_speed})
     print("db rotate speed setting changed")
     update_json = {"rotate_speed": vdeSettings.objects.get(user=user_name).rotate_speed}
-    return JsonResponse(update_json)    
+    return JsonResponse(update_json)
 
 @login_required(login_url='/security/login/')
 def change_user_view_quality_setting(request):
@@ -86,3 +94,120 @@ def vde_file_upload(request):
         for file_path in file_paths:
             print('file_paths: ' + file_path)
         return JsonResponse({'file_paths': file_paths})
+    
+@login_required(login_url='/security/login/')
+def eps(request):
+    if (request.method == "POST"):
+        userName = request.user
+        dateTime = datetime.now().strftime("%Y%m%d_%H%M%S")
+        fileName = request.POST.get('fileName')
+        sdfFilePath = f'media/vde/{userName}_{fileName}_{dateTime}.sdf'
+
+        SdfData = request.POST.get('SdfData')
+        # print(SdfData)
+        
+        my_file = ''
+        with open(sdfFilePath, 'w') as file:
+            file.write(SdfData)
+        with open(sdfFilePath, 'r') as file:
+            my_file = file.read()
+        my_file = my_file.replace('\n\n', '\n')
+        with open(sdfFilePath, 'w') as file:
+            file.write(my_file)
+
+        files = {'ligand': open(sdfFilePath, 'r')}
+        res = requests.post(eps_url, files=files)
+        info = res.text
+        parse = json.loads(info)
+        # print(parse)
+
+        pqr_file_path = sdfFilePath.replace(".sdf", '.pqr')
+        mol_file_path = sdfFilePath.replace(".sdf", '.mol')
+        with open(pqr_file_path, 'w') as file:
+            file.write(parse['output_pqr_file'])
+        with open(mol_file_path, 'w') as file:
+            file.write(parse['input_mol_file'])
+
+        return JsonResponse({
+            'output_pqr_file': pqr_file_path,
+            'input_mol_file': mol_file_path
+                             })
+
+@login_required(login_url='/security/login/')
+def pka_adjustment(request):
+    if (request.method == "POST"):
+        smiles = request.POST.get('smiles')
+        ph = request.POST.get('ph')
+        payload = {
+            "smiles": smiles,
+            "ph": ph
+        }
+        res = requests.post(pka_adjustment_url,
+                                 json=payload,
+                                 headers={"Content-Type": "application/json"})
+        if res.status_code == 200:
+            return JsonResponse(res.json())
+        else:
+            print("Error:", res.status_code, res.json())
+            return JsonResponse(res.json())
+
+@login_required(login_url='/security/login/')
+def docking(request):
+    if (request.method == "POST"):
+        d = json.loads(request.body)
+        # print(d)
+
+        file_text = d.pop('file')
+
+        d['pka'] = {'auto': False}
+        d['user_id'] = 'junkyulee'
+        d['protein']['filename'] = d['protein']['filename'].replace('.cif', '.pdb')
+        print(d)
+
+        file_content = io.BytesIO(file_text.encode('utf-8'))
+        files = {"file": (d['protein']['filename'], file_content, "chemical/x-pdb")}
+
+        print("sending api")
+        response = requests.post(docking_url, files=files, data={"request": json.dumps(d)})
+        # print(json.dumps(response.json(), indent=4))
+        return JsonResponse(response.json(), json_dumps_params={"indent": 4})
+
+@login_required(login_url='/security/login/')
+def docking_status(request):
+    if (request.method == "POST"):
+        job_id = request.POST.get('job_id')
+        current_docking_status_url = docking_status_url + job_id
+        print("current_docking_status_url:", current_docking_status_url)
+
+        while True:
+            response = requests.get(current_docking_status_url)
+            print("response:", response.json()['job_status'])
+            if response.json()['job_status'] == 'completed':
+                result_response = docking_get_result(job_id)
+                return JsonResponse(result_response.json(), json_dumps_params={"indent": 4})
+            elif response.json()['job_status'] == 'failed':
+                return JsonResponse(response.json(), json_dumps_params={"indent": 4})
+            elif response.json()['job_status'] == 'running':
+                time.sleep(3)
+
+def docking_get_result(job_id):
+    current_docking_result_url = docking_result_url + job_id
+    return requests.get(current_docking_result_url)
+
+@login_required(login_url='/security/login/')
+def smiles_valid_check(request):
+    if request.method == 'GET':
+        query = request.GET.get('smiles')
+        print(query)
+        if query:
+            params = {"smiles": "C[NH+]1CCC[C@H]1c1cccnc1"}
+            response = requests.get(smiles_validate_url, params=params)
+            return HttpResponse(status=response.status_code)
+
+    
+
+    
+
+        
+
+

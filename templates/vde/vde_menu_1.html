@@ -5,7 +5,7 @@
 <!-- Modal -->
 <div id="load_modal">
     <div class="modal fade" id="fileloadModal" ref="fileloadModal" tabindex="-1" aria-labelledby="fileloadModalLabel" style="z-index: 1050;">
-        <div class="modal-dialog modal-xl">
+        <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header" style="display: flex; justify-content: center; padding: 10px;">
                     <h5 class="modal-title" id="fileloadModalLabel">File Upload</h5>
@@ -79,6 +79,10 @@
                     }
                 },
 
+                surface_params: {
+                    surfaceType: "av", radiusType: "explicit", colorScheme: "electrostatic",
+                    scaleFactor: 4.0, opacity: 0.5, colorDomain: [-30, 30], colorScale: 'rwb'},
+
                 scheme_id_list: [],
             };
         },
@@ -136,7 +140,16 @@
                         console.log('file upload complete')
                         file_paths = response.data["file_paths"]
                         file_paths.forEach(file_path => {
-                            room.load_file(file_path, this.rep_params)
+                            if (file_path.split('.').reverse()[0] === 'pqr') {
+                                console.log(file_path)
+                                room.load_file(file_path, this.surface_params)
+                            } else if (file_path.split('.').reverse()[0] === 'sdf') {
+                                room.load_file(file_path, this.rep_params['ligand'])
+                            } else {
+                                schemeId = this.make_color()
+                                this.rep_params.protein.color = schemeId
+                                room.load_file(file_path, this.rep_params)
+                            }
                         })
                     }).catch((error) => {
                         console.log('Error file upload fail:\n' + error);

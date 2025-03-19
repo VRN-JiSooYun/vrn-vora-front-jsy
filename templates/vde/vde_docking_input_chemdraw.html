@@ -1,0 +1,419 @@
+{% load crispy_forms_tags %}
+{% load bootstrap %}
+{% load static %}
+
+<!-- Modal -->
+<div id="docking_chemdraw_modal">
+    <div class="modal fade" id="dockingChemdrawModal" ref="dockingChemdrawModal" tabindex="-1" aria-labelledby="dockingChemdrawModalLabel" style="z-index: 1050;">
+        <div class="modal-dialog" style="margin-left: 30%;">
+            <div class="modal-content" style="min-width: 950px;">
+                <div class="modal-header" style="display: flex; justify-content: space-between; padding: 10px; width: 100%; align-items: center;">
+                    <a></a>
+                    <h5 class="modal-title" id="dockingChemdrawModalLabel">Ligand</h5>
+                    <!-- <button ref="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Close</button> -->
+                    <svg data-dismiss="modal" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-x-circle" viewBox="0 0 16 16" style="cursor: pointer;">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                        <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/>
+                    </svg>
+                </div>
+                <div class="modal-body" style="padding-bottom: 10px; width: 100%; height: 850px;">
+                    <div id="chemdrawjs-container" class="d-flex align-items-center justify-content-center" style="left:0; top: 0; width: 100%; height: 90%;">
+                    </div>
+                </div>
+                <div style="width: 100%; display: flex; text-align: center; padding-bottom: 12px; align-items: center;">
+                    <div style="display: flex; justify-content: center; width: 100%;">
+                        <div style="display: flex; justify-content: center; width: 95%;">
+                            <input id="smile" ref="smile" style="width: 90%;"/>&nbsp&nbsp
+                            <button @click="sendSmiles2LigandInput" data-dismiss="modal" type="button" class="btn btn-warning btn-sm rounded-pill shadow-none" style="align-items: center;">
+                                확인
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- <div class="modal-footer">
+                    <div style="display: flex; justify-content: flex-end; align-items: center; padding: 6px;">
+                        <button ref="close_modal" type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                </div> -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static '/chemdrawweb/chemdrawweb.js' %}" async onLoad="javascript:perkinelmerInit()"></script>
+
+<script>
+    let docking_chemdraw_modal = createApp({
+        delimiters: ["[[", "]]"],
+        data() {
+            return {
+                
+            };
+        },
+        methods: {
+           sendSmiles2LigandInput() {
+            room.$refs.ligand_smiles_input.value = this.$refs.smile.value
+           },
+        },
+        mounted() {
+
+        },
+    }).mount("#docking_chemdraw_modal");
+</script>
+
+<script>
+    var chemdrawjs;
+
+    var chemdrawjsAttached = function (chemdraw) {
+        chemdrawjs = chemdraw;
+        $('.chemdrawLoadingDiv').hide();
+
+        // do something
+        chemdrawjs.setContentChangedHandler((e) => {
+            $("#smile").effect("highlight", {}, 1000);
+            chemdrawjs.getSMILES((e) => {
+                $("#smile").val(e);
+            });
+            // chemdrawjs.getMOL((e) => {
+            //     $(".molfile").val(e);
+            // });
+        });
+    };
+
+    // $("#smilesBtn").on('change', e => {
+    //     chemdrawjs.loadSMILES($("#smile").val(), e => {
+    //         var originalColor = $(".cdd-canvas-overlay").css("background-color");
+            
+    //         // $(".cdd-canvas-overlay").css("background-color", "yellow");
+    //         $(".cdd-canvas-overlay").animate({
+    //             backgroundColor: "rgba(255, 255, 0, 0.5)"
+    //         }, 20 )
+    //         .delay(300)
+    //         .animate({
+    //             backgroundColor: originalColor
+    //         }, 500 );
+    //     });
+    // });
+
+    $("#smile").on('blur', (e)=>{
+        if( $("#smile").val() == "" ){
+            try{
+                chemdrawjs.getSMILES(function(e){
+                    $("#smile").val(e);
+                });
+            } catch(error){
+                console.log(error);
+            }
+            
+        } else {
+            try{
+                chemdrawjs.loadSMILES($("#smile").val(),function(e){
+                });
+            }catch(error){
+                console.log(error);
+            }
+        }
+    });
+
+    $("#smile").on('change', (e)=>{
+        if( $("#smile").val() == "" ){
+            try{
+                chemdrawjs.getSMILES(function(e){
+                    $("#smile").val(e);
+                });
+            }catch(error){
+                console.log(error);
+            }
+        } else {
+            try{
+                chemdrawjs.loadSMILES($("#smile").val(),function(e){
+                });
+            }catch(error){
+                console.log(error);
+            }
+        }
+    });
+
+    var chemdrawjsFailed = function (error) {
+        alert(error);
+    };
+
+    function clear(){
+        chemdrawjs.clear();
+        $("#imageDiv svg").remove();
+        $("#display_smiles").text("");
+    }
+
+    function getSmiles(){
+        var returnVal;
+        chemdrawjs.getSMILES(function(e){
+            returnVal = e;
+        });
+        return returnVal;
+    }
+
+    function perkinelmerInit() {        
+        /*
+        * ChemDrawJs 기동
+        */
+        perkinelmer.ChemdrawWebManager.attach({
+            id: 'chemdrawjs-container',
+            callback: chemdrawjsAttached,
+            errorCallback: chemdrawjsFailed,
+            configUrl:'{% static "/js/chemdraw_config.json" %}',
+            license:'<?xml version="1.0" encoding="UTF-8" standalone="no"?><License Version="1.0">  <!--PLEASE DO NOT MODIFY THIS FILE AND BE AWARE THAT THIS FILE CONTAINS CONFIDENTIAL INFORMATION.-->  <Field Name="ID" Value="fe147dc4-172a-4b45-8eb6-dd01855e3bf6"/>  <Field Name="Software" Value="ChemDraw JS"/>  <Field Name="Comment" Value="Generated by PerkinElmer Informatics, Inc."/>  <Signature Value="IGKpv95c5NsjhKb1nJzPEM97UiY="/></License>'
+        });
+    }
+
+    function callSearchHistory(obj){
+        var radio_search_engine = $(obj).data('radio_search_engine');
+        var smiles = $(obj).data('smiles');
+        var radio_search_type = $(obj).data('radio_search_type');
+        var similarity_min = $(obj).data('similarity_min');
+        var similarity_max = $(obj).data('similarity_max');
+        var text_keyword_input = $(obj).data('text_keyword_input');
+        console.log("callSearchHistory::smiles:", smiles);
+
+        $("#smile").val(smiles);
+        $("#smile").effect("highlight", {}, 1000);
+
+        chemdrawjs.loadSMILES(smiles, function(e){
+            var originalColor = $(".cdd-canvas-overlay").css("background-color");
+            
+            $(".cdd-canvas-overlay").animate({
+                backgroundColor: "rgba(255, 255, 0, 0.5)"
+            }, 20 )
+            .delay(300)
+            .animate({
+                backgroundColor: originalColor
+            }, 500 );
+        });
+        $("input[name='radio-search-type'][value='" + radio_search_type + "']").click();
+        $("input[name=minSimilarity]").val(similarity_min);
+        $("input[name=maxSimilarity]").val(similarity_max);
+        $("input[name=text-keyword-input]").val(text_keyword_input);
+    }
+
+    $('.chemdrawLoadingDiv').show();
+
+    var configUrl = {
+                    "layout": {
+                        "orientation": "Vertical",
+                        "tools": [
+                        {
+                            "order": [
+                            "LassoSelection",
+                            "MarqueeSelection",
+                            "Undo",
+                            "Redo",
+                            "ZoomIn",
+                            "ZoomOut",
+                            "Copy",
+                            "Paste",
+                            "SolidBond",
+                            "Eraser",
+                            "DashedBond",
+                            "BoldBond",
+                            "HashedBond",
+                            "WedgedBond",
+                            "HashedWedgedBond",
+                            "HollowWedgedBond",
+                            "WavyBond",
+                            {
+                                "group": "Multiple Bonds",
+                                "columns": "4",
+                                "collapse": "always",
+                                "order": [
+                                "DoubleBond",
+                                "DashedDoubleBond",
+                                "DoubleEitherBond",
+                                "TripleBond",
+                                "BoldDoubleBond",
+                                "DoubleDashedDoubleBond",
+                                "DativeBond",
+                                "QuadrupleBond",
+                                "AnyBond",
+                                "SingleOrDoubleBond",
+                                "SingleOrAromaticBond",
+                                "DoubleOrAromaticBond"
+                                ]
+                            },
+                            {
+                                "group": "Chain Tools",
+                                "collapse": "always",
+                                "order": [
+                                "AcyclicChain",
+                                "SnakingChain"
+                                ]
+                            },
+                            {
+                                "group": "Arrows",
+                                "columns": "7",
+                                "collapse": "always",
+                                "order": [
+                                "ArrowSolidLarge",
+                                "ArrowSolidMedium",
+                                "ArrowSolidSmall",
+                                "ArrowHollowLarge",
+                                "ArrowHollowMedium",
+                                "ArrowRetrosyntheticLarge",
+                                "ArrowRetrosyntheticSmall",
+                                "ArrowBoldLarge",
+                                "ArrowBoldMedium",
+                                "ArrowBoldSmall",
+                                "Arrow270CW",
+                                "Arrow180CW",
+                                "Arrow120CW",
+                                "Arrow90CW",
+                                "ArrowDashedLarge",
+                                "ArrowDashedMedium",
+                                "ArrowDashedSmall",
+                                "Arrow270CCW",
+                                "Arrow180CCW",
+                                "Arrow120CCW",
+                                "Arrow90CCW",
+                                "ArrowOneSidedLeftLarge",
+                                "ArrowOneSidedLeftMedium",
+                                "ArrowOneSidedLeftSmall",
+                                "Arrow270SingleCW",
+                                "Arrow180SingleCW",
+                                "Arrow120SingleCW",
+                                "Arrow90SingleCW",
+                                "ArrowOneSidedRightLarge",
+                                "ArrowOneSidedRightMedium",
+                                "ArrowOneSidedRightSmall",
+                                "Arrow270SingleCCW",
+                                "Arrow180SingleCCW",
+                                "Arrow120SingleCCW",
+                                "Arrow90SingleCCW",
+                                "ArrowResonanceLarge",
+                                "ArrowResonanceMedium",
+                                "ArrowResonanceSmall",
+                                "Arrow270Double",
+                                "Arrow180Double",
+                                "Arrow120Double",
+                                "Arrow90Double",
+                                "ArrowNoGoCrossLarge",
+                                "ArrowNoGoCrossMedium",
+                                "ArrowNoGoCrossSmall",
+                                "ArrowEquilibriumLarge",
+                                "ArrowEquilibriumMedium",
+                                "ArrowEquilibriumSmall",
+                                "Arrow270ElipticalCW",
+                                "ArrowNoGoHashLarge",
+                                "ArrowNoGoHashMedium",
+                                "ArrowNoGoHashSmall",
+                                "ArrowUnbalancedELarge",
+                                "ArrowUnbalancedEMedium",
+                                "ArrowUnbalancedESmall",
+                                "Arrow270ElipticalCCW"
+                                ]
+                            },
+                            "Benzene",
+                            "Pentadiene",
+                            "Hexane",
+                            "Pentane",
+                            "Propane",
+                            "Butane",
+                            "Octane",
+                            "Heptane",
+                            "CyclohexaneChairRight",
+                            "CyclohexaneChairLeft",
+                            "Text",
+                            "Formula",
+                            "Superscript",
+                            "Subscript",
+                            "Group",
+                            "Ungroup",
+                            "Integral",
+                            {
+                                "group": "Brackets",
+                                "collapse": "always",
+                                "columns": "4",
+                                "order": [
+                                "SquareBrackets",
+                                "RoundBrackets",
+                                "CurlyBrackets",
+                                "DoubleDaggerBrackets",
+                                "LeftSquareBracket",
+                                "LeftRoundBracket",
+                                "LeftCurlyBracket",
+                                "SingleDaggerBracket"
+                                ]
+                            },
+                            "StructureCleanup",
+                            "ReactionCleanup",
+                            "ExpandLabel",
+                            "ContractLabel",
+                            "Templates",
+                            {
+                                "group": "Chemical Symbols",
+                                "columns": "2",
+                                "writingMode": "vertical",
+                                "collapse": "always",
+                                "order": [
+                                "CirclePlus",
+                                "CircleMinus",
+                                "Plus",
+                                "Minus",
+                                "RadicalCation",
+                                "RadicalAnion",
+                                "LonePair",
+                                "Radical",
+                                "ElectronPushing",
+                                "RadicalPushing",
+                                "HDot",
+                                "HDash",
+                                "AttachmentDiamond",
+                                "AttachmentStar",
+                                "AttachmentPolymerBead",
+                                "AttachmentWavy"
+                                ]
+                            },
+                            {
+                                "group": "Query Tools",
+                                "collapse": "always",
+                                "columns": "2",
+                                "order": [
+                                "AlternativeGroup",
+                                "ReactionAtomMap",
+                                "AddMultiCenterAttachment",
+                                "AddVariableAttachment"
+                                ]
+                            },
+                            "StructureProperties"
+                            ],
+                            "hidden": [
+                            "ReactionInterpretation"
+                            ]
+                        }
+                        ]
+                    },
+                    "features": {
+                        "enabled": [
+                        "ShowWarnValence",
+                        "ShowWarnParens",
+                        "ShowWarnIsotopes",
+                        "ShowWarnStrayBonds",
+                        "ShowWarnStrayAtoms",
+                        "ShowWarnUndefinedStereo",
+                        "ShowWarnAmbigStereo",
+                        "ShowWarnStereoBtw",
+                        "ShowWarnLinearAtoms",
+                        "ShowWarnMisc",
+                        "AlwaysShowReactionMapping",
+                        "AutomaticReactionMapping",
+                        "ApplicationLogo",
+                        "ExtendedCopyPaste"
+                        ],
+                        "disabled": [
+                        "WebService",
+                        "AtomPropertiesDialog.ShowGenericLabels",
+                        "CopyDocumentButton"
+                        ]
+                    },
+                    "properties": {
+                        "StyleSheet": "ACS Document 1996"
+                    }
+    };
+</script>
