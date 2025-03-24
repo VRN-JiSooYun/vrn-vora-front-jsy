@@ -116,6 +116,20 @@
                 this.$refs.close_modal.click();
             },
 
+            fileUploadDocking(paths) {
+                paths.forEach((path, index) => {
+                    setTimeout(() => {
+                        schemeId = this.make_color()
+                        this.rep_params.protein.color = schemeId
+                        this.rep_params.ligand.colorValue = "gray";
+                        room.load_file(path, this.rep_params)
+                        if (index === paths.length) {
+                            this.rep_params.ligand.colorValue = "cyan";
+                        } 
+                    }, index * 1000) // 각 파일 로드 사이에 300ms 간격을 둡니다.
+                })
+            },
+
             fileUpload(event, from_stage) {
                 console.log(from_stage)
                 formData = new FormData();
@@ -148,7 +162,7 @@
                             } else {
                                 schemeId = this.make_color()
                                 this.rep_params.protein.color = schemeId
-                                room.load_file(file_path, this.rep_params)
+                                room.load_file(file_path, this.rep_params, )
                             }
                         })
                     }).catch((error) => {
