@@ -8,15 +8,19 @@ from django.core.files.storage import FileSystemStorage
 
 from VDE.models import vdeSettings
 
-import os, requests, json, io, time
+import os, requests, json, io, time, aiohttp, asyncio
 from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor
+
+media_vde_path = os.path.join(settings.MEDIA_ROOT, "VDE")
 
 eps_url = "http://172.16.1.202:8080/prediction"
-pka_adjustment_url = "http://172.16.1.203:8000/pka/"
-docking_url = "http://172.16.1.203:8000/dock/"
-docking_status_url = "http://172.16.1.203:8000/status/"
-docking_result_url = "http://172.16.1.203:8000/result/"
-smiles_validate_url = "http://172.16.1.203:8000/smiles/validate"
+docking_base_url = "http://172.16.1.108:8000/"
+pka_adjustment_url = docking_base_url + "pka/"
+docking_url = docking_base_url + "dock/"
+docking_status_url = docking_base_url + "status/"
+docking_result_url = docking_base_url + "result/"
+smiles_validate_url = docking_base_url + "smiles/validate/"
 
 # Create your views here.
 @login_required(login_url='/security/login/')
@@ -49,7 +53,7 @@ def get_mouse_settings(request):
     # print("user_name:", user_name)
     mouse_settings = model_to_dict(vdeSettings.objects.get(user=user_name))
     # print("mouse_settings:", mouse_settings)
-    return JsonResponse(mouse_settings)
+    return JsonResponse(mouse_settings, json_dumps_params={"indent": 4})
 
 @login_required(login_url='/security/login/')
 def change_user_mouse_setting(request):
@@ -59,7 +63,7 @@ def change_user_mouse_setting(request):
     vdeSettings.objects.filter(user=user_name).update(**{'preset_name': preset_name})
     print("db mouse setting changed")
     update_json = {"preset_name": vdeSettings.objects.get(user=user_name).preset_name}
-    return JsonResponse(update_json)
+    return JsonResponse(update_json, json_dumps_params={"indent": 4})
 
 @login_required(login_url='/security/login/')
 def change_user_rotate_speed_setting(request):
@@ -68,7 +72,7 @@ def change_user_rotate_speed_setting(request):
     vdeSettings.objects.filter(user=user_name).update(**{'rotate_speed': rotate_speed})
     print("db rotate speed setting changed")
     update_json = {"rotate_speed": vdeSettings.objects.get(user=user_name).rotate_speed}
-    return JsonResponse(update_json)
+    return JsonResponse(update_json, json_dumps_params={"indent": 4})
 
 @login_required(login_url='/security/login/')
 def change_user_view_quality_setting(request):
@@ -79,13 +83,12 @@ def change_user_view_quality_setting(request):
     vdeSettings.objects.filter(user=user_name).update(**{'view_quality': view_quality})
     print("db view quality setting changed")
     update_json = {"view_quality": vdeSettings.objects.get(user=user_name).view_quality}
-    return JsonResponse(update_json)
+    return JsonResponse(update_json, json_dumps_params={"indent": 4})
 
 @login_required(login_url='/security/login/')
 def vde_file_upload(request):
     if request.method == "POST":
         files = request.FILES.getlist('files')
-        media_vde_path = os.path.join(settings.MEDIA_ROOT, "VDE")
         fs = FileSystemStorage(location=media_vde_path)
         file_paths = []
         for file in files:
@@ -93,7 +96,7 @@ def vde_file_upload(request):
             file_paths.append(os.path.join('/media/vde', file_name))
         for file_path in file_paths:
             print('file_paths: ' + file_path)
-        return JsonResponse({'file_paths': file_paths})
+        return JsonResponse({'file_paths': file_paths}, json_dumps_params={"indent": 4})
     
 @login_required(login_url='/security/login/')
 def eps(request):
@@ -131,7 +134,7 @@ def eps(request):
         return JsonResponse({
             'output_pqr_file': pqr_file_path,
             'input_mol_file': mol_file_path
-                             })
+                             }, json_dumps_params={"indent": 4})
 
 @login_required(login_url='/security/login/')
 def pka_adjustment(request):
@@ -146,10 +149,10 @@ def pka_adjustment(request):
                                  json=payload,
                                  headers={"Content-Type": "application/json"})
         if res.status_code == 200:
-            return JsonResponse(res.json())
+            return JsonResponse(res.json(), json_dumps_params={"indent": 4})
         else:
             print("Error:", res.status_code, res.json())
-            return JsonResponse(res.json())
+            return JsonResponse(res.json(), json_dumps_params={"indent": 4})
 
 @login_required(login_url='/security/login/')
 def docking(request):
@@ -168,13 +171,15 @@ def docking(request):
         files = {"file": (d['protein']['filename'], file_content, "chemical/x-pdb")}
 
         print("sending api")
-        response = requests.post(docking_url, files=files, data={"request": json.dumps(d)})
-        # print(json.dumps(response.json(), indent=4))
+        response = requests.post(docking_url, files=files, data={"request": json.dumps(d)}) 
+        job_id = response.json()['job_id']
+        docking_file_path = f'media/vde/docking_result/{job_id}'
+        os.mkdir(docking_file_path)
         return JsonResponse(response.json(), json_dumps_params={"indent": 4})
 
 @login_required(login_url='/security/login/')
 def docking_status(request):
-    if (request.method == "POST"):
+    if request.method == "POST":
         job_id = request.POST.get('job_id')
         current_docking_status_url = docking_status_url + job_id
         print("current_docking_status_url:", current_docking_status_url)
@@ -184,6 +189,7 @@ def docking_status(request):
             print("response:", response.json()['job_status'])
             if response.json()['job_status'] == 'completed':
                 result_response = docking_get_result(job_id)
+                save_docking_result(result_response.json())
                 return JsonResponse(result_response.json(), json_dumps_params={"indent": 4})
             elif response.json()['job_status'] == 'failed':
                 return JsonResponse(response.json(), json_dumps_params={"indent": 4})
@@ -194,17 +200,76 @@ def docking_get_result(job_id):
     current_docking_result_url = docking_result_url + job_id
     return requests.get(current_docking_result_url)
 
+def download_docking_file(url, path):
+    response = requests.get(url)
+    if response.status_code == 200:
+        with open(path, 'wb') as f:
+            f.write(response.content)
+        return True
+    return False
+
+def save_docking_result(result_json):
+    docking_result_path = os.path.join(media_vde_path, 'docking_result')
+
+    job_id = result_json['job_id']
+    job_path = os.path.join(docking_result_path, job_id)
+
+    job_result = result_json['job_result']
+    ligands = job_result['ligands']
+
+    j_path = f"{job_path}/result_json.json"
+    # print(f"{job_path}/result_json.json")
+    with open(j_path, "w") as json_file:
+        json.dump(result_json, json_file)
+
+    docked_sdf_path = os.path.join(job_path, 'docked_sdf')
+    os.mkdir(docked_sdf_path)
+
+    complex_pdb_path = os.path.join(job_path, 'complex_pdb')
+    os.mkdir(complex_pdb_path)
+
+    urls = []
+    paths = []
+    count = 0
+    for ligand in ligands:
+        for ligand_result in ligand['results']:
+
+            sdf_url = ligand_result['docked_sdf']
+            sdf_file = sdf_url.rsplit('/', 1)[-1]
+            sdf_file_path = os.path.join(docked_sdf_path, sdf_file)
+            
+            pdb_url = ligand_result['complex_pdb']
+            pdb_file = pdb_url.rsplit('/', 1)[-1]
+            pdb_file_path = os.path.join(complex_pdb_path, pdb_file)
+
+            if count == 0:
+                protein_url = result_json['job_result']['protein']
+                protein_file = protein_url.rsplit('/', 1)[-1]
+                protein_file_path = os.path.join(job_path, protein_file)
+                urls.append(protein_url)
+                paths.append(protein_file_path)
+                count += 1
+
+            urls.append(sdf_url)
+            paths.append(sdf_file_path)
+            urls.append(pdb_url)
+            paths.append(pdb_file_path)
+
+    with ThreadPoolExecutor(max_workers=20) as executor:
+        for url, path in zip(urls, paths):
+            executor.submit(download_docking_file, url, path)
+
 @login_required(login_url='/security/login/')
 def smiles_valid_check(request):
-    if request.method == 'GET':
-        query = request.GET.get('smiles')
-        print(query)
-        if query:
-            params = {"smiles": "C[NH+]1CCC[C@H]1c1cccnc1"}
-            response = requests.get(smiles_validate_url, params=params)
+    if request.method == 'POST':
+        smiles = request.POST.get('smiles')
+        print("smiles:", smiles)
+        if smiles:
+            smiles_json = {"smiles": smiles}
+            response = requests.post(smiles_validate_url, json=smiles_json)
             return HttpResponse(status=response.status_code)
 
-    
+
 
     
 

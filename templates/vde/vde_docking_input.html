@@ -216,10 +216,10 @@
                                 <input @change="box_resize" v-model="docking_input_gridbox_size[0]" :value="docking_input_gridbox_size[0]" type="number" style="text-align: center; width: 90%;"/>
                             </div>
                             <div>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-up" viewBox="0 0 16 16" style="display: block;">
+                                <svg @click="change_docking_input_gridbox_size('up', 0)" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-up" viewBox="0 0 16 16" style="display: block;">
                                     <path d="M3.204 11h9.592L8 5.519zm-.753-.659 4.796-5.48a1 1 0 0 1 1.506 0l4.796 5.48c.566.647.106 1.659-.753 1.659H3.204a1 1 0 0 1-.753-1.659"/>
                                 </svg>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-down" viewBox="0 0 16 16" style="display: block;">
+                                <svg @click="change_docking_input_gridbox_size('down', 0)" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-down" viewBox="0 0 16 16" style="display: block;">
                                     <path d="M3.204 5h9.592L8 10.481zm-.753.659 4.796 5.48a1 1 0 0 0 1.506 0l4.796-5.48c.566-.647.106-1.659-.753-1.659H3.204a1 1 0 0 0-.753 1.659"/>
                                 </svg>
                             </div>
@@ -233,10 +233,10 @@
                                 <input @change="box_resize" v-model="docking_input_gridbox_size[1]" :value="docking_input_gridbox_size[1]" type="number" style="text-align: center; width: 90%;"/>
                             </div>
                             <div>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-up" viewBox="0 0 16 16" style="display: block;">
+                                <svg @click="change_docking_input_gridbox_size('up', 1)" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-up" viewBox="0 0 16 16" style="display: block;">
                                     <path d="M3.204 11h9.592L8 5.519zm-.753-.659 4.796-5.48a1 1 0 0 1 1.506 0l4.796 5.48c.566.647.106 1.659-.753 1.659H3.204a1 1 0 0 1-.753-1.659"/>
                                 </svg>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-down" viewBox="0 0 16 16" style="display: block;">
+                                <svg @click="change_docking_input_gridbox_size('down', 1)" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-down" viewBox="0 0 16 16" style="display: block;">
                                     <path d="M3.204 5h9.592L8 10.481zm-.753.659 4.796 5.48a1 1 0 0 0 1.506 0l4.796-5.48c.566-.647.106-1.659-.753-1.659H3.204a1 1 0 0 0-.753 1.659"/>
                                 </svg>
                             </div>
@@ -249,10 +249,10 @@
                                 <input @change="box_resize" v-model="docking_input_gridbox_size[2]" :value="docking_input_gridbox_size[2]" type="number" style="text-align: center; width: 90%;"/>
                             </div>
                             <div>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-up" viewBox="0 0 16 16" style="display: block;">
+                                <svg @click="change_docking_input_gridbox_size('up', 2)" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-up" viewBox="0 0 16 16" style="display: block;">
                                     <path d="M3.204 11h9.592L8 5.519zm-.753-.659 4.796-5.48a1 1 0 0 1 1.506 0l4.796 5.48c.566.647.106 1.659-.753 1.659H3.204a1 1 0 0 1-.753-1.659"/>
                                 </svg>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-down" viewBox="0 0 16 16" style="display: block;">
+                                <svg @click="change_docking_input_gridbox_size('down', 2)" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-down" viewBox="0 0 16 16" style="display: block;">
                                     <path d="M3.204 5h9.592L8 10.481zm-.753.659 4.796 5.48a1 1 0 0 0 1.506 0l4.796-5.48c.566-.647.106-1.659-.753-1.659H3.204a1 1 0 0 0-.753 1.659"/>
                                 </svg>
                             </div>
@@ -305,7 +305,7 @@
                     <div style="display: flex; justify-content: start;">
                         <div style="padding-left: 40px;">
                             <div v-for="lig in docking_api_response_data.job_info.ligands" :key="smiles">
-                                [[ lig.name ]] - [[ lig.smiles ]]
+                                [[ lig.name ]] - [[ over30(lig.smiles, 25, false) ]]
                             </div>
                         </div>
                     </div>
@@ -366,42 +366,43 @@
             Result&nbsp;
             <div>
                 <div v-if="docking_result.job_status === 'completed'">
-                    <div v-for="result_ligand in docking_result.job_result.ligands" style="padding-top: 8px;">
-                        <button type="button" class="btn btn-success btn-sm rounded-pill shadow-none" style="align-items: center; width: 100%;">
-                            [[ result_ligand.name ]] - [[ result_ligand.smiles ]]
+                    <div v-for="result_ligand, result_ligand_index in docking_result.job_result.ligands" style="padding-top: 8px;">
+                        <button @click="change_button_show(result_ligand_index)" v-if="result_ligand.button_show" type="button" class="btn btn-success btn-sm rounded-pill shadow-none" style="width: 100%;">
+                            [[ result_ligand.name ]] - [[ over30(result_ligand.smiles, 35, false) ]]
+                        </button>
+                        <button @click="change_button_show(result_ligand_index)" v-else type="button" class="btn btn-outline-success btn-sm rounded-pill shadow-none" style="width: 100%;">
+                            [[ result_ligand.name ]] - [[ over30(result_ligand.smiles, 35, false) ]]
                         </button>
                     </div>
                     <div>
                         <div>
-                            <!-- <table class="table table-bordered table-sm" style="overflow: auto; height: 100%; background-color: white; padding-top: 8px;"> -->
-                            <table class="table table-sm" style="overflow: auto; height: 100%; padding-top: 8px;">
+                            <table class="table table-bordered table-sm" style="overflow: auto; height: 100%; background-color: white; margin-top: 8px; margin-bottom: 0px;">
+                            <!-- <table class="table table-sm" style="overflow: auto; height: 100%; padding-top: 8px;"> -->
                                 <thead>
                                   <tr>
-                                    <th scope="col">#</th>
-                                    <th scope="col">Rank</th>
-                                    <th scope="col" style="width: 45px;">Name</th>
-                                    <th scope="col" style="width: 35px;">Binding Energy</th>
-                                    <th scope="col">Cluster</th>
-                                    <th scope="col">Run</th>
-                                    <!-- <th scope="col">Torsional Energy</th>
-                                    <th scope="col">Final Inter Energy</th>
-                                    <th scope="col">Internal Ligand Energy</th> -->
+                                    <th scope="col" style="text-align: center;">#</th>
+                                    <!-- <th scope="col" style="text-align: center;">Rank</th> -->
+                                    <!-- <th scope="col" style="text-align: center;">Name</th> -->
+                                    <th scope="col" style="text-align: center;">Name (Cluster)</th>
+                                    <th scope="col" style="text-align: center;">Binding Energy</th>
+                                    <th scope="col" style="text-align: center;">Pose</th>
+                                    <!-- <th scope="col" style="text-align: center;">Torsional Energy</th>
+                                    <th scope="col" style="text-align: center;">Final Inter Energy</th>
+                                    <th scope="col" style="text-align: center;">Internal Ligand Energy</th> -->
                                   </tr>
                                 </thead>
                                 <tbody>
-                                    <template v-for="result_ligand, result_ligand_index in docking_result.job_result.ligands">
-                                        <tr v-for="ligand_info, ligand_info_index in result_ligand.results">
-                                            <th scope="row" style="text-align: center;">[[ ligand_info_index + (result_ligand_index * 20) + 1 ]]</th>
-                                            <td style="text-align: center;">[[ ligand_info.rank ]]</td>
-                                            <td style="text-align: center;">[[ result_ligand.name ]]</td>
-                                            <td style="text-align: center;">[[ ligand_info.binding_energy ]]</td>
-                                            <td style="text-align: center;">[[ ligand_info.cluster ]]</td>
-                                            <td style="text-align: center;">[[ ligand_info.run_id ]]</td>
-                                            <!-- <td>[[ ligand_info.torsional_energy ]]</td>
-                                            <td>[[ ligand_info.final_inter_energy ]]</td>
-                                            <td>[[ ligand_info.internal_ligand_energy ]]</td> -->
-                                        </tr>
-                                    </template>
+                                    <tr v-for="ligand_info, ligand_info_index in visibleLigands(docking_result.job_result.ligands)">
+                                        <th scope="row" style="text-align: center;">[[ ligand_info_index + 1 ]]</th>
+                                        <!-- <td style="text-align: center;">[[ ligand_info.rank ]]</td> -->
+                                        <!-- <td style="text-align: center;">[[ ligand_info.name ]]</td> -->
+                                        <td style="text-align: center;">[[ ligand_info.name ]] ([[ ligand_info.cluster ]])</td>
+                                        <td style="text-align: center;">[[ ligand_info.binding_energy ]]</td>
+                                        <td style="text-align: center;">[[ ligand_info.run_id ]]</td>
+                                        <!-- <td>[[ ligand_info.torsional_energy ]]</td>
+                                        <td>[[ ligand_info.final_inter_energy ]]</td>
+                                        <td>[[ ligand_info.internal_ligand_energy ]]</td> -->
+                                    </tr>
                                 </tbody>
                             </table>
                             <!-- <div v-for="result_ligand in docking_result.job_result.ligands">
