@@ -82,11 +82,11 @@ svg {
             Interactions
           </a>
         </td>
-        <td>
+        <!-- <td>
           <a @click="tab_popup" style="cursor: pointer;">
             pdb summary
           </a>
-        </td>
+        </td> -->
         <td>
           <a @click="superpose" style="cursor: pointer;">
             superpose
@@ -922,6 +922,7 @@ svg {
         base_matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
 
         docking: false,
+        is_docking_comp: [],
 
         docking_input_program: 'autodock_gpu',
         docking_input_protein: [],
@@ -929,7 +930,7 @@ svg {
         docking_input_ligands: [],
         docking_input_ph: 7.4,
         docking_input_gridbox_center: [],
-        docking_input_gridbox_size: [30, 30, 30],
+        docking_input_gridbox_size: [23, 23, 23],
         docking_input_nrun: 20,
         docking_input_job: '',
 
@@ -1081,7 +1082,7 @@ svg {
         window.addEventListener('resize', this.viewport_controls_resize)
       },
 
-      click_element_color(atom_index_list, element_colors) {
+      click_element_color(atom_index_list, element_colors, is_docking_comp) {
           // console.log("colormaker atomindex", atom_index)
           return NGL.ColormakerRegistry.addScheme(
               function(params){
@@ -1091,7 +1092,11 @@ svg {
                       if (atom_index_list.includes(index)) {
                           return this.click_pick_color
                       } else {
-                          return element_colors[element]
+                          if ((element == 'C') && (is_docking_comp)) {
+                            return 0x909090
+                          } else {
+                            return element_colors[element]
+                          }
                       }
                   };
               }
@@ -1103,6 +1108,12 @@ svg {
         color_order = comp_index % 38
         Ox_hex_code = this.protein_color_list[color_order]
         sharp_hex_code = this.Ox2sharp_hex[Ox_hex_code]
+
+        if (this.is_docking_comp.includes(comp_index)) {
+          is_docking_comp = true
+        } else {
+          is_docking_comp = false
+        }
 
         atom_index_list = []
         this.atom_proxy_list.forEach(ap => { 
@@ -1117,8 +1128,8 @@ svg {
                 [this.click_pick_color, `@${atom_index_list.join()}`],
                 [sharp_hex_code, '*']
             ], 'Protein Click Based Coloring'),
-            'ligand': () => this.click_element_color(atom_index_list, this.element_colors),
-            'ion': () => this.click_element_color(atom_index_list, this.element_colors),
+            'ligand': () => this.click_element_color(atom_index_list, this.element_colors, is_docking_comp),
+            'ion': () => this.click_element_color(atom_index_list, this.element_colors, is_docking_comp),
             'water': () => NGL.ColormakerRegistry.addSelectionScheme([
                 [this.click_pick_color, `@${atom_index_list.join()}`],
                 ['red', '*']
@@ -1222,11 +1233,16 @@ svg {
                     
                     // 클릭 된 atom의 인덱스
                     atom_index = atom.index
+                    console.log(atom_index)
                     // 클릭 된 atom이 몇 번 째 component인지
                     uuid = pickingProxy.component.uuid
+                    console.log(uuid)
                     comp_index = components.findIndex(component => component.uuid === uuid)
+                    console.log(comp_index)
                     // 클릭 된 atom이 어느 type인지
+                    console.log(this.protein_atom_list, this.ligand_atom_list, this.ion_atom_list, this.water_atom_list)
                     comp_type = this.change_type_num2string([this.protein_atom_list, this.ligand_atom_list, this.ion_atom_list, this.water_atom_list].findIndex(atom_list => atom_list[comp_index].includes(`${atom_index}`)))
+                    console.log(comp_type)
                     // 누적 클릭인지 아닌지
                     add_click = pickingProxy.shiftKey || pickingProxy.ctrlKey;
 
@@ -1477,16 +1493,50 @@ svg {
           .then((component) => { // 화살표 함수를 사용해야 this가 vue의 this로 인식된다
             this.loaded_names.push(file_name.split('/').reverse()[0].split('\\').reverse()[0])
             if (file_name.split('.').reverse()[0] == 'pqr') {
+              this.file_visibles.push(true)
+
               comp = {}
               comp['eps'] = component.addRepresentation("surface", params);
               this.comps.push(comp)
               components.push(component)
               this.strucs_model_type.push({isClicked: 0})
               this.strucs.push(null)
-              this.file_visibles.push(true)
+              
               
             } else if (file_name.split('.').reverse()[0] == 'sdf') {
-              component.addRepresentation('licorice', params)
+              this.file_visibles.push(true)
+              
+              comp = {}
+              comp['ligand'] = component.addRepresentation('licorice', params)
+              this.comps.push(comp)
+              components.push(component)
+              this.strucs_model_type.push({isClicked: 0})
+              this.strucs.push(null)
+
+              ligand_atoms = []
+              component.structure.eachAtom(ap => {
+                ligand_atoms.push(`${ap.index}`)
+              }) 
+              this.ligand_atom_list.push(ligand_atoms)
+              this.protein_atom_list.push([])
+              this.ion_atom_list.push([])
+              this.water_atom_list.push([])
+              
+              console.log("component.structure:", component.structure)
+              console.log("strucs:", this.strucs)
+              console.log("type_visibles:", this.type_visibles)
+              console.log("chain_visibles:", this.chain_visibles)
+              console.log("res_visibles:", this.res_visibles)
+              console.log("atom_visibles:", this.atom_visibles)
+              console.log("atomRules:", this.atomRules)
+              console.log("protein_atom_list:", this.protein_atom_list)
+              console.log("ligand_atom_list:", this.ligand_atom_list)
+              console.log("ion_atom_list:", this.ion_atom_list)
+              console.log("water_atom_list:", this.water_atom_list)
+              console.log("strucs_model_type:", this.strucs_model_type)
+              console.log("typeHidden:", this.typeHidden)
+              console.log("chainHidden:", this.chainHidden)
+
             } else {
               this.file_visibles.push(true)
               this.type_visibles.push([])
@@ -1522,7 +1572,7 @@ svg {
                   2: {isClicked: 0},
                   3: {isClicked: 0},
                   isClicked: 0
-                })
+              })
               this.strucs.push(json)
               this.protein_atom_list.push(this.make_atom_set(json, 'protein'))
               this.ligand_atom_list.push(this.make_atom_set(json, 'ligand'))
@@ -1556,7 +1606,10 @@ svg {
                 this.toggleFileVisibility(this.strucs.length - 1)
                 this.type_visibles[this.strucs.length - 1][0] = false
                 this.toggleTypeVisibility(this.strucs.length - 1, 0)
+
+                this.is_docking_comp.push(this.stage.compList.length - 1)
               }
+              console.log("is_docking_comp:", this.is_docking_comp)
             }
             
           })
@@ -2102,6 +2155,7 @@ svg {
               backboneHydrogenBond: true,
               hydrophobic: true,
               ionicInteraction: true,
+              hydrogenBond: true,
             }
           );
           this.comps[struc_index]['contact'] = contact_rep
@@ -2928,8 +2982,11 @@ svg {
 
       // files = ["http://files.rcsb.org/download/5VDE.pdb", "http://files.rcsb.org/download/6LUB.pdb"]
       // this.load_files(files, this.rep_params);
+      
 
       // this.load_file("/media/VDE/M12.mol.pdb", this.rep_params);
+      
+
       // this.load_file("/media/VDE/M12.mol.pdb.pqr", this.surface_params);
       // this.send_comp()
 
