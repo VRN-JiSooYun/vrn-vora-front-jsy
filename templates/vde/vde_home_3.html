@@ -58,7 +58,7 @@ svg {
 <!-- Menu Bar -->
 <div id="room" style="margin-left: -15px; margin-right: -15px;">
   <table class="table table-dark" style="margin-bottom: 0px;">
-      <tr style="font-size: 14px;">
+      <tr style="display: flex; justify-content: space-between; font-size: 14px; align-items: center;">
         <td class="dropdown" style="padding-left: 20px;">
           <a id="dropdownMenuButton" role="button" data-toggle="dropdown">
             설정
@@ -74,7 +74,16 @@ svg {
           <div class="dropdown-menu">
             <a class="dropdown-item" data-toggle="modal" data-target="#fileloadModal" style="cursor: pointer;">불러오기</a>
             <a class="dropdown-item" @click="export2pdb(true)" style="cursor: pointer;">내보내기</a>
-            <a class="dropdown-item" style="cursor: pointer;">스크린샷</a>
+            <a class="dropdown-item" style="display: flex; cursor: pointer; justify-content: start; align-items: center; width: 100%;">
+              <span style="width: 30%"></span>
+              <span @click="Screenshot">스크린샷&nbsp;&nbsp;&nbsp;</span>
+              <div style="display: flex; align-items: center;">
+                <span style="margin-right: 15px;">배경&nbsp;&nbsp;</span>
+                <label style="display: flex; align-items: center; margin: 0;">
+                  <input class="form-check-input" type="checkbox" value="true" id="transparentCheck" ref="transparentCheck" checked style="margin-right: 0;">
+                </label>
+              </div>
+            </a>
           </div>
         </td>
         <td>
@@ -93,12 +102,12 @@ svg {
           </a>
         </td>
         <td>
-          <a @click="extractSelection" style="cursor: pointer;">
+          <button @click="extractSelection" class="btn btn-warning btn shadow-none" style="cursor: pointer; padding: 3px 6px 3px 6px; border: 0px;">
             ESP surface
           </a>
         </td>
         <td>
-          <a @click="docking_start" style="cursor: pointer;">
+          <button type="button" class="btn btn-warning btn shadow-none" @click="docking_start" style="cursor: pointer; padding: 3px 6px 3px 6px; border: 0px">
             Docking
           </a>
         </td>
@@ -1001,11 +1010,11 @@ svg {
         strings.forEach(string => {
             ss = string.split('_')
             struc_index = ss[0]
-            console.log(struc_index)
             type_index = ss[1]
             chain_name = ss[2]
             residue = ss[3]
             atom_index = ss[4]
+            console.log(struc_index, type_index, chain_name, residue, atom_index)
             this.strucs[struc_index][type_index][chain_name][residue][atom_index]['isClicked'] = true
 
             res = this.strucs[struc_index][type_index][chain_name][residue]
@@ -1194,6 +1203,7 @@ svg {
             // console.log("this.atom_proxy_list:", this.atom_proxy_list)
           }
         }
+        console.log(this.atomProxyList2string(this.atom_proxy_list))
         this.color_hieracy_atom(this.atomProxyList2string(this.atom_proxy_list))
       },
 
@@ -1499,9 +1509,9 @@ svg {
               comp['eps'] = component.addRepresentation("surface", params);
               this.comps.push(comp)
               components.push(component)
+
               this.strucs_model_type.push({isClicked: 0})
               this.strucs.push(null)
-              
               
             } else if (file_name.split('.').reverse()[0] == 'sdf') {
               this.file_visibles.push(true)
@@ -2394,7 +2404,7 @@ svg {
         if (this.shapeComp_uuid) {
           this.removeDockingSpace()
           this.docking_input_gridbox_center = []
-          this.docking_input_gridbox_size = [30, 30, 30]
+          this.docking_input_gridbox_size = [23, 23, 23]
         }
         this.remove_all_docking_input_ligand()
         this.remove_all_docking_input_protein()
@@ -2968,6 +2978,22 @@ svg {
           this.docking_input_gridbox_size[axis] = this.docking_input_gridbox_size[axis] - 1
           this.box_resize()
         }
+      },
+
+      Screenshot () {
+        t = this.$refs.transparentCheck.value
+        console.log(t)
+        console.log("스크린샷 시작") 
+        this.stage.makeImage({
+          factor: 10, // f
+          antialias: true,
+          trim: false,
+          transparent: t
+        }).then(function (blob) {
+          NGL.download(blob, 'screenshot.png')
+        }).catch(function (error) {
+          console.log("스크린샷 에러") //alert에 올리기
+        })
       },
 // 도킹 끝 ----------------------------------------------------------------------
 
