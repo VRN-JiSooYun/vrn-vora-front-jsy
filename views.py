@@ -54,7 +54,7 @@ def get_mouse_settings(request):
     mouse_settings = model_to_dict(vdeSettings.objects.get(user=user_name))
     # print("mouse_settings:", mouse_settings)
     return JsonResponse(mouse_settings, json_dumps_params={"indent": 4})
-
+ 
 @login_required(login_url='/security/login/')
 def change_user_mouse_setting(request):
     print('change_user_mouse_setting start!')

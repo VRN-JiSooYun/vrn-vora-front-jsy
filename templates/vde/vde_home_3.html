@@ -80,7 +80,7 @@ svg {
               <div style="display: flex; align-items: center;">
                 <span style="margin-right: 15px;">배경&nbsp;&nbsp;</span>
                 <label style="display: flex; align-items: center; margin: 0;">
-                  <input class="form-check-input" type="checkbox" value="true" id="transparentCheck" ref="transparentCheck" checked style="margin-right: 0;">
+                  <input class="form-check-input" type="checkbox" id="transparentCheck" ref="transparentCheck" style="margin-right: 0;" checked>
                 </label>
               </div>
             </a>
@@ -1010,22 +1010,24 @@ svg {
         strings.forEach(string => {
             ss = string.split('_')
             struc_index = ss[0]
-            type_index = ss[1]
-            chain_name = ss[2]
-            residue = ss[3]
-            atom_index = ss[4]
-            console.log(struc_index, type_index, chain_name, residue, atom_index)
-            this.strucs[struc_index][type_index][chain_name][residue][atom_index]['isClicked'] = true
+            if (this.loaded_names[struc_index].split('.').reverse()[0] !== 'sdf') {
+              type_index = ss[1]
+              chain_name = ss[2]
+              residue = ss[3]
+              atom_index = ss[4]
+              console.log(struc_index, type_index, chain_name, residue, atom_index)
+              this.strucs[struc_index][type_index][chain_name][residue][atom_index]['isClicked'] = true
 
-            res = this.strucs[struc_index][type_index][chain_name][residue]
-            chain = this.strucs[struc_index][type_index][chain_name]
-            type = this.strucs[struc_index][type_index]
-            model = this.strucs_model_type[struc_index]
-            this.strucs[struc_index][type_index][chain_name][residue]['isClicked'] = this.change_struc_isClicked(res, true)
-            this.strucs[struc_index][type_index][chain_name]['isClicked'] = this.change_struc_isClicked(chain, false)
-            this.strucs_model_type[struc_index][type_index]['isClicked'] = this.change_struc_isClicked(type, false)
-            this.strucs_model_type[struc_index]['isClicked'] = this.change_struc_isClicked(model, false)
-            this.strucs[struc_index][type_index][chain_name][residue][atom_index]['isClicked'] = true // forceUpdate
+              res = this.strucs[struc_index][type_index][chain_name][residue]
+              chain = this.strucs[struc_index][type_index][chain_name]
+              type = this.strucs[struc_index][type_index]
+              model = this.strucs_model_type[struc_index]
+              this.strucs[struc_index][type_index][chain_name][residue]['isClicked'] = this.change_struc_isClicked(res, true)
+              this.strucs[struc_index][type_index][chain_name]['isClicked'] = this.change_struc_isClicked(chain, false)
+              this.strucs_model_type[struc_index][type_index]['isClicked'] = this.change_struc_isClicked(type, false)
+              this.strucs_model_type[struc_index]['isClicked'] = this.change_struc_isClicked(model, false)
+              this.strucs[struc_index][type_index][chain_name][residue][atom_index]['isClicked'] = true // forceUpdate
+            }
           }
         )
       },
@@ -1051,15 +1053,17 @@ svg {
         strings.forEach(string => {
             ss = string.split('_')
             struc_index = ss[0]
-            type_index = ss[1]
-            chain_name = ss[2]
-            residue = ss[3]
-            atom_index = ss[4]
-            this.strucs[struc_index][type_index][chain_name][residue][atom_index]['isClicked'] = false
-            this.strucs[struc_index][type_index][chain_name][residue]['isClicked'] = 0;
-            this.strucs[struc_index][type_index][chain_name]['isClicked'] = 0;
-            this.strucs_model_type[struc_index][type_index]['isClicked'] = 0;
-            this.strucs_model_type[struc_index]['isClicked'] = 0;
+            if (this.loaded_names[struc_index].split('.').reverse()[0] !== 'sdf') {
+              type_index = ss[1]
+              chain_name = ss[2]
+              residue = ss[3]
+              atom_index = ss[4]
+              this.strucs[struc_index][type_index][chain_name][residue][atom_index]['isClicked'] = false
+              this.strucs[struc_index][type_index][chain_name][residue]['isClicked'] = 0;
+              this.strucs[struc_index][type_index][chain_name]['isClicked'] = 0;
+              this.strucs_model_type[struc_index][type_index]['isClicked'] = 0;
+              this.strucs_model_type[struc_index]['isClicked'] = 0;
+            }
           }
         )
       },
@@ -1087,6 +1091,7 @@ svg {
 
       init_stage() {
         this.stage = new NGL.Stage(this.$refs.viewport, this.stage_params);
+        this.$refs.transparentCheck.value = true
         this.viewport_controls_resize();
         window.addEventListener('resize', this.viewport_controls_resize)
       },
@@ -1149,27 +1154,28 @@ svg {
       // clickPick_init에서 클릭 된 아톰을 제외하고 모두 원래 색으로 변경시키는 함수
       resetOtherColors(comp_index, comp_type) {
         // 모든 컴포넌트 인덱스 배열 생성
-        allCompIndexes = [...Array(load_modal.scheme_id_list.length).keys()]
+        allCompIndexes = [...Array(this.loaded_names.length).keys()]
         allCompIndexes.forEach(currentCompIndex => {
           // this.comps[currentCompIndex]가 존재하는지 먼저 확인
           if (!this.comps[currentCompIndex]) return
           
-          ['protein', 'ligand', 'ion', 'water'].forEach(currentType => {
+            ['protein', 'ligand', 'ion', 'water'].forEach(currentType => {
 
-            // 클릭된 컴포넌트의 클릭된 타입은 건너뛰기
-            if (currentCompIndex === comp_index && currentType === comp_type) return
+              // 클릭된 컴포넌트의 클릭된 타입은 건너뛰기
+              if (currentCompIndex === comp_index && currentType === comp_type) return
 
-            // protein인 경우와 아닌 경우 분리하여 처리
-            if (currentType === 'protein') {
-              this.comps[currentCompIndex][currentType]?.setParameters({
-                color: load_modal.scheme_id_list[currentCompIndex]
-              })
-            } else {
-              this.comps[currentCompIndex][currentType]?.setParameters({
-                colorScheme: 'element'
-              })
-            }
-          })
+              // protein인 경우와 아닌 경우 분리하여 처리
+              if (currentType === 'protein') {
+                this.comps[currentCompIndex][currentType]?.setParameters({
+                  color: load_modal.scheme_id_list[currentCompIndex]
+                })
+              } else {
+                this.comps[currentCompIndex][currentType]?.setParameters({
+                  colorScheme: 'element'
+                })
+              }
+            })
+        
         })
       },
 
@@ -1520,8 +1526,12 @@ svg {
               comp['ligand'] = component.addRepresentation('licorice', params)
               this.comps.push(comp)
               components.push(component)
-              this.strucs_model_type.push({isClicked: 0})
+              console.log("components:", components)
+              console.log("comps", this.comps)
+
               this.strucs.push(null)
+              this.strucs_model_type.push({isClicked: 0})
+              
 
               ligand_atoms = []
               component.structure.eachAtom(ap => {
@@ -1546,6 +1556,9 @@ svg {
               console.log("strucs_model_type:", this.strucs_model_type)
               console.log("typeHidden:", this.typeHidden)
               console.log("chainHidden:", this.chainHidden)
+              console.log("loaded_names:", this.loaded_names)
+
+              component.autoView();
 
             } else {
               this.file_visibles.push(true)
@@ -1608,6 +1621,7 @@ svg {
               console.log("strucs_model_type:", this.strucs_model_type)
               console.log("typeHidden:", this.typeHidden)
               console.log("chainHidden:", this.chainHidden)
+              console.log("loaded_names:", this.loaded_names)
               
               component.autoView();
 
@@ -2227,8 +2241,8 @@ svg {
         .forEach(ap => selections.push(ap.index));
         selection_query = `@${selections.join()}`
         
-        sp = new NGL.Superposition(comp_2.structure.getView(new NGL.Selection(selection_query)), comp_1.structure)
-        // sp = new NGL.Superposition(comp_2.structure.getView(new NGL.Selection(':A')), comp_1.structure)
+        // sp = new NGL.Superposition(comp_2.structure.getView(new NGL.Selection(selection_query)), comp_1.structure)
+        sp = new NGL.Superposition(comp_2.structure.getView(new NGL.Selection(':A')), comp_1.structure)
         // set the transformation matrix on the component:
         sp.transform(comp_2.structure)
         
@@ -2309,8 +2323,13 @@ svg {
         newBondInfos = new Set() 
         sview.eachAtom(ap => {
           ap.eachBond(bp => {
-            newBondInfo = this.formatBond(atomIndexMap[bp.atomIndex1], atomIndexMap[bp.atomIndex2], bp.bondOrder)
-            newBondInfos.add(newBondInfo)
+            atomIndex1 = atomIndexMap[bp.atomIndex1]
+            atomIndex2 = atomIndexMap[bp.atomIndex2]
+            if (atomIndex1 && atomIndex2) {
+              newBondInfo = this.formatBond(atomIndex1, atomIndex2, bp.bondOrder)
+              // console.log(newBondInfo)
+              newBondInfos.add(newBondInfo)
+            }
           })
         })
         newBondInfos = Array.from(newBondInfos)
@@ -2338,11 +2357,11 @@ svg {
         }})
         .then((response) => {
           qpr_file_path = "/"+response.data.output_pqr_file
-          console.log(qpr_file_path)
+          // console.log(qpr_file_path)
           this.load_file(qpr_file_path, load_modal.surface_params)
         })
         .catch(() => {
-            console.log('Error! sending EPS data failed')
+            // console.log('Error! sending EPS data failed')
         })
       },
 
@@ -2981,7 +3000,7 @@ svg {
       },
 
       Screenshot () {
-        t = this.$refs.transparentCheck.value
+        t = !this.$refs.transparentCheck.checked
         console.log(t)
         console.log("스크린샷 시작") 
         this.stage.makeImage({
