@@ -31,20 +31,20 @@ def vde_home(request):
     except ObjectDoesNotExist as error: # 처음 접속하는 유저는
         data = {'user': user_name}  
         vdeSettings.objects.create(**data) # vdeSetting 기본 값을 만들어준다
-    return render(request, 'VDE/vde_home_3.html') # vde_home_3.html을 vde_home.html로 변경 시 같이 vde_home.html로 변경
+    return render(request, 'vde/vde_home_3.html') # vde_home_3.html을 vde_home.html로 변경 시 같이 vde_home.html로 변경
 
 def vde_home_0(request):
-    return render(request, 'VDE/vde_home.html')
+    return render(request, 'vde/vde_home.html')
 
 def vde_pdb_summary(request):
-    return render(request, 'VDE/vde_pdb_summary.html')
+    return render(request, 'vde/vde_pdb_summary.html')
 
 def vde_home_cif(request):
-    return render(request, 'VDE/vde_home_cif.html')
+    return render(request, 'vde/vde_home_cif.html')
 
 @login_required(login_url='/security/login/')
 def vde_home_4(request):
-    return render(request, 'VDE/vde_home_4.html')
+    return render(request, 'vde/vde_home_4.html')
 
 @login_required(login_url='/security/login/')
 def get_mouse_settings(request):
