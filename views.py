@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 media_vde_path = os.path.join(settings.MEDIA_ROOT, "VDE")
 
 eps_url = "http://172.16.1.202:8080/prediction"
-docking_base_url = "http://172.16.1.108:8000/"
+docking_base_url = "http://172.16.1.203:8000/"
 pka_adjustment_url = docking_base_url + "pka/"
 docking_url = docking_base_url + "dock/"
 docking_status_url = docking_base_url + "status/"
