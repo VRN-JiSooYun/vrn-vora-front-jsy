@@ -187,7 +187,7 @@ svg {
                   </div>
                   <div style="padding-left: 5%; display: flex; align-items: left;">
                     <div style="width: 30px; display: flex; align-items: center;">
-                      <img src="/media/VDE/icon/Protein_icon_7.png" style="width: 90%; height: auto;">
+                      <img src='{% static "images/vora_icon/Protein_icon_7.png" %}' style="width: 90%; height: auto;">
                     </div>
                     <span v-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 0" style="padding-left: 10%;">
                       Protein
@@ -222,7 +222,7 @@ svg {
                   </div>
                   <div style="padding-left: 5%; display: flex; align-items: left;">
                     <div style="width: 30px; display: flex; align-items: center;">
-                      <img src="/media/VDE/icon/Ligand_icon_3.png" style="width: 100%; height: auto; margin-left: -3px;">
+                      <img src='{% static "images/vora_icon/Ligand_icon_3.png" %}' style="width: 100%; height: auto; margin-left: -3px;">
                     </div>
                     <span v-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 0" style="padding-left: 10%;">
                       Ligand
@@ -423,7 +423,7 @@ svg {
                       </div>
                       <div style="padding-left: 24%; display: flex; align-items: left;">
                         <div style="width: 30px; display: flex; align-items: center;">
-                          <img src="/media/VDE/icon/Residue_icon_4.png" style="width: 100%; height: auto;">
+                          <img src='{% static "images/vora_icon/Residue_icon_4.png" %}' style="width: 100%; height: auto;">
                         </div>
                         <span v-if="atoms.isClicked == 0" style="width: 40px; display: flex; align-items: center; white-space: nowrap;">
                           [[ chain ]] :&nbsp;&nbsp;[[ res ]]
