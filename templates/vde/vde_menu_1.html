@@ -106,6 +106,20 @@
                 return schemeId
             },
 
+            // checkFileExists(file_path) {
+            //     return axios.post('/vde/check_file_exists', {'file_path': file_path}, {
+            //         headers: {
+            //             'Content-Type': 'application/json',
+            //             'X-CSRFToken': "{{ csrf_token }}"
+            //         }
+            //     }).then((response) => {
+            //         return response.data.exists;
+            //     }).catch((error) => {
+            //         console.log('Error file upload fail:\n' + error);
+            //         return false;
+            //     });
+            // },
+
             fileDownload() {
                 schemeId = this.make_color()
                 this.rep_params.protein.color = schemeId
@@ -154,6 +168,7 @@
                         console.log('file upload complete')
                         file_paths = response.data["file_paths"]
                         file_paths.forEach(file_path => {
+                            file_path.replace('/media/vde/', '/media/VDE/')
                             if (file_path.split('.').reverse()[0] === 'pqr') {
                                 console.log(file_path)
                                 room.load_file(file_path, this.surface_params)

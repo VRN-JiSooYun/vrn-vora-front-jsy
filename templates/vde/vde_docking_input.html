@@ -94,7 +94,7 @@
                 <input ref="ligand_smiles_input" placeholder="SMILES 입력" type="text" style="align-items: center; width: 74%;"/>
                 <a style="margin-left: auto; margin-right: 10px;">
                     <button @click="sendSmiles2chemdraw" data-toggle="modal" data-target="#dockingChemdrawModal" style="display: flex; align-items: center;" type="button" class="btn btn-outline-secondary btn-sm rounded-pill shadow-none">
-                        <img src="/media/VDE/icon/Chemdraw_logo.svg" style="width: 15px; height: 15px;">
+                        <img src='{% static "images/vora_icon/Chemdraw_logo.svg" %}' style="width: 15px; height: 15px;">
                         &nbspEdit
                     </button>
                 </a>
@@ -359,7 +359,7 @@
         <div v-if="!docking_result" style="display: flex; justify-content: start;">
             Result&nbsp;
             <div>
-                <img src="/media/VDE/loading.gif" style="height: 18px;">
+                <img src='{% static "images/vora_icon/loading.gif" %}' style="height: 18px;">
             </div>
         </div>
         <div v-else>

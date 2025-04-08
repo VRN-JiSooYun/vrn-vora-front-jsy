@@ -93,7 +93,7 @@ def vde_file_upload(request):
         file_paths = []
         for file in files:
             file_name = fs.save(file.name, file)
-            file_paths.append(os.path.join('/media/vde', file_name))
+            file_paths.append(os.path.join('/media/VDE', file_name))
         for file_path in file_paths:
             print('file_paths: ' + file_path)
         return JsonResponse({'file_paths': file_paths}, json_dumps_params={"indent": 4})
@@ -104,7 +104,7 @@ def eps(request):
         userName = request.user
         dateTime = datetime.now().strftime("%Y%m%d_%H%M%S")
         fileName = request.POST.get('fileName')
-        sdfFilePath = f'media/vde/{userName}_{fileName}_{dateTime}.sdf'
+        sdfFilePath = f'media/VDE/{userName}_{fileName}_{dateTime}.sdf'
 
         SdfData = request.POST.get('SdfData')
         # print(SdfData)
