@@ -124,7 +124,7 @@
                 schemeId = this.make_color()
                 this.rep_params.protein.color = schemeId
                 // console.log("schemeId_added:", this.rep_params.protein.color)
-                download_url = `http://files.rcsb.org/download/${this.file_download_name}.cif`
+                download_url = `https://files.rcsb.org/download/${this.file_download_name}.cif`
                 this.file_download_name = ""
                 room.load_file(download_url, this.rep_params)
                 this.$refs.close_modal.click();
