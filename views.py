@@ -93,7 +93,7 @@ def vde_file_upload(request):
         file_paths = []
         for file in files:
             file_name = fs.save(file.name, file)
-            file_paths.append(os.path.join(os.path.join(media_vde_path, 'VDE'), file_name))
+            file_paths.append(os.path.join(media_vde_path, file_name))
         for file_path in file_paths:
             print('file_paths: ' + file_path)
         return JsonResponse({'file_paths': file_paths}, json_dumps_params={"indent": 4})
@@ -104,7 +104,7 @@ def eps(request):
         userName = request.user
         dateTime = datetime.now().strftime("%Y%m%d_%H%M%S")
         fileName = request.POST.get('fileName')
-        sdfFilePath = os.path.join(media_vde_path, f'VDE/{userName}_{fileName}_{dateTime}.sdf')
+        sdfFilePath = os.path.join(media_vde_path, f'{userName}_{fileName}_{dateTime}.sdf')
 
         SdfData = request.POST.get('SdfData')
         # print(SdfData)
@@ -173,7 +173,7 @@ def docking(request):
         print("sending api")
         response = requests.post(docking_url, files=files, data={"request": json.dumps(d)}) 
         job_id = response.json()['job_id']
-        docking_file_path = os.path.join(media_vde_path, f'VDE/docking_result/{job_id}')
+        docking_file_path = os.path.join(media_vde_path, f'docking_result/{job_id}')
         os.mkdir(docking_file_path)
         return JsonResponse(response.json(), json_dumps_params={"indent": 4})
 
@@ -194,7 +194,7 @@ def docking_status(request):
             elif response.json()['job_status'] == 'failed':
                 return JsonResponse(response.json(), json_dumps_params={"indent": 4})
             elif response.json()['job_status'] == 'running':
-                time.sleep(3)
+                time.sleep(2)
 
 def docking_get_result(job_id):
     current_docking_result_url = docking_result_url + job_id
