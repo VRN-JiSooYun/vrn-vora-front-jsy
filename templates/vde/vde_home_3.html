@@ -2356,7 +2356,7 @@ svg {
             'X-CSRFToken': "{{ csrf_token }}"
         }})
         .then((response) => {
-          qpr_file_path = "/"+response.data.output_pqr_file
+          qpr_file_path = response.data.output_pqr_file
           // console.log(qpr_file_path)
           this.load_file(qpr_file_path, load_modal.surface_params)
         })

@@ -8,11 +8,12 @@ from django.core.files.storage import FileSystemStorage
 
 from VDE.models import vdeSettings
 
-import os, requests, json, io, time, aiohttp, asyncio
+import os, requests, json, io, time, aiohttp, asyncio, shutil
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor
 
-media_vde_path = os.path.join(settings.MEDIA_ROOT, "VDE")
+media_back_path = os.path.join(settings.MEDIA_ROOT, "VDE") # back용
+media_front_path = '/media/VDE' # front용
 
 eps_url = "http://172.16.1.202:8080/prediction"
 docking_base_url = "http://172.16.1.203:8000/"
@@ -89,51 +90,69 @@ def change_user_view_quality_setting(request):
 def vde_file_upload(request):
     if request.method == "POST":
         files = request.FILES.getlist('files')
-        fs = FileSystemStorage(location=media_vde_path)
+        fs = FileSystemStorage(location=media_back_path)
         file_paths = []
         for file in files:
             file_name = fs.save(file.name, file)
-            file_paths.append(os.path.join(media_vde_path, file_name))
-        for file_path in file_paths:
-            print('file_paths: ' + file_path)
+            file_paths.append(os.path.join(media_front_path, file_name))
+        # for file_path in file_paths:
+        #     print('file_paths: ' + file_path)
         return JsonResponse({'file_paths': file_paths}, json_dumps_params={"indent": 4})
     
 @login_required(login_url='/security/login/')
 def eps(request):
     if (request.method == "POST"):
+        # front에서 변수 받아서
         userName = request.user
         dateTime = datetime.now().strftime("%Y%m%d_%H%M%S")
         fileName = request.POST.get('fileName')
-        sdfFilePath = os.path.join(media_vde_path, f'{userName}_{fileName}_{dateTime}.sdf')
+        sdf_data = request.POST.get('SdfData')
 
-        SdfData = request.POST.get('SdfData')
-        # print(SdfData)
+        # 파일 이름 설정
+        sdf_file_name = f'{userName}_{fileName}_{dateTime}.sdf'
+        pqr_file_name = sdf_file_name.replace(".sdf", '.pqr')
+        mol_file_name = sdf_file_name.replace(".sdf", '.mol')
         
-        my_file = ''
-        with open(sdfFilePath, 'w') as file:
-            file.write(SdfData)
-        with open(sdfFilePath, 'r') as file:
+        old_sdf_back_path = os.path.join(media_back_path, sdf_file_name)
+
+        # sdf만 저장 한 뒤
+        with open(old_sdf_back_path, 'w') as file:
+            file.write(sdf_data)
+        my_file = ""
+        with open(old_sdf_back_path, 'r') as file:
             my_file = file.read()
         my_file = my_file.replace('\n\n', '\n')
-        with open(sdfFilePath, 'w') as file:
+        with open(old_sdf_back_path, 'w') as file:
             file.write(my_file)
 
-        files = {'ligand': open(sdfFilePath, 'r')}
-        res = requests.post(eps_url, files=files)
-        info = res.text
-        parse = json.loads(info)
-        # print(parse)
+        # api 보낸 후 res 받아서
+        parse = ''
+        with open(old_sdf_back_path, 'r') as f:
+            my_file = {'ligand': f}
+            res = requests.post(eps_url, files=my_file) 
+            parse = json.loads(res.text)
 
-        pqr_file_path = sdfFilePath.replace(".sdf", '.pqr')
-        mol_file_path = sdfFilePath.replace(".sdf", '.mol')
-        with open(pqr_file_path, 'w') as file:
+        # pid에 맞춰 폴더 생성하고
+        dir_path = os.path.join(media_back_path, f'esp_result/{parse["pid"]}/')
+        os.makedirs(dir_path, exist_ok=True)
+        print(dir_path)
+
+        new_sdf_back_path = os.path.join(dir_path, sdf_file_name)
+        shutil.move(old_sdf_back_path, new_sdf_back_path)
+        pqr_back_path = os.path.join(dir_path, pqr_file_name)
+        mol_back_path = os.path.join(dir_path, mol_file_name)
+        with open(pqr_back_path, 'w') as file:
             file.write(parse['output_pqr_file'])
-        with open(mol_file_path, 'w') as file:
+        with open(mol_back_path, 'w') as file:
             file.write(parse['input_mol_file'])
 
+        esp_result_front_path = os.path.join(media_front_path, f'esp_result/{parse["pid"]}/')
+        pqr_front_path = os.path.join(esp_result_front_path, pqr_file_name)
+        mol_front_path = os.path.join(esp_result_front_path, mol_file_name)
+
         return JsonResponse({
-            'output_pqr_file': pqr_file_path,
-            'input_mol_file': mol_file_path
+            'output_pqr_file': pqr_front_path,
+            'input_mol_file': mol_front_path
                              }, json_dumps_params={"indent": 4})
 
 @login_required(login_url='/security/login/')
@@ -173,7 +192,7 @@ def docking(request):
         print("sending api")
         response = requests.post(docking_url, files=files, data={"request": json.dumps(d)}) 
         job_id = response.json()['job_id']
-        docking_file_path = os.path.join(media_vde_path, f'docking_result/{job_id}')
+        docking_file_path = os.path.join(media_back_path, f'docking_result/{job_id}')
         os.mkdir(docking_file_path)
         return JsonResponse(response.json(), json_dumps_params={"indent": 4})
 
@@ -209,7 +228,7 @@ def download_docking_file(url, path):
     return False
 
 def save_docking_result(result_json):
-    docking_result_path = os.path.join(media_vde_path, 'docking_result')
+    docking_result_path = os.path.join(media_back_path, 'docking_result')
 
     job_id = result_json['job_id']
     job_path = os.path.join(docking_result_path, job_id)
