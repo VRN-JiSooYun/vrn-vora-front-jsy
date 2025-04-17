@@ -81,7 +81,19 @@
 
                 surface_params: {
                     surfaceType: "av", radiusType: "explicit", colorScheme: "electrostatic",
-                    scaleFactor: 4.0, opacity: 0.9, colorDomain: [-30, 30], colorScale: 'rwb'},
+                    scaleFactor: 4.0, opacity: 0.9, colorDomain: [-30, 30], colorScale: 'rwb'
+                },
+                
+                dx_params:{
+                    isolevelType: 'value',
+                    isolevel: -0.4,
+                    smooth: 1,
+                    color: 'red',
+                    opacity: 0.6,
+                    side: 'back',
+                    useWorker: false,
+                    opaqueBack: false
+                },
 
                 scheme_id_list: [],
             };
@@ -136,7 +148,7 @@
                         schemeId = this.make_color()
                         this.rep_params.protein.color = schemeId
                         this.rep_params.ligand.colorValue = "gray";
-                        room.load_file(path, this.rep_params)
+                        room.load_file(path, this.rep_params, {dock:true, index:index})
                         if (index === paths.length) {
                             this.rep_params.ligand.colorValue = "cyan";
                         } 
@@ -171,12 +183,14 @@
                             if (file_path.split('.').reverse()[0] === 'pqr') {
                                 console.log(file_path)
                                 room.load_file(file_path, this.surface_params)
+                            } else if (file_path.split('.').reverse()[0] === 'dx') {
+                                room.load_file(file_path, this.dx_params)
                             } else if (file_path.split('.').reverse()[0] === 'sdf') {
                                 room.load_file(file_path, this.rep_params['ligand'])
                             } else {
                                 schemeId = this.make_color()
                                 this.rep_params.protein.color = schemeId
-                                room.load_file(file_path, this.rep_params, )
+                                room.load_file(file_path, this.rep_params)
                             }
                         })
                     }).catch((error) => {
@@ -189,4 +203,59 @@
         mounted() {
         },
     }).mount("#load_modal");
+</script>
+<script>
+this.structure.eachAtom((a: AtomProxy) => {
+    const formatString = a.hetero ? HetatmFormat : AtomFormat
+    const serial = this.renumberSerial ? ia : a.serial
+
+    // Formal PDB spec
+    // Alignment of one-letter atom name such as C starts at column 14,
+    // while two-letter atom name such as FE starts at column 13.
+
+    // This, however, leaves Calcium and C-alpha ambiguous
+    // The convention (from earlier versions of the spec, see 1992, and also: 
+    // https://www.cgl.ucsf.edu/chimera/docs/UsersGuide/tutorials/pdbintro.html#misalignment)
+    // is that element is right-justified in 13-14, modifiers are left justified in columns 15-16
+    // A single-character element symmbol should not appear in column 13 unless the atom name has four characters
+    let atomname = a.atomname
+
+    if (atomname.length === 1) {
+    // Simple case
+    atomname = ' ' + atomname
+    } else if (atomname.length < 4) {
+    // 2 or 3-letter name, if element symbol is single char and matches name, add a space
+    if (a.element.length === 1 && atomname[0] === a.element) {
+        atomname = ' ' + atomname
+    }
+    }
+
+    if (a.formalCharge) { // Skip nulls and zeros
+    charge = Math.abs(a.formalCharge).toPrecision(1)
+    chargeSign = (a.formalCharge > 0) ? "+" : "-"
+    } else {
+    charge = " "
+    chargeSign = " "
+    }
+
+    this._records.push(sprintf(
+    formatString,
+
+    serial,
+    atomname,
+    a.resname,
+    defaults(a.chainname, ' '),
+    a.resno,
+    a.x, a.y, a.z,
+    defaults(a.occupancy, 1.0),
+    defaults(a.bfactor, 0.0),
+    '',  // segid
+    defaults(a.element, ''),
+    charge,
+    chargeSign
+    ))
+    ia += 1
+}, this.structure.getSelection())
+
+  this._records.push(sprintf('%-80s', 'END'))
 </script>

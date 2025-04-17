@@ -91,6 +91,11 @@ svg {
             Interactions
           </a>
         </td>
+        <td>
+          <a @click="remove_contact" style="cursor: pointer;">
+            Delete Interactions
+          </a>
+        </td>
         <!-- <td>
           <a @click="tab_popup" style="cursor: pointer;">
             pdb summary
@@ -426,13 +431,13 @@ svg {
                           <img src='{% static "images/vora_icon/Residue_icon_4.png" %}' style="width: 100%; height: auto;">
                         </div>
                         <span v-if="atoms.isClicked == 0" style="width: 40px; display: flex; align-items: center; white-space: nowrap;">
-                          [[ chain ]] :&nbsp;&nbsp;[[ res ]]
+                          [[ chain ]] :&nbsp;&nbsp;[[ split_res_name(res) ]]
                         </span>
                         <span v-else-if="atoms.isClicked == 1" style="width: 40px; display: flex; align-items: center; white-space: nowrap; color: yellow;">
-                          [[ chain ]] :&nbsp;&nbsp;[[ res ]]
+                          [[ chain ]] :&nbsp;&nbsp;[[ split_res_name(res) ]]
                         </span>
                         <span v-else-if="atoms.isClicked == 2" style="width: 40px; display: flex; align-items: center; white-space: nowrap; color: lightgreen;">
-                          [[ chain ]] :&nbsp;&nbsp;[[ res ]]
+                          [[ chain ]] :&nbsp;&nbsp;[[ split_res_name(res) ]]
                         </span>
                       </div>
                       <div @click="toggleAtomTableVisibility(strucs_index, com_index, chain, res)" style="margin-left: auto; cursor:pointer;" v-if="com_index == 0 || com_index == 1">
@@ -1003,9 +1008,33 @@ svg {
         //       'protein': 'http://172.16.1.203:9000/docking-storage/829e8ca5-0eb6-4bee-b940-b97f87905271/8UW9_A_B.pdb'
         //   }
         // },
+
+        last_contact_struc_index: undefined,
       };
     },
     methods: {
+      split_res_name(text) {
+        // 길이가 최소 네개 이상이고 첫글자는 R 두세번째 글자는 숫자면
+        if (
+          typeof text === 'string' &&
+          text.length >= 4 &&
+          text[0] === 'R' &&
+          !isNaN(text[1]) &&
+          !isNaN(text[2])
+        ) {
+          // 세번째와 네번째 숫자 사이에 ' - ' 추가
+          if (text.length == 4) {
+            return text.slice(0, 3) + ' - P0' + text.slice(3);
+          } else if (text.length == 5) {
+            return text.slice(0, 3) + ' - P' + text.slice(3);
+          } else {
+            console.log('예상 외의 것 발생')
+          }
+        }
+        // 아니면 패스
+        return text;
+      },
+
       color_hieracy_atom(strings) {
         strings.forEach(string => {
             ss = string.split('_')
@@ -1481,7 +1510,7 @@ svg {
         this.$refs.viewport.style.height = allHeight
 
         this.$refs.docking_panel.style.width = dockingWidth
-        this.$refs.docking_panel.style.height = allHeight
+        this.$refs.docking_panel.style.maxHeight = allHeight
 
         this.stage.handleResize();
       },
@@ -1503,7 +1532,7 @@ svg {
         return atomSet.flat()
       },
 
-      load_file(file_name, params) {
+      load_file(file_name, params, dock={dock:false}) {
         console.log(file_name)
         this.stage.loadFile(file_name)
           .then((component) => { // 화살표 함수를 사용해야 this가 vue의 this로 인식된다
@@ -1519,6 +1548,20 @@ svg {
               this.strucs_model_type.push({isClicked: 0})
               this.strucs.push(null)
               
+            } else if (file_name.split('.').reverse()[0] == 'dx') {
+              this.file_visibles.push(true)
+
+              comp = {}
+              comp['protein_esp_1'] = component.addRepresentation("surface", params);
+              console.log(params)
+              params.isolevel *= -1;
+              console.log(params)
+              comp['protein_esp_2'] = component.addRepresentation("surface", params);
+              this.comps.push(comp)
+              components.push(component)
+
+              this.strucs_model_type.push({isClicked: 0})
+              this.strucs.push(null)
             } else if (file_name.split('.').reverse()[0] == 'sdf') {
               this.file_visibles.push(true)
               
@@ -1556,6 +1599,7 @@ svg {
               console.log("strucs_model_type:", this.strucs_model_type)
               console.log("typeHidden:", this.typeHidden)
               console.log("chainHidden:", this.chainHidden)
+              console.log("residueHidden:", this.residueHidden)
               console.log("loaded_names:", this.loaded_names)
 
               component.autoView();
@@ -1601,12 +1645,42 @@ svg {
               this.ligand_atom_list.push(this.make_atom_set(json, 'ligand'))
               this.ion_atom_list.push(this.make_atom_set(json, 'ion'))
               this.water_atom_list.push(this.make_atom_set(json, 'water'))
-              if ((this.docking) && (this.docking_result)) {
-                this.typeHidden.push(false)
-              } else {
-                this.typeHidden.push(true)
-              }
+
+              this.typeHidden.push(true)
               this.chainHidden.push({0: true, 1: true, 2: true, 3: true})
+
+              if (dock.dock) {
+                // 프로틴 끄기
+                this.type_visibles[this.strucs.length - 1][0] = false
+                this.toggleTypeVisibility(this.strucs.length - 1, 0)
+                // 리간드 끄기
+                this.type_visibles[this.strucs.length - 1][1] = false
+                this.toggleTypeVisibility(this.strucs.length - 1, 1)
+              
+                if (dock.index === 0) {
+                  this.is_docking_comp.push(this.strucs.length - 1)
+                  for (let i = 0; i < this.strucs.length - 1; i++) {
+                    // 첫 도킹 파일 전 구조들은 다 구조창에서 끄고 정보창에서 닫기
+                    this.toggleTypeTableVisibility(i)
+                    // 밑 두줄 묶어서 함수로 만들기
+                    this.file_visibles[i] = false
+                    this.toggleFileVisibility(i)  
+                  }
+                  // 첫 도킹 파일만 프로틴 켜기
+                  this.type_visibles[this.strucs.length - 1][0] = true
+                  this.toggleTypeVisibility(this.strucs.length - 1, 0)
+                  // 첫 도킹 파일의 리간드 첫 체인 정보 펼치기
+                  this.toggleResidueTableVisibility(this.strucs.length - 1, 1, 'A')
+                  // 첫 도킹 파일의 리간드 중 첫 체인, 첫 리지듀만 켜기
+                  obj = this.res_visibles[this.strucs.length - 1][1]['A']
+                  firstKey = Object.keys(obj)[0];
+                  this.res_visibles[this.strucs.length - 1][1]['A'][firstKey] = true
+                  this.$nextTick(() => { // $refs를 사용할 때 렌더 후 코드 실행하는 법
+                    this.toggleResidueVisibility(this.strucs.length - 1, 1, 0, 'A', firstKey);
+                  });
+                }
+              }
+
               console.log("component.structure:", component.structure)
               console.log("strucs:", this.strucs)
               console.log("type_visibles:", this.type_visibles)
@@ -1621,19 +1695,13 @@ svg {
               console.log("strucs_model_type:", this.strucs_model_type)
               console.log("typeHidden:", this.typeHidden)
               console.log("chainHidden:", this.chainHidden)
+              console.log("residueHidden:", this.residueHidden)
               console.log("loaded_names:", this.loaded_names)
-              
-              component.autoView();
-
-              if ((this.docking) && (this.docking_result)) {
-                this.file_visibles[this.strucs.length - 1] = false
-                this.toggleFileVisibility(this.strucs.length - 1)
-                this.type_visibles[this.strucs.length - 1][0] = false
-                this.toggleTypeVisibility(this.strucs.length - 1, 0)
-
-                this.is_docking_comp.push(this.stage.compList.length - 1)
-              }
               console.log("is_docking_comp:", this.is_docking_comp)
+
+              
+
+              component.autoView();
             }
             
           })
@@ -1981,6 +2049,7 @@ svg {
 
       toggleResidueVisibility(strucs_index, type, chain, chain_name, res) {
         // 뷰포트
+        console.log(strucs_index, type, chain, chain_name, res)
         if (this.res_visibles[strucs_index][type][chain_name][res]) {
           Object.keys(this.strucs[strucs_index][type][chain_name][res]).forEach(atom_index => {
             this.addAtomRules(strucs_index, type, chain_name, res, atom_index)
@@ -1997,6 +2066,11 @@ svg {
         // type 체크박스 조작
         res_type_set_arr = this.set_arr_res_type_visibles(strucs_index, type)
         refkey = `${strucs_index}_${this.change_type_num2string(type)}`
+        console.log("refs:", this.$refs)
+        console.log('refkey:', refkey)
+        console.log("refs refkey:", this.$refs[refkey])
+        console.log("refs refkey type:", typeof(this.$refs[refkey]))
+        console.log("refs refkey indeterminate:", this.$refs[refkey].indeterminate)
         if (res_type_set_arr.length == 1) {
           this.$refs[refkey][0].indeterminate = false
           this.$refs[refkey][0].checked = res_type_set_arr[0]
@@ -2063,6 +2137,7 @@ svg {
         // type 체크박스 조작
         atom_type_set_arr = this.set_arr_atom_type_visibles(strucs_index, type)
         type_refkey = `${strucs_index}_${this.change_type_num2string(type)}`
+        console.log(type_refkey)
         if (atom_type_set_arr.length == 1) {
           this.$refs[type_refkey][0].indeterminate = false
           this.$refs[type_refkey][0].checked = atom_type_set_arr[0]
@@ -2095,11 +2170,20 @@ svg {
 
       export2pdb(download = false,) {
         if (this.atom_proxy_list.length > 0) {
+          selections = []
+          this.atom_proxy_list.forEach(ap => selections.push(ap.index));
+          selection_query = `@${selections.join()}`
           comp_index = this.atom_proxy_list[0].modelIndex
 
           this.change_atom_coords_with_matrix(comp_index)
-          writer = new NGL.PdbWriter(comp.structure)
-          
+          sview = this.stage.compList[comp_index].structure.getView(new NGL.Selection(selection_query));
+          // sc = new NGL.StructureComponent(this.stage, this.stage.compList[comp_index].structure)
+          // console.log("sc:", sc)
+          // sc_subset = sc.setSelection(selection_query)
+          // console.log("sc_subset:", sc_subset)
+          // sview = sc_subset.structureView
+
+          writer = new NGL.PdbWriter(sview)
           if (download) {writer.download()}
           // console.log("data:", writer.getData())
 
@@ -2159,17 +2243,34 @@ svg {
         console.log("struc_index:", struc_index)
 
         if (this.pickList.length == 1) {
+          if (this.last_contact_struc_index !== undefined) {
+            console.log("last_contact_struc_index:", this.last_contact_struc_index)
+            this.remove_contact()
+          } else {
+            console.log('first contact')
+          }
+          
           atom_index_list = []
           this.atom_proxy_list.forEach(ap => {atom_index_list.push(ap.index)})
           console.log(atom_index_list)
           selection_query = `@${atom_index_list.join()}`
           console.log("selection_query:", selection_query)
 
-          class_sele = new NGL.Selection(selection_query)
-          console.log("class_sele:", class_sele)
-
+          // 클릭한 리간드 
+          the_ligand = new NGL.Selection(selection_query)
+          the_ligand_set = components[struc_index].structure.getAtomSet(the_ligand)
+          // complex 내 전체 리간드
+          all_ligands = new NGL.Selection('ligand')
+          all_ligands_set = components[struc_index].structure.getAtomSet(all_ligands)
+          // 클릭한 리간드 제외 complex 내 모든 리간드
+          the_other_ligands = all_ligands_set.difference(the_ligand_set)
+          
+          // 클릭한 리간드 주위 4A 내 모든 원자
           radius = 4
-          atomSet = components[struc_index].structure.getAtomSetWithinSelection(class_sele, radius)
+          atomSet = components[struc_index].structure.getAtomSetWithinSelection(the_ligand, radius)
+          atomSet = atomSet.difference(the_other_ligands)
+          // console.log("atomSet:", atomSet) // atomSet으로는 개수 파악 불가
+
           contact_rep = components[struc_index].addRepresentation("contact", // ContactDataDefaultParams
             {
               sele: atomSet.toSeleString(),
@@ -2201,13 +2302,43 @@ svg {
           this.type_visibles[struc_index][5] = true
           this.strucs[struc_index].push({})
 
+          this.last_contact_struc_index = struc_index
+          console.log("last_contact_struc_index:", this.last_contact_struc_index)
+
           console.log(this.strucs)
           console.log(this.comps)
           console.log(components)
           console.log(this.type_visibles)
-
         }
         // 한 번 더 누르면 그 주위 residue까지 내타내기
+      },
+
+      remove_contact() {
+        last_contact = this.last_contact_struc_index
+        console.log("last_contact:", last_contact)
+        console.log("this.comps:", this.comps)
+        contact_protein_elem = this.comps[last_contact]["contact_protein"]
+        contact_elem = this.comps[last_contact]["contact"]
+        
+        // 구조창 지우기
+        the_comp = this.stage.compList[last_contact];
+        the_comp.removeRepresentation(contact_protein_elem);
+        the_comp.removeRepresentation(contact_elem);
+        
+        // hieracy창 지우기
+        this.strucs[last_contact].pop() // 5
+        this.strucs[last_contact].pop() // 4
+        this.type_visibles[last_contact].pop() // 5
+        this.type_visibles[last_contact].pop() // 4
+      
+        // this.comps에서 지우기
+        delete this.comps[last_contact]['contact_protein']
+        delete this.comps[last_contact]['contact']
+        
+        console.log(this.strucs)
+        console.log(this.comps)
+        console.log(components)
+        console.log(this.type_visibles)
       },
 
       // clearMeasure() {
@@ -2967,7 +3098,7 @@ svg {
                 'X-CSRFToken': "{{ csrf_token }}"
             }})
             .then((response) => {
-              console.log(response)
+              console.log("status response:", response)
               console.log(response.data.job_result)
 
               this.$refs.docking_center_x.value = null
@@ -2977,11 +3108,15 @@ svg {
               this.docking_result = response.data
               job_id_path = `/media/VDE/docking_result/${job_id}/complex_pdb/`
               this.docking_result.job_result.ligands.forEach(ligand => ligand['button_show'] = true)
-              file_paths = this.visibleLigands(this.docking_result.job_result.ligands).map(elem => {
-                file_path = job_id_path + elem.complex_pdb.split('/').reverse()[0]
-                return file_path
-              })
-              console.log(file_paths)
+              console.log("docking_result:", this.docking_result)
+              // file_paths = this.visibleLigands(this.docking_result.job_result.ligands).map(elem => {
+              //   file_path = job_id_path + elem.complex_pdb.split('/').reverse()[0]
+              //   return file_path
+              // })
+              file_paths = this.docking_result.job_result.ligands.map(
+              ligand => job_id_path + ligand.complex_pdb.split('/').reverse()[0]
+              );
+              console.log("file_paths:", file_paths)
               load_modal.fileUploadDocking(file_paths)
             })
             .catch(() => {
@@ -3004,7 +3139,7 @@ svg {
         console.log(t)
         console.log("스크린샷 시작") 
         this.stage.makeImage({
-          factor: 10, // f
+          factor: 5, // f
           antialias: true,
           trim: false,
           transparent: t

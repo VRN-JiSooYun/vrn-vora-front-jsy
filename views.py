@@ -228,51 +228,47 @@ def download_docking_file(url, path):
     return False
 
 def save_docking_result(result_json):
+    # job id로 경로 만들어서
     docking_result_path = os.path.join(media_back_path, 'docking_result')
-
     job_id = result_json['job_id']
     job_path = os.path.join(docking_result_path, job_id)
-
-    job_result = result_json['job_result']
-    ligands = job_result['ligands']
-
+    
+    # 결과 텍스트 저장 후
     j_path = f"{job_path}/result_json.json"
-    # print(f"{job_path}/result_json.json")
     with open(j_path, "w") as json_file:
         json.dump(result_json, json_file)
 
+    # 결과 sdf 파일 폴더 생성
     docked_sdf_path = os.path.join(job_path, 'docked_sdf')
     os.mkdir(docked_sdf_path)
-
+    # 결과 pdb 파일 폴더 생성
     complex_pdb_path = os.path.join(job_path, 'complex_pdb')
     os.mkdir(complex_pdb_path)
 
+    # 
     urls = []
     paths = []
-    count = 0
-    for ligand in ligands:
-        for ligand_result in ligand['results']:
 
+    protein_url = result_json['job_result']['protein']
+    protein_file = protein_url.rsplit('/', 1)[-1]
+    protein_file_path = os.path.join(job_path, protein_file)
+    urls.append(protein_url)
+    paths.append(protein_file_path)
+
+    ligands = result_json['job_result']['ligands']
+    for ligand in ligands:
+        pdb_url = ligand['complex_pdb']
+        pdb_file = pdb_url.rsplit('/', 1)[-1]
+        pdb_file_path = os.path.join(complex_pdb_path, pdb_file)
+        urls.append(pdb_url)
+        paths.append(pdb_file_path)
+
+        for ligand_result in ligand['results']:
             sdf_url = ligand_result['docked_sdf']
             sdf_file = sdf_url.rsplit('/', 1)[-1]
             sdf_file_path = os.path.join(docked_sdf_path, sdf_file)
-            
-            pdb_url = ligand_result['complex_pdb']
-            pdb_file = pdb_url.rsplit('/', 1)[-1]
-            pdb_file_path = os.path.join(complex_pdb_path, pdb_file)
-
-            if count == 0:
-                protein_url = result_json['job_result']['protein']
-                protein_file = protein_url.rsplit('/', 1)[-1]
-                protein_file_path = os.path.join(job_path, protein_file)
-                urls.append(protein_url)
-                paths.append(protein_file_path)
-                count += 1
-
             urls.append(sdf_url)
             paths.append(sdf_file_path)
-            urls.append(pdb_url)
-            paths.append(pdb_file_path)
 
     with ThreadPoolExecutor(max_workers=20) as executor:
         for url, path in zip(urls, paths):
