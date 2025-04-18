@@ -2258,18 +2258,25 @@ svg {
 
           // 클릭한 리간드 
           the_ligand = new NGL.Selection(selection_query)
-          the_ligand_set = components[struc_index].structure.getAtomSet(the_ligand)
+          the_ligand_set = this.stage.compList[struc_index].structure.getAtomSet(the_ligand)
+          // console.log("the_ligand_set size:", the_ligand_set.getSize())
+          
           // complex 내 전체 리간드
           all_ligands = new NGL.Selection('ligand')
-          all_ligands_set = components[struc_index].structure.getAtomSet(all_ligands)
+          all_ligands_view = this.stage.compList[comp_index].structure.getView(all_ligands); // 따로 structure view를 뽑아서 안 하면 같은 structure에서 계속 뽑는 것 같음 그래서 두 번 하면 all_ligand에서 전에 했던 ligand는 제외한 게 나옴
+          all_ligands_set = all_ligands_view.getAtomSet(all_ligands)
+          // console.log("all_ligands_set size:", all_ligands_set.getSize())
+
           // 클릭한 리간드 제외 complex 내 모든 리간드
           the_other_ligands = all_ligands_set.difference(the_ligand_set)
-          
+          // console.log("the_other_ligands size:", the_other_ligands.getSize())
+
           // 클릭한 리간드 주위 4A 내 모든 원자
           radius = 4
           atomSet = components[struc_index].structure.getAtomSetWithinSelection(the_ligand, radius)
+          // console.log("diff 전 size:", atomSet.getSize())
           atomSet = atomSet.difference(the_other_ligands)
-          // console.log("atomSet:", atomSet) // atomSet으로는 개수 파악 불가
+          // console.log("diff 후 size:", atomSet.getSize())
 
           contact_rep = components[struc_index].addRepresentation("contact", // ContactDataDefaultParams
             {
@@ -2317,28 +2324,33 @@ svg {
         last_contact = this.last_contact_struc_index
         console.log("last_contact:", last_contact)
         console.log("this.comps:", this.comps)
-        contact_protein_elem = this.comps[last_contact]["contact_protein"]
-        contact_elem = this.comps[last_contact]["contact"]
+
+        if (last_contact !== undefined) {
+          contact_protein_elem = this.comps[last_contact]["contact_protein"]
+          contact_elem = this.comps[last_contact]["contact"]
+          
+          // 구조창 지우기
+          the_comp = this.stage.compList[last_contact];
+          the_comp.removeRepresentation(contact_protein_elem);
+          the_comp.removeRepresentation(contact_elem);
+          
+          // hieracy창 지우기
+          this.strucs[last_contact].pop() // 5
+          this.strucs[last_contact].pop() // 4
+          this.type_visibles[last_contact].pop() // 5
+          this.type_visibles[last_contact].pop() // 4
         
-        // 구조창 지우기
-        the_comp = this.stage.compList[last_contact];
-        the_comp.removeRepresentation(contact_protein_elem);
-        the_comp.removeRepresentation(contact_elem);
-        
-        // hieracy창 지우기
-        this.strucs[last_contact].pop() // 5
-        this.strucs[last_contact].pop() // 4
-        this.type_visibles[last_contact].pop() // 5
-        this.type_visibles[last_contact].pop() // 4
-      
-        // this.comps에서 지우기
-        delete this.comps[last_contact]['contact_protein']
-        delete this.comps[last_contact]['contact']
-        
-        console.log(this.strucs)
-        console.log(this.comps)
-        console.log(components)
-        console.log(this.type_visibles)
+          // this.comps에서 지우기
+          delete this.comps[last_contact]['contact_protein']
+          delete this.comps[last_contact]['contact']
+          
+          this.last_contact_struc_index = undefined
+
+          console.log(this.strucs)
+          console.log(this.comps)
+          console.log(components)
+          console.log(this.type_visibles)
+        }
       },
 
       // clearMeasure() {
