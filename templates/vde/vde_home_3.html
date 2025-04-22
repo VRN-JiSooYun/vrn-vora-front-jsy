@@ -73,7 +73,8 @@ svg {
           </a>
           <div class="dropdown-menu">
             <a class="dropdown-item" data-toggle="modal" data-target="#fileloadModal" style="cursor: pointer;">불러오기</a>
-            <a class="dropdown-item" @click="export2pdb(true)" style="cursor: pointer;">내보내기</a>
+            <a class="dropdown-item" @click="export_pdb(true)" style="cursor: pointer;">내보내기</a>
+            <a class="dropdown-item" @click="export_part_pdb(true)" style="cursor: pointer;">부분 내보내기</a>
             <a class="dropdown-item" style="display: flex; cursor: pointer; justify-content: start; align-items: center; width: 100%;">
               <span style="width: 30%"></span>
               <span @click="Screenshot">스크린샷&nbsp;&nbsp;&nbsp;</span>
@@ -97,24 +98,34 @@ svg {
           </a>
         </td>
         <!-- <td>
+          <a @click="watch_component_info" style="cursor: pointer;">
+            Watch component info
+          </a>
+        </td> -->
+        <!-- <td>
           <a @click="tab_popup" style="cursor: pointer;">
             pdb summary
           </a>
         </td> -->
-        <td>
+        <!-- <td>
           <a @click="superpose" style="cursor: pointer;">
             superpose
           </a>
+        </td> -->
+        <td> 
+          <button @click="align_to" class="btn btn-warning btn shadow-none" style="cursor: pointer; padding: 3px 6px 3px 6px; border: 0px;">
+            Align To
+          </button>
         </td>
         <td>
           <button @click="extractSelection" class="btn btn-warning btn shadow-none" style="cursor: pointer; padding: 3px 6px 3px 6px; border: 0px;">
             ESP surface
-          </a>
+          </button>
         </td>
         <td>
           <button type="button" class="btn btn-warning btn shadow-none" @click="docking_start" style="cursor: pointer; padding: 3px 6px 3px 6px; border: 0px">
             Docking
-          </a>
+          </button>
         </td>
       </tr>
   </table>
@@ -1533,10 +1544,10 @@ svg {
       },
 
       load_file(file_name, params, dock={dock:false}) {
+        this.loaded_names.push(file_name.split('/').reverse()[0].split('\\').reverse()[0])
         console.log(file_name)
         this.stage.loadFile(file_name)
           .then((component) => { // 화살표 함수를 사용해야 this가 vue의 this로 인식된다
-            this.loaded_names.push(file_name.split('/').reverse()[0].split('\\').reverse()[0])
             if (file_name.split('.').reverse()[0] == 'pqr') {
               this.file_visibles.push(true)
 
@@ -1569,8 +1580,6 @@ svg {
               comp['ligand'] = component.addRepresentation('licorice', params)
               this.comps.push(comp)
               components.push(component)
-              console.log("components:", components)
-              console.log("comps", this.comps)
 
               this.strucs.push(null)
               this.strucs_model_type.push({isClicked: 0})
@@ -1585,23 +1594,7 @@ svg {
               this.ion_atom_list.push([])
               this.water_atom_list.push([])
               
-              console.log("component.structure:", component.structure)
-              console.log("strucs:", this.strucs)
-              console.log("type_visibles:", this.type_visibles)
-              console.log("chain_visibles:", this.chain_visibles)
-              console.log("res_visibles:", this.res_visibles)
-              console.log("atom_visibles:", this.atom_visibles)
-              console.log("atomRules:", this.atomRules)
-              console.log("protein_atom_list:", this.protein_atom_list)
-              console.log("ligand_atom_list:", this.ligand_atom_list)
-              console.log("ion_atom_list:", this.ion_atom_list)
-              console.log("water_atom_list:", this.water_atom_list)
-              console.log("strucs_model_type:", this.strucs_model_type)
-              console.log("typeHidden:", this.typeHidden)
-              console.log("chainHidden:", this.chainHidden)
-              console.log("residueHidden:", this.residueHidden)
-              console.log("loaded_names:", this.loaded_names)
-
+              this.watch_component_info()
               component.autoView();
 
             } else {
@@ -1621,11 +1614,8 @@ svg {
 
               this.comps.push(comp)
               components.push(component)
-              console.log("components:", components)
-              console.log("comps", this.comps)
 
               json = this.structure2json(component.structure)
-              console.log("json:", json)
               json.forEach((type, index) => {
                 if (Object.keys(type).length === 0) {
                   this.type_visibles[this.type_visibles.length - 1].push(undefined)
@@ -1640,6 +1630,7 @@ svg {
                   3: {isClicked: 0},
                   isClicked: 0
               })
+              console.log(json)
               this.strucs.push(json)
               this.protein_atom_list.push(this.make_atom_set(json, 'protein'))
               this.ligand_atom_list.push(this.make_atom_set(json, 'ligand'))
@@ -1681,26 +1672,7 @@ svg {
                 }
               }
 
-              console.log("component.structure:", component.structure)
-              console.log("strucs:", this.strucs)
-              console.log("type_visibles:", this.type_visibles)
-              console.log("chain_visibles:", this.chain_visibles)
-              console.log("res_visibles:", this.res_visibles)
-              console.log("atom_visibles:", this.atom_visibles)
-              console.log("atomRules:", this.atomRules)
-              console.log("protein_atom_list:", this.protein_atom_list)
-              console.log("ligand_atom_list:", this.ligand_atom_list)
-              console.log("ion_atom_list:", this.ion_atom_list)
-              console.log("water_atom_list:", this.water_atom_list)
-              console.log("strucs_model_type:", this.strucs_model_type)
-              console.log("typeHidden:", this.typeHidden)
-              console.log("chainHidden:", this.chainHidden)
-              console.log("residueHidden:", this.residueHidden)
-              console.log("loaded_names:", this.loaded_names)
-              console.log("is_docking_comp:", this.is_docking_comp)
-
-              
-
+              this.watch_component_info()
               component.autoView();
             }
             
@@ -2168,7 +2140,24 @@ svg {
         // 하위 없음
       },
 
-      export2pdb(download = false,) {
+      export_pdb(download = false,) {
+        if (this.atom_proxy_list.length > 0) {
+          selections = []
+          this.atom_proxy_list.forEach(ap => selections.push(ap.index));
+          selection_query = `@${selections.join()}`
+          comp_index = this.atom_proxy_list[0].modelIndex
+
+          this.change_atom_coords_with_matrix(comp_index)
+        
+          writer = new NGL.PdbWriter(this.stage.compList[comp_index].structure)
+          if (download) {writer.download()}
+          // console.log("data:", writer.getData())
+
+          this.change_atom_coords_with_origin_vector(comp_index)
+        }
+      },
+
+      export_part_pdb(download = false,) {
         if (this.atom_proxy_list.length > 0) {
           selections = []
           this.atom_proxy_list.forEach(ap => selections.push(ap.index));
@@ -3162,6 +3151,126 @@ svg {
         })
       },
 // 도킹 끝 ----------------------------------------------------------------------
+      
+      get_reverse_index(array, exclude_index) {
+        return_array = []
+        for(i = array.length - 1; i >= 0; i--) {
+          if (i !== exclude_index) {
+            return_array.push(i)
+          }
+        }
+        return return_array
+      },
+
+      align_to() {
+        if (this.atom_proxy_list.length > 0) { // 아무 pdb파일을 고르지 않음 방지
+
+          // 두 개 이상의 pdb파일 선택 방지
+          model = new Set()
+          this.atom_proxy_list.forEach(ap => {
+            model.add(ap.modelIndex)
+          })
+
+          if (model.size < 2) { // 두 개 미만만 가능
+            // {"reference": {"name": "6lub.pdb", "content": "text"}, "mobiles": [("1m17.pdb", "text1"), ("1m14.pdb", "text2")]}
+            align_json = {"reference": {}, "mobiles": []}
+            console.log("model:", model)
+            ref_index = [...model][0]
+            console.log("ref_index:", ref_index)
+            this.stage.compList.forEach((comp, index) => {
+              console.log("index:", index)
+              if (index === ref_index) {
+                reference_name = this.loaded_names[index]
+
+                this.change_atom_coords_with_matrix(index)
+                writer = new NGL.PdbWriter(comp.structure)
+                reference_content = writer.getData()
+                this.change_atom_coords_with_origin_vector(index)
+              
+                align_json.reference.name = reference_name
+                align_json.reference.content = reference_content
+              } else {
+                moblie_name = this.loaded_names[index]
+
+                this.change_atom_coords_with_matrix(index)
+                writer = new NGL.PdbWriter(comp.structure)
+                mobile_content = writer.getData()
+                this.change_atom_coords_with_origin_vector(index)
+                
+                align_json.mobiles.push([moblie_name, mobile_content])
+              }
+            })
+            axios.post('/vde/align', align_json, {
+              headers: {
+                  'Content-Type': 'application/json',
+                  'X-CSRFToken': "{{ csrf_token }}"
+              }
+            })
+            .then((response) => {
+              reverse_index_array = this.get_reverse_index(this.loaded_names, ref_index)
+              reverse_index_array
+              .forEach(rev_index => this.remove_component(rev_index))
+                load_modal.filesUpload(response.data.mobiles)
+            })
+            .catch(() => {
+                console.log('Error! sending align api failed')
+            })
+          }
+        }
+
+        // 구조창 선택 해제 (clickPick_init에서 배경을 클릭했을 때)
+        this.uncolor_hieracy_atom(this.atomProxyList2string(this.atom_proxy_list))
+        this.atom_proxy_list = []
+        this.resetOtherColors(null, null)
+        this.pickList = [];
+      },
+
+      remove_component(index) {
+        this.stage.removeComponent(components[index])
+        this.loaded_names.splice(index, 1)
+        this.comps.splice(index, 1)
+        components.splice(index, 1)
+        this.strucs.splice(index, 1)
+        this.file_visibles.splice(index, 1)
+        this.type_visibles.splice(index, 1)
+        this.chain_visibles.splice(index, 1)
+        this.res_visibles.splice(index, 1)
+        this.atom_visibles.splice(index, 1)
+        this.atomRules.splice(index, 1)
+        this.protein_atom_list.splice(index, 1)
+        this.ligand_atom_list.splice(index, 1)
+        this.ion_atom_list.splice(index, 1)
+        this.water_atom_list.splice(index, 1)
+        this.strucs_model_type.splice(index, 1)
+        this.typeHidden.splice(index, 1)
+        this.chainHidden.splice(index, 1)
+        this.residueHidden.splice(index, 1)
+        this.atomHidden.splice(index, 1)
+        this.watch_component_info()
+      },
+
+      watch_component_info() {
+        console.log("loaded_names:", this.loaded_names)
+        console.log("comps:", this.comps)
+        console.log("components:", components)
+        console.log("strucs:", this.strucs)
+        console.log("file_visibles:", this.file_visibles)
+        console.log("type_visibles:", this.type_visibles)
+        console.log("chain_visibles:", this.chain_visibles)
+        console.log("res_visibles:", this.res_visibles)
+        console.log("atom_visibles:", this.atom_visibles)
+        console.log("atomRules:", this.atomRules)
+        console.log("protein_atom_list:", this.protein_atom_list)
+        console.log("ligand_atom_list:", this.ligand_atom_list)
+        console.log("ion_atom_list:", this.ion_atom_list)
+        console.log("water_atom_list:", this.water_atom_list)
+        console.log("strucs_model_type:", this.strucs_model_type)
+        console.log("typeHidden:", this.typeHidden)
+        console.log("chainHidden:", this.chainHidden)
+        console.log("residueHidden:", this.residueHidden)
+        console.log("atomHidden:", this.atomHidden)
+        console.log("is_docking_comp:", this.is_docking_comp)
+      }
 
     },
     mounted() {

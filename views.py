@@ -15,13 +15,24 @@ from concurrent.futures import ThreadPoolExecutor
 media_back_path = os.path.join(settings.MEDIA_ROOT, "VDE") # back용
 media_front_path = '/media/VDE' # front용
 
-eps_url = "http://172.16.1.202:8080/prediction"
-docking_base_url = "http://172.16.1.203:8000/"
+esp_server_url = "http://172.16.1.202"
+docking_server_url = "http://172.16.1.203"
+
+esp_port = ":8080/"
+docking_port = ":8000/"
+align_port = ":8100/"
+
+esp_base_url = esp_server_url + esp_port
+docking_base_url = docking_server_url + docking_port
+align_base_url = docking_server_url + align_port
+
+esp_url = esp_base_url + 'prediction'
 pka_adjustment_url = docking_base_url + "pka/"
 docking_url = docking_base_url + "dock/"
 docking_status_url = docking_base_url + "status/"
 docking_result_url = docking_base_url + "result/"
 smiles_validate_url = docking_base_url + "smiles/validate/"
+align_url = align_base_url + "alignto"
 
 # Create your views here.
 @login_required(login_url='/security/login/')
@@ -129,7 +140,7 @@ def eps(request):
         parse = ''
         with open(old_sdf_back_path, 'r') as f:
             my_file = {'ligand': f}
-            res = requests.post(eps_url, files=my_file) 
+            res = requests.post(esp_url, files=my_file) 
             parse = json.loads(res.text)
 
         # pid에 맞춰 폴더 생성하고
@@ -219,7 +230,7 @@ def docking_get_result(job_id):
     current_docking_result_url = docking_result_url + job_id
     return requests.get(current_docking_result_url)
 
-def download_docking_file(url, path):
+def download_file(url, path):
     response = requests.get(url)
     if response.status_code == 200:
         with open(path, 'wb') as f:
@@ -272,7 +283,7 @@ def save_docking_result(result_json):
 
     with ThreadPoolExecutor(max_workers=20) as executor:
         for url, path in zip(urls, paths):
-            executor.submit(download_docking_file, url, path)
+            executor.submit(download_file, url, path)
 
 @login_required(login_url='/security/login/')
 def smiles_valid_check(request):
@@ -283,7 +294,72 @@ def smiles_valid_check(request):
             smiles_json = {"smiles": smiles}
             response = requests.post(smiles_validate_url, json=smiles_json)
             return HttpResponse(status=response.status_code)
+        
+def change2file_from(name, text, mode):
+    text_io = io.BytesIO(text.encode('utf-8'))
+    if mode == "pdb":
+        return (name, text_io, "chemical/x-pdb")
+    
+@login_required(login_url='/security/login/')
+def align(request):
+    if request.method == 'POST':
+        d = json.loads(request.body)
+        reference_dict = d['reference'] # {"reference": {"name": "6lub.pdb", "content": "text"}, "mobiles": [("1m17.pdb", "text1"), ("1m14.pdb", "text2")]}
+        mobiles = d['mobiles'] 
+        # print("reference_dict:", reference_dict)
+        # print("mobiles:", mobiles)
 
+        data = {
+            'method': 'align', # ['align', 'super', 'cealign']
+            'return_format': 'pdb' # ['pdb', 'cif']
+        }
+
+        reference_name = reference_dict['name'].replace('.cif', '.pdb')
+        ref_file = change2file_from(reference_name, reference_dict['content'], 'pdb')
+        files = [("reference",  ref_file)]
+        for mobile in mobiles:
+            mobile_name = mobile[0].replace('.cif', '.pdb')
+            mobile_content = mobile[1]
+            mobile_file = change2file_from(mobile_name, mobile_content, 'pdb')
+            files.append(('mobiles', mobile_file)) 
+        response = requests.post(align_url, files=files, data={'request': json.dumps(data)})
+        
+        # respose ex) {'job_id': '3406997b-fb2b-414a-83d0-9479210894f2', 'method': 'align', 'return_format': 'cif', 'reference': 'http://172.16.1.203:8100/download/3406997b-fb2b-414a-83d0-9479210894f2/6lub.pdb', 'mobiles': ['http://172.16.1.203:8100/download/3406997b-fb2b-414a-83d0-9479210894f2/1m17.cif']}
+        result_json = response.json()
+        align_result_path = os.path.join(media_back_path, 'align_result')
+        job_id = result_json['job_id']
+        job_path = os.path.join(align_result_path, job_id)
+        os.makedirs(job_path, exist_ok=True)
+
+        # 결과 텍스트 저장 후
+        j_path = f"{job_path}/result_json.json"
+        with open(j_path, "w") as json_file:
+            json.dump(result_json, json_file)
+
+        # 결과 reference 파일 폴더 생성
+        # reference_path = os.path.join(job_path, 'reference')
+        # os.makedirs(reference_path, exist_ok=True)
+        # 결과 mobiles 파일 폴더 생성
+        mobiles_path = os.path.join(job_path, 'mobiles')
+        os.makedirs(mobiles_path, exist_ok=True)
+
+        mobiles_url = result_json['mobiles']
+        mobiles_paths = []
+        for m_url in mobiles_url:
+            m_name = m_url.rsplit('/', 1)[-1]
+            m_path = os.path.join(mobiles_path, m_name)
+            mobiles_paths.append(m_path)
+        
+        with ThreadPoolExecutor(max_workers=20) as executor:
+            for m_url, m_path in zip(mobiles_url, mobiles_paths):
+                # m_name = m_url.rsplit('/', 1)[-1]
+                # m_path = os.path.join(mobiles_path, m_name)
+                executor.submit(download_file, m_url, m_path)
+
+        align_back_path = os.path.join(media_front_path, 'align_result', job_id, 'mobiles')
+        result_json['mobiles'] = [os.path.join(align_back_path, m_url.rsplit('/', 1)[-1]) for m_url in mobiles_url]
+        print("result_json.mobiles:", result_json['mobiles'])
+        return JsonResponse(result_json, json_dumps_params={"indent": 4})
 
 
     
