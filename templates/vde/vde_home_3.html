@@ -548,7 +548,7 @@ svg {
   </div>
 </div>
 
-<div class="position-fixed bottom-0 right-0 p-3" style="z-index: 5; right: 0; bottom: 0;">
+<div class="position-fixed bottom-0 right-0 p-3" style="z-index: 5; right: 50%; bottom: 80%;">
   <div id="liveToast" class="toast hide" role="alert" aria-live="assertive" aria-atomic="true" data-delay="1000">
     <div class="toast-header">
       <!-- <img src="..." class="rounded mr-2" alt="..."> -->
@@ -558,7 +558,7 @@ svg {
         <span aria-hidden="true">&times;</span>
       </button> -->
     </div>
-    <div class="toast-body">
+    <div id="toast_body" class="toast-body">
       Hello, world! This is a toast message.
     </div>
   </div>
@@ -801,16 +801,18 @@ svg {
       };
     },
     methods: {
-      change_toast_message() {
-        console.log('hi')
+      change_toast(msg) {
+        toast_body = document.getElementById('toast_body');
+        toast_body.innerText = msg;
       },
 
-      show_toast() {
-        toastEl = document.getElementById('liveToast');
-        if (toastEl) {
+      show_toast(msg) {
+        live_toast = document.getElementById('liveToast');
+        if (live_toast) {
+          this.change_toast(msg)
           toast = window.bootstrap.Toast.getOrCreateInstance
-          ? window.bootstrap.Toast.getOrCreateInstance(toastEl)
-          : new window.bootstrap.Toast(toastEl);
+          ? window.bootstrap.Toast.getOrCreateInstance(live_toast)
+          : new window.bootstrap.Toast(live_toast);
           toast.show();
         }
       },
@@ -2786,97 +2788,126 @@ svg {
         }
       },
       
+
       send_docking_api() {
-        console.log("docking:", this.docking)
-        console.log("docking_input_protein:", this.docking_input_protein)
-        console.log("docking_input_ligands_name:", this.docking_input_ligands_name)
-        console.log("docking_input_ligands:", this.docking_input_ligands)
-        console.log("docking_input_gridbox_center:", this.docking_input_gridbox_center)
-        console.log("docking_input_gridbox_size:", this.docking_input_gridbox_size)
-        console.log("docking_input_nrun:", this.docking_input_nrun)
-        console.log("docking_input_job", this.docking_input_job)
-
-        if (this.docking === true && 
-            Array.isArray(this.docking_input_protein) && this.docking_input_protein.length > 0 &&
-            Array.isArray(this.docking_input_ligands_name) && this.docking_input_ligands_name.length > 0 &&
-            Array.isArray(this.docking_input_ligands) && this.docking_input_ligands.length > 0 &&
-            this.docking_input_ligands_name.length === this.docking_input_ligands.length &&
-            Array.isArray(this.docking_input_gridbox_center) && this.docking_input_gridbox_center.length === 3 &&
-            Array.isArray(this.docking_input_gridbox_size) && this.docking_input_gridbox_size.length === 3 &&
-            typeof this.docking_input_nrun === 'number' && this.docking_input_nrun <= 20) {
-            
-            // jobname
-            if (this.docking_input_job.length == 0) {
-              this.docking_input_job = this.setJobName
-            }
-
-            // protein
-            chain_ids = []
-            this.docking_input_protein.forEach(p => {
-              chain_ids.push(p.chainName)
-            })
-            model_index = this.docking_input_protein[0].modelIndex
-            comp = this.stage.compList[model_index]
-            filename = this.stage.compList[model_index].structure.name
-            protein = {'filename': filename, 'chain_ids': chain_ids}
-
-            // pdb file
-            this.change_atom_coords_with_matrix(model_index)
-            writer = new NGL.PdbWriter(comp.structure)
-            pdb_text_data = writer.getData()
-            // console.log("data:", writer.getData())
-            this.change_atom_coords_with_origin_vector(model_index)
-
-            // ligand
-            ligands = []
-            this.docking_input_ligands.forEach((l, l_index) => {
-              ligand_json = {
-                'name': this.docking_input_ligands_name[l_index],
-                'smiles': l
-              }
-              ligands.push(ligand_json)
-            })
-
-            // gridbox
-            gridbox = {
-              "center_x": this.docking_input_gridbox_center[0],
-              "center_y": this.docking_input_gridbox_center[1],
-              "center_z": this.docking_input_gridbox_center[2],
-              "size_x": this.docking_input_gridbox_size[0],
-              "size_y": this.docking_input_gridbox_size[1],
-              "size_z": this.docking_input_gridbox_size[2]
-            }
-            
-            docking_json = {
-                "file": pdb_text_data,
-                "jobname": this.docking_input_job,
-                "program": this.docking_input_program,
-                // "user_id": "dohyeonkim",
-                "protein": protein,
-                "ligands": ligands,
-                "gridbox": gridbox,
-                "nrun": this.docking_input_nrun,
-                // "pka" : {'auto': false}
-            }
-            console.log(docking_json)
-
-            axios.post('/vde/docking', docking_json, {
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': "{{ csrf_token }}"
-            }})
-            .then((response) => {
-              this.removeDockingSpace()
-              this.docking_api_response_data = response.data
-              job_id = this.docking_api_response_data.job_id
-              this.send_docking_status_api(job_id)
-            })
-            .catch(() => {
-                console.log('Error! sending docking api failed')
-            })
-        } else {
-          this.show_toast()
+        // console.log("docking:", this.docking)
+        // console.log("docking_input_protein:", this.docking_input_protein)
+        // console.log("docking_input_ligands_name:", this.docking_input_ligands_name)
+        // console.log("docking_input_ligands:", this.docking_input_ligands)
+        // console.log("docking_input_gridbox_center:", this.docking_input_gridbox_center)
+        // console.log("docking_input_gridbox_size:", this.docking_input_gridbox_size)
+        // console.log("docking_input_nrun:", this.docking_input_nrun)
+        // console.log("docking_input_job", this.docking_input_job)
+        
+        if (this.docking_input_protein.length < 1) {
+          this.show_toast("Protein 구조을 선택하세요.");
+          return;
         }
+
+        if (this.docking_input_ligands.length < 1) {
+          this.show_toast("Ligand 구조를 입력하세요.");
+          return;
+        }
+
+        if (this.docking_input_ligands_name.length < 1) {
+          this.show_toast("Ligand 이름을 입력하세요.");
+          return;
+        }
+
+        // 나중에 함수화
+        docking_input_ligands_name = [...this.docking_input_ligands_name]
+        docking_input_ligands_name = docking_input_ligands_name.filter(Boolean)
+        if (docking_input_ligands_name.length !== this.docking_input_ligands.length) {
+          this.show_toast("Ligand 이름과 구조의 개수가 일치하지 않습니다.");
+          return;
+        }
+
+        docking_input_gridbox_center = [...this.docking_input_gridbox_center]
+        docking_input_gridbox_center = docking_input_gridbox_center.filter(Boolean)
+        if (docking_input_gridbox_center.length !== 3) {
+          this.show_toast("Gridbox center 좌표(3개)를 입력하세요.");
+          return;
+        }
+
+        if (this.docking_input_gridbox_size.length !== 3) {
+          this.show_toast("Gridbox size(3개)를 입력하세요.");
+          return;
+        }
+
+        if ((typeof this.docking_input_nrun !== 'number') || (this.docking_input_nrun > 20) || (this.docking_input_nrun < 1)) {
+          this.show_toast("Pose 개수는 1 부터 20 사이의 숫자여야 합니다.");
+          return;
+        }
+
+        // jobname
+        if (this.docking_input_job.length == 0) {
+          this.docking_input_job = this.setJobName
+        }
+
+        // protein
+        chain_ids = []
+        this.docking_input_protein.forEach(p => {
+          chain_ids.push(p.chainName)
+        })
+        model_index = this.docking_input_protein[0].modelIndex
+        comp = this.stage.compList[model_index]
+        filename = this.stage.compList[model_index].structure.name
+        protein = {'filename': filename, 'chain_ids': chain_ids}
+
+        // pdb file
+        this.change_atom_coords_with_matrix(model_index)
+        writer = new NGL.PdbWriter(comp.structure)
+        pdb_text_data = writer.getData()
+        // console.log("data:", writer.getData())
+        this.change_atom_coords_with_origin_vector(model_index)
+
+        // ligand
+        ligands = []
+        this.docking_input_ligands.forEach((l, l_index) => {
+          ligand_json = {
+            'name': this.docking_input_ligands_name[l_index],
+            'smiles': l
+          }
+          ligands.push(ligand_json)
+        })
+
+        // gridbox
+        gridbox = {
+          "center_x": this.docking_input_gridbox_center[0],
+          "center_y": this.docking_input_gridbox_center[1],
+          "center_z": this.docking_input_gridbox_center[2],
+          "size_x": this.docking_input_gridbox_size[0],
+          "size_y": this.docking_input_gridbox_size[1],
+          "size_z": this.docking_input_gridbox_size[2]
+        }
+        
+        docking_json = {
+            "file": pdb_text_data,
+            "jobname": this.docking_input_job,
+            "program": this.docking_input_program,
+            // "user_id": "dohyeonkim",
+            "protein": protein,
+            "ligands": ligands,
+            "gridbox": gridbox,
+            "nrun": this.docking_input_nrun,
+            // "pka" : {'auto': false}
+        }
+        console.log(docking_json)
+
+        axios.post('/vde/docking', docking_json, {
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': "{{ csrf_token }}"
+        }})
+        .then((response) => {
+          this.removeDockingSpace()
+          this.docking_api_response_data = response.data
+          job_id = this.docking_api_response_data.job_id
+          this.send_docking_status_api(job_id)
+        })
+        .catch(() => {
+            console.log('Error! sending docking api failed')
+        })
       },
 
       send_docking_status_api(job_id) {
