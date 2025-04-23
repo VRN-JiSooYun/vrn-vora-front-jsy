@@ -96,6 +96,49 @@
                 },
 
                 scheme_id_list: [],
+
+                protein_color_list: [
+                    0x33ff33, 
+                    // "#00ffff", cyan
+                    0xff33cc,
+                    0xffff00,
+                    0xff9999,
+                    0xe5e5e5,
+                    0x7f7fff,
+                    0xff7f00,
+                    0x7fff7f,
+                    0x199999,
+                    0xff007f,
+                    0xffdd5e,
+                    0x8c3f99,
+                    0xb2b2b2,
+                    0x007fff,
+                    0xc4b200,
+                    0x8cb266,
+                    0x00bfbf,
+                    0xb27f7f,
+                    0xfcd1a5,
+                    0xff7f7f,
+                    0xffbfdd,
+                    // "#7fffff", aquamarine
+                    0xffff7f,
+                    0x00ff7f,
+                    0x337fcc,
+                    0xd8337f,
+                    0xbfff3f,
+                    0xff7fff,
+                    0xd8d8ff,
+                    0x3fffbf,
+                    0xb78c4c,
+                    0x339933,
+                    0x66b2b2,
+                    0xba8c84,
+                    0x84bf00,
+                    0xb24c66,
+                    0x7f7f7f,
+                    0x3f3fa5,
+                    0xa5512b,
+                ],
             };
         },
         methods: {
@@ -110,27 +153,13 @@
             },
 
             make_color() {
-                color_order = room.comps.length % 38
-                hex_code = room.protein_color_list[color_order] // 38을 나눈 나머지 값으로 대체
+                color_order = room.loaded_names.length % 38
+                hex_code = this.protein_color_list[color_order] // 38을 나눈 나머지 값으로 대체
                 schemeId = this.add_color(hex_code)
-                room.loaded_pdb_len = room.loaded_pdb_len + 1;
                 this.scheme_id_list.push(schemeId)
                 return schemeId
             },
 
-            // checkFileExists(file_path) {
-            //     return axios.post('/vde/check_file_exists', {'file_path': file_path}, {
-            //         headers: {
-            //             'Content-Type': 'application/json',
-            //             'X-CSRFToken': "{{ csrf_token }}"
-            //         }
-            //     }).then((response) => {
-            //         return response.data.exists;
-            //     }).catch((error) => {
-            //         console.log('Error file upload fail:\n' + error);
-            //         return false;
-            //     });
-            // },
 
             fileDownload() {
                 schemeId = this.make_color()
@@ -152,7 +181,7 @@
                         if (index === paths.length) {
                             this.rep_params.ligand.colorValue = "cyan";
                         } 
-                    }, index * 1000) // 각 파일 로드 사이에 300ms 간격을 둡니다.
+                    }, index * 300) // 각 파일 로드 사이에 300ms 간격을 둡니다.
                 })
             },
 
@@ -162,7 +191,7 @@
                         schemeId = this.make_color()
                         this.rep_params.protein.color = schemeId
                         room.load_file(path, this.rep_params) 
-                    }, index * 300) // 각 파일 로드 사이에 300ms 간격을 둡니다.
+                    }, index * 100) // 각 파일 로드 사이에 100ms 간격을 둡니다.
                 })
             },
 
