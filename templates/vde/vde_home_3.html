@@ -118,7 +118,7 @@ svg {
           </button>
         </td>
         <td>
-          <button @click="extractSelection" class="btn btn-warning btn shadow-none" style="cursor: pointer; padding: 3px 6px 3px 6px; border: 0px;">
+          <button @click="esp" class="btn btn-warning btn shadow-none" style="cursor: pointer; padding: 3px 6px 3px 6px; border: 0px;">
             ESP surface
           </button>
         </td>
@@ -412,15 +412,14 @@ svg {
                         </svg>
                       </div>
                       <div v-if="res_atoms.isClicked === 0">
-                        &nbsp Chain: [[ chain ]]
+                        &nbsp [[chain_or_cluster(strucs_index)]]: [[ chain ]]
                       </div>
                       <div v-else-if="res_atoms.isClicked === 1" style="color: yellow;">
-                        &nbsp Chain: [[ chain ]]
+                        &nbsp [[chain_or_cluster(strucs_index)]]: [[ chain ]]
                       </div>
                       <div v-else-if="res_atoms.isClicked === 2" style="color: lightgreen;">
-                        &nbsp Chain: [[ chain ]]
+                        &nbsp [[chain_or_cluster(strucs_index)]]: [[ chain ]]
                       </div>
-                        
                     </div>
                     <div @click="toggleResidueTableVisibility(strucs_index, com_index, chain)" style="margin-left: auto; cursor:pointer;">
                       <svg v-if="!residueHidden[strucs_index][com_index][chain]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
@@ -608,13 +607,20 @@ svg {
         pickNameList: [],
         isDoubleClick: false,
 
-        click_pick_color: 'black',
-
+        click_pick_color: '#A020F0',
+        str2hex: {
+          "magenta": 0xff33cc,
+          "cyan": 0x00ffff,
+          "aquamarine": 0x7fffff,
+          "#cca3ff": 0xcca3ff, // 바이올렛?
+          "#A020F0": 0xA020F0, // 연보라와 진한 보라 그 사이 어딘가?
+          "#9b22e8": 0x9b22e8, // 진한 보라?
+        },
 
         Ox2sharp_hex: {
           0x33ff33: '#33ff33', 
           // "#00ffff", cyan
-          0xff33cc: '#ff33cc',
+          // '#ff33cc', magenta
           0xffff00: '#ffff00',
           0xff9999: '#ff9999',
           0xe5e5e5: '#e5e5e5',
@@ -653,6 +659,7 @@ svg {
           0x3f3fa5: '#3f3fa5',
           0xa5512b: '#a5512b',
         },
+
         element_colors: {
           'H': 0xFFFFFF,
           'HE': 0xD9FFFF,
@@ -787,6 +794,7 @@ svg {
         docking_input_ph: 7.4,
         docking_input_gridbox_center: [],
         docking_input_gridbox_size: [23, 23, 23],
+        docking_input_gridbox_size_link: false,
         docking_input_nrun: 20,
         docking_input_job: '',
 
@@ -801,6 +809,14 @@ svg {
       };
     },
     methods: {
+      chain_or_cluster(struc_index) {
+        if (this.is_docking_comp.includes(struc_index)) {
+          return 'Cluster'
+        } else {
+          return 'Chain'
+        }
+      },
+
       change_toast(msg) {
         toast_body = document.getElementById('toast_body');
         toast_body.innerText = msg;
@@ -922,7 +938,7 @@ svg {
         window.addEventListener('resize', this.viewport_controls_resize)
       },
 
-      click_element_color(atom_index_list, element_colors, is_docking_comp) {
+      click_element_color(atom_index_list, element_colors, is_docking_comp, str2hex, click_pick_color) {
           // console.log("colormaker atomindex", atom_index)
           return NGL.ColormakerRegistry.addScheme(
               function(params){
@@ -930,7 +946,7 @@ svg {
                       index = atom.index
                       element = atom.element
                       if (atom_index_list.includes(index)) {
-                          return this.click_pick_color
+                          return str2hex[click_pick_color]
                       } else {
                           if ((element == 'C') && (is_docking_comp)) {
                             return 0x909090
@@ -945,7 +961,7 @@ svg {
 
       //
       getColorChange() { // comp_index와 atom_index가 사실 매개변수로 들어가야 한다
-        color_order = comp_index % 38
+        color_order = comp_index % 37
         Ox_hex_code = load_modal.protein_color_list[color_order]
         sharp_hex_code = this.Ox2sharp_hex[Ox_hex_code]
 
@@ -968,8 +984,8 @@ svg {
                 [this.click_pick_color, `@${atom_index_list.join()}`],
                 [sharp_hex_code, '*']
             ], 'Protein Click Based Coloring'),
-            'ligand': () => this.click_element_color(atom_index_list, this.element_colors, is_docking_comp),
-            'ion': () => this.click_element_color(atom_index_list, this.element_colors, is_docking_comp),
+            'ligand': () => this.click_element_color(atom_index_list, this.element_colors, is_docking_comp, this.str2hex, this.click_pick_color),
+            'ion': () => this.click_element_color(atom_index_list, this.element_colors, is_docking_comp, this.str2hex, this.click_pick_color),
             'water': () => NGL.ColormakerRegistry.addSelectionScheme([
                 [this.click_pick_color, `@${atom_index_list.join()}`],
                 ['red', '*']
@@ -1926,44 +1942,48 @@ svg {
         // 하위 없음
       },
 
-      export_pdb(download = false,) {
-        if (this.atom_proxy_list.length > 0) {
-          selections = []
-          this.atom_proxy_list.forEach(ap => selections.push(ap.index));
-          selection_query = `@${selections.join()}`
-          comp_index = this.atom_proxy_list[0].modelIndex
-
-          this.change_atom_coords_with_matrix(comp_index)
-        
-          writer = new NGL.PdbWriter(this.stage.compList[comp_index].structure)
-          if (download) {writer.download()}
-          // console.log("data:", writer.getData())
-
-          this.change_atom_coords_with_origin_vector(comp_index)
+      export_pdb(download = false) {
+        if (this.atom_proxy_list.length < 1) {
+          this.show_toast('내보내고 싶은 구조를 클릭하세요')
+          return
         }
+        selections = []
+        this.atom_proxy_list.forEach(ap => selections.push(ap.index));
+        selection_query = `@${selections.join()}`
+        comp_index = this.atom_proxy_list[0].modelIndex
+
+        this.change_atom_coords_with_matrix(comp_index)
+      
+        writer = new NGL.PdbWriter(this.stage.compList[comp_index].structure)
+        if (download) {writer.download()}
+        // console.log("data:", writer.getData())
+
+        this.change_atom_coords_with_origin_vector(comp_index)
       },
 
-      export_part_pdb(download = false,) {
+      export_part_pdb(download = false) {
         if (this.atom_proxy_list.length > 0) {
-          selections = []
-          this.atom_proxy_list.forEach(ap => selections.push(ap.index));
-          selection_query = `@${selections.join()}`
-          comp_index = this.atom_proxy_list[0].modelIndex
-
-          this.change_atom_coords_with_matrix(comp_index)
-          sview = this.stage.compList[comp_index].structure.getView(new NGL.Selection(selection_query));
-          // sc = new NGL.StructureComponent(this.stage, this.stage.compList[comp_index].structure)
-          // console.log("sc:", sc)
-          // sc_subset = sc.setSelection(selection_query)
-          // console.log("sc_subset:", sc_subset)
-          // sview = sc_subset.structureView
-
-          writer = new NGL.PdbWriter(sview)
-          if (download) {writer.download()}
-          // console.log("data:", writer.getData())
-
-          this.change_atom_coords_with_origin_vector(comp_index)
+          this.show_toast('내보내고 싶은 구조를 클릭하세요')
+          return
         }
+        selections = []
+        this.atom_proxy_list.forEach(ap => selections.push(ap.index));
+        selection_query = `@${selections.join()}`
+        comp_index = this.atom_proxy_list[0].modelIndex
+
+        this.change_atom_coords_with_matrix(comp_index)
+        sview = this.stage.compList[comp_index].structure.getView(new NGL.Selection(selection_query));
+        // sc = new NGL.StructureComponent(this.stage, this.stage.compList[comp_index].structure)
+        // console.log("sc:", sc)
+        // sc_subset = sc.setSelection(selection_query)
+        // console.log("sc_subset:", sc_subset)
+        // sview = sc_subset.structureView
+
+        writer = new NGL.PdbWriter(sview)
+        if (download) {writer.download()}
+        // console.log("data:", writer.getData())
+
+        this.change_atom_coords_with_origin_vector(comp_index)
       },
 
       set_mouse(setting_values) {
@@ -2010,10 +2030,11 @@ svg {
       },
       
       contact() {
-        // console.log(components[0].structure.getSequence())
-        
-        console.log("this.pickList len:", this.pickList.length)
-        console.log("this.pickList:", this.pickList)
+        if (this.pickList.length < 1) {
+          this.show_toast('Ligand를 클릭해주세요.')
+          return
+        }
+
         pick_uuid = this.pickList.reverse()[0].component.uuid
         struc_index = components.findIndex(component => component.uuid === pick_uuid);
         console.log("struc_index:", struc_index)
@@ -2097,6 +2118,10 @@ svg {
       },
 
       remove_contact() {
+        if (this.last_contact_struc_index === undefined) {
+          this.show_toast('Interaction 생성 후 삭제할 수 있습니다.')
+          return
+        }
         last_contact = this.last_contact_struc_index
         console.log("last_contact:", last_contact)
         console.log("this.comps:", this.comps)
@@ -2193,7 +2218,7 @@ svg {
         return this.formatInt(int1, 3) + this.formatInt(int2, 3) + this.formatInt(int3, 3) + '  0  0  0';
       },
 
-      extractSelection() {
+      esp() {
         // 다시 보기 위해선 github ngl/src/writer/sdf-writer.ts도 숙지 필요
         bp_start = 'bp start'
         bp_end = 'bp end'
@@ -2781,13 +2806,31 @@ svg {
         })
       },
 
-      box_resize() {
+      box_resize(axis) {
+        console.log(axis)
+        console.log(typeof axis)
+        console.log(this.docking_input_gridbox_size[axis])
+        console.log(typeof this.docking_input_gridbox_size[axis])
+        console.log(this.docking_input_gridbox_size)
+        if (typeof this.docking_input_gridbox_size[axis] === 'string') {
+          this.show_toast('Docking Box 크기는 숫자를 입력해주세요.')
+          return;
+        }
         if (this.shapeComp_uuid) {
           this.removeDockingSpace()
           this.addDockingSpace()
         }
+        if (this.docking_input_gridbox_size_link) {
+          ref_size = this.docking_input_gridbox_size[axis]
+          this.docking_input_gridbox_size[0] = ref_size
+          this.docking_input_gridbox_size[1] = ref_size
+          this.docking_input_gridbox_size[2] = ref_size
+        }
       },
       
+      docking_box_size_linker() {
+        this.docking_input_gridbox_size_link = !this.docking_input_gridbox_size_link
+      },
 
       send_docking_api() {
         // console.log("docking:", this.docking)
@@ -2829,7 +2872,9 @@ svg {
           return;
         }
 
-        if (this.docking_input_gridbox_size.length !== 3) {
+        docking_input_gridbox_size = [...this.docking_input_gridbox_size]
+        docking_input_gridbox_size = docking_input_gridbox_size.filter(Boolean)
+        if (docking_input_gridbox_size.length !== 3) {
           this.show_toast("Gridbox size(3개)를 입력하세요.");
           return;
         }
@@ -2946,10 +2991,10 @@ svg {
       change_docking_input_gridbox_size(mode, axis) {
         if (mode === "up") {
           this.docking_input_gridbox_size[axis] = this.docking_input_gridbox_size[axis] + 1
-          this.box_resize()
+          this.box_resize(axis)
         } else if (mode === 'down') {
           this.docking_input_gridbox_size[axis] = this.docking_input_gridbox_size[axis] - 1
-          this.box_resize()
+          this.box_resize(axis)
         }
       },
 
@@ -2981,60 +3026,70 @@ svg {
       },
 
       align_to() {
-        if (this.atom_proxy_list.length > 0) { // 아무 pdb파일을 고르지 않음 방지
-
-          // 두 개 이상의 pdb파일 선택 방지
-          model = new Set()
-          this.atom_proxy_list.forEach(ap => {
-            model.add(ap.modelIndex)
-          })
-
-          if (model.size < 2) { // 두 개 미만만 가능
-            // {"reference": {"name": "6lub.pdb", "content": "text"}, "mobiles": [("1m17.pdb", "text1"), ("1m14.pdb", "text2")]}
-            align_json = {"reference": {}, "mobiles": []}
-            console.log("model:", model)
-            ref_index = [...model][0]
-            console.log("ref_index:", ref_index)
-            this.stage.compList.forEach((comp, index) => {
-              console.log("index:", index)
-              if (index === ref_index) {
-                reference_name = this.loaded_names[index]
-
-                this.change_atom_coords_with_matrix(index)
-                writer = new NGL.PdbWriter(comp.structure)
-                reference_content = writer.getData()
-                this.change_atom_coords_with_origin_vector(index)
-              
-                align_json.reference.name = reference_name
-                align_json.reference.content = reference_content
-              } else {
-                moblie_name = this.loaded_names[index]
-
-                this.change_atom_coords_with_matrix(index)
-                writer = new NGL.PdbWriter(comp.structure)
-                mobile_content = writer.getData()
-                this.change_atom_coords_with_origin_vector(index)
-                
-                align_json.mobiles.push([moblie_name, mobile_content])
-              }
-            })
-            axios.post('/vde/align', align_json, {
-              headers: {
-                  'Content-Type': 'application/json',
-                  'X-CSRFToken': "{{ csrf_token }}"
-              }
-            })
-            .then((response) => {
-              reverse_index_array = this.get_reverse_index(this.loaded_names, ref_index)
-              reverse_index_array
-              .forEach(rev_index => this.remove_component(rev_index))
-                load_modal.filesUpload(response.data.mobiles)
-            })
-            .catch(() => {
-                console.log('Error! sending align api failed')
-            })
-          }
+        console.log(this.loaded_names.length)
+        if (this.loaded_names.length < 2) {
+          this.show_toast('불러온 파일이 2개 이상이여야 합니다.')
+          return
         }
+
+        if (this.atom_proxy_list.length < 1) { // 아무 pdb파일을 고르지 않음 방지
+          this.show_toast('기준 Protein을 선택해주세요.')
+          return
+        }
+
+        // 두 개 이상의 pdb파일 선택 방지
+        model = new Set()
+        this.atom_proxy_list.forEach(ap => {
+          model.add(ap.modelIndex)
+        })
+        if (model.size > 1) { // 두 개 이상의 pdb파일 선택 방지
+          this.show_toast('기준 Protein을 한 개 선택해주세요.')
+          return
+        }
+
+        // {"reference": {"name": "6lub.pdb", "content": "text"}, "mobiles": [("1m17.pdb", "text1"), ("1m14.pdb", "text2")]}
+        align_json = {"reference": {}, "mobiles": []}
+        console.log("model:", model)
+        ref_index = [...model][0]
+        console.log("ref_index:", ref_index)
+        this.stage.compList.forEach((comp, index) => {
+          console.log("index:", index)
+          if (index === ref_index) {
+            reference_name = this.loaded_names[index]
+
+            this.change_atom_coords_with_matrix(index)
+            writer = new NGL.PdbWriter(comp.structure)
+            reference_content = writer.getData()
+            this.change_atom_coords_with_origin_vector(index)
+          
+            align_json.reference.name = reference_name
+            align_json.reference.content = reference_content
+          } else {
+            moblie_name = this.loaded_names[index]
+
+            this.change_atom_coords_with_matrix(index)
+            writer = new NGL.PdbWriter(comp.structure)
+            mobile_content = writer.getData()
+            this.change_atom_coords_with_origin_vector(index)
+            
+            align_json.mobiles.push([moblie_name, mobile_content])
+          }
+        })
+        axios.post('/vde/align', align_json, {
+          headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': "{{ csrf_token }}"
+          }
+        })
+        .then((response) => {
+          reverse_index_array = this.get_reverse_index(this.loaded_names, ref_index)
+          reverse_index_array
+          .forEach(rev_index => this.remove_component(rev_index))
+            load_modal.filesUpload(response.data.mobiles)
+        })
+        .catch(() => {
+            console.log('Error! sending align api failed')
+        })
 
         // 구조창 선택 해제 (clickPick_init에서 배경을 클릭했을 때)
         this.uncolor_hieracy_atom(this.atomProxyList2string(this.atom_proxy_list))
@@ -3045,6 +3100,7 @@ svg {
 
       remove_component(index) {
         this.loaded_names.splice(index, 1)
+        this.is_docking_comp = this.is_docking_comp.filter(element => element !== index);
         this.stage.removeComponent(components[index])
         this.comps.splice(index, 1)
         components.splice(index, 1)

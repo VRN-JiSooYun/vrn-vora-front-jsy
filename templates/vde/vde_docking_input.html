@@ -100,14 +100,14 @@
                 </a>
             </div>
             <div style="display: flex; align-items: center;">
-                <a style="width: 9%;"></a>
-                <a style="width: 8%;">
+                <a style="width: 5%;"></a>
+                <a style="display: flex; justify-content: center; width: 8%;">
                     pH
                 </a>
-                <a style="width: 20%;">
+                <a style="display: flex; justify-content: center; width: 20%;">
                     <input ref="docking_input_ph" value="7.4" type="text" style="text-align: center; width: 90%;"/>
                 </a>
-                <a style="width: 39%;">
+                <a style="display: flex; justify-content: center; width: 43%;">
                     <button @click="pka_adjustment" type="button" class="btn btn-warning btn-sm rounded-pill shadow-none">
                         pKa Adjustment
                     </button>
@@ -164,10 +164,10 @@
                 Docking Box
             </div>
             <div style="display: flex;">
-                <div style="width: 60%;">
+                <div style="width: 70%;">
                     <div style="display: flex; align-items: center; padding-bottom: 8px;">
                         <a style="width: 5%"></a>
-                        <a style="width: 28%"><b>Center</b></a>
+                        <a style="width: 28%"><b>Center</b></a>&nbsp;&nbsp;
                         <a>
                             <button @click="get_center_coord" type="button" class="btn btn-warning btn-sm rounded-pill shadow-none" style="align-items: center;">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cursor" viewBox="0 0 16 16" style="padding-bottom: 3px">
@@ -183,28 +183,33 @@
                             <a style="display: flex; align-items: center; width: 10%">
                                 x
                             </a>
-                            <input @change="box_resize" v-model="docking_input_gridbox_center[0]" id="docking_center_x" ref="docking_center_x" placeholder="좌표 입력" type="number" style="text-align: center; width: 70%;"/>
+                            <input @change="box_resize(0)" v-model="docking_input_gridbox_center[0]" id="docking_center_x" ref="docking_center_x" placeholder="좌표 입력" type="number" style="text-align: center; width: 70%;"/>
                         </div>
                         <div style="display: flex; align-items: center; padding-bottom: 8px;">
                             <a style="width: 5%"></a>
                             <a style="display: flex; align-items: center; width: 10%">
                                 y
                             </a>
-                            <input @change="box_resize" v-model="docking_input_gridbox_center[1]" id="docking_center_y" ref="docking_center_y" placeholder="좌표 입력" type="number" style="text-align: center; width: 70%;"/>
+                            <input @change="box_resize(0)" v-model="docking_input_gridbox_center[1]" id="docking_center_y" ref="docking_center_y" placeholder="좌표 입력" type="number" style="text-align: center; width: 70%;"/>
                         </div>
                         <div style="display: flex; align-items: center; padding-bottom: 8px;">
                             <a style="width: 5%"></a>
                             <a style="display: flex; align-items: center; width: 10%">
                                 z
                             </a>
-                            <input @change="box_resize" v-model="docking_input_gridbox_center[2]" id="docking_center_z" ref="docking_center_z" placeholder="좌표 입력" type="number" style="text-align: center; width: 70%;"/>
+                            <input @change="box_resize(0)" v-model="docking_input_gridbox_center[2]" id="docking_center_z" ref="docking_center_z" placeholder="좌표 입력" type="number" style="text-align: center; width: 70%;"/>
                         </div>
                     </div>
                 </div>     
                 <div style="padding-top: 5px;">
                     <div style="display: flex; align-items: center; padding-bottom: 13px;">
                         <a style="width: 5%"></a>
-                        <a style="width: 25%"><b>Size</b></a>
+                        <a style="display: flex; align-items: center; justify-content: start; width: 25%">
+                            <b>Size</b>
+                            &nbsp;&nbsp;
+                            <img v-if="docking_input_gridbox_size_link" @click="docking_box_size_linker" src='{% static "images/vora_icon/link-vertical.svg" %}' style="cursor: pointer; width: 20px; height: 20px; border: 1px solid black; border-radius: 25%; padding: 1px 1px 1px 1px;">
+                            <img v-else-if="!docking_input_gridbox_size_link" @click="docking_box_size_linker" src='{% static "images/vora_icon/link-vertical_gray.svg" %}' style="cursor: pointer; width: 20px; height: 20px; border: 1px solid #9e9e9e; border-radius: 25%; padding: 1px 1px 1px 1px">
+                        </a>
                     </div>
                     <div>
                         <div style="display: flex; align-items: center; padding-bottom: 8px;">
@@ -213,7 +218,7 @@
                                 x
                             </div>
                             <div style="display: flex; align-items: center; width: 40%">
-                                <input @change="box_resize" v-model="docking_input_gridbox_size[0]" :value="docking_input_gridbox_size[0]" type="number" style="text-align: center; width: 90%;"/>
+                                <input @change="box_resize(0)" v-model="docking_input_gridbox_size[0]" :value="docking_input_gridbox_size[0]" type="number" style="text-align: center; width: 90%;"/>
                             </div>
                             <div>
                                 <svg @click="change_docking_input_gridbox_size('up', 0)" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-up" viewBox="0 0 16 16" style="display: block;">
@@ -230,7 +235,7 @@
                                 y
                             </div>
                             <div style="display: flex; align-items: center; width: 40%">
-                                <input @change="box_resize" v-model="docking_input_gridbox_size[1]" :value="docking_input_gridbox_size[1]" type="number" style="text-align: center; width: 90%;"/>
+                                <input @change="box_resize(0)" v-model="docking_input_gridbox_size[1]" :value="docking_input_gridbox_size[1]" type="number" style="text-align: center; width: 90%;"/>
                             </div>
                             <div>
                                 <svg @click="change_docking_input_gridbox_size('up', 1)" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-up" viewBox="0 0 16 16" style="display: block;">
@@ -246,7 +251,7 @@
                                 z
                             </div>
                             <div style="display: flex; align-items: center; width: 40%">
-                                <input @change="box_resize" v-model="docking_input_gridbox_size[2]" :value="docking_input_gridbox_size[2]" type="number" style="text-align: center; width: 90%;"/>
+                                <input @change="box_resize(0)" v-model="docking_input_gridbox_size[2]" :value="docking_input_gridbox_size[2]" type="number" style="text-align: center; width: 90%;"/>
                             </div>
                             <div>
                                 <svg @click="change_docking_input_gridbox_size('up', 2)" xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-caret-up" viewBox="0 0 16 16" style="display: block;">
