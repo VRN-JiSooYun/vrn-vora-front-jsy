@@ -12,6 +12,41 @@
                 </div>
                 <div class="modal-body" style="padding-bottom: 5px;">
                     <div style="padding: 0px 0px 5px 0px;">
+                        Representation
+                    </div>
+                    <div  style="display: flex; justify-content: space-around;">
+                        <div class="form-check">
+                            <input v-model="rep_type" value="none" class="form-check-input" type="radio" name="rep_type" id="rep_none" ref="rep_none" checked>
+                            <label class="form-check-label" for="rep_none">
+                                Only Cartoon
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input v-model="rep_type" value="line" class="form-check-input" type="radio" name="rep_type" id="rep_line" ref="rep_line">
+                            <label class="form-check-label" for="rep_line">
+                                Line
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input @change="change_rep(stick)" class="form-check-input" type="radio" name="rep_type" id="rep_stick" ref="rep_stick" disabled>
+                            <label class="form-check-label" for="rep_stick">
+                                Stick
+                            </label>
+                        </div><div class="form-check">
+                            <input @change="change_rep(ball+stick)" class="form-check-input" type="radio" name="rep_type" id="rep_ball_stick" ref="rep_ball_stick" disabled>
+                            <label class="form-check-label" for="rep_ball_stick">
+                                Ball+Stick
+                            </label>
+                        </div>
+                        <!-- <div class="form-check">
+                            <input value="auto" class="form-check-input" type="radio" name="rep_type" id="rep_none" ref="rep_none">
+                            <label class="form-check-label" for="rep_none">
+                                없음
+                            </label>
+                        </div> -->
+                    </div>
+                    <hr>
+                    <div style="padding: 0px 0px 5px 0px;">
                         Opacity
                     </div>
                     <div style="display: flex; justify-content: center;">
@@ -34,23 +69,40 @@
         data() {
             return {
                 opacity: 1,
-
+                type_index: null,
                 struc_index: null,
                 type_index: null,
                 chain: null,
                 res_index: null,
                 atom: null,
+
+                rep_type: '',
             }
         },
         watch: {
             opacity(new_opacity_value) {
                 this.change_opacity(false)
             },
+
+            rep_type() {
+                this.change_rep()
+            },
         },
         methods: {
-            get_pos(struc_index, type_index) {
+            get_pos(struc_index, type) {
                 this.struc_index = struc_index
-                this.type_index = type_index 
+                this.type_index = room.change_type_string2num(type) 
+            },
+
+            change_rep() {
+                type = this.rep_type
+                if (type === 'none') {
+                    console.log("type:", type)
+                    room.stage.compList[this.struc_index].reprList[4].setVisibility(false)
+                } else if (type === 'line') {
+                    console.log("type:", type)
+                    room.stage.compList[this.struc_index].reprList[4].setVisibility(true)
+                }
             },
 
             change_opacity(init) {

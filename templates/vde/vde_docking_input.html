@@ -207,8 +207,8 @@
                         <a style="display: flex; align-items: center; justify-content: start; width: 25%">
                             <b>Size</b>
                             &nbsp;&nbsp;
-                            <img v-if="docking_input_gridbox_size_link" @click="docking_box_size_linker" src='{% static "images/vora_icon/link-vertical.svg" %}' style="cursor: pointer; width: 20px; height: 20px; border: 1px solid black; border-radius: 25%; padding: 1px 1px 1px 1px;">
-                            <img v-else-if="!docking_input_gridbox_size_link" @click="docking_box_size_linker" src='{% static "images/vora_icon/link-vertical_gray.svg" %}' style="cursor: pointer; width: 20px; height: 20px; border: 1px solid #9e9e9e; border-radius: 25%; padding: 1px 1px 1px 1px">
+                            <img v-if="docking_input_gridbox_size_link" @click="docking_box_size_linker" src='{% static "images/vora_icon/lock-fill-closed.svg" %}' style="cursor: pointer; width: 20px; height: 20px; border: 0.5px solid black; padding: 2px 2px 2px 2px; border-radius: 5px">
+                            <img v-else-if="!docking_input_gridbox_size_link" @click="docking_box_size_linker" src='{% static "images/vora_icon/lock-fill-open.svg" %}' style="cursor: pointer; width: 20px; height: 20px; border: 0.5px solid black; padding: 2px 2px 2px 2px; border-radius: 5px;">
                         </a>
                     </div>
                     <div>
@@ -402,7 +402,7 @@
                                         <!-- <td style="text-align: center;">[[ ligand_info.rank ]]</td> -->
                                         <!-- <td style="text-align: center;">[[ ligand_info.name ]]</td> -->
                                         <td style="text-align: center;">[[ ligand_info.name ]] ([[ ligand_info.cluster ]])</td>
-                                        <td style="text-align: center;">[[ ligand_info.binding_energy ]]</td>
+                                        <td style="text-align: center;">[[ ligand_info.docking_score ]]</td>
                                         <td style="text-align: center;">[[ ligand_info.run_id ]]</td>
                                         <!-- <td>[[ ligand_info.torsional_energy ]]</td>
                                         <td>[[ ligand_info.final_inter_energy ]]</td>

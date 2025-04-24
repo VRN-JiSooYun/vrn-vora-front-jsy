@@ -345,9 +345,9 @@ svg {
             </tbody>
             <tbody v-else>
               <tr v-show="typeHidden[strucs_index]">
-                <td v-if="com_index == 4" style="display: flex;">
+                <td v-if="com_index == 5" style="display: flex;">
                   <div class="form-check">
-                    <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 4)" class="form-check-input" type="checkbox" :ref="strucs_index + '_contact'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
+                    <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 5)" class="form-check-input" type="checkbox" :ref="strucs_index + '_contact'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
                   <div style="padding-left: 5%; display: flex; align-items: center;">
                     <span v-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 0" style="padding-left: 10%;">
@@ -369,9 +369,9 @@ svg {
                     </div>
                   </div>
                 </td>
-                <td v-if="com_index == 5" style="display: flex; white-space: nowrap;">
+                <td v-if="com_index == 6" style="display: flex; white-space: nowrap;">
                   <div class="form-check">
-                    <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 5)" class="form-check-input" type="checkbox" :ref="strucs_index + '_contact_protein'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
+                    <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 6)" class="form-check-input" type="checkbox" :ref="strucs_index + '_contact_protein'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
                   <div style="padding-left: 5%; display: flex; align-items: center;">
                     <span v-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 0" style="padding-left: 10%;">
@@ -586,7 +586,7 @@ svg {
         chainHidden: [],
         residueHidden: [],
         atomHidden: [],
-        hide_default: {0: {}, 1: {}, 2: {}, 3: {}},
+        hide_default: {0: {}, 1: {}, 2: {}, 3: {}, 4: {}},
         
         atomRules: [],
 
@@ -807,6 +807,14 @@ svg {
 
         last_contact_struc_index: undefined,
       };
+    },
+    watch: {
+      docking_input_program(new_program, old_program) {
+        console.log("new_program:", new_program, ", old_program:", old_program)
+        if (new_program === 'glide') {
+          this.docking_input_gridbox_size_link = true
+        }
+      }
     },
     methods: {
       chain_or_cluster(struc_index) {
@@ -1328,14 +1336,8 @@ svg {
         this.stage.handleResize();
       },
 
-      // load_files(file_names, params) {
-      //   file_names.forEach((file_name) => {
-      //     this.load_file(file_name, params);
-      //   });
-      // },
-
       make_atom_set(json, mode) {
-        mode = ['protein', 'ligand', 'ion', 'water'].indexOf(mode)
+        mode = ['protein', 'ligand', 'ion', 'water', 'line'].indexOf(mode)
         atomSet = []
         Object.values(json[mode]).forEach(res_atom => {
           Object.values(res_atom).forEach(atoms => {
@@ -1360,20 +1362,6 @@ svg {
               this.strucs_model_type.push({isClicked: 0})
               this.strucs.push(null)
               
-            } else if (file_name.split('.').reverse()[0] == 'dx') {
-              this.file_visibles.push(true)
-
-              comp = {}
-              comp['protein_esp_1'] = component.addRepresentation("surface", params);
-              console.log(params)
-              params.isolevel *= -1;
-              console.log(params)
-              comp['protein_esp_2'] = component.addRepresentation("surface", params);
-              this.comps.push(comp)
-              components.push(component)
-
-              this.strucs_model_type.push({isClicked: 0})
-              this.strucs.push(null)
             } else if (file_name.split('.').reverse()[0] == 'sdf') {
               this.file_visibles.push(true)
               
@@ -1401,10 +1389,10 @@ svg {
             } else {
               this.file_visibles.push(true)
               this.type_visibles.push([])
-              this.chain_visibles.push([[], [], [], []])
-              this.res_visibles.push([[], [], [], []])
-              this.atom_visibles.push([[], [], [], []])
-              this.atomRules.push([[], [], [], []])
+              this.chain_visibles.push([[], [], [], [], []])
+              this.res_visibles.push([[], [], [], [], []])
+              this.atom_visibles.push([[], [], [], [], []])
+              this.atomRules.push([[], [], [], [], []])
               
               comp = {}
               // comp['protein'] = component.addRepresentation("cartoon", { color: 'lightgreen' });
@@ -1412,6 +1400,7 @@ svg {
               comp['ligand'] = component.addRepresentation('licorice', params["ligand"]);
               comp['ion'] = component.addRepresentation('ball+stick', params["ion"]);
               comp['water'] = component.addRepresentation('ball+stick', params["water"]);
+              comp['line'] = component.addRepresentation('line', params["line"]);
 
               this.comps.push(comp)
               components.push(component)
@@ -1429,6 +1418,7 @@ svg {
                   1: {isClicked: 0},
                   2: {isClicked: 0},
                   3: {isClicked: 0},
+                  4: {isClicked: 0},
                   isClicked: 0
               })
               console.log(json)
@@ -1439,7 +1429,7 @@ svg {
               this.water_atom_list.push(this.make_atom_set(json, 'water'))
 
               this.typeHidden.push(true)
-              this.chainHidden.push({0: true, 1: true, 2: true, 3: true})
+              this.chainHidden.push({0: true, 1: true, 2: true, 3: true, 4:true})
 
               if (dock.dock) {
                 // 프로틴 끄기
@@ -1472,7 +1462,8 @@ svg {
                   });
                 }
               }
-
+              
+              component.reprList[4].setVisibility(false)
               this.watch_component_info()
               component.autoView();
             }
@@ -1500,7 +1491,7 @@ svg {
         com_ligand = {}
         com_ion = {}
         com_water = {}
-
+        com_line = {}
 
         hide_res = JSON.parse(JSON.stringify(this.hide_default));
         hide_atom = JSON.parse(JSON.stringify(this.hide_default));
@@ -1509,6 +1500,8 @@ svg {
           if (res.isPolymer()) {
             this.fill_hide(hide_res, hide_atom, res, 0)
             this.fill_structure_json(res, com_protein)
+            // this.fill_hide(hide_res, hide_atom, res, 4)
+            // this.fill_structure_json(res, com_line)
 
           } else {
             if (res.isIon()) {
@@ -1526,7 +1519,7 @@ svg {
         this.residueHidden.push(hide_res)
         this.atomHidden.push(hide_atom)
         // console.log("chain_visibles:", this.chain_visibles)
-        return [com_protein, com_ligand, com_ion, com_water]
+        return [com_protein, com_ligand, com_ion, com_water, com_line]
         // return [com_protein, com_ligand, com_ion, com_water].filter(obj => Object.keys(obj).length > 0);
       },
 
@@ -1595,8 +1588,10 @@ svg {
         } else if (num == 3) {
           return "water"
         } else if (num == 4) {
-          return "contact"
+          return "line"
         } else if (num == 5) {
+          return "contact"
+        } else if (num == 6) {
           return "contact_protein"
         }
       },
@@ -1610,10 +1605,12 @@ svg {
           return 2
         } else if (string == 'water') {
           return 3
-        } else if (string == 'contact') {
+        } else if (string == 'line') {
           return 4
-        } else if (string == 'contact_protein') {
+        } else if (string == 'contact') {
           return 5
+        } else if (string == 'contact_protein') {
+          return 6
         }
       },
 
@@ -2087,8 +2084,8 @@ svg {
             }
           );
           this.comps[struc_index]['contact'] = contact_rep
-          this.strucs_model_type[struc_index][4] = {isClicked: 0}
-          this.type_visibles[struc_index][4] = true
+          this.strucs_model_type[struc_index][5] = {isClicked: 0}
+          this.type_visibles[struc_index][5] = true
           this.strucs[struc_index].push({})
           
           intersection = this.protein_atom_list[struc_index].filter(elem => new Set(atomSet.toArray()).has(parseInt(elem)));
@@ -2101,8 +2098,8 @@ svg {
           repr_atoms = Array.from(new Set(repr_atoms))
           contact_protein = components[struc_index].addRepresentation("licorice", {sele: `@${repr_atoms.join(',')}`, colorScheme: 'element', smoothSheet: true, aspectRatio: 5, multipleBond: 'symmetric'}); //두께 변경
           this.comps[struc_index]['contact_protein'] = contact_protein
-          this.strucs_model_type[struc_index][5] = {isClicked: 0}
-          this.type_visibles[struc_index][5] = true
+          this.strucs_model_type[struc_index][6] = {isClicked: 0}
+          this.type_visibles[struc_index][6] = true
           this.strucs[struc_index].push({})
 
           this.last_contact_struc_index = struc_index
@@ -2158,8 +2155,8 @@ svg {
       // },
       
       // repr setting -----
-      send_repr_setting(struc_index, type_index) {
-        repr_setting_modal.get_pos(struc_index, type_index)
+      send_repr_setting(struc_index, type) {
+        repr_setting_modal.get_pos(struc_index, type)
       },
 
       change_opacity(opacity, struc_index, type_index) {
@@ -2516,21 +2513,6 @@ svg {
             return centroid;
         },
 
-      // get_comp_coord() {
-      //   this.stage.compList.forEach(component => {
-      //     m = component.matrix
-      //     console.log(component.matrix)
-
-      //     component.structure.eachAtom(ap => { 
-      //       v = new NGL.Vector3(ap.x, ap.y, ap.z)
-      //       v.applyMatrix4(m)
-      //       ap.positionFromVector3(v)
-      //     })
-      //     component.matrix.elements = this.base_matrix
-      //     console.log(component.matrix)
-      //   })
-      // },
-
       get_center_coord() {
         if (this.atom_proxy_list.length > 0) {
           if (this.shapeComp_uuid) {
@@ -2828,6 +2810,10 @@ svg {
       },
       
       docking_box_size_linker() {
+        if (this.docking_input_program == 'glide') {
+          this.show_toast('Glide는 한 개의 크기값을 받을 수 있습니다.')
+          return
+        }
         this.docking_input_gridbox_size_link = !this.docking_input_gridbox_size_link
       },
 
