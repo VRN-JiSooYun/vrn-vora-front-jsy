@@ -1353,6 +1353,11 @@ svg {
             this.loaded_names.push(file_name.split('/').reverse()[0].split('\\').reverse()[0])
             if (file_name.split('.').reverse()[0] == 'pqr') {
               this.file_visibles.push(true)
+              this.type_visibles.push(null)
+              this.chain_visibles.push(null)
+              this.res_visibles.push(null)
+              this.atom_visibles.push(null)
+              this.atomRules.push(null)
 
               comp = {}
               comp['eps'] = component.addRepresentation("surface", params);
@@ -1362,6 +1367,17 @@ svg {
               this.strucs_model_type.push({isClicked: 0})
               this.strucs.push(null)
               
+              this.protein_atom_list.push(null)
+              this.ligand_atom_list.push(null)
+              this.ion_atom_list.push(null)
+              this.water_atom_list.push(null)
+
+              this.typeHidden.push(null)
+              this.chainHidden.push(null)
+              this.residueHidden.push(null)
+              this.atomHidden.push(null)
+
+              this.watch_component_info()
             } else if (file_name.split('.').reverse()[0] == 'sdf') {
               this.file_visibles.push(true)
               
