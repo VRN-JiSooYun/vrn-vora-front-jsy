@@ -1346,10 +1346,9 @@ svg {
       },
 
       load_file(file_name, params, dock={dock:false}) {
-        this.loaded_names.push(file_name.split('/').reverse()[0].split('\\').reverse()[0])
-        console.log(file_name)
         this.stage.loadFile(file_name)
           .then((component) => { // 화살표 함수를 사용해야 this가 vue의 this로 인식된다
+            this.loaded_names.push(file_name.split('/').reverse()[0].split('\\').reverse()[0])
             if (file_name.split('.').reverse()[0] == 'pqr') {
               this.file_visibles.push(true)
 
@@ -2832,15 +2831,20 @@ svg {
         this.docking_input_gridbox_size_link = !this.docking_input_gridbox_size_link
       },
 
+      watch_docking_infos() {
+        console.log("docking:", this.docking)
+        console.log("docking_input_program:", this.docking_input_program)
+        console.log("docking_input_protein:", this.docking_input_protein)
+        console.log("docking_input_ligands_name:", this.docking_input_ligands_name)
+        console.log("docking_input_ligands:", this.docking_input_ligands)
+        console.log("docking_input_gridbox_center:", this.docking_input_gridbox_center)
+        console.log("docking_input_gridbox_size:", this.docking_input_gridbox_size)
+        console.log("docking_input_nrun:", this.docking_input_nrun)
+        console.log("docking_input_job", this.docking_input_job)
+      },
+
       send_docking_api() {
-        // console.log("docking:", this.docking)
-        // console.log("docking_input_protein:", this.docking_input_protein)
-        // console.log("docking_input_ligands_name:", this.docking_input_ligands_name)
-        // console.log("docking_input_ligands:", this.docking_input_ligands)
-        // console.log("docking_input_gridbox_center:", this.docking_input_gridbox_center)
-        // console.log("docking_input_gridbox_size:", this.docking_input_gridbox_size)
-        // console.log("docking_input_nrun:", this.docking_input_nrun)
-        // console.log("docking_input_job", this.docking_input_job)
+        this.watch_docking_infos()
         
         if (this.docking_input_protein.length < 1) {
           this.show_toast("Protein 구조을 선택하세요.");
