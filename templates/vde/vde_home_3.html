@@ -351,13 +351,13 @@ svg {
                   </div>
                   <div style="padding-left: 5%; display: flex; align-items: center;">
                     <span v-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 0" style="padding-left: 10%;">
-                      Contact
+                      Interactions
                     </span>
                     <span v-else-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 1" style="padding-left: 10%; color: yellow">
-                      Contact
+                      Interactions
                     </span>
                     <span v-else style="padding-left: 10%; color: lightgreen">
-                      Contact
+                      Interactions
                     </span>
                   </div>
                   <div style="display: flex; margin-left: auto; cursor:pointer; align-items: center;">
@@ -369,19 +369,19 @@ svg {
                     </div>
                   </div>
                 </td>
-                <td v-if="com_index == 5" style="display: flex;">
+                <td v-if="com_index == 5" style="display: flex; white-space: nowrap;">
                   <div class="form-check">
                     <input v-model="type_visibles[strucs_index][com_index]" @change="toggleTypeVisibility(strucs_index, 5)" class="form-check-input" type="checkbox" :ref="strucs_index + '_contact_protein'" id="flexCheckIndeterminate" style=" cursor:pointer;" checked>
                   </div>
                   <div style="padding-left: 5%; display: flex; align-items: center;">
                     <span v-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 0" style="padding-left: 10%;">
-                      Licolice
+                      Binding Site
                     </span>
                     <span v-else-if="strucs_model_type[strucs_index][com_index]['isClicked'] == 1" style="padding-left: 10%; color: yellow">
-                      Licolice
+                      Binding Site
                     </span>
                     <span v-else style="padding-left: 10%; color: lightgreen">
-                      Licolice
+                      Binding Site
                     </span>
                   </div>
                   <div style="display: flex; margin-left: auto; cursor:pointer; align-items: center;">
