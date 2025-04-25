@@ -500,8 +500,9 @@ svg {
         <div id="viewport" ref="viewport" style="border: 2.5px solid #EBEFF5; position: relative; z-index: 1;" @dragenter="onDragenter" @dragover="onDragover" @dragleave="onDragleave" @drop="onDrop"></div>
       </div>
       
-      <div id="hover_info_background" ref="hover_info_background" style="display: none; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -47px; position: absolute; z-index: 2; background-color: black; opacity: 0.7;"></div>
-      <div id="hover_info" ref="hover_info" style="display: flex; justify-content: space-evenly; align-items: center; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -47px; position: absolute; z-index: 3; color: white; font-size: 20px;">
+      <div id="hover_info_background1" ref="hover_info_background1" style="display: none; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -47px; position: absolute; z-index: 2; background-color: black; opacity: 0.7;"></div>
+      <div id="hover_info_background2" ref="hover_info_background2" style="display: none; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -47px; position: absolute; z-index: 2; background-color: #3c005a; opacity: 0.7;"></div>
+      <div id="hover_info1" ref="hover_info1" style="display: flex; justify-content: space-evenly; align-items: center; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -47px; position: absolute; z-index: 3; color: white; font-size: 20px;">
         <div style="display: flex;">
           <div id="hover_atomelement" ref="hover_atomelement" style="font-size: 30px; text-align: center; color: #feeeba;"></div>
           &nbsp
@@ -544,6 +545,18 @@ svg {
         <div>
           <div id="hover_Z" ref="hover_Z" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
           <div style="text-align: center; font-size: 12px;">Z</div>
+        </div>
+      </div>
+
+      <div id="hover_info2" ref="hover_info2" style="display: flex; justify-content: space-evenly; align-items: center; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -45px; position: absolute; z-index: 3; color: white; font-size: 20px;">
+        <div>
+          <div id="hover_distance" ref="hover_distance" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">DISTANCE</div>
+        </div>
+        &nbsp&nbsp&nbsp
+        <div>
+          <div id="hover_interaction_type" ref="hover_interaction_type" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
+          <div style="text-align: center; font-size: 12px;">INTERACTION TYPE</div>
         </div>
       </div>
     </div>
@@ -1266,59 +1279,84 @@ svg {
       },
 
       hover_init() {
-        hover_info = this.$refs['hover_info']
-        background = this.$refs['hover_info_background'] 
+        hover_info1 = this.$refs['hover_info1']
+        hover_info2 = this.$refs['hover_info2']
+        background1 = this.$refs['hover_info_background1']
+        background2 = this.$refs['hover_info_background2']
         this.stage.mouseObserver.signals.hovered.add((x, y) => {
           pickingProxy = this.stage.pickingControls.pick(x, y)
           if (pickingProxy) {
-              if (['atom', 'bond'].includes(pickingProxy.type)) {
-                // atom이던 bond던 다 atom으로 간주하기
-                atom = pickingProxy.atom ?? pickingProxy.closestBondAtom
-                // 클릭 된 atom이 몇 번 째 component인지
-                uuid = pickingProxy.component.uuid
-                comp_index = components.findIndex(component => component.uuid === uuid)
-                
-                this.$refs['hover_atomelement'].innerText = atom.element
-                this.$refs['hover_atomname'].innerText = atom.atomname
-                this.$refs['hover_atomindex'].innerText = atom.index
-                this.$refs['hover_res'].innerText = `${atom.resname} ${atom.resno}`
-                this.$refs['hover_chain'].innerText = atom.chainname
-                this.$refs['hover_entry'].innerText = this.loaded_names[comp_index].split('.')[0].toUpperCase()
-                
-                m = this.stage.compList[comp_index].matrix
-                v = new NGL.Vector3(atom.x, atom.y, atom.z)
-                v.applyMatrix4(m)
+            console.log(pickingProxy.type)
+            if (['atom', 'bond'].includes(pickingProxy.type)) {
+              // 혹시 전에 있는 contact display 지우기
+              hover_info2.style.display = "none"
+              background2.style.display = "none"
 
-                this.$refs['hover_X'].innerText = this.ceil(v.x).toString()
-                this.$refs['hover_Y'].innerText = this.ceil(v.y).toString()
-                this.$refs['hover_Z'].innerText = this.ceil(v.z).toString()
-                
-                hover_info.style.display = "flex"
-                background.style.width = `${hover_info.offsetWidth}px`
-                background.style.height = `${hover_info.offsetHeight}px`
-                background.style.display = "block"
-              } else if (pickingProxy.type === 'sphere') {
-
-                // this.$refs['hover_atomelement'].innerText = null
-                // this.$refs['hover_atomname'].innerText = null
-                // this.$refs['hover_atomindex'].innerText = null
-                // this.$refs['hover_res'].innerText = null
-                // this.$refs['hover_chain'].innerText = null
-                // this.$refs['hover_entry'].innerText = null
-                // this.$refs['hover_X'].innerText = this.ceil(pickingProxy.position.x).toString()
-                // this.$refs['hover_Y'].innerText = this.ceil(pickingProxy.position.y).toString()
-                // this.$refs['hover_Z'].innerText = this.ceil(pickingProxy.position.z).toString()
-                // hover_info.style.display = "flex"
-                // background.style.width = `${hover_info.offsetWidth}px`
-                // background.style.height = `${hover_info.offsetHeight}px`
-                // background.style.display = "block"
+              // atom이던 bond던 다 atom으로 간주하기
+              atom = pickingProxy.atom ?? pickingProxy.closestBondAtom
+              // 클릭 된 atom이 몇 번 째 component인지
+              uuid = pickingProxy.component.uuid
+              comp_index = components.findIndex(component => component.uuid === uuid)
               
-              } else {
+              this.$refs['hover_atomelement'].innerText = atom.element
+              this.$refs['hover_atomname'].innerText = atom.atomname
+              this.$refs['hover_atomindex'].innerText = atom.index
+              this.$refs['hover_res'].innerText = `${atom.resname} ${atom.resno}`
+              this.$refs['hover_chain'].innerText = atom.chainname
+              this.$refs['hover_entry'].innerText = this.loaded_names[comp_index].split('.')[0].toUpperCase()
+              
+              m = this.stage.compList[comp_index].matrix
+              v = new NGL.Vector3(atom.x, atom.y, atom.z)
+              v.applyMatrix4(m)
 
-              }
+              this.$refs['hover_X'].innerText = this.ceil(v.x).toString()
+              this.$refs['hover_Y'].innerText = this.ceil(v.y).toString()
+              this.$refs['hover_Z'].innerText = this.ceil(v.z).toString()
+              
+              hover_info1.style.display = "flex"
+              background1.style.width = `${hover_info1.offsetWidth}px`
+              background1.style.height = `${hover_info1.offsetHeight}px`
+              background1.style.display = "block"
+            } else if (pickingProxy.type === 'sphere') {
+
+              // this.$refs['hover_atomelement'].innerText = null
+              // this.$refs['hover_atomname'].innerText = null
+              // this.$refs['hover_atomindex'].innerText = null
+              // this.$refs['hover_res'].innerText = null
+              // this.$refs['hover_chain'].innerText = null
+              // this.$refs['hover_entry'].innerText = null
+              // this.$refs['hover_X'].innerText = this.ceil(pickingProxy.position.x).toString()
+              // this.$refs['hover_Y'].innerText = this.ceil(pickingProxy.position.y).toString()
+              // this.$refs['hover_Z'].innerText = this.ceil(pickingProxy.position.z).toString()
+              // hover_info1.style.display = "flex"
+              // background.style.width = `${hover_info1.offsetWidth}px`
+              // background.style.height = `${hover_info1.offsetHeight}px`
+              // background.style.display = "block"
+            
+            } else if (pickingProxy.type === "contact") {
+              // 혹시 전에 있는 atom display 지우기
+              hover_info1.style.display = "none"
+              background1.style.display = "none"
+
+              atom1 = pickingProxy.contact.atom1
+              atom2 = pickingProxy.contact.atom2
+              distance = this.ceil(atom1.distanceTo(atom2)).toString()
+              type = pickingProxy.contact.type
+              console.log("type:", type, ", distance:", distance)
+
+              this.$refs['hover_distance'].innerText = distance
+              this.$refs['hover_interaction_type'].innerText = type
+
+              hover_info2.style.display = "flex"
+              background2.style.width = `${hover_info2.offsetWidth}px`
+              background2.style.height = `${hover_info2.offsetHeight + 6}px`
+              background2.style.display = "block"
+            }
           } else {
-            hover_info.style.display = "none"
-            background.style.display = "none"
+            hover_info1.style.display = "none"
+            hover_info2.style.display = "none"
+            background1.style.display = "none"
+            background2.style.display = "none"
           }
         })
       },
@@ -2109,6 +2147,10 @@ svg {
               hydrophobic: true,
               ionicInteraction: true,
               hydrogenBond: true,
+              cationPi: true, 
+              halogenBond: true,
+              metalCoordination: true,
+              piStacking: true, // pi-pi
             }
           );
           this.comps[struc_index]['contact'] = contact_rep
