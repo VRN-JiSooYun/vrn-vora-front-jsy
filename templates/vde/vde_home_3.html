@@ -141,13 +141,16 @@ svg {
                 <div class="form-check">
                   <input v-model="file_visibles[strucs_index]" @change="toggleFileVisibility(strucs_index)" class="form-check-input" type="checkbox" id="flexCheckIndeterminate" style=" cursor:pointer;" :ref="`${strucs_index}`" checked>
                 </div>
-                <div v-if="strucs_model_type[0]['isClicked'] == 0">
+                <div v-if="strucs_model_type[0]['isClicked'] == 0" style="display: flex; justify-content: center; align-items: center;">
+                  <div style="width: 12px; height: 12px; border-radius: 50%; background-color: #33ff33;"></div>&nbsp;&nbsp;
                   [[ loaded_names[0] ]]
                 </div>
-                <div v-else-if="strucs_model_type[0]['isClicked'] == 1" style="color: yellow;">
+                <div v-else-if="strucs_model_type[0]['isClicked'] == 1" style="color: yellow; display: flex; justify-content: center; align-items: center;">
+                  <div style="width: 12px; height: 12px; border-radius: 50%; background-color: #33ff33;"></div>&nbsp;&nbsp;
                   [[ loaded_names[0] ]]
                 </div>
-                <div v-else-if="strucs_model_type[0]['isClicked'] == 2" style="color: lightgreen;">
+                <div v-else-if="strucs_model_type[0]['isClicked'] == 2" style="color: lightgreen; display: flex; justify-content: center; align-items: center;">
+                  <div style="width: 12px; height: 12px; border-radius: 50%; background-color: #33ff33;"></div>&nbsp;&nbsp;
                   [[ loaded_names[0] ]]
                 </div>
                 <div @click="toggleTypeTableVisibility(strucs_index)" style="cursor:pointer;" >
@@ -170,13 +173,16 @@ svg {
                 <div class="form-check">
                   <input v-model="file_visibles[strucs_index]" @change="toggleFileVisibility(strucs_index)" class="form-check-input" type="checkbox" id="flexCheckIndeterminate" style=" cursor:pointer;" :ref="`${strucs_index}`" checked>
                 </div>
-                <div v-if="strucs_model_type[strucs_index]['isClicked'] == 0">
+                <div v-if="strucs_model_type[strucs_index]['isClicked'] == 0" style="display: flex; justify-content: center; align-items: center;">
+                  <div :style="`width: 12px; height: 12px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
                   [[ loaded_names[strucs_index] ]]
                 </div>
-                <div v-else-if="strucs_model_type[strucs_index]['isClicked'] == 1" style="color: yellow">
+                <div v-else-if="strucs_model_type[strucs_index]['isClicked'] == 1" style="color: yellow; display: flex; justify-content: center; align-items: center;">
+                  <div :style="`width: 12px; height: 12px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
                   [[ loaded_names[strucs_index] ]]
                 </div>
-                <div v-else-if="strucs_model_type[strucs_index]['isClicked'] == 2" style="color: lightgreen">
+                <div v-else-if="strucs_model_type[strucs_index]['isClicked'] == 2" style="color: lightgreen; display: flex; justify-content: center; align-items: center;">
+                  <div :style="`width: 12px; height: 12px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
                   [[ loaded_names[strucs_index] ]]
                 </div>
                 <div @click="toggleTypeTableVisibility(strucs_index)" style="cursor:pointer;" >
@@ -616,7 +622,7 @@ svg {
           "#A020F0": 0xA020F0, // 연보라와 진한 보라 그 사이 어딘가?
           "#9b22e8": 0x9b22e8, // 진한 보라?
         },
-
+        
         Ox2sharp_hex: {
           0x33ff33: '#33ff33', 
           // "#00ffff", cyan
@@ -817,6 +823,12 @@ svg {
       }
     },
     methods: {
+      make_hex_code(order) {
+        h_code = this.Ox2sharp_hex[load_modal.make_hex_code(order)]
+        console.log("h_code:", h_code)
+        return h_code
+      },
+
       chain_or_cluster(struc_index) {
         if (this.is_docking_comp.includes(struc_index)) {
           return 'Cluster'

@@ -171,9 +171,18 @@
                 );
             },
 
-            make_color() {
-                color_order = room.loaded_names.length % 37
+            make_hex_code(order) {
+                if (order) {
+                    color_order = order % 37
+                } else {
+                    color_order = room.loaded_names.length % 37
+                }
                 hex_code = this.protein_color_list[color_order] // 37을 나눈 나머지 값으로 대체
+                return hex_code
+            },
+
+            make_color() {
+                hex_code = this.make_hex_code()
                 schemeId = this.add_color(hex_code)
                 this.scheme_id_list.push(schemeId)
                 return schemeId
