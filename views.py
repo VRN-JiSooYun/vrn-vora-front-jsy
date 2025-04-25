@@ -132,7 +132,8 @@ def eps(request):
         my_file = ""
         with open(old_sdf_back_path, 'r') as file:
             my_file = file.read()
-        my_file = my_file.replace('\n\n', '\n')
+        if os.name == 'nt': # Windows
+            my_file = my_file.replace('\n\n', '\n')
         with open(old_sdf_back_path, 'w') as file:
             file.write(my_file)
 
