@@ -2688,9 +2688,9 @@ svg {
       },
 
       visibleLigands(ligands) {
-        // 1. 모든 항목을 임시 배열에 수집
+        // console.log(ligands)
+        // 모든 항목을 임시 배열에 수집
         allEntries = [];
-        
         ligands.forEach(resultLigand => {
           if (resultLigand.button_show) {
             resultLigand.results.forEach(ligandInfo => {
@@ -2699,21 +2699,17 @@ svg {
             });
           }
         });
+        // console.log(allEntries)
 
-        // 2. 정렬 기준 적용 (에너지 오름차순 → 랭크 오름차순)
+        // 정렬 기준 적용 (스코어 오름차순 → 랭크 오름차순)
         allEntries.sort((a, b) => {
-          energyDiff = a.binding_energy - b.binding_energy;
+          energyDiff = a.docking_score - b.docking_score;
           return energyDiff !== 0 
             ? energyDiff 
             : a.rank - b.rank;
         });
 
         return allEntries
-        // // 3. 인덱스 부여
-        // return allEntries.map((entry, index) => ({
-        //   ...entry,
-        //   index: index + 1
-        // }));
       },
       
       // 도킹 박스 그리기
