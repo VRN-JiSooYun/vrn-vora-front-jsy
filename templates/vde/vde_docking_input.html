@@ -302,6 +302,8 @@
         <div style="display: flex; justify-content: start;">
             <div style="width: 40px;"></div>
             <div>
+                <div v-if="docking_input_program === 'autodock_gpu'">Program : Autodock GPU </div>
+                <div v-if="docking_input_program === 'glide'">Program : G Dock </div>
                 <div>
                     Protein : [[ docking_api_response_data.job_info.protein.filename ]] - Chain [[ docking_api_response_data.job_info.protein.chain_ids.join(", ") ]]
                 </div>
@@ -361,10 +363,12 @@
             </div>
         </div>
         <hr>
-        <div v-if="!docking_result" style="display: flex; justify-content: start;">
+        <div v-if="!docking_result" style="display: flex; justify-content: start; align-items: center;">
             Result&nbsp;
+            <div v-if="docking_input_program === 'glide'">&nbsp;&nbsp;예상 총 소요시간은 [[ `${Math.floor((150 + docking_input_ligands.length * 15) / 60)}` ]]분 [[ `${(150 + docking_input_ligands.length * 15) % 60}` ]]초 입니다...&nbsp;&nbsp;</div>
+            &nbsp;&nbsp;
             <div>
-                <img src='{% static "images/vora_icon/loading.gif" %}' style="height: 18px;">
+                <img src='{% static "images/vora_icon/loading.gif" %}' style="height: 18px; margin-bottom: 15%;">
             </div>
         </div>
         <div v-else>
