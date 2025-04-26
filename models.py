@@ -6,6 +6,7 @@ class vdeSettings(models.Model):
   preset_name = models.CharField(max_length = 30, default = 'pymol')
   rotate_speed = models.FloatField(default = 0.35)
   view_quality = models.CharField(max_length = 10, default = 'auto')
+  background_color = models.CharField(max_length = 30, default = 'white')
   # panSpeed =
   # zoomSpeed = 
   # cameraType =
