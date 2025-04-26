@@ -142,22 +142,31 @@ svg {
                   <input v-model="file_visibles[strucs_index]" @change="toggleFileVisibility(strucs_index)" class="form-check-input" type="checkbox" id="flexCheckIndeterminate" style=" cursor:pointer;" :ref="`${strucs_index}`" checked>
                 </div>
                 <div v-if="strucs_model_type[0]['isClicked'] == 0" style="display: flex; justify-content: center; align-items: center;">
-                  <div style="width: 12px; height: 12px; border-radius: 50%; background-color: #33ff33;"></div>&nbsp;&nbsp;
-                  [[ loaded_names[0] ]]
+                  <div style="width: 10px; height: 10px; border-radius: 50%; background-color: #33ff33;"></div>&nbsp;&nbsp;
+                  [[ loaded_names[0] ]]&nbsp;&nbsp;
+                  <svg @click="remove_component(strucs_index)" style="cursor: pointer; width: 12px; height: 12px; margin-right: 10px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
+                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+                  </svg>
                 </div>
                 <div v-else-if="strucs_model_type[0]['isClicked'] == 1" style="color: yellow; display: flex; justify-content: center; align-items: center;">
-                  <div style="width: 12px; height: 12px; border-radius: 50%; background-color: #33ff33;"></div>&nbsp;&nbsp;
-                  [[ loaded_names[0] ]]
+                  <div style="width: 10px; height: 10px; border-radius: 50%; background-color: #33ff33;"></div>&nbsp;&nbsp;
+                  [[ loaded_names[0] ]]&nbsp;&nbsp;
+                  <svg @click="remove_component(strucs_index)" style="cursor: pointer; width: 12px; height: 12px; margin-right: 10px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
+                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+                  </svg>
                 </div>
                 <div v-else-if="strucs_model_type[0]['isClicked'] == 2" style="color: lightgreen; display: flex; justify-content: center; align-items: center;">
-                  <div style="width: 12px; height: 12px; border-radius: 50%; background-color: #33ff33;"></div>&nbsp;&nbsp;
-                  [[ loaded_names[0] ]]
+                  <div style="width: 10px; height: 10px; border-radius: 50%; background-color: #33ff33;"></div>&nbsp;&nbsp;
+                  [[ loaded_names[0] ]]&nbsp;&nbsp;
+                  <svg @click="remove_component(strucs_index)" style="cursor: pointer; width: 12px; height: 12px; margin-right: 10px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
+                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+                  </svg>
                 </div>
-                <div @click="toggleTypeTableVisibility(strucs_index)" style="cursor:pointer;" >
-                  <svg v-if="typeHidden[strucs_index] == false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                <div>
+                  <svg v-if="typeHidden[strucs_index] == false" @click="toggleTypeTableVisibility(strucs_index)" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
                     <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
                   </svg>
-                  <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
+                  <svg v-else @click="toggleTypeTableVisibility(strucs_index)" style="cursor:pointer;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
                     <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
                   </svg>
                 </div>
@@ -174,25 +183,35 @@ svg {
                   <input v-model="file_visibles[strucs_index]" @change="toggleFileVisibility(strucs_index)" class="form-check-input" type="checkbox" id="flexCheckIndeterminate" style=" cursor:pointer;" :ref="`${strucs_index}`" checked>
                 </div>
                 <div v-if="strucs_model_type[strucs_index]['isClicked'] == 0" style="display: flex; justify-content: center; align-items: center;">
-                  <div :style="`width: 12px; height: 12px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
-                  [[ loaded_names[strucs_index] ]]
+                  <div :style="`width: 10px; height: 10px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
+                  [[ loaded_names[strucs_index] ]]&nbsp;&nbsp;
+                  <svg @click="remove_component(strucs_index)" style="cursor: pointer; width: 12px; height: 12px; margin-right: 10px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
+                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+                  </svg>
                 </div>
                 <div v-else-if="strucs_model_type[strucs_index]['isClicked'] == 1" style="color: yellow; display: flex; justify-content: center; align-items: center;">
-                  <div :style="`width: 12px; height: 12px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
-                  [[ loaded_names[strucs_index] ]]
+                  <div :style="`width: 10px; height: 10px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
+                  [[ loaded_names[strucs_index] ]]&nbsp;&nbsp;
+                  <svg @click="remove_component(strucs_index)" style="cursor: pointer; width: 12px; height: 12px; margin-right: 10px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
+                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+                  </svg>
                 </div>
                 <div v-else-if="strucs_model_type[strucs_index]['isClicked'] == 2" style="color: lightgreen; display: flex; justify-content: center; align-items: center;">
-                  <div :style="`width: 12px; height: 12px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
-                  [[ loaded_names[strucs_index] ]]
+                  <div :style="`width: 10px; height: 10px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
+                  [[ loaded_names[strucs_index] ]]&nbsp;&nbsp;
+                  <svg @click="remove_component(strucs_index)" style="cursor: pointer; width: 12px; height: 12px; margin-right: 10px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
+                    <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5"/>
+                  </svg>
                 </div>
-                <div @click="toggleTypeTableVisibility(strucs_index)" style="cursor:pointer;" >
-                  <svg v-if="typeHidden[strucs_index] == false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
+                <div v-if="loaded_names[strucs_index].split('.').reverse()[0] !== 'pqr'">
+                  <svg v-if="typeHidden[strucs_index] == false" @click="toggleTypeTableVisibility(strucs_index)" style="cursor:pointer;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-down-fill" viewBox="0 0 16 16">
                     <path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/>
                   </svg>
-                  <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
+                  <svg v-else @click="toggleTypeTableVisibility(strucs_index)" style="cursor:pointer;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-up-fill" viewBox="0 0 16 16">
                     <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z"/>
                   </svg>
                 </div>
+                <div v-else></div>
               </td>
             </tr>
           </tbody>
@@ -548,10 +567,10 @@ svg {
         </div>
       </div>
 
-      <div id="hover_info2" ref="hover_info2" style="display: flex; justify-content: space-evenly; align-items: center; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -45px; position: absolute; z-index: 3; color: white; font-size: 20px;">
+      <div id="hover_info2" ref="hover_info2" style="display: flex; justify-content: space-evenly; align-items: center; padding: 0px 6px 0px 6px; margin-left: 2px; margin-top: -45px; position: absolute; z-index: 4; color: white; font-size: 20px;">
         <div>
           <div id="hover_distance" ref="hover_distance" style="text-align: center; color: #feeeba; font-size: 14px;"></div>
-          <div style="text-align: center; font-size: 12px;">DISTANCE</div>
+          <div style="text-align: center; font-size: 12px;">DISTANCE (Å)</div>
         </div>
         &nbsp&nbsp&nbsp
         <div>
@@ -837,6 +856,9 @@ svg {
     },
     methods: {
       make_hex_code(order) {
+        if (this.loaded_names[order].split('.').reverse()[0] === 'pqr') {
+          return '#343a40'
+        }
         h_code = this.Ox2sharp_hex[load_modal.make_hex_code(order)]
         console.log("h_code:", h_code)
         return h_code
@@ -1398,9 +1420,9 @@ svg {
       },
 
       load_file(file_name, params, dock={dock:false}) {
+        this.loaded_names.push(file_name.split('/').reverse()[0].split('\\').reverse()[0])
         this.stage.loadFile(file_name)
           .then((component) => { // 화살표 함수를 사용해야 this가 vue의 this로 인식된다
-            this.loaded_names.push(file_name.split('/').reverse()[0].split('\\').reverse()[0])
             if (file_name.split('.').reverse()[0] == 'pqr') {
               this.file_visibles.push(true)
               this.type_visibles.push(null)
@@ -1536,6 +1558,7 @@ svg {
             
           })
           .catch(error => {
+            this.loaded_names.pop()
             console.error("Error loading file:", error);
           });
         
@@ -2229,9 +2252,9 @@ svg {
         repr_setting_modal.get_pos(struc_index, type)
       },
 
-      change_opacity(opacity, struc_index, type_index) {
-        console.log(this.comps[struc_index][type_index].getParameters())
-        this.comps[struc_index][type_index].setParameters({'opacity': opacity})
+      change_opacity(opacity, struc_index, type) {
+        // console.log(this.comps[struc_index][type].getParameters())
+        this.comps[struc_index][type].setParameters({'opacity': opacity})
       },
       // repr setting ------
 
@@ -3082,9 +3105,9 @@ svg {
       },
 
       align_to() {
-        console.log(this.loaded_names.length)
+        // console.log(this.loaded_names.length)
         if (this.loaded_names.length < 2) {
-          this.show_toast('불러온 파일이 2개 이상이여야 합니다.')
+          this.show_toast('불러온 pdb 파일이 2개 이상이여야 합니다.')
           return
         }
 
@@ -3109,8 +3132,10 @@ svg {
         ref_index = [...model][0]
         console.log("ref_index:", ref_index)
         this.stage.compList.forEach((comp, index) => {
+          console.log("comp:", comp)
           console.log("index:", index)
-          if (index === ref_index) {
+          if (comp.reprList[0].parameters.name !== 'surface') {
+            if (index === ref_index) {
             reference_name = this.loaded_names[index]
 
             this.change_atom_coords_with_matrix(index)
@@ -3120,15 +3145,16 @@ svg {
           
             align_json.reference.name = reference_name
             align_json.reference.content = reference_content
-          } else {
-            moblie_name = this.loaded_names[index]
+            } else {
+              moblie_name = this.loaded_names[index]
 
-            this.change_atom_coords_with_matrix(index)
-            writer = new NGL.PdbWriter(comp.structure)
-            mobile_content = writer.getData()
-            this.change_atom_coords_with_origin_vector(index)
-            
-            align_json.mobiles.push([moblie_name, mobile_content])
+              this.change_atom_coords_with_matrix(index)
+              writer = new NGL.PdbWriter(comp.structure)
+              mobile_content = writer.getData()
+              this.change_atom_coords_with_origin_vector(index)
+              
+              align_json.mobiles.push([moblie_name, mobile_content])
+            }
           }
         })
         axios.post('/vde/align', align_json, {
@@ -3139,12 +3165,12 @@ svg {
         })
         .then((response) => {
           reverse_index_array = this.get_reverse_index(this.loaded_names, ref_index)
-          reverse_index_array
-          .forEach(rev_index => this.remove_component(rev_index))
-            load_modal.filesUpload(response.data.mobiles)
+          reverse_index_array.forEach(rev_index => this.remove_component(rev_index))
+          load_modal.filesUpload(response.data.mobiles)
         })
         .catch(() => {
-            console.log('Error! sending align api failed')
+          this.show_toast('불러온 pdb 파일이 2개 이상이여야 합니다.')
+          console.log('Error! sending align api failed')
         })
 
         // 구조창 선택 해제 (clickPick_init에서 배경을 클릭했을 때)
