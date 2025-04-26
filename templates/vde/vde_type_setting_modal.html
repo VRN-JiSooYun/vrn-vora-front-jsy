@@ -81,6 +81,7 @@
         },
         watch: {
             opacity(new_opacity_value) {
+                // console.log(new_opacity_value)
                 this.change_opacity(false)
             },
 
@@ -110,7 +111,8 @@
                 if (init) {
                     this.$refs.opacity.value = this.opacity
                 } else {
-                    room.change_opacity(this.opacity, this.struc_index, this.type_index)
+                    console.log(this.type_index)
+                    room.change_opacity(this.opacity, this.struc_index, room.change_type_num2string(this.type_index))
                 }
                 
             },
