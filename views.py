@@ -69,7 +69,6 @@ def get_mouse_settings(request):
  
 @login_required(login_url='/security/login/')
 def change_user_mouse_setting(request):
-    print('change_user_mouse_setting start!')
     user_name = request.user
     preset_name = request.POST.get('newPresetName')
     vdeSettings.objects.filter(user=user_name).update(**{'preset_name': preset_name})
@@ -89,12 +88,23 @@ def change_user_rotate_speed_setting(request):
 @login_required(login_url='/security/login/')
 def change_user_view_quality_setting(request):
     user_name = request.user
-    print(request.user)
-    print(request.POST.get('newViewQuality'))
+    # print(request.user)
+    # print(request.POST.get('newViewQuality'))
     view_quality = request.POST.get('newViewQuality')
     vdeSettings.objects.filter(user=user_name).update(**{'view_quality': view_quality})
     print("db view quality setting changed")
     update_json = {"view_quality": vdeSettings.objects.get(user=user_name).view_quality}
+    return JsonResponse(update_json, json_dumps_params={"indent": 4})
+
+@login_required(login_url='/security/login/')
+def change_user_background_setting(request):
+    user_name = request.user
+    # print(request.user)
+    # print(request.POST.get('newBackgroundColor'))
+    background_color = request.POST.get('newBackgroundColor')
+    vdeSettings.objects.filter(user=user_name).update(**{'background_color': background_color})
+    print("db background color setting changed")
+    update_json = {"background_color": vdeSettings.objects.get(user=user_name).background_color}
     return JsonResponse(update_json, json_dumps_params={"indent": 4})
 
 @login_required(login_url='/security/login/')

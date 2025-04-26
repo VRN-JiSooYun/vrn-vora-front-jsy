@@ -82,6 +82,25 @@
                         <div>※ 새로고침 후에 적용됩니다</div>
                     </div>
                     <hr style="margin-top: -0.3px;">
+                    <div>
+                        Background Color
+                    </div>
+                    <div style="display: flex; justify-content: space-around;">
+                        <div class="form-check">
+                            <input v-model="selected_background_setting" value="white" class="form-check-input"
+                            type="radio" name="BackgroundPresetSettingRadio" id="white" ref="white">
+                            <label class="form-check-label" for="pymol">
+                                White
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input v-model="selected_background_setting" value="black" class="form-check-input"
+                            type="radio" name="BackgroundPresetSettingRadio" id="black" ref="black">
+                            <label class="form-check-label" for="chip">
+                                Black
+                            </label>
+                        </div>
+                    </div>
                 </div>
                 <div>
                     
@@ -102,6 +121,7 @@
                 rotate_speed : null,
                 selected_mouse_setting: '',
                 selected_view_quality_setting: 'auto',
+                selected_background_setting: '',
 
                 number2setting_values: {
                     pymol: [
@@ -149,6 +169,9 @@
                 // console.log("newViewQuality", newViewQuality)
                 this.change_view_quality_setting(newViewQuality)
             },
+            selected_background_setting(newBackgroundColor) {
+                this.change_background_setting(newBackgroundColor)
+            },
         },
         methods: {
             // 유저 셋팅 가져오기
@@ -178,6 +201,11 @@
                     view_quality = response.data.view_quality
                     this.$refs[`quality_${view_quality}`].checked = true
                     this.selected_view_quality_setting = view_quality
+
+                    // 배경 색 가져오기
+                    background_color = response.data.background_color
+                    this.$refs[background_color].checked = true
+                    this.selected_background_setting = background_color
                 })
                 .catch(() => {
                     console.log('Error while getting user setting on mouse setting modal')
@@ -240,6 +268,24 @@
                 })
                 .catch(() => {
                     console.log('Error! change_viewport_quality_setting failed')
+                })
+            },
+
+            change_background_setting(newBackgroundColor) {
+                axios.post('/vde/change_user_background_setting', {
+                    'newBackgroundColor': newBackgroundColor
+                }, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                    'X-CSRFToken': "{{ csrf_token }}"
+                }})
+                .then((response) => {
+                    newBackgroundColor = response.data.background_color
+                    room.set_backround_color(newBackgroundColor) // 바뀐 값 뷰포트에 설정
+                    console.log('background color setting changed')
+                })
+                .catch(() => {
+                    console.log('Error! change_background_setting failed')
                 })
             },
         },

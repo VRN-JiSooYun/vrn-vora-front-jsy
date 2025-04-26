@@ -8,4 +8,5 @@ class vdeSettings_Serializer(serializers.ModelSerializer):
             "user",
             "preset_index",
             "rotate_speed",
+            "background_color"
         ]
