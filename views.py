@@ -114,13 +114,14 @@ def vde_file_upload(request):
 def eps(request):
     if (request.method == "POST"):
         # front에서 변수 받아서
-        userName = request.user
-        dateTime = datetime.now().strftime("%Y%m%d_%H%M%S")
+        userEmail = request.user
+        userName = f'{userEmail}'.replace('@voronoi.io', '')
+        # dateTime = datetime.now().strftime("%Y%m%d_%H%M%S")
         fileName = request.POST.get('fileName')
         sdf_data = request.POST.get('SdfData')
 
         # 파일 이름 설정
-        sdf_file_name = f'{userName}_{fileName}_{dateTime}.sdf'
+        sdf_file_name = f'{userName}_{fileName}.sdf'
         pqr_file_name = sdf_file_name.replace(".sdf", '.pqr')
         mol_file_name = sdf_file_name.replace(".sdf", '.mol')
         
