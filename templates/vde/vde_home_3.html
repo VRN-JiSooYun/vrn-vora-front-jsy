@@ -120,7 +120,9 @@ svg {
         <td>
           <button @click="esp" class="btn btn-warning btn shadow-none" style="cursor: pointer; padding: 3px 6px 3px 6px; border: 0px;">
             ESP surface
+            <img v-if="esp_loading" src='{% static "images/vora_icon/loading.gif" %}' style="height: 20px; padding-left: 3px;">
           </button>
+          
         </td>
         <td>
           <button type="button" class="btn btn-warning btn shadow-none" @click="docking_start" style="cursor: pointer; padding: 3px 6px 3px 6px; border: 0px">
@@ -844,6 +846,8 @@ svg {
         docking_result: null,
 
         last_contact_struc_index: undefined,
+
+        esp_loading: false,
       };
     },
     watch: {
@@ -2318,6 +2322,9 @@ svg {
           this.show_toast('ESP를 볼 구조를 선택해주세요.')
           return;
         }
+
+        this.esp_loading = true
+
         // 다시 보기 위해선 github ngl/src/writer/sdf-writer.ts도 숙지 필요
         bp_start = 'bp start'
         bp_end = 'bp end'
@@ -2402,9 +2409,11 @@ svg {
           qpr_file_path = response.data.output_pqr_file
           // console.log(qpr_file_path)
           this.load_file(qpr_file_path, load_modal.surface_params)
+          this.esp_loading = false
         })
         .catch(() => {
-            // console.log('Error! sending EPS data failed')
+          this.esp_loading = false
+          console.log('Error! sending EPS data failed')
         })
       },
 
