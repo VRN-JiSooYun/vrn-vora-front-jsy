@@ -152,7 +152,7 @@ def eps(request):
         parse = ''
         with open(old_sdf_back_path, 'r') as f:
             my_file = {'ligand': f}
-            res = requests.post(esp_url, files=my_file) 
+            res = requests.post(esp_url, files=my_file)
             parse = json.loads(res.text)
 
         # pid에 맞춰 폴더 생성하고
@@ -205,7 +205,9 @@ def docking(request):
         file_text = d.pop('file')
 
         d['pka'] = {'auto': False}
-        d['user_id'] = 'junkyulee'
+        userEmail = request.user
+        userName = f'{userEmail}'.replace('@voronoi.io', '')
+        d['user_id'] = userName
         d['protein']['filename'] = d['protein']['filename'].replace('.cif', '.pdb')
         print(d)
 
