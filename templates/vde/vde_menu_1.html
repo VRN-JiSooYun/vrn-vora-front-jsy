@@ -47,8 +47,15 @@
                                     <select v-model="minky_target" class="custom-select mr-sm-2">
                                         <option value="" selected>선택</option>
                                         <option value="akt1">AKT1</option>
+                                        <option value="braf">BRAF</option>
                                         <option value="cmet">cMET</option>
+                                        <option value="craf">CRAF</option>
                                         <option value="fgfr3">FGFR3</option>
+                                        <option value="her2">HER2</option>
+                                        <option value="pkmyt1">PKMYT1</option>
+                                        <option value="usp1">USP1</option>
+                                        <option value="vrk1">VRK1</option>
+                                        <option value="wee1">WEE1</option>
                                     </select>
                                 </div>
                                 <div class="col-auto my-1">
@@ -179,9 +186,16 @@
 
                 minky_target: "",
                 minky_files: {
-                    akt1: ["E17K_8UW9_Terremoto"],
-                    cmet: ["3U6H_kin8741_model"],
-                    fgfr3: ["4K33_VNA100136_model", "9CD7B_Tyra300"]
+                    akt1: ["8UW7_A_B_WT_Terremoto", "8UW9_A_B_E17K_Terremoto"],
+                    braf: ["3C4C_A_WT_PLX4720", "3OG7_A_V600E_PLX4720", "3OG7_B_V600E_PLX4720", "4RZV_B_R509H_PLX4032", "5CSX_A_WT_BI882370"],
+                    cmet: ["3U6H_A_WT_KIN8741", "8AU3_A_WT_Tepotinib", "8VI1_A_D1228N_KIN7615", ""],
+                    craf: ["3OMV_A_WT", "3OMV_B_WT"],
+                    fgfr3: ["4K33_A_S582C_VNA100136", "9CD7_B_WT_Tyra300"],
+                    her2: ["HER2_WT_STX721"],
+                    pkmyt1: ["5VD1_A_WT_PHA848125", "8D6E_A_WT_RP6306"],
+                    usp1: ["8A9K_D_WT_KSQ4279", "8A9K_D_WT_ML323"],
+                    vrk1: ["5UVF_A_WT_BI4020", "5UVF_A_WT_BId1870"],
+                    wee1: ["5VC6_A_WT_PHA848125", "7N3U_A_Debio0123e", "7N3U_A_WT_ZN-c3"],
                 },
                 minky_file: "",
             };
