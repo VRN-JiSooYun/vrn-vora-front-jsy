@@ -192,7 +192,7 @@ svg {
                 </div>
                 <div v-if="strucs_model_type[strucs_index]['isClicked'] == 0" style="display: flex; justify-content: center; align-items: center;">
                   <div v-if="loaded_names[strucs_index].split('.').reverse()[0] !== 'pqr'" :style="`width: 10px; height: 10px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
-                  <span :title="`${loaded_names[0]}`" style="cursor: default;">
+                  <span :title="`${loaded_names[strucs_index]}`" style="cursor: default;">
                     [[ limit_text_len(loaded_names[strucs_index]) ]]&nbsp;&nbsp;
                   </span>
                   <svg @click="remove_component(strucs_index)" style="cursor: pointer; width: 12px; height: 12px; margin-right: 10px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
@@ -201,7 +201,7 @@ svg {
                 </div>
                 <div v-else-if="strucs_model_type[strucs_index]['isClicked'] == 1" style="color: yellow; display: flex; justify-content: center; align-items: center;">
                   <div :style="`width: 10px; height: 10px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
-                  <span :title="`${loaded_names[0]}`" style="cursor: default;">
+                  <span :title="`${loaded_names[strucs_index]}`" style="cursor: default;">
                     [[ limit_text_len(loaded_names[strucs_index]) ]]&nbsp;&nbsp;
                   </span>
                   <svg @click="remove_component(strucs_index)" style="cursor: pointer; width: 12px; height: 12px; margin-right: 10px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
@@ -210,7 +210,7 @@ svg {
                 </div>
                 <div v-else-if="strucs_model_type[strucs_index]['isClicked'] == 2" style="color: lightgreen; display: flex; justify-content: center; align-items: center;">
                   <div :style="`width: 10px; height: 10px; border-radius: 50%; background-color: ${make_hex_code(strucs_index)};`"></div>&nbsp;&nbsp;
-                  <span :title="`${loaded_names[0]}`" style="cursor: default;">
+                  <span :title="`${loaded_names[strucs_index]}`" style="cursor: default;">
                     [[ limit_text_len(loaded_names[strucs_index]) ]]&nbsp;&nbsp;
                   </span>
                   <svg @click="remove_component(strucs_index)" style="cursor: pointer; width: 12px; height: 12px; margin-right: 10px;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
