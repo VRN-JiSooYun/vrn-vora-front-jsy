@@ -237,7 +237,11 @@
                 if (order) {
                     color_order = order % 37
                 } else {
-                    color_order = room.loaded_names.length % 37
+                    if (room.loaded_names.length == 0) {
+                        color_order = 0
+                    } else {
+                        color_order = room.loaded_names.length % 37
+                    }
                 }
                 console.log("color_order:", color_order)
                 hex_code = this.protein_color_list[color_order] // 37을 나눈 나머지 값으로 대체
