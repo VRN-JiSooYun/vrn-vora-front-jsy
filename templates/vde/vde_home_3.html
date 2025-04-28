@@ -2314,6 +2314,10 @@ svg {
       },
 
       esp() {
+        if (this.atom_proxy_list.length < 1) {
+          this.show_toast('ESP를 볼 구조를 선택해주세요.')
+          return;
+        }
         // 다시 보기 위해선 github ngl/src/writer/sdf-writer.ts도 숙지 필요
         bp_start = 'bp start'
         bp_end = 'bp end'
