@@ -2047,7 +2047,7 @@ svg {
       },
 
       export_part_pdb(download = false) {
-        if (this.atom_proxy_list.length > 0) {
+        if (this.atom_proxy_list.length < 1) {
           this.show_toast('내보내고 싶은 구조를 클릭하세요')
           return
         }
