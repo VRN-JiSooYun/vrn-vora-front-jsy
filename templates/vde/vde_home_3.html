@@ -3289,11 +3289,14 @@ svg {
 
       // this.load_file("/media/VDE/M12.mol.pdb.pqr", this.surface_params);
       // this.send_comp()
-
-      console.log("$refs:", this.$refs)
-      console.log('docking_result:', this.docking_result)
     }
   }).mount('#room')
+
+  function fileDownloadByUrl(url_list_str) {
+    load_modal.filesUrlDownload(url_list_str)
+  };
 </script>
+
+
 
 {% endblock content %}

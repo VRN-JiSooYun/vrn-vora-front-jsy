@@ -279,6 +279,31 @@
                 this.$refs.close_modal.click();
             },
 
+            filesDownload(paths) {
+                paths.forEach((path, index) => {
+                    setTimeout(() => {
+                        schemeId = this.make_color()
+                        this.rep_params.protein.color = schemeId
+                        // console.log("schemeId_added:", this.rep_params.protein.color)
+                        download_url = `https://files.rcsb.org/download/${path}.cif`
+                        this.file_download_name = ""
+                        room.load_file(download_url, this.rep_params)
+                        this.$refs.close_modal.click();
+                    }, index * 1000) // 각 파일 로드 사이에 1000ms 간격을 둡니다.
+                })
+            },
+
+            filesUrlDownload(url_list_str) {
+                paths.forEach((url_str, index) => {
+                    setTimeout(() => {
+                        schemeId = this.make_color()
+                        this.rep_params.protein.color = schemeId
+                        room.load_file(url_str, this.rep_params)
+                        this.$refs.close_modal.click();
+                    }, index * 1000) // 각 파일 로드 사이에 1000ms 간격을 둡니다.
+                })
+            },
+
             fileUploadDocking(paths) {
                 paths.forEach((path, index) => {
                     setTimeout(() => {
