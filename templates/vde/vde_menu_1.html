@@ -294,7 +294,7 @@
             },
 
             filesUrlDownload(url_list_str) {
-                paths.forEach((url_str, index) => {
+                url_list_str.forEach((url_str, index) => {
                     setTimeout(() => {
                         schemeId = this.make_color()
                         this.rep_params.protein.color = schemeId
