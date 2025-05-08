@@ -19,4 +19,5 @@ urlpatterns = [
     path('docking_status', docking_status, name='docking_status'),
     path('smiles_valid_check', smiles_valid_check, name='smiles_valid_check'),
     path('align', align, name='align'),
+    path('sleep', sleep, name='sleep'),
 ]
