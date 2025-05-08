@@ -374,6 +374,10 @@ def align(request):
         result_json['mobiles'] = [os.path.join(align_back_path, m_url.rsplit('/', 1)[-1]) for m_url in mobiles_url]
         print("result_json.mobiles:", result_json['mobiles'])
         return JsonResponse(result_json, json_dumps_params={"indent": 4})
+def sleep(request):
+    print("sleep")
+    time.sleep(0.1)
+    return JsonResponse({"bool": True}, json_dumps_params={"indent": 4})
 
 
     
