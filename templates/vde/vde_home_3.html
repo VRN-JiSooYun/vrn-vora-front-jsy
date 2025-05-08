@@ -3269,18 +3269,44 @@ svg {
         console.log("residueHidden:", this.residueHidden)
         console.log("atomHidden:", this.atomHidden)
         console.log("is_docking_comp:", this.is_docking_comp)
-      }
+      },
 
+      sleep() {
+        return axios.post('/vde/sleep',{}, {headers: {'Content-Type': 'application/json', 'X-CSRFToken': "{{ csrf_token }}"}}
+        ).then((response) => {
+          console.log("responseresponse:", response)
+          return response.data.bool
+        }).catch((error) => {
+          console.log('sleep error:', error);
+        })
+      },
+
+      file_load_by_url() {
+        setting_modal.init_user_settings().then(() => {
+          console.log('stage:', this.stage.parameters.quality)
+          console.log("query_public", load_modal.$refs.query_public.innerText)
+          console.log("query_private", load_modal.$refs.query_private.innerText)
+
+          this.sleep().then(() => {
+            query_public = load_modal.$refs.query_public.innerText
+            query_public = query_public.split(',')
+            load_modal.filesDownload(query_public)
+          })
+        })
+      },
     },
     mounted() {
       this.comps = []
       this.get_background_color();
       this.init_stage();
-      setting_modal.init_user_settings()
+      this.file_load_by_url();
+
+      console.log("$refs:", this.$refs)
+      console.log('docking_result:', this.docking_result)
       
       // this.load_file("http://172.16.1.203:9000/docking-storage/829e8ca5-0eb6-4bee-b940-b97f87905271/8UW9_A_B.pdb", load_modal.rep_params);
 
-      // files = ["http://files.rcsb.org/download/5VDE.pdb", "http://files.rcsb.org/download/6LUB.pdb"]
+      // files = ["https://files.rcsb.org/download/5VDE.pdb", "https://files.rcsb.org/download/6LUB.pdb"]
       // this.load_files(files, this.rep_params);
       
 
