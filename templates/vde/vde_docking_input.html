@@ -27,7 +27,7 @@
                     <input value="autodock_gpu" class="form-check-input"
                     type="radio" name="dockingProgramRadio" id="autodock_gpu" v-model="docking_input_program" checked/>
                     <label class="form-check-label" for="autodock_gpu">
-                        Autodock GPU
+                        A Dock
                     </label>
                 </div>
                 <div class="form-check">
@@ -302,7 +302,7 @@
         <div style="display: flex; justify-content: start;">
             <div style="width: 40px;"></div>
             <div>
-                <div v-if="docking_input_program === 'autodock_gpu'">Program : Autodock GPU </div>
+                <div v-if="docking_input_program === 'autodock_gpu'">Program : A Dock </div>
                 <div v-if="docking_input_program === 'glide'">Program : G Dock </div>
                 <div>
                     Protein : [[ docking_api_response_data.job_info.protein.filename ]] - Chain [[ docking_api_response_data.job_info.protein.chain_ids.join(", ") ]]
