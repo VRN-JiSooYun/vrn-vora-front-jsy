@@ -6,9 +6,12 @@
 <div id="load_modal">
     <div class="modal fade" id="fileloadModal" ref="fileloadModal" tabindex="-1" aria-labelledby="fileloadModalLabel" style="z-index: 1050;">
         <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header" style="display: flex; justify-content: center; padding: 10px;">
-                    <h5 class="modal-title" id="fileloadModalLabel">File Upload</h5>
+            <div class="modal-content" style="border-radius: 15px;">
+                <!-- border-radius: 10px / 시작 끝 padding 6% -->
+                <div style="display: none;" ref="query_public">{{request.GET.public}}</div>
+                <div style="display: none;" ref="query_private">{{request.GET.private}}</div>
+                <div style="padding-left: 6%; padding-top: 6%;">
+                    <h5 class="modal-title" id="fileloadModalLabel" style="margin-right: auto;">파일 불러오기</h5>
                 </div>
                 <div class="modal-body" style="padding-bottom: 10px;">
                     <div style="display: flex; justify-content: space-around; align-items: center;">
