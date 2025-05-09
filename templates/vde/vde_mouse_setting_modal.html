@@ -175,10 +175,16 @@
         },
         methods: {
             // 유저 셋팅 가져오기
-            init_user_settings() {
+            init_user_settings(paths) {
                 console.log('init_user_settings start')
-                axios.get('/vde/get_mouse_settings')
+                return axios.get('/vde/get_mouse_settings')
                 .then((response) => {
+                    // 뷰 퀄리티 가져오기
+                    view_quality = response.data.view_quality
+                    this.selected_view_quality_setting = view_quality
+                    this.$refs[`quality_${view_quality}`].checked = true
+                    console.log("view_quality:", view_quality)
+
                     // 회전 속도 가져오기
                     this.rotate_speed = response.data.rotate_speed
                     this.$refs.show_rotate_speed.textContent = this.rotate_speed
@@ -197,18 +203,17 @@
                     room.hover_init()
                     room.drag_init()
 
-                    // 뷰 퀄리티 가져오기
-                    view_quality = response.data.view_quality
-                    this.$refs[`quality_${view_quality}`].checked = true
-                    this.selected_view_quality_setting = view_quality
-
                     // 배경 색 가져오기
                     background_color = response.data.background_color
                     this.$refs[background_color].checked = true
                     this.selected_background_setting = background_color
+                    console.log('init_user_setting succeed')
+
+                    return true;
                 })
                 .catch(() => {
                     console.log('Error while getting user setting on mouse setting modal')
+                    return false;
                 })
             },
             // 마우스 셋팅
