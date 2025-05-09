@@ -129,6 +129,11 @@ svg {
             Docking
           </button>
         </td>
+        <td>
+          <button type="button" class="btn btn-warning btn shadow-none" onclick="window.open('/structure/pdb-summary?wasm=1&popup=1', '_blank', 'width=1400,height=750');" style="cursor: pointer; padding: 3px 6px 3px 6px; border: 0px">
+            PDB Summary 바로가기
+          </button>
+        </td>
       </tr>
   </table>
 
@@ -1040,7 +1045,6 @@ svg {
           );
       },
 
-      //
       getColorChange() { // comp_index와 atom_index가 사실 매개변수로 들어가야 한다
         color_order = comp_index % 37
         Ox_hex_code = load_modal.protein_color_list[color_order]
@@ -1249,7 +1253,8 @@ svg {
                 // 클릭 된 atom이 몇 번 째 component인지
                 uuid = pickingProxy.component.uuid
                 comp_index = components.findIndex(component => component.uuid === uuid)
-                
+                comp_type = this.change_type_num2string([this.protein_atom_list, this.ligand_atom_list, this.ion_atom_list, this.water_atom_list].findIndex(atom_list => atom_list[comp_index].includes(`${atom_index}`)))
+
                 atom_proxy_list = []
                 atom.residue.eachAtom(ap => {
                   atom_proxy_list.push({
@@ -1263,14 +1268,6 @@ svg {
                 })
                 pickingProxy_list = [pickingProxy]
                 
-                
-                // 클릭 된 atom의 인덱스
-                atom_index = atom.index
-                // 클릭 된 atom이 몇 번 째 component인지
-                uuid = pickingProxy.component.uuid
-                comp_index = components.findIndex(component => component.uuid === uuid)
-                // 클릭 된 atom이 어느 type인지
-                comp_type = this.change_type_num2string([this.protein_atom_list, this.ligand_atom_list, this.ion_atom_list, this.water_atom_list].findIndex(atom_list => atom_list[comp_index].includes(`${atom_index}`)))
                 // 누적 클릭인지 아닌지
                 add_click = pickingProxy.shiftKey || pickingProxy.ctrlKey;
                 // console.log(pickingProxy.mouse.doubleClickPending)
@@ -1499,6 +1496,29 @@ svg {
               
               this.watch_component_info()
               component.autoView();
+
+            } else if (file_name.split('.').reverse()[0] == 'dx') {
+              this.stage.addComponent(component)
+
+              c = this.stage.compList[0]
+              console.log(c)
+              ms = c.setSelection('protein');
+              console.log(ms)
+              potential = this.stage.compList[2];
+
+              ms.addRepresentation('surface', {
+                  // surfaceType: 'edt',
+                  opacity: 0.5,
+                  colorVolume: potential.volume,
+                  colorScheme: 'volume',
+                  colorScale: 'rwb',
+                  colorReverse: false,
+                  colorDomain: [ -5, 5]
+              })
+              this.sleep().then(() => {
+                c.setSelection('*')
+              })
+              this.watch_component_info()
 
             } else {
               this.file_visibles.push(true)
@@ -2307,7 +2327,8 @@ svg {
         selection_query = `@${selections.join()}`
         
         // sp = new NGL.Superposition(comp_2.structure.getView(new NGL.Selection(selection_query)), comp_1.structure)
-        sp = new NGL.Superposition(comp_2.structure.getView(new NGL.Selection(':A')), comp_1.structure)
+        sp = new NGL.Superposition(comp_2.structure, comp_1.structure)
+        console.log(sp)
         // set the transformation matrix on the component:
         sp.transform(comp_2.structure)
         
@@ -2484,9 +2505,7 @@ svg {
         this.originVector = undefined
       },
 
-      join_array(array, sep) {
 
-      },
 
 // 도킹 시작 --------------------------------------------------------------------
       docking_start() {
@@ -3167,9 +3186,15 @@ svg {
           return
         }
 
-        // {"reference": {"name": "6lub.pdb", "content": "text"}, "mobiles": [("1m17.pdb", "text1"), ("1m14.pdb", "text2")]}
-        align_json = {"reference": {}, "mobiles": []}
-        console.log("model:", model)
+        // {"reference": {"name": "6lub.pdb", "content": "text"},
+        // "mobiles": [("1m17.pdb", "text1"), ("1m14.pdb", "text2")],
+        //  "reference_uuid": str, "mobile_uuids: []"}
+        align_json = {
+          "reference": {},
+          "mobiles": [],
+          "reference_uuid": "",
+          "mobile_uuids": []
+        }
         ref_index = [...model][0]
         console.log("ref_index:", ref_index)
         this.stage.compList.forEach((comp, index) => {
@@ -3186,6 +3211,7 @@ svg {
           
             align_json.reference.name = reference_name
             align_json.reference.content = reference_content
+            align_json.reference_uuid = comp.uuid
             } else {
               moblie_name = this.loaded_names[index]
 
@@ -3195,11 +3221,11 @@ svg {
               this.change_atom_coords_with_origin_vector(index)
               
               align_json.mobiles.push([moblie_name, mobile_content])
+              align_json.mobile_uuids.push(comp.uuid)
             }
-          } else {
-
           }
         })
+        console.log("align_json:", align_json)
         axios.post('/vde/align', align_json, {
           headers: {
               'Content-Type': 'application/json',
@@ -3207,14 +3233,19 @@ svg {
           }
         })
         .then((response) => {
-          reverse_index_array = this.get_reverse_index(this.loaded_names, ref_index)
-          reverse_index_array.forEach(rev_index => this.remove_component(rev_index))
-          load_modal.filesUpload(response.data.mobiles)
+          console.log("res:", response)
+          transformation_matrices = response.data.transformation_matrices
+          transformation_matrices.forEach((t_m) => {
+            mobile = this.stage.compList.find(comp => t_m.uuid === comp.uuid)
+            m = new NGL.Matrix4().fromArray(t_m.matrix);
+            console.log(m)
+            mobile.setTransform(m);
+          })
         })
-        .catch(() => {
-          this.show_toast('불러온 pdb 파일이 2개 이상이여야 합니다.')
-          console.log('Error! sending align api failed')
-        })
+        // .catch(() => {
+        //   this.show_toast('불러온 pdb 파일이 2개 이상이여야 합니다.')
+        //   console.log('Error! sending align api failed')
+        // })
 
         // 구조창 선택 해제 (clickPick_init에서 배경을 클릭했을 때)
         this.uncolor_hieracy_atom(this.atomProxyList2string(this.atom_proxy_list))
@@ -3249,6 +3280,7 @@ svg {
       },
 
       watch_component_info() {
+        console.log("stage:", this.stage)
         console.log("loaded_names:", this.loaded_names)
         console.log("comps:", this.comps)
         console.log("components:", components)
@@ -3287,11 +3319,21 @@ svg {
           console.log("query_public", load_modal.$refs.query_public.innerText)
           console.log("query_private", load_modal.$refs.query_private.innerText)
 
-          this.sleep().then(() => {
-            query_public = load_modal.$refs.query_public.innerText
-            query_public = query_public.split(',')
-            load_modal.filesDownload(query_public)
-          })
+          if (load_modal.$refs.query_public.innerText) {
+            this.sleep().then(() => {
+              query_public = load_modal.$refs.query_public.innerText
+              query_public = query_public.split(',')
+              load_modal.filesDownload(query_public)
+            })
+          }
+
+          if (load_modal.$refs.query_public.innerText) {
+            this.sleep().then(() => {
+              query_public = load_modal.$refs.query_public.innerText
+              query_public = query_public.split(',')
+              load_modal.filesDownload(query_public)
+            })
+          }
         })
       },
     },
@@ -3308,13 +3350,23 @@ svg {
 
       // files = ["https://files.rcsb.org/download/5VDE.pdb", "https://files.rcsb.org/download/6LUB.pdb"]
       // this.load_files(files, this.rep_params);
-      
 
       // this.load_file("/media/VDE/M12.mol.pdb", this.rep_params);
       
-
       // this.load_file("/media/VDE/M12.mol.pdb.pqr", this.surface_params);
       // this.send_comp()
+
+
+      // $.ajax({
+      //     type : 'POST',
+      //     url: '/structure/pdb/download/vde?private=' + private_pdb_str,
+      //     dataType : 'json',
+      //     data: 'csrfmiddlewaretoken=' + $('input[name="csrfmiddlewaretoken"]').val(),
+      //     success : function(msg) {
+      //         console.log(msg);
+      //         if (msg[0] && msg[2]) load_modal.fileDownloadByUrl(msg[2].split(','));
+      //     }
+      // });
     }
   }).mount('#room')
 
