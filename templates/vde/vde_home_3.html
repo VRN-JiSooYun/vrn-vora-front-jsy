@@ -3233,14 +3233,17 @@ svg {
           }
         })
         .then((response) => {
-          console.log("res:", response)
-          transformation_matrices = response.data.transformation_matrices
-          transformation_matrices.forEach((t_m) => {
-            mobile = this.stage.compList.find(comp => t_m.uuid === comp.uuid)
-            m = new NGL.Matrix4().fromArray(t_m.matrix);
-            console.log(m)
-            mobile.setTransform(m);
-          })
+          // console.log("res:", response)
+          // transformation_matrices = response.data.transformation_matrices
+          // transformation_matrices.forEach((t_m) => {
+          //   mobile = this.stage.compList.find(comp => t_m.uuid === comp.uuid)
+          //   m = new NGL.Matrix4().fromArray(t_m.matrix);
+          //   console.log(m)
+          //   mobile.setTransform(m);
+          // })
+          reverse_index_array = this.get_reverse_index(this.loaded_names, ref_index)
+          reverse_index_array.forEach(rev_index => this.remove_component(rev_index))
+          load_modal.filesUpload(response.data.mobiles)
         })
         // .catch(() => {
         //   this.show_toast('불러온 pdb 파일이 2개 이상이여야 합니다.')
