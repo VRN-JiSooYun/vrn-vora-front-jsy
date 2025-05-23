@@ -7,13 +7,23 @@
     "apps/*"
   ],
   "scripts": {
-    "prettier": "prettier --write ."
+    "test": "echo \"NPM TEST CALL ACCEPTED\" ",
+    "prettier": "prettier --write .",
+    "prepare-husky": "cd .. && husky ./vrn-vora-front/.husky && cd -",
+    "prepare": "npm run prepare-husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^16.0.0",
+    "prettier": "3.5.3"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue,css,scss,sass,less,styl,md}": [
+      "prettier --write"
+    ]
   },
   "volta": {
     "node": "24.1.0",
     "npm": "11.4.1"
-  },
-  "devDependencies": {
-    "prettier": "3.5.3"
   }
 }
