@@ -1,0 +1,16 @@
+{
+  "name": "vrn-vora-front",
+  "description": "",
+  "author": "KimJuho",
+  "workspaces": [
+    "components/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "volta": {
+    "node": "24.1.0",
+    "npm": "11.4.1"
+  }
+}
