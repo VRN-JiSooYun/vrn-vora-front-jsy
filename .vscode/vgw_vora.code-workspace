@@ -1,0 +1,23 @@
+{
+  "folders": [
+    {
+      "name": "VORA Repo Root",
+      "path": ".."
+    },
+    {
+      "name": "VORA Frontend-Monorepo Root",
+      "path": "../vrn-vora-front"
+    }
+  ],
+  "settings": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "extensions": {
+    "recommendations": [
+      "vue.volar",
+      "esbenp.prettier-vscode",
+      "editorconfig.editorconfig"
+    ]
+  }
+}
