@@ -4,5 +4,6 @@ import vueDevtools from "vite-plugin-vue-devtools";
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: "/vora",
   plugins: [vue(), vueDevtools()],
 });
