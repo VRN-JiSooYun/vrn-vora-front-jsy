@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "vitest",
+    "test-ui": "vitest --ui",
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview"
   },
@@ -16,10 +18,12 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.3",
+    "@vitest/ui": "^3.1.4",
     "@vue/tsconfig": "^0.7.0",
     "typescript": "~5.8.3",
     "vite": "^6.3.5",
     "vite-plugin-vue-devtools": "^7.7.6",
+    "vitest": "^3.1.4",
     "vue-tsc": "^2.2.8"
   }
 }
