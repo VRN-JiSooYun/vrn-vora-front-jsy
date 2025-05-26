@@ -1,7 +1,7 @@
 {
   "name": "vrn-vora-front",
-  "description": "Monorepo for VORA Frontend",
-  "author": "voronoi-kimjuho",
+  "description": "",
+  "author": "KimJuho",
   "workspaces": [
     "components/*",
     "apps/*"
@@ -13,25 +13,11 @@
     "prettier": "prettier --write .",
     "oxlint": "oxlint"
   },
-  "dependencies": {
-    "vue": "^3.5.13"
-  },
   "devDependencies": {
-    "@types/node": "^22.15.21",
-    "@vitejs/plugin-vue": "^5.2.3",
-    "@vitest/ui": "^3.1.4",
-    "@vue/tsconfig": "^0.7.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.0.0",
     "oxlint": "^0.16.11",
-    "prettier": "3.5.3",
-    "tsdown": "^0.12.2",
-    "typescript": "~5.8.3",
-    "unplugin-vue": "^6.2.0",
-    "vite": "^6.3.5",
-    "vite-plugin-vue-devtools": "^7.7.6",
-    "vitest": "^3.1.4",
-    "vue-tsc": "^2.2.10"
+    "prettier": "3.5.3"
   },
   "lint-staged": {
     "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue,css,scss,sass,less,styl,md}": [
