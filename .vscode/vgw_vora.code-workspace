@@ -12,10 +12,10 @@
       "name": "App - VORA in Groupware",
       "path": "../vrn-vora-front/apps/vora-in-vgw"
     },
-    // {
-    //   "name": "Component - Molstar",
-    //   "path": "../vrn-vora-front/components/molstar"
-    // },
+    {
+      "name": "Component - Molstar",
+      "path": "../vrn-vora-front/components/molstar"
+    },
     {
       "name": "Component - Base",
       "path": "../vrn-vora-front/components/base"

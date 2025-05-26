@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
-import { HelloWorld } from '@vrn-vora-front/components-base'
+import { HelloWorld as HelloWorldBase } from '@vrn-vora-front/components-base'
+import { HelloWorld as HelloWorldMolstar } from '@vrn-vora-front/components-molstar'
 </script>
 
 <template>
   <RouterView />
-  <HelloWorld msg="Vite + Vue" />
+  <HelloWorldBase msg="Vite + Vue" />
+  <HelloWorldMolstar msg="Vite + Vue" />
 </template>
 
 <style scoped>
