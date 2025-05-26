@@ -4,6 +4,33 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@vitejs/plugin-vue':
+      specifier: ^5.2.4
+      version: 5.2.4
+    '@vue/tsconfig':
+      specifier: ^0.7.0
+      version: 0.7.0
+    typescript:
+      specifier: ~5.8.3
+      version: 5.8.3
+    unplugin-turbo-console:
+      specifier: ^2.1.3
+      version: 2.1.3
+    vite:
+      specifier: ^6.3.5
+      version: 6.3.5
+    vite-plugin-vue-devtools:
+      specifier: ^7.7.6
+      version: 7.7.6
+    vue:
+      specifier: ^3.5.14
+      version: 3.5.14
+    vue-tsc:
+      specifier: ^2.2.10
+      version: 2.2.10
+
 importers:
 
   .:
@@ -30,14 +57,14 @@ importers:
         specifier: ^3.0.2
         version: 3.0.2(typescript@5.8.3)(vue@3.5.14(typescript@5.8.3))
       vue:
-        specifier: ^3.5.14
+        specifier: 'catalog:'
         version: 3.5.14(typescript@5.8.3)
       vue-router:
         specifier: ^4.5.1
         version: 4.5.1(vue@3.5.14(typescript@5.8.3))
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.3.5(yaml@2.8.0))(vue@3.5.14(typescript@5.8.3))
       '@vitest/ui':
         specifier: ^3.1.4
@@ -49,81 +76,81 @@ importers:
         specifier: workspace:*
         version: link:../../components/molstar
       '@vue/tsconfig':
-        specifier: ^0.7.0
+        specifier: 'catalog:'
         version: 0.7.0(typescript@5.8.3)(vue@3.5.14(typescript@5.8.3))
       typescript:
-        specifier: ~5.8.3
+        specifier: 'catalog:'
         version: 5.8.3
       unplugin-turbo-console:
-        specifier: ^2.1.3
+        specifier: 'catalog:'
         version: 2.1.3(esbuild@0.25.4)(rollup@4.41.1)(vite@6.3.5(yaml@2.8.0))(vue@3.5.14(typescript@5.8.3))
       vite:
-        specifier: ^6.3.5
+        specifier: 'catalog:'
         version: 6.3.5(yaml@2.8.0)
       vite-plugin-vue-devtools:
-        specifier: ^7.7.6
+        specifier: 'catalog:'
         version: 7.7.6(rollup@4.41.1)(vite@6.3.5(yaml@2.8.0))(vue@3.5.14(typescript@5.8.3))
       vitest:
         specifier: ^3.1.4
         version: 3.1.4(@vitest/ui@3.1.4)(yaml@2.8.0)
       vue-tsc:
-        specifier: ^2.2.10
+        specifier: 'catalog:'
         version: 2.2.10(typescript@5.8.3)
 
   components/base:
     dependencies:
       vue:
-        specifier: ^3.5.14
+        specifier: 'catalog:'
         version: 3.5.14(typescript@5.8.3)
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.3.5(yaml@2.8.0))(vue@3.5.14(typescript@5.8.3))
       '@vue/tsconfig':
-        specifier: ^0.7.0
+        specifier: 'catalog:'
         version: 0.7.0(typescript@5.8.3)(vue@3.5.14(typescript@5.8.3))
       typescript:
-        specifier: ~5.8.3
+        specifier: 'catalog:'
         version: 5.8.3
       unplugin-turbo-console:
-        specifier: ^2.1.3
+        specifier: 'catalog:'
         version: 2.1.3(esbuild@0.25.4)(rollup@4.41.1)(vite@6.3.5(yaml@2.8.0))(vue@3.5.14(typescript@5.8.3))
       vite:
-        specifier: ^6.3.5
+        specifier: 'catalog:'
         version: 6.3.5(yaml@2.8.0)
       vite-plugin-vue-devtools:
-        specifier: ^7.7.6
+        specifier: 'catalog:'
         version: 7.7.6(rollup@4.41.1)(vite@6.3.5(yaml@2.8.0))(vue@3.5.14(typescript@5.8.3))
       vue-tsc:
-        specifier: ^2.2.10
+        specifier: 'catalog:'
         version: 2.2.10(typescript@5.8.3)
 
   components/molstar:
     dependencies:
       vue:
-        specifier: ^3.5.14
+        specifier: 'catalog:'
         version: 3.5.14(typescript@5.8.3)
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: ^5.2.4
+        specifier: 'catalog:'
         version: 5.2.4(vite@6.3.5(yaml@2.8.0))(vue@3.5.14(typescript@5.8.3))
       '@vue/tsconfig':
-        specifier: ^0.7.0
+        specifier: 'catalog:'
         version: 0.7.0(typescript@5.8.3)(vue@3.5.14(typescript@5.8.3))
       typescript:
-        specifier: ~5.8.3
+        specifier: 'catalog:'
         version: 5.8.3
       unplugin-turbo-console:
-        specifier: ^2.1.3
+        specifier: 'catalog:'
         version: 2.1.3(esbuild@0.25.4)(rollup@4.41.1)(vite@6.3.5(yaml@2.8.0))(vue@3.5.14(typescript@5.8.3))
       vite:
-        specifier: ^6.3.5
+        specifier: 'catalog:'
         version: 6.3.5(yaml@2.8.0)
       vite-plugin-vue-devtools:
-        specifier: ^7.7.6
+        specifier: 'catalog:'
         version: 7.7.6(rollup@4.41.1)(vite@6.3.5(yaml@2.8.0))(vue@3.5.14(typescript@5.8.3))
       vue-tsc:
-        specifier: ^2.2.10
+        specifier: 'catalog:'
         version: 2.2.10(typescript@5.8.3)
 
 packages:
