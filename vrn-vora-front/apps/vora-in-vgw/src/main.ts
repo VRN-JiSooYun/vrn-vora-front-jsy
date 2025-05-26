@@ -4,6 +4,8 @@ import router from './router'
 import { createPinia } from 'pinia'
 import { PiniaColada } from '@pinia/colada'
 
+import '@vrn-vora-front/components-base/style.css'
+
 import './style.css'
 import App from './App.vue'
 

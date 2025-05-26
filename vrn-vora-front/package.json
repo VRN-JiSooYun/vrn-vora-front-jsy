@@ -1,5 +1,6 @@
 {
   "name": "vrn-vora-front",
+  "private": true,
   "description": "",
   "author": "KimJuho",
   "workspaces": [
