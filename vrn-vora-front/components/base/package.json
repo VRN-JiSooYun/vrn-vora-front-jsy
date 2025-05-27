@@ -24,9 +24,9 @@
     "@vitejs/plugin-vue": "catalog:",
     "@vue/tsconfig": "catalog:",
     "typescript": "catalog:",
-    "vite-plugin-vue-devtools": "catalog:",
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
+    "vite-plugin-vue-devtools": "catalog:",
     "vue-tsc": "catalog:"
   },
   "volta": {
