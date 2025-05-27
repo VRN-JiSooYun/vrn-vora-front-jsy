@@ -9,7 +9,7 @@ const count = ref(0)
 <template>
   <h1>{{ msg }}</h1>
 
-  <div class="card">
+  <div class="card border-solid border-2 border-blue-500 bg-blue-100">
     <button
       type="button"
       @click="count++"

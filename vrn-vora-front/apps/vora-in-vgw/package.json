@@ -13,6 +13,8 @@
     "@pinia/colada": "^0.16.1",
     "pinia": "^3.0.2",
     "vue-router": "^4.5.1",
+    "@tailwindcss/vite": "catalog:",
+    "tailwindcss": "catalog:",
     "vue": "catalog:"
   },
   "devDependencies": {

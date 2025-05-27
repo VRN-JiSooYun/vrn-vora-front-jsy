@@ -4,14 +4,12 @@ import { ref } from 'vue'
 defineProps<{ msg: string }>()
 
 const count = ref(0)
-
-let a = 3
 </script>
 
 <template>
   <h1>{{ msg }}</h1>
 
-  <div class="card">
+  <div class="card bg-amber-400">
     <button
       type="button"
       hi="123"

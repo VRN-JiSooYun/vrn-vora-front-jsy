@@ -17,7 +17,9 @@
     "build": "vue-tsc --build --noEmit && vite build && vue-tsc --build",
     "preview": "vite preview"
   },
-  "dependencies": {
+  "peerDependencies": {
+    "@tailwindcss/vite": "catalog:",
+    "tailwindcss": "catalog:",
     "vue": "catalog:"
   },
   "devDependencies": {

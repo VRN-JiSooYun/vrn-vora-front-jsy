@@ -24,11 +24,18 @@
   "settings": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "html.format.wrapAttributes": "force-expand-multiline"
+    "html.format.wrapAttributes": "force-expand-multiline",
+    "files.associations": {
+      "*.css": "tailwindcss"
+    },
+    "editor.quickSuggestions": {
+      "strings": "on"
+    }
   },
   "extensions": {
     "recommendations": [
       "vue.volar",
+      "bradlc.vscode-tailwindcss",
       "esbenp.prettier-vscode",
       "editorconfig.editorconfig"
     ]
