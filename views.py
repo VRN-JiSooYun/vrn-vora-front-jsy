@@ -34,6 +34,16 @@ docking_result_url = docking_base_url + "result/"
 smiles_validate_url = docking_base_url + "smiles/validate/"
 align_url = align_base_url + "alignto"
 
+@login_required(login_url='/security/login/')
+def vora_molstar_home(request):
+    user_name = request.user
+    try:
+        vdeSettings.objects.get(user = user_name)
+    except ObjectDoesNotExist as error: # 처음 접속하는 유저는
+        data = {'user': user_name}  
+        vdeSettings.objects.create(**data) # vdeSetting 기본 값을 만들어준다
+    return render(request, 'vde/vora_base_molstar.html') # vde_home_3.html을 vde_home.html로 변경 시 같이 vde_home.html로 변경
+
 # Create your views here.
 @login_required(login_url='/security/login/')
 def vde_home(request):

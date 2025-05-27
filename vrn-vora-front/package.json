@@ -13,7 +13,10 @@
     "prepare-husky": "cd .. && husky ./vrn-vora-front/.husky && cd -",
     "prepare": "pnpm run prepare-husky",
     "prettier": "prettier --write .",
-    "eslint": "eslint"
+    "eslint": "eslint",
+    "comp-base": "pnpm --filter @vrn-vora-front/components-base",
+    "comp-mol": "pnpm --filter @vrn-vora-front/components-molstar",
+    "app-vgw": "pnpm --filter @vrn-vora-front/apps-vora-in-vgw"
   },
   "devDependencies": {
     "eslint": "^9.27.0",

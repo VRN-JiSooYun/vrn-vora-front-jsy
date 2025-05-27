@@ -2,7 +2,7 @@ from django.urls import path
 from VDE.views import *
 
 urlpatterns = [
-    path('', vde_home, name = 'vde-home-3'),
+    path('', vora_molstar_home, name = 'vora_molstar_home'),
     path('0', vde_home_0, name = 'vde-home-0'),
     path('4', vde_home_4, name = 'vde-home-4'),
     path('5', vde_pdb_summary, name = 'vde-pdb-summary'),
