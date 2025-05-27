@@ -1,0 +1,45 @@
+{
+  "name": "vrn-vora-front",
+  "private": true,
+  "description": "",
+  "author": "KimJuho",
+  "type": "module",
+  "workspaces": [
+    "components/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "check-lint-staged-if-error-occurs": "echo \"===>>> START LINTING <<<===\" ",
+    "prepare-husky": "cd .. && husky ./vrn-vora-front/.husky && cd -",
+    "prepare": "pnpm run prepare-husky",
+    "prettier": "prettier --write .",
+    "eslint": "eslint",
+    "comp-base": "pnpm --filter @vrn-vora-front/components-base",
+    "comp-mol": "pnpm --filter @vrn-vora-front/components-molstar",
+    "app-vgw": "pnpm --filter @vrn-vora-front/apps-vora-in-vgw"
+  },
+  "devDependencies": {
+    "eslint": "^9.27.0",
+    "eslint-config-prettier": "^10.1.5",
+    "eslint-plugin-only-warn": "^1.1.0",
+    "eslint-plugin-vue": "^10.1.0",
+    "globals": "^16.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.0.0",
+    "prettier": "3.5.3",
+    "typescript-eslint": "^8.32.1"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue,css,scss,sass,less,styl,md}": [
+      "prettier --write"
+    ],
+    "**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,vue}": "eslint"
+  },
+  "volta": {
+    "node": "24.1.0"
+  },
+  "engines": {
+    "node": ">=24.1.0",
+    "pnpm": ">=10.11.0"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "folders": [
+    {
+      "name": "Repo Root",
+      "path": ".."
+    },
+    {
+      "name": "Frontend-Monorepo Root",
+      "path": "../vrn-vora-front"
+    },
+    {
+      "name": "App - VORA in Groupware",
+      "path": "../vrn-vora-front/apps/vora-in-vgw"
+    },
+    {
+      "name": "Component - Molstar",
+      "path": "../vrn-vora-front/components/molstar"
+    },
+    {
+      "name": "Component - Base",
+      "path": "../vrn-vora-front/components/base"
+    }
+  ],
+  "settings": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "html.format.wrapAttributes": "force-expand-multiline",
+    "files.associations": {
+      "*.css": "tailwindcss"
+    },
+    "editor.quickSuggestions": {
+      "strings": "on"
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "vue.volar",
+      "bradlc.vscode-tailwindcss",
+      "esbenp.prettier-vscode",
+      "editorconfig.editorconfig",
+      "antfu.pnpm-catalog-lens"
+    ]
+  }
+}

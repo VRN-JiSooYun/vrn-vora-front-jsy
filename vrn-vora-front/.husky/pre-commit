@@ -1,0 +1,3 @@
+cd vrn-vora-front
+pnpm run check-lint-staged-if-error-occurs
+lint-staged

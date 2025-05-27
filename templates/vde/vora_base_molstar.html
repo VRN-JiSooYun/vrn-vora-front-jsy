@@ -1,0 +1,48 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- Required meta tags -->
+    <meta name="referrer" content="no-referrer-when-downgrade" />
+
+    <!-- google login -->
+    <meta
+      name="google-site-verification"
+      content="kAva3LDhpp4k8Zc9n7D2VfbjR7lU7s_B4XhjbD7DTqs"
+    />
+    {% comment %}
+    <meta
+      name="google-signin-client_id"
+      content="652389828694-jk1sfnd4v09beo8atcc1rq89jbr438ga.apps.googleusercontent.com"
+    />
+    {% endcomment %}
+
+    <!-- line break -->
+    {% block head_extra %} {% endblock head_extra %}
+
+    <!-- vrn-vora-front -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="icon" type="image/png" href="{% static 'vde/favicon.ico' %}" />
+    <title>VORA | Voronoi Groupware</title>
+
+    <script type="module" src="{% static 'vde/index.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'vde/index.css' %}" />
+  </head>
+
+  <body>
+    {% block content %} {% endblock content %}
+    <div id="app"></div>
+
+    <!-- VGW Tracking Service S -->
+    <script src="{% static '/js/vgw_analysis.js' %}?ver=0.0.2"></script>
+    <script>
+      var _TRK_USERID = "{{request.user.username}}";
+      var _TRK_USERNM = "{{request.user.member.member_name}}";
+      _vgwCall("send");
+    </script>
+    <!-- VGW Tracking Service E -->
+  </body>
+</html>
