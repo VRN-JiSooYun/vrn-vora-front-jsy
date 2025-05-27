@@ -4,6 +4,8 @@ import { ref } from 'vue'
 defineProps<{ msg: string }>()
 
 const count = ref(0)
+
+let a = 3
 </script>
 
 <template>
@@ -12,6 +14,7 @@ const count = ref(0)
   <div class="card">
     <button
       type="button"
+      hi="123"
       @click="count++"
     >
       count is {{ count }}
