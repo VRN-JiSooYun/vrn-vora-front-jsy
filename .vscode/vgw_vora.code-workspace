@@ -37,7 +37,8 @@
       "vue.volar",
       "bradlc.vscode-tailwindcss",
       "esbenp.prettier-vscode",
-      "editorconfig.editorconfig"
+      "editorconfig.editorconfig",
+      "antfu.pnpm-catalog-lens"
     ]
   }
 }
