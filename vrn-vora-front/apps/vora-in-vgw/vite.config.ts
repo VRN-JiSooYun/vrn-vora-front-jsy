@@ -12,6 +12,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url)) + '/'
 // https://vite.dev/config/
 export default defineConfig({
   base: '/vde',
+  server: {
+    port: 20000,
+  },
   plugins: [vue(), tailwindcss(), vueDevtools(), TurboConsole()],
   build: {
     outDir: path.resolve(__dirname + '../../../static/vde'),

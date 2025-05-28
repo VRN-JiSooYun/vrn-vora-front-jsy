@@ -7,6 +7,9 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [vue(), tailwindcss(), vueDevtools(), TurboConsole()],
+  server: {
+    port: 20001,
+  },
   build: {
     lib: {
       entry: 'src/index.ts',
