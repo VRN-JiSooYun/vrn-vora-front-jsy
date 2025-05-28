@@ -9,6 +9,7 @@ export default defineConfig({
   plugins: [vue(), tailwindcss(), vueDevtools(), TurboConsole()],
   server: {
     port: 20001,
+    host: '0.0.0.0',
   },
   build: {
     lib: {

@@ -1,24 +1,43 @@
 <script setup lang="ts">
-import HelloWorld from '../components/HelloWorld.vue'
+import { reactive } from 'vue'
+import { DefaultLayoutDetails } from '../types/LayoutDetails'
+
+import RootLayout from '../components/RootLayout.vue'
+
+// replace with actual user configuration store (DataBase)
+const layoutDetails = reactive(structuredClone(DefaultLayoutDetails))
 </script>
 
 <template>
-  <HelloWorld msg="Vite + Vue" />
+  <RootLayout v-model="layoutDetails">
+    <!-- >>>>ACTIVITY BAR<<<< -->
+    <template #activitybar-main> a main </template>
+    <template #activitybar-sub1> a sub1 </template>
+    <template #activitybar-sub2> a sub2 </template>
+    <!-- >>>>ACTIVITY BAR<<<< -->
+
+    <!-- >>>>LEFT PANEL<<<< -->
+    <template #leftpanel-menu> l menu </template>
+    <template #leftpanel-detail> l detail </template>
+    <!-- >>>>LEFT PANEL<<<< -->
+
+    <!-- >>>>EDITOR AREA<<<< -->
+    <template #editorarea> e area </template>
+    <!-- >>>>EDITOR AREA<<<< -->
+
+    <!-- >>>>BOTTOM PANEL<<<< -->
+    <template #bottompanel> b panel </template>
+    <!-- >>>>BOTTOM PANEL<<<< -->
+
+    <!-- >>>>RIGHT PANEL<<<< -->
+    <template #rightpanel-detail> r detail </template>
+    <template #rightpanel-menu> r menu </template>
+    <!-- >>>>RIGHT PANEL<<<< -->
+
+    <!-- >>>>STATUS BAR<<<< -->
+    <template #statusbar> s bar </template>
+    <!-- >>>>STATUS BAR<<<< -->
+  </RootLayout>
 </template>
 
-<style scoped>
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-
-.logo.vue:hover {
-  filter: drop-shadow(0 0 2em #42b883aa);
-}
-</style>
+<style scoped></style>

@@ -23,6 +23,14 @@ export default typescriptEslint.config(
     },
     rules: {
       // your rules
+      'vue/attribute-hyphenation': [
+        'error',
+        'never',
+        {
+          ignore: [],
+          ignoreTags: [],
+        },
+      ],
     },
   },
   eslintConfigPrettier,

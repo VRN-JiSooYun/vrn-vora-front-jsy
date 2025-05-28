@@ -1,0 +1,35 @@
+<script setup lang="ts">
+import { inject, type Ref } from 'vue'
+import { type LayoutDetails } from '../types/LayoutDetails'
+
+import { ResizeHandle, useResize } from './Resize'
+
+const layoutDetails = inject<Ref<LayoutDetails>>('layoutDetail')!
+
+const { size, handleResize, handleResizeEnd } = useResize({
+  get value() {
+    return layoutDetails.value.bottomPanel.height
+  },
+  set value(value: number) {
+    layoutDetails.value.bottomPanel.height = value
+  },
+})
+</script>
+
+<template>
+  <div
+    class="w-full bg-fuchsia-400 flex flex-col"
+    :style="{ height: `${size}px` }"
+  >
+    <ResizeHandle
+      direction="column"
+      position="forward"
+      @resize="handleResize"
+      @resizeend="handleResizeEnd"
+    />
+
+    <div class="flex-1">
+      <slot></slot>
+    </div>
+  </div>
+</template>

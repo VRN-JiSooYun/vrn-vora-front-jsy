@@ -14,6 +14,7 @@ export default defineConfig({
   base: '/vde',
   server: {
     port: 20000,
+    host: '0.0.0.0',
   },
   plugins: [vue(), tailwindcss(), vueDevtools(), TurboConsole()],
   build: {
