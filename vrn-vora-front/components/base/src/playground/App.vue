@@ -11,31 +11,31 @@ const layoutDetails = reactive(structuredClone(DefaultLayoutDetails))
 <template>
   <RootLayout v-model="layoutDetails">
     <!-- >>>>ACTIVITY BAR<<<< -->
-    <template #activitybar-main> a main </template>
-    <template #activitybar-sub1> a sub1 </template>
-    <template #activitybar-sub2> a sub2 </template>
+    <template #activitybar-main> </template>
+    <template #activitybar-sub1> </template>
+    <template #activitybar-sub2> </template>
     <!-- >>>>ACTIVITY BAR<<<< -->
 
     <!-- >>>>LEFT PANEL<<<< -->
-    <template #leftpanel-menu> l menu </template>
-    <template #leftpanel-detail> l detail </template>
+    <template #leftpanel-menu> </template>
+    <template #leftpanel-detail> </template>
     <!-- >>>>LEFT PANEL<<<< -->
 
     <!-- >>>>EDITOR AREA<<<< -->
-    <template #editorarea> e area </template>
+    <template #editorarea> </template>
     <!-- >>>>EDITOR AREA<<<< -->
 
     <!-- >>>>BOTTOM PANEL<<<< -->
-    <template #bottompanel> b panel </template>
+    <template #bottompanel> </template>
     <!-- >>>>BOTTOM PANEL<<<< -->
 
     <!-- >>>>RIGHT PANEL<<<< -->
-    <template #rightpanel-detail> r detail </template>
-    <template #rightpanel-menu> r menu </template>
+    <template #rightpanel-detail> </template>
+    <template #rightpanel-menu> </template>
     <!-- >>>>RIGHT PANEL<<<< -->
 
     <!-- >>>>STATUS BAR<<<< -->
-    <template #statusbar> s bar </template>
+    <template #statusbar> </template>
     <!-- >>>>STATUS BAR<<<< -->
   </RootLayout>
 </template>

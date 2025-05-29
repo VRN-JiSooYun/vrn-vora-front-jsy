@@ -16,7 +16,7 @@ provide('layoutDetail', layoutDetails)
 </script>
 
 <template>
-  <div class="flex flex-col h-dvh w-dvw select-none bg-gray-400">
+  <div class="flex flex-col h-dvh w-dvw select-none">
     <ActivityBar>
       <template #main>
         <slot name="activitybar-main" />

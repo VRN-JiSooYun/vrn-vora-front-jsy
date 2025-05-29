@@ -18,7 +18,7 @@ const { size, handleResize, handleResizeEnd } = useResize({
 
 <template>
   <div
-    class="w-full bg-fuchsia-400 flex flex-col"
+    class="w-full flex flex-col bg-[#2f2f2f]"
     :style="{ height: `${size}px` }"
   >
     <ResizeHandle
