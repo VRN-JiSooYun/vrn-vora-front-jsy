@@ -1,18 +1,19 @@
 packages:
-  - components/*
   - apps/*
+  - components/*
 catalog:
+  '@tailwindcss/vite': '^4.1.7'
+  '@types/node': '^22.15.21'
   '@vitejs/plugin-vue': ^5.2.4
+  '@vscode/codicons': '^0.0.36'
   '@vue/tsconfig': ^0.7.0
+  tailwindcss: '^4.1.7'
   typescript: ~5.8.3
-  vite-plugin-vue-devtools: ^7.7.6
   unplugin-turbo-console: ^2.1.3
+  vite-plugin-vue-devtools: ^7.7.6
   vite: ^6.3.5
   vue-tsc: ^2.2.10
   vue: ^3.5.14
-  '@tailwindcss/vite': '^4.1.7'
-  'tailwindcss': '^4.1.7'
-  '@types/node': '^22.15.21'
 onlyBuiltDependencies:
   - '@tailwindcss/oxide'
   - esbuild

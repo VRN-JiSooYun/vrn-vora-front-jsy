@@ -1,5 +1,7 @@
 import { createApp } from 'vue'
-import './style.css'
 import App from './App.vue'
+
+import './style.css'
+import '@vscode/codicons/dist/codicon.css'
 
 createApp(App).mount('#app')

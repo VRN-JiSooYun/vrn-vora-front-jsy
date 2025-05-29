@@ -22,7 +22,8 @@
   "peerDependencies": {
     "@tailwindcss/vite": "catalog:",
     "tailwindcss": "catalog:",
-    "vue": "catalog:"
+    "vue": "catalog:",
+    "@vscode/codicons": "catalog:"
   },
   "devDependencies": {
     "@storybook/addon-essentials": "^8.6.14",

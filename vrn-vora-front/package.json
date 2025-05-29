@@ -20,7 +20,7 @@
     "app-vgw": "pnpm --filter @vrn-vora-front/apps-vora-in-vgw",
     "apps": "pnpm --filter './apps/*' --parallel run",
     "build": "pnpm comps build && pnpm apps build",
-    "devmod": "pnpm build && concurrently \"pnpm comps dev --open\" \"pnpm comps storybook\" \"pnpm comps build --watch\" \"pnpm apps dev --open\" \"pnpm apps build --watch\""
+    "devmod": "pnpm build && concurrently \"pnpm comps dev\" \"pnpm comps storybook --no-open\" \"pnpm comps build --watch\" \"pnpm apps dev\" \"pnpm apps build --watch\""
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
