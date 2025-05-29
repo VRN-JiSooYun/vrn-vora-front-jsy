@@ -22,13 +22,17 @@ const { size, handleResize, handleResizeEnd } = useResize({
     :style="{ height: `${size}px` }"
   >
     <ResizeHandle
+      v-show="layoutDetails.bottomPanel.open"
       direction="column"
       position="forward"
       @resize="handleResize"
       @resizeend="handleResizeEnd"
     />
 
-    <div class="flex-1">
+    <div
+      v-show="layoutDetails.bottomPanel.open"
+      class="flex-1 overflow-hidden"
+    >
       <slot></slot>
     </div>
   </div>

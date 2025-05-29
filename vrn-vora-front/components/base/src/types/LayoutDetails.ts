@@ -13,7 +13,7 @@ export type LayoutDetails = {
   }
   bottomPanel: {
     height: number
-    visible: boolean
+    open: boolean
   }
   rightPanel: {
     width: number
@@ -28,7 +28,7 @@ export const DefaultLayoutDetails: LayoutDetails = {
       visible: true,
     },
     sub2: {
-      visible: true,
+      visible: false,
     },
   },
   leftPanel: {
@@ -37,7 +37,7 @@ export const DefaultLayoutDetails: LayoutDetails = {
   },
   bottomPanel: {
     height: 200,
-    visible: true,
+    open: true,
   },
   rightPanel: {
     width: 224,

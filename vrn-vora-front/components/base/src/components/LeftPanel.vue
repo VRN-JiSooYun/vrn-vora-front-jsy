@@ -27,7 +27,7 @@ const { size, handleResize, handleResizeEnd } = useResize({
 
     <section
       v-show="layoutDetails.leftPanel.open"
-      class="flex-1"
+      class="flex-1 overflow-hidden"
       :style="{ width: `${size}px` }"
     >
       <slot name="detail"></slot>
