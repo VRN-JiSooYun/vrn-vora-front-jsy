@@ -21,7 +21,6 @@
   },
   "peerDependencies": {
     "@tailwindcss/vite": "catalog:",
-    "@vscode/codicons": "catalog:",
     "tailwindcss": "catalog:",
     "vue": "catalog:"
   },

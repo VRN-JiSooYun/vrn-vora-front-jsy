@@ -15,8 +15,7 @@
     "pinia": "^3.0.2",
     "tailwindcss": "catalog:",
     "vue": "catalog:",
-    "vue-router": "^4.5.1",
-    "@vscode/codicons": "catalog:"
+    "vue-router": "^4.5.1"
   },
   "devDependencies": {
     "@types/node": "catalog:",

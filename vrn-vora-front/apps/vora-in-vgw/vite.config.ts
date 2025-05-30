@@ -21,19 +21,19 @@ export default defineConfig({
     outDir: path.resolve(__dirname + '../../../static/vde'),
     emptyOutDir: true,
 
-    // Maximizing the size of assets that will be inlined as base64 strings
-    // (Keep index.js, index.css 2 files ONLY)
-    //
-    // [Vite | build.assetsInlineLimit](https://vite.dev/config/build-options.html#build-assetsinlinelimit)
-    //
-    // unit = bytes
-    // 1024 = 1 KB
-    // 1024 * 1024 = 1 MB
-    assetsInlineLimit: 1024 * 1024 * 300, // 300 MB
+    // // Maximizing the size of assets that will be inlined as base64 strings
+    // // (Keep index.js, index.css 2 files ONLY)
+    // //
+    // // [Vite | build.assetsInlineLimit](https://vite.dev/config/build-options.html#build-assetsinlinelimit)
+    // //
+    // // unit = bytes
+    // // 1024 = 1 KB
+    // // 1024 * 1024 = 1 MB
+    // assetsInlineLimit: 1024 * 1024 * 300, // 300 MB
 
     rollupOptions: {
       output: {
-        manualChunks: undefined,
+        // manualChunks: undefined,
         entryFileNames: 'index.js',
         chunkFileNames: '[name].js',
         assetFileNames: '[name].[ext]',
