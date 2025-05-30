@@ -14,16 +14,16 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --build --noEmit && vite build && vue-tsc --build",
+    "build": "vue-tsc --build --noEmit && vite build",
     "preview": "vite preview",
     "storybook": "storybook dev -p 20011",
     "build-storybook": "storybook build"
   },
   "peerDependencies": {
     "@tailwindcss/vite": "catalog:",
+    "@vscode/codicons": "catalog:",
     "tailwindcss": "catalog:",
-    "vue": "catalog:",
-    "@vscode/codicons": "catalog:"
+    "vue": "catalog:"
   },
   "devDependencies": {
     "@storybook/addon-essentials": "^8.6.14",
@@ -38,6 +38,7 @@
     "typescript": "catalog:",
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
+    "vite-plugin-dts": "catalog:",
     "vite-plugin-vue-devtools": "catalog:",
     "vue-tsc": "catalog:"
   },

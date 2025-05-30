@@ -14,7 +14,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --build --noEmit && vite build && vue-tsc --build",
+    "build": "vue-tsc --build --noEmit && vite build",
     "preview": "vite preview",
     "storybook": "storybook dev -p 20012",
     "build-storybook": "storybook build"
@@ -37,6 +37,7 @@
     "typescript": "catalog:",
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
+    "vite-plugin-dts": "catalog:",
     "vite-plugin-vue-devtools": "catalog:",
     "vue-tsc": "catalog:"
   },

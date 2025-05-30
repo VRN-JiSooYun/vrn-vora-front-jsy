@@ -3,10 +3,19 @@ import vue from '@vitejs/plugin-vue'
 import vueDevtools from 'vite-plugin-vue-devtools'
 import TurboConsole from 'unplugin-turbo-console/vite'
 import tailwindcss from '@tailwindcss/vite'
+import dts from 'vite-plugin-dts'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), tailwindcss(), vueDevtools(), TurboConsole()],
+  plugins: [
+    vue(),
+    tailwindcss(),
+    vueDevtools(),
+    TurboConsole(),
+    dts({
+      tsconfigPath: 'tsconfig.app.json',
+    }),
+  ],
   server: {
     port: 20002,
     host: '0.0.0.0',
