@@ -4,12 +4,14 @@ import router from './router'
 import { createPinia } from 'pinia'
 import { PiniaColada } from '@pinia/colada'
 
-// [Tailwind CSS](https://tailwindcss.com)
-import './tailwind.css'
+import '@vscode-elements/elements/dist/bundled.js'
 
+// import monorepo components styles (if generated, uncomment below)
 // import '@vrn-vora-front/components-base/style.css'
-import '@vrn-vora-front/components-molstar/style.css'
+// import monorepo components styles (if generated, uncomment below)
+// import '@vrn-vora-front/components-molstar/style.css'
 
+import './styles/index.css'
 import App from './App.vue'
 
 const app = createApp(App)

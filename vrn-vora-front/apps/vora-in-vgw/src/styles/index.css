@@ -1,0 +1,8 @@
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import './preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@source '../../node_modules/@vrn-vora-front/components-base';
+@source '../../node_modules/@vrn-vora-front/components-molstar';

@@ -1,6 +1,8 @@
 import type { Preview } from '@storybook/vue3'
 
-import '../src/tailwind.css'
+import '../src/styles/index.css'
+
+import '@vscode-elements/elements/dist/bundled.js'
 
 const preview: Preview = {
   parameters: {

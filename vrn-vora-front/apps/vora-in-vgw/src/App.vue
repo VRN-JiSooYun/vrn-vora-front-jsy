@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 // import { RouterView } from 'vue-router'
+import type {
+  VscodeContextMenu,
+  VscContextMenuSelectEvent,
+} from '@vscode-elements/elements/dist/vscode-context-menu/vscode-context-menu'
 
 import {
   RootLayout,
@@ -53,6 +57,64 @@ onMounted(function set_double_checking_on_leaving_window() {
 
     <!-- >>>>EDITOR AREA<<<< -->
     <template #editorarea>
+      <div class="menu-wrapper">
+        <vscode-icon
+          action-icon
+          name="menu"
+          style="color: black"
+          title="Menu"
+          @click="
+            ($refs.contextMenu as VscodeContextMenu).show = !(
+              $refs.contextMenu as VscodeContextMenu
+            ).show
+          "
+        ></vscode-icon>
+        <vscode-context-menu
+          ref="contextMenu"
+          :data="[
+            {
+              label: 'Command palette...',
+              keybinding: 'Ctrl+Shift+A',
+              value: 'menuitem1',
+            },
+            {
+              separator: true,
+            },
+            {
+              label: 'Settings',
+              keybinding: 'Ctrl+Comma',
+              value: 'menuitem2',
+            },
+            {
+              label: 'Extensions',
+              keybinding: 'Ctrl+Shift+X',
+              value: 'menuitem3',
+            },
+          ]"
+          @vsc-context-menu-select="
+            (event: VscContextMenuSelectEvent) => {
+              console.log('Selected:', event.detail.keybinding)
+            }
+          "
+        ></vscode-context-menu>
+      </div>
+
+      <vscode-icon name="account"></vscode-icon>
+      <vscode-icon
+        name="account"
+        size="32"
+      ></vscode-icon>
+      <vscode-icon
+        name="account"
+        size="48"
+      ></vscode-icon>
+      <vscode-icon
+        name="account"
+        size="64"
+      ></vscode-icon>
+      <vscode-badge variant="counter">42</vscode-badge>
+      <div class="codicon codicon-add" />
+
       <!-- <HelloWorldMolstar msg="Vite + Vue" /> -->
     </template>
     <!-- >>>>EDITOR AREA<<<< -->

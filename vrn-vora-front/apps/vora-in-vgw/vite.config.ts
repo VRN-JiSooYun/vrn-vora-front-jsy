@@ -16,7 +16,19 @@ export default defineConfig({
     port: 20000,
     host: '0.0.0.0',
   },
-  plugins: [vue(), tailwindcss(), vueDevtools(), TurboConsole()],
+  plugins: [
+    vue({
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag) => tag.startsWith('vscode-'),
+        },
+      },
+    }),
+    ,
+    tailwindcss(),
+    vueDevtools(),
+    TurboConsole(),
+  ],
   build: {
     outDir: path.resolve(__dirname + '../../../static/vde'),
     emptyOutDir: true,

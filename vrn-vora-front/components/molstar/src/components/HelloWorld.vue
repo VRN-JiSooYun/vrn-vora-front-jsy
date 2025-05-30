@@ -26,9 +26,3 @@ const count = ref(0)
     Hello from monorepo package - @vrn-vora-front/components-molstar
   </p>
 </template>
-
-<style scoped>
-.read-the-docs {
-  color: #888;
-}
-</style>
