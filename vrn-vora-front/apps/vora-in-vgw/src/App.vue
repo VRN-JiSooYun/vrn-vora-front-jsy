@@ -10,6 +10,8 @@ import {
   RootLayout,
   DefaultLayoutDetails,
 } from '@vrn-vora-front/components-base'
+
+import { useGlobalShortcut } from './shortcuts'
 // import { HelloWorld as HelloWorldMolstar } from '@vrn-vora-front/components-molstar'
 
 const layoutDetails = ref(structuredClone(DefaultLayoutDetails))
@@ -37,6 +39,22 @@ onMounted(function set_double_checking_on_leaving_window() {
       // Trigger dialog (Case 3: Returning a string) - Deprecated, But still works in most browsers.
       return message
     })
+  }
+})
+
+useGlobalShortcut((keys) => {
+  switch (true) {
+    case keys.ctrlKey && keys.shiftKey && keys.code === 'KeyP':
+      console.log('Ctrl + Shift + P')
+      break
+    case keys.ctrlKey && keys.code === 'KeyP':
+      console.log('Ctrl + P')
+      break
+    case keys.code === 'F1':
+      console.log('F1')
+      break
+    default:
+      break
   }
 })
 </script>
@@ -113,6 +131,12 @@ onMounted(function set_double_checking_on_leaving_window() {
         size="64"
       ></vscode-icon>
       <vscode-badge variant="counter">42</vscode-badge>
+
+      <input
+        type="text"
+        placeholder="Search..."
+        class="search-input"
+      />
       <div class="codicon codicon-add" />
 
       <!-- <HelloWorldMolstar msg="Vite + Vue" /> -->
