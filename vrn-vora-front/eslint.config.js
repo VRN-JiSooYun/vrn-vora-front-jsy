@@ -28,7 +28,7 @@ export default typescriptEslint.config(
         'never',
         {
           ignore: [],
-          ignoreTags: [],
+          ignoreTags: ['/^vscode-.*/'],
         },
       ],
     },

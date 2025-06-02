@@ -18,7 +18,8 @@ const { size, handleResize, handleResizeEnd } = useResize({
 
 <template>
   <div
-    class="w-full flex flex-col bg-[#2f2f2f]"
+    v-show="layoutDetails.bottomPanel.open"
+    class="w-full flex flex-col bg-[#cbcbcb] z-[200] drop-shadow-xl/80"
     :style="{ height: `${size}px` }"
   >
     <ResizeHandle

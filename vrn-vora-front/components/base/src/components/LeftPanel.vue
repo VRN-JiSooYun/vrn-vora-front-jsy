@@ -17,9 +17,9 @@ const { size, handleResize, handleResizeEnd } = useResize({
 </script>
 
 <template>
-  <div class="h-full flex flex-row">
+  <div class="h-full flex flex-row z-[300] shadow-sm/10">
     <nav
-      class="w-[48px] bg-[#7b7b7d]"
+      class="w-[48px] bg-[#a0a0a0] border-r-[1px] border-[#b8b8b8]"
       @click.self="layoutDetails.leftPanel.open = !layoutDetails.leftPanel.open"
     >
       <slot name="menu"></slot>
@@ -27,7 +27,7 @@ const { size, handleResize, handleResizeEnd } = useResize({
 
     <section
       v-show="layoutDetails.leftPanel.open"
-      class="flex-1 overflow-hidden bg-[#bbbbbb]"
+      class="flex-1 overflow-hidden bg-[#a0a0a0]"
       :style="{ width: `${size}px` }"
     >
       <slot name="detail"></slot>

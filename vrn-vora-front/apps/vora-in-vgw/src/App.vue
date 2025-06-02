@@ -42,17 +42,25 @@ onMounted(function set_double_checking_on_leaving_window() {
   }
 })
 
-useGlobalShortcut((keys) => {
+useGlobalShortcut(({ ctrl, shift, alt, code }) => {
+  // **Shortcuts switcher MUST BE WRITTEN ORDERED by priority.**
   switch (true) {
-    case keys.ctrlKey && keys.shiftKey && keys.code === 'KeyP':
-      console.log('Ctrl + Shift + P')
+    case ctrl && shift && code === 'KeyB':
+      layoutDetails.value.activityBar.sub1.visible =
+        !layoutDetails.value.activityBar.sub1.visible
       break
-    case keys.ctrlKey && keys.code === 'KeyP':
-      console.log('Ctrl + P')
+    case ctrl && alt && code === 'KeyB':
+      layoutDetails.value.rightPanel.open = !layoutDetails.value.rightPanel.open
       break
-    case keys.code === 'F1':
-      console.log('F1')
+    case ctrl && code === 'KeyB':
+      layoutDetails.value.leftPanel.open = !layoutDetails.value.leftPanel.open
       break
+
+    case ctrl && code === 'KeyJ':
+      layoutDetails.value.bottomPanel.open =
+        !layoutDetails.value.bottomPanel.open
+      break
+
     default:
       break
   }

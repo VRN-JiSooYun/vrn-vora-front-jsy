@@ -2,10 +2,10 @@ import { useDebounceFn, useEventListener } from '@vueuse/core'
 
 export type Keys = {
   code: string
-  ctrlKey: boolean
-  altKey: boolean
-  shiftKey: boolean
-  metaKey: boolean // Windows key or Command key on Mac
+  ctrl: boolean
+  alt: boolean
+  shift: boolean
+  meta: boolean // Windows key or Command key on Mac
   repeat: boolean
 }
 
@@ -29,11 +29,14 @@ export function useGlobalShortcut(switcher: (keys: Keys) => void) {
       case code === 'F5': // Reload the page
       case code === 'F7': // Enable Caret browsing
 
-      case ctrlKey && code === 'KeyP': // Print
-      case ctrlKey && code === 'KeyJ': // Download
-      case ctrlKey && code === 'KeyS': // Save a Document
       case ctrlKey && code === 'KeyO': // Open a file
+      case ctrlKey && code === 'KeyP': // Print
+      case ctrlKey && code === 'KeyS': // Save a Document
+      case ctrlKey && code === 'KeyJ': // Download
+      case ctrlKey && code === 'KeyJ': // Open history
       case ctrlKey && code === 'KeyK': // Start internet searching
+
+      case ctrlKey && shiftKey && code === 'KeyB': // Toggle bookmark bar
 
       // Working only fullscreen mode
       case ctrlKey && code === 'KeyN': // Create a new tab
@@ -64,10 +67,10 @@ export function useGlobalShortcut(switcher: (keys: Keys) => void) {
     if (ctrlKey || shiftKey || altKey || metaKey || fnKey)
       chooseShortcut({
         code,
-        ctrlKey,
-        altKey,
-        shiftKey,
-        metaKey,
+        ctrl: ctrlKey,
+        alt: altKey,
+        shift: shiftKey,
+        meta: metaKey,
         repeat,
       })
   })

@@ -1,4 +1,7 @@
 export type LayoutDetails = {
+  banner: {
+    visible: boolean
+  }
   activityBar: {
     sub1: {
       visible: boolean
@@ -23,6 +26,9 @@ export type LayoutDetails = {
 }
 
 export const DefaultLayoutDetails: LayoutDetails = {
+  banner: {
+    visible: false,
+  },
   activityBar: {
     sub1: {
       visible: true,

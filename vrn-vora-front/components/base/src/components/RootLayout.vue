@@ -16,6 +16,9 @@ provide('layoutDetail', layoutDetails)
 </script>
 
 <template>
+  <div v-if="layoutDetails.banner.visible">
+    <slot name="banner" />
+  </div>
   <div class="flex flex-col h-dvh w-dvw select-none">
     <ActivityBar>
       <template #main>
