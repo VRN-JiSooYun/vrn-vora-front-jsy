@@ -1,6 +1,6 @@
-import type { Preview } from '@storybook/vue3'
+import type { Preview } from '@storybook/vue3-vite'
 
-import '../src/tailwind.css'
+import '../src/styles/index.css'
 
 const preview: Preview = {
   parameters: {
