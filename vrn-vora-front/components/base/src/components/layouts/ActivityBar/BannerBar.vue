@@ -16,6 +16,7 @@ defineEmits<{
         class="p-[2px] mr-[1px]"
         name="close"
         action-icon
+        title="Close Banner"
         @click="$emit('close')"
       ></vscode-icon>
     </button>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { LayoutState } from '../State'
 import CompanyLogo from '../../../assets/CompanyLogo.vue'
+import CommandCenter from './CommandCenter.vue'
 
 const props = defineProps<{
   state: LayoutState
@@ -16,7 +17,8 @@ const { state } = props
         <CompanyLogo class="fill-white" />
       </button>
     </div>
-    <slot name="main"></slot>
+
+    <CommandCenter />
 
     <div
       class="flex flex-row gap-[6px] items-center h-full absolute top-0 right-0 text-white"

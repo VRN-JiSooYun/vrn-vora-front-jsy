@@ -13,7 +13,7 @@
     "@pinia/colada": "^0.17.0",
     "@tailwindcss/vite": "catalog:",
     "@vscode-elements/elements": "catalog:",
-    "@vueuse/core": "^13.3.0",
+    "@vueuse/core": "catalog:",
     "pinia": "^3.0.2",
     "tailwindcss": "catalog:",
     "vue": "catalog:",

@@ -79,11 +79,12 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
       <div class="ml-[5px] flex flex-row items-center gap-[5px]">
         <vscode-icon name="coffee"> </vscode-icon>
         <span>
-          Announcement - VORA is under reconstruction with
+          Announcement - VORA is undergoing a major update to incorporate
           <a
             class="text-blue-400 hover:underline"
             target="_blank"
             href="https://molstar.org/"
+            title="Mol* Official Website"
             >Mol*</a
           >
           integration.

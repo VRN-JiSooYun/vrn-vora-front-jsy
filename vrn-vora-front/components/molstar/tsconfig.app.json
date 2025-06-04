@@ -16,7 +16,7 @@
 
     /* Library Mode Override */
     // declarationMap is temporarily disabled to avoid [build --watch issue](https://github.com/vitejs/vite/issues/16694)
-    "declarationMap": false,
+    "declarationMap": true,
     "outDir": "dist"
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],

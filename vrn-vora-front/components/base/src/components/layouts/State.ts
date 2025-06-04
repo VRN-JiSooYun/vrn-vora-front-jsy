@@ -3,6 +3,11 @@ export type LayoutState = {
     banner: {
       visible: boolean
     }
+    // main: {
+    //   commandCenter: {
+    //     open: boolean
+    //   }
+    // }
     tool: {
       visible: boolean
     }
