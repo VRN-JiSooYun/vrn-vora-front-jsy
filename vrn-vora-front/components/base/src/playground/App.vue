@@ -1,21 +1,14 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
-import { DefaultLayoutDetails } from '../types/LayoutDetails'
 
-import RootLayout from '../components/RootLayout.vue'
+import { RootLayout, DefaultLayoutState } from '../index'
 
 // replace with actual user configuration store (DataBase)
-const layoutDetails = reactive(structuredClone(DefaultLayoutDetails))
+const layoutDetails = reactive(structuredClone(DefaultLayoutState))
 </script>
 
 <template>
   <RootLayout v-model="layoutDetails">
-    <!-- >>>>ACTIVITY BAR<<<< -->
-    <template #activitybar-main> </template>
-    <template #activitybar-sub1> </template>
-    <template #activitybar-sub2> </template>
-    <!-- >>>>ACTIVITY BAR<<<< -->
-
     <!-- >>>>LEFT PANEL<<<< -->
     <template #leftpanel-menu> </template>
     <template #leftpanel-detail> </template>

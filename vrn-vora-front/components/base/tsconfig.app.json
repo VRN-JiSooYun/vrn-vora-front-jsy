@@ -15,7 +15,8 @@
     "noUncheckedSideEffectImports": true,
 
     /* Library Mode Override */
-    "declarationMap": true,
+    // declarationMap is temporarily disabled to avoid [build --watch issue](https://github.com/vitejs/vite/issues/16694)
+    "declarationMap": false,
     "outDir": "dist"
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],

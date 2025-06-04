@@ -1,36 +1,25 @@
 <script setup lang="ts">
 import { provide } from 'vue'
-import type { LayoutDetails } from '../types/LayoutDetails'
+import type { LayoutState } from './State'
 
-import ActivityBar from './ActivityBar.vue'
+import ActivityBar from './ActivityBar/ActivityBar.vue'
 import StatusBar from './StatusBar.vue'
 import LeftPanel from './LeftPanel.vue'
 import RightPanel from './RightPanel.vue'
 import EdtiorArea from './EditorArea.vue'
 import BottomPanel from './BottomPanel.vue'
 
-const layoutDetails = defineModel<LayoutDetails>({
+const state = defineModel<LayoutState>({
   required: true,
 })
-provide('layoutDetail', layoutDetails)
+provide('layoutDetail', state)
 </script>
 
 <template>
-  <div v-if="layoutDetails.banner.visible">
-    <slot name="banner" />
-  </div>
   <div class="flex flex-col h-dvh w-dvw select-none">
     <ActivityBar>
-      <template #main>
-        <slot name="activitybar-main" />
-      </template>
-
-      <template #sub1>
-        <slot name="activitybar-sub1" />
-      </template>
-
-      <template #sub2>
-        <slot name="activitybar-sub2" />
+      <template #banner>
+        <slot name="activitybar-banner" />
       </template>
     </ActivityBar>
 

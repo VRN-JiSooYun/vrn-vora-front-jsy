@@ -1,12 +1,12 @@
-export type LayoutDetails = {
-  banner: {
-    visible: boolean
-  }
+export type LayoutState = {
   activityBar: {
-    sub1: {
+    banner: {
       visible: boolean
     }
-    sub2: {
+    tool: {
+      visible: boolean
+    }
+    favorite: {
       visible: boolean
     }
   }
@@ -25,15 +25,15 @@ export type LayoutDetails = {
   statusBar: {}
 }
 
-export const DefaultLayoutDetails: LayoutDetails = {
-  banner: {
-    visible: false,
-  },
+export const DefaultLayoutState: LayoutState = {
   activityBar: {
-    sub1: {
+    banner: {
+      visible: false,
+    },
+    tool: {
       visible: true,
     },
-    sub2: {
+    favorite: {
       visible: false,
     },
   },

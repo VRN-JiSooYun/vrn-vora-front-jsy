@@ -6,27 +6,33 @@ import type {
   VscContextMenuSelectEvent,
 } from '@vscode-elements/elements/dist/vscode-context-menu/vscode-context-menu'
 
-import {
-  RootLayout,
-  DefaultLayoutDetails,
-} from '@vrn-vora-front/components-base'
+import { RootLayout, DefaultLayoutState } from '@vrn-vora-front/components-base'
 
 import { useGlobalShortcut } from './shortcuts'
+import { useEventListener } from '@vueuse/core'
 // import { HelloWorld as HelloWorldMolstar } from '@vrn-vora-front/components-molstar'
 
-const layoutDetails = ref(structuredClone(DefaultLayoutDetails))
+const layoutState = ref(
+  (() => {
+    const state = structuredClone(DefaultLayoutState)
+    state.activityBar.banner.visible = true
 
-onMounted(function set_double_checking_on_leaving_window() {
-  // This is to prevent accidental loss of unsaved changes when the user tries to leave the page.
-  // Like vscode.dev, music.youtube.com.
-  //
-  // [MDN > Window: beforeunload event](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event)
-  // Note: This event is not supported in all browsers, and the behavior may vary.
+    return state
+  })(),
+)
 
-  // ONLY for production environment.
-  // In development, we don't want to show this dialog as it can be annoying.
-  if (import.meta.env.PROD) {
-    window.addEventListener('beforeunload', function (event) {
+if (import.meta.env.PROD) {
+  onMounted(function set_double_checking_on_leaving_window() {
+    // This is to prevent accidental loss of unsaved changes when the user tries to leave the page.
+    // Like vscode.dev, music.youtube.com.
+    //
+    // [MDN > Window: beforeunload event](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event)
+    // Note: This event is not supported in all browsers, and the behavior may vary.
+
+    // ONLY for production environment.
+    // In development, we don't want to show this dialog as it can be annoying.
+
+    useEventListener(window, 'beforeunload', function (event) {
       /**
        * But note that the message shown to the user is not guaranteed to be the same as the one you set.
        */
@@ -39,26 +45,25 @@ onMounted(function set_double_checking_on_leaving_window() {
       // Trigger dialog (Case 3: Returning a string) - Deprecated, But still works in most browsers.
       return message
     })
-  }
-})
+  })
+}
 
 useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   // **Shortcuts switcher MUST BE WRITTEN ORDERED by priority.**
   switch (true) {
     case ctrl && shift && code === 'KeyB':
-      layoutDetails.value.activityBar.sub1.visible =
-        !layoutDetails.value.activityBar.sub1.visible
+      layoutState.value.activityBar.tool.visible =
+        !layoutState.value.activityBar.tool.visible
       break
     case ctrl && alt && code === 'KeyB':
-      layoutDetails.value.rightPanel.open = !layoutDetails.value.rightPanel.open
+      layoutState.value.rightPanel.open = !layoutState.value.rightPanel.open
       break
     case ctrl && code === 'KeyB':
-      layoutDetails.value.leftPanel.open = !layoutDetails.value.leftPanel.open
+      layoutState.value.leftPanel.open = !layoutState.value.leftPanel.open
       break
 
     case ctrl && code === 'KeyJ':
-      layoutDetails.value.bottomPanel.open =
-        !layoutDetails.value.bottomPanel.open
+      layoutState.value.bottomPanel.open = !layoutState.value.bottomPanel.open
       break
 
     default:
@@ -69,12 +74,22 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
 
 <template>
   <!-- <RouterView /> -->
-  <RootLayout v-model="layoutDetails">
-    <!-- >>>>ACTIVITY BAR<<<< -->
-    <template #activitybar-main> <!-- a main --> </template>
-    <template #activitybar-sub1> <!-- a sub1 --> </template>
-    <template #activitybar-sub2> <!-- a sub2 --> </template>
-    <!-- >>>>ACTIVITY BAR<<<< -->
+  <RootLayout v-model="layoutState">
+    <template #activitybar-banner>
+      <div class="ml-[5px] flex flex-row items-center gap-[5px]">
+        <vscode-icon name="coffee"> </vscode-icon>
+        <span>
+          Announcement - VORA is under reconstruction with
+          <a
+            class="text-blue-400 hover:underline"
+            target="_blank"
+            href="https://molstar.org/"
+            >Mol*</a
+          >
+          integration.
+        </span>
+      </div>
+    </template>
 
     <!-- >>>>LEFT PANEL<<<< -->
     <template #leftpanel-menu> </template>

@@ -1,2 +1,5 @@
-export { type LayoutDetails, DefaultLayoutDetails } from './types/LayoutDetails'
-export { default as RootLayout } from './components/RootLayout.vue'
+export {
+  type LayoutState,
+  DefaultLayoutState,
+} from './components/layouts/State'
+export { default as RootLayout } from './components/layouts/RootLayout.vue'
