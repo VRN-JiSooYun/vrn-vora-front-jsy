@@ -18,7 +18,44 @@ const { state } = props
       </button>
     </div>
 
-    <CommandCenter />
+    <div
+      class="max-w-[500px] h-full relative content-center"
+      style="margin: 0 auto"
+    >
+      <div
+        class="absolute mr-[12px] top-0 right-full h-full flex flex-row gap-[10px] align-middle"
+      >
+        <vscode-icon
+          class="align-center"
+          style="align-content: center"
+          name="discard"
+          action-icon
+        ></vscode-icon>
+        <vscode-icon
+          class="align-center"
+          style="align-content: center"
+          name="redo"
+          action-icon
+        ></vscode-icon>
+      </div>
+
+      <div
+        class="relative w-full h-[30px] border-[#ff934a] border-solid border-[1px] rounded-[5px] bg-white/5 content-center text-center cursor-pointer hover:border-[#ff934a] hover:bg-white/15 text-[#ffc7a2] hover:text-white"
+        @click="state.activityBar.main.commandCenter.open = true"
+      >
+        <span class="flex flex-row items-center justify-center gap-1">
+          <span class="codicon codicon-search" />
+          <span> Workspace </span>
+        </span>
+
+        <CommandCenter
+          v-if="state.activityBar.main.commandCenter.open"
+          @close="state.activityBar.main.commandCenter.open = false"
+        />
+      </div>
+
+      <!-- Copilot section, VORA + LLM?  -->
+    </div>
 
     <div
       class="flex flex-row gap-[6px] items-center h-full absolute top-0 right-0 text-white"

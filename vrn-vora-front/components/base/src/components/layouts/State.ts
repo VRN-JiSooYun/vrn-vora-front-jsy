@@ -3,11 +3,11 @@ export type LayoutState = {
     banner: {
       visible: boolean
     }
-    // main: {
-    //   commandCenter: {
-    //     open: boolean
-    //   }
-    // }
+    main: {
+      commandCenter: {
+        open: boolean
+      }
+    }
     tool: {
       visible: boolean
     }
@@ -34,6 +34,11 @@ export const DefaultLayoutState: LayoutState = {
   activityBar: {
     banner: {
       visible: false,
+    },
+    main: {
+      commandCenter: {
+        open: false,
+      },
     },
     tool: {
       visible: true,
