@@ -65,6 +65,14 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
     case ctrl && code === 'KeyJ':
       layoutState.value.bottomPanel.open = !layoutState.value.bottomPanel.open
       break
+    case ctrl && shift && code === 'KeyP':
+      layoutState.value.activityBar.main.commandCenter.open = true
+      // TODO: this is command center start with '> '
+      break
+    case ctrl && code === 'KeyP':
+      layoutState.value.activityBar.main.commandCenter.open = true
+      // TODO : this is command center start with ''
+      break
 
     default:
       break

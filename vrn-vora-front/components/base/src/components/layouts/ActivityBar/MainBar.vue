@@ -11,11 +11,19 @@ const { state } = props
 </script>
 
 <template>
-  <div class="h-[35px] bg-[#ff6500] relative z-[700] shadow-sm/10">
-    <div class="flex flex-row items-center h-full absolute left-[5px]">
-      <button type="button">
+  <div class="h-[35px] bg-[#433a79] relative z-[700] shadow-sm/10">
+    <div class="flex flex-row items-center h-full absolute left-[5px] gap-1">
+      <button
+        type="button"
+        class="cursor-pointer"
+      >
         <CompanyLogo class="fill-white" />
       </button>
+
+      <span class="hubot-sans">
+        <span class="text-white font-bold">VORA</span>
+        <!-- <span class="text-white/50 text-[10px]"> by AD 2nd</span> -->
+      </span>
     </div>
 
     <div
@@ -26,21 +34,19 @@ const { state } = props
         class="absolute mr-[12px] top-0 right-full h-full flex flex-row gap-[10px] align-middle"
       >
         <vscode-icon
-          class="align-center"
-          style="align-content: center"
+          class="content-center"
           name="discard"
           action-icon
         ></vscode-icon>
         <vscode-icon
-          class="align-center"
-          style="align-content: center"
+          class="content-center"
           name="redo"
           action-icon
         ></vscode-icon>
       </div>
 
       <div
-        class="relative w-full h-[30px] border-[#ff934a] border-solid border-[1px] rounded-[5px] bg-white/5 content-center text-center cursor-pointer hover:border-[#ff934a] hover:bg-white/15 text-[#ffc7a2] hover:text-white"
+        class="relative w-full h-[30px] border-[#705fd5] border-solid border-[1px] rounded-[5px] bg-white/5 content-center text-center cursor-pointer hover:border-[#705fd5] hover:bg-white/15 text-[#a59dd1] hover:text-white"
         @click="state.activityBar.main.commandCenter.open = true"
       >
         <span class="flex flex-row items-center justify-center gap-1">
