@@ -12,12 +12,17 @@ import BottomPanel from './BottomPanel.vue'
 const state = defineModel<LayoutState>({
   required: true,
 })
+
+defineEmits<{
+  openCommandCenter: []
+}>()
+
 provide('layoutDetail', state)
 </script>
 
 <template>
   <div class="flex flex-col h-dvh w-dvw select-none">
-    <ActivityBar>
+    <ActivityBar @open-command-center="$emit('openCommandCenter')">
       <template #banner>
         <slot name="activitybar-banner" />
       </template>

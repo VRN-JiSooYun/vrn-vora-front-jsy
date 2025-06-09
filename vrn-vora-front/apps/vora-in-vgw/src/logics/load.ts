@@ -45,11 +45,14 @@ async function loadFromRCSB(): Promise<File> {
   })
 }
 
-async function loadFromMinkysPick(): Promise<File> {
+async function loadFromMinkysPick(
+  category = 'braf',
+  detail = '3C4C_A_PLX4720',
+): Promise<File> {
   // TODO input for category and details
 
-  const category = 'braf'
-  const detail = '3C4C_A_PLX4720'
+  // const category = 'braf'
+  // const detail = '3C4C_A_PLX4720'
 
   const url = `/media/VDE/minky/${category}/${detail}.pdb`
   return fetch(url).then(async (res) => {

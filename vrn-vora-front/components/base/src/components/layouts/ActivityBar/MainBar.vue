@@ -7,6 +7,10 @@ const props = defineProps<{
   state: LayoutState
 }>()
 
+defineEmits<{
+  openCommandCenter: []
+}>()
+
 const { state } = props
 </script>
 
@@ -46,16 +50,19 @@ const { state } = props
       </div>
 
       <div
-        class="relative w-full h-[30px] border-[#705fd5] border-solid border-[1px] rounded-[5px] bg-white/5 content-center text-center cursor-pointer hover:border-[#705fd5] hover:bg-white/15 text-[#a59dd1] hover:text-white"
-        @click="state.activityBar.main.commandCenter.open = true"
+        class="relative w-full h-[30px] border-[#705fd5] border-solid border-[1px] rounded-[5px] bg-white/5 content-center text-center hover:border-[#705fd5] hover:bg-white/15"
       >
-        <span class="flex flex-row items-center justify-center gap-1">
+        <span
+          class="flex flex-row items-center justify-center gap-1 cursor-pointer text-[#a59dd1] hover:text-white"
+          @click="$emit('openCommandCenter')"
+        >
           <span class="codicon codicon-search" />
           <span> Workspace </span>
         </span>
 
         <CommandCenter
           v-if="state.activityBar.main.commandCenter.open"
+          :commander="state.activityBar.main.commandCenter.commander"
           @close="state.activityBar.main.commandCenter.open = false"
         />
       </div>

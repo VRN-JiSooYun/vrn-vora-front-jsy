@@ -1,3 +1,4 @@
+<!-- eslint-disable  -->
 <script setup lang="ts">
 import { inject, type Ref } from 'vue'
 import type { LayoutState } from '../State'
@@ -5,6 +6,10 @@ import ToolBar from './ToolBar.vue'
 import FavoriteBar from './FavoriteBar.vue'
 import MainBar from './MainBar.vue'
 import BannerBar from './BannerBar.vue'
+
+defineEmits<{
+  openCommandCenter: []
+}>()
 
 const state = inject<Ref<LayoutState>>('layoutDetail')!
 </script>
@@ -17,7 +22,10 @@ const state = inject<Ref<LayoutState>>('layoutDetail')!
     >
       <slot name="banner" />
     </BannerBar>
-    <MainBar :state="state" />
+    <MainBar
+      :state="state"
+      @open-command-center="$emit('openCommandCenter')"
+    />
     <ToolBar v-show="state.activityBar.tool.visible">
       <slot name="toolbar" />
     </ToolBar>

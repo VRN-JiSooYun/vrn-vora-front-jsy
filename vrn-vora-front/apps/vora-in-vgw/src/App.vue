@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 // import { RouterView } from 'vue-router'
 import type {
   VscodeContextMenu,
@@ -7,20 +7,16 @@ import type {
 } from '@vscode-elements/elements/dist/vscode-context-menu/vscode-context-menu'
 import { useEventListener } from '@vueuse/core'
 
-import { RootLayout, DefaultLayoutState } from '@vrn-vora-front/components-base'
+import { RootLayout } from '@vrn-vora-front/components-base'
 // import { HelloWorld as HelloWorldMolstar } from '@vrn-vora-front/components-molstar'
 
 import { useGlobalShortcut } from './shortcuts'
-import { loadFile, loadFromMinkysPick, loadFromRCSB } from './logics/load'
+import { loadFile, loadFromRCSB } from './logics/load'
+import { useLayoutStateStore } from './stores/layoutState'
+import { DefaultCommander } from './logics/commanders/DefaultCommander'
+import { LoadMinkysPickCommander } from './logics/commanders/LoadMinkysPickCommander'
 
-const layoutState = ref(
-  (() => {
-    const state = structuredClone(DefaultLayoutState)
-    state.activityBar.banner.visible = true
-
-    return state
-  })(),
-)
+const { layoutState } = useLayoutStateStore()
 
 if (import.meta.env.PROD) {
   onMounted(function set_double_checking_on_leaving_window() {
@@ -49,30 +45,37 @@ if (import.meta.env.PROD) {
   })
 }
 
+function openDefaultCommander(startWith = '') {
+  layoutState.activityBar.main.commandCenter.commander = {
+    ...DefaultCommander,
+    defaultValue: startWith,
+  }
+  layoutState.activityBar.main.commandCenter.open = true
+}
+
 useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   // **Shortcuts switcher MUST BE WRITTEN ORDERED by priority.**
   switch (true) {
     case ctrl && shift && code === 'KeyB':
-      layoutState.value.activityBar.tool.visible =
-        !layoutState.value.activityBar.tool.visible
+      layoutState.activityBar.tool.visible =
+        !layoutState.activityBar.tool.visible
       break
     case ctrl && alt && code === 'KeyB':
-      layoutState.value.rightPanel.open = !layoutState.value.rightPanel.open
+      layoutState.rightPanel.open = !layoutState.rightPanel.open
       break
     case ctrl && code === 'KeyB':
-      layoutState.value.leftPanel.open = !layoutState.value.leftPanel.open
+      layoutState.leftPanel.open = !layoutState.leftPanel.open
       break
 
     case ctrl && code === 'KeyJ':
-      layoutState.value.bottomPanel.open = !layoutState.value.bottomPanel.open
+      layoutState.bottomPanel.open = !layoutState.bottomPanel.open
       break
     case ctrl && shift && code === 'KeyP':
-      layoutState.value.activityBar.main.commandCenter.open = true
-      // TODO: this is command center start with '> '
+    case code === 'F1':
+      openDefaultCommander('>')
       break
     case ctrl && code === 'KeyP':
-      layoutState.value.activityBar.main.commandCenter.open = true
-      // TODO : this is command center start with ''
+      openDefaultCommander()
       break
 
     default:
@@ -83,7 +86,10 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
 
 <template>
   <!-- <RouterView /> -->
-  <RootLayout v-model="layoutState">
+  <RootLayout
+    v-model="layoutState"
+    @open-command-center="openDefaultCommander()"
+  >
     <template #activitybar-banner>
       <div class="ml-[5px] flex flex-row items-center gap-[5px]">
         <vscode-icon name="coffee"> </vscode-icon>
@@ -116,7 +122,11 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
         <vscode-button
           icon="bookmark"
           title="Load from Minky's Pick"
-          @click="loadFromMinkysPick"
+          @click="
+            layoutState.activityBar.main.commandCenter.commander =
+              LoadMinkysPickCommander
+            layoutState.activityBar.main.commandCenter.open = true
+          "
         ></vscode-button>
         <vscode-button
           icon="search"

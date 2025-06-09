@@ -1,3 +1,5 @@
+import type { ICommander } from './ActivityBar/Commander'
+
 export type LayoutState = {
   activityBar: {
     banner: {
@@ -6,6 +8,7 @@ export type LayoutState = {
     main: {
       commandCenter: {
         open: boolean
+        commander?: ICommander
       }
     }
     tool: {
