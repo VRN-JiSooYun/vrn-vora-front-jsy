@@ -15,6 +15,13 @@ export default defineConfig({
   server: {
     port: 20000,
     host: '0.0.0.0',
+    proxy: {
+      '^/media/VDE/minky/.*': {
+        target: 'https://voronoi.app',
+        changeOrigin: true,
+        // rewrite: (path) => path.replace(/^\/media\/VDE\/minky/, '/media/VDE/minky'),
+      },
+    },
   },
   plugins: [
     vue({

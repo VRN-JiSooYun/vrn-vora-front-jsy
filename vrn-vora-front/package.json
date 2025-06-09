@@ -28,7 +28,7 @@
     "eslint-config-prettier": "^10.1.5",
     "eslint-plugin-only-warn": "^1.1.0",
     "eslint-plugin-vue": "^10.1.0",
-    "eslint-plugin-storybook": "9.0.4",
+    "eslint-plugin-storybook": "9.0.6",
     "globals": "^16.2.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.0.0",
@@ -46,6 +46,6 @@
   },
   "engines": {
     "node": ">=24.1.0",
-    "pnpm": ">=10.11.0"
+    "pnpm": ">=10.12.1"
   }
 }

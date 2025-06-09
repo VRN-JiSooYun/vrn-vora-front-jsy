@@ -18,7 +18,9 @@ const state = inject<Ref<LayoutState>>('layoutDetail')!
       <slot name="banner" />
     </BannerBar>
     <MainBar :state="state" />
-    <ToolBar v-show="state.activityBar.tool.visible" />
+    <ToolBar v-show="state.activityBar.tool.visible">
+      <slot name="toolbar" />
+    </ToolBar>
     <FavoriteBar v-show="state.activityBar.favorite.visible" />
   </header>
 </template>

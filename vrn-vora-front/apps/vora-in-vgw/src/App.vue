@@ -5,12 +5,13 @@ import type {
   VscodeContextMenu,
   VscContextMenuSelectEvent,
 } from '@vscode-elements/elements/dist/vscode-context-menu/vscode-context-menu'
+import { useEventListener } from '@vueuse/core'
 
 import { RootLayout, DefaultLayoutState } from '@vrn-vora-front/components-base'
+// import { HelloWorld as HelloWorldMolstar } from '@vrn-vora-front/components-molstar'
 
 import { useGlobalShortcut } from './shortcuts'
-import { useEventListener } from '@vueuse/core'
-// import { HelloWorld as HelloWorldMolstar } from '@vrn-vora-front/components-molstar'
+import { loadFile, loadFromMinkysPick, loadFromRCSB } from './logics/load'
 
 const layoutState = ref(
   (() => {
@@ -98,6 +99,48 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
           integration.
         </span>
       </div>
+    </template>
+
+    <template #activitybar-toolbar>
+      <vscode-button-group class="toolbar-button-group">
+        <vscode-button
+          icon="file-code"
+          title="Load a file"
+          @click="loadFile"
+        ></vscode-button>
+        <vscode-button
+          icon="symbol-key"
+          title="Load from RCSB"
+          @click="loadFromRCSB"
+        ></vscode-button>
+        <vscode-button
+          icon="bookmark"
+          title="Load from Minky's Pick"
+          @click="loadFromMinkysPick"
+        ></vscode-button>
+        <vscode-button
+          icon="search"
+          title="Load from PDB Summary"
+          disabled
+        ></vscode-button>
+      </vscode-button-group>
+      <vscode-button-group class="toolbar-button-group">
+        <vscode-button
+          icon="device-camera"
+          title="Take a screenshot"
+          disabled
+        ></vscode-button>
+        <vscode-button
+          icon="export"
+          title="Export selected"
+          disabled
+        ></vscode-button>
+        <vscode-button
+          icon="desktop-download"
+          title="Download workspace"
+          disabled
+        ></vscode-button>
+      </vscode-button-group>
     </template>
 
     <!-- >>>>LEFT PANEL<<<< -->
@@ -189,3 +232,19 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
     <!-- >>>>STATUS BAR<<<< -->
   </RootLayout>
 </template>
+
+<style scoped>
+.toolbar-button-group {
+  --vscode-button-background: rgba(0, 0, 0, 0.2);
+  --vscode-button-border: unset;
+  --vscode-button-foreground: white;
+  --vscode-button-hoverBackground: rgba(0, 0, 0, 0.5);
+  --vscode-button-secondaryBackground: unset;
+  --vscode-button-secondaryForeground: unset;
+  --vscode-button-secondaryHoverBackground: unset;
+  --vscode-focusBorder: rgba(0, 0, 0, 0.5);
+  --vscode-font-family: unset;
+  --vscode-font-size: unset;
+  --vscode-font-weight: unset;
+}
+</style>

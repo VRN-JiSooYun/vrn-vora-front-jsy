@@ -21,6 +21,10 @@ provide('layoutDetail', state)
       <template #banner>
         <slot name="activitybar-banner" />
       </template>
+
+      <template #toolbar>
+        <slot name="activitybar-toolbar" />
+      </template>
     </ActivityBar>
 
     <div class="flex-1 flex flex-row">
