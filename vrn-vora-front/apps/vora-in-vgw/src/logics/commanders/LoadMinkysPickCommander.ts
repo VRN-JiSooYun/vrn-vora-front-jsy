@@ -1,8 +1,11 @@
+import Fuse from 'fuse.js'
+
 import type {
   ICommander,
   ICommanderOption,
 } from '@vrn-vora-front/components-base'
 import { loadFromMinkysPick } from '../load'
+import { useLayoutStateStore } from '../../stores/layoutState'
 
 class MinkysPickOption implements ICommanderOption {
   public readonly minkysPick: {
@@ -18,11 +21,6 @@ class MinkysPickOption implements ICommanderOption {
 
   get title() {
     return `${this.minkysPick.category.toUpperCase()} - ${this.minkysPick.detail} `
-  }
-
-  onSelect(): void {
-    // TODO : two-step commander
-    loadFromMinkysPick(this.minkysPick.category, this.minkysPick.detail)
   }
 }
 
@@ -57,18 +55,27 @@ const MinkysPickOptions = [
   ['wee1', '7N3U_A_ZN-c3'],
 ].map(([category, detail]) => new MinkysPickOption(category, detail))
 
-const LoadMinkysPickCommander: ICommander = {
-  defaultValue: '',
-  description: "Select a Minky's Pick",
-  onInput: (input: string) => {
-    // TODO fuzz search
-    input
-    return MinkysPickOptions
-  },
-  onSelect(option: ICommanderOption) {
-    if (option instanceof MinkysPickOption)
+class LoadMinkysPickCommander implements ICommander {
+  public readonly defaultValue = ''
+  public readonly description = "Select a Minky's Pick"
+
+  #fuse = new Fuse(MinkysPickOptions, {
+    keys: ['minkysPick.category', 'minkysPick.detail'],
+  })
+
+  public readonly onInput = (input: string) => {
+    return input === ''
+      ? MinkysPickOptions // Return all options if input is empty
+      : this.#fuse.search(input).map((e) => e.item)
+  }
+  public readonly onSelect = (option: ICommanderOption) => {
+    if (option instanceof MinkysPickOption) {
       loadFromMinkysPick(option.minkysPick.category, option.minkysPick.detail)
-  },
-} as const
+      // TODO: handle the file loading result
+    }
+
+    useLayoutStateStore().setCommander(false)
+  }
+}
 
 export { LoadMinkysPickCommander }

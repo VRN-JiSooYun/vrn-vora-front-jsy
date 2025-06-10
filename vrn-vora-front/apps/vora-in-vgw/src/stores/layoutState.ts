@@ -1,6 +1,9 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { DefaultLayoutState } from '@vrn-vora-front/components-base'
+import {
+  DefaultLayoutState,
+  type ICommander,
+} from '@vrn-vora-front/components-base'
 
 const startValue = (() => {
   const cloned = structuredClone(DefaultLayoutState)
@@ -11,5 +14,15 @@ const startValue = (() => {
 export const useLayoutStateStore = defineStore('layoutState', () => {
   const layoutState = ref(structuredClone(startValue))
 
-  return { layoutState }
+  function setCommander(commander: ICommander | false) {
+    if (commander) {
+      layoutState.value.activityBar.main.commandCenter.commander = commander
+      layoutState.value.activityBar.main.commandCenter.open = true
+    } else {
+      layoutState.value.activityBar.main.commandCenter.commander = undefined
+      layoutState.value.activityBar.main.commandCenter.open = false
+    }
+  }
+
+  return { layoutState, setCommander }
 })

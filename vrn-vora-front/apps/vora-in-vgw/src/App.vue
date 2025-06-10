@@ -16,7 +16,7 @@ import { useLayoutStateStore } from './stores/layoutState'
 import { DefaultCommander } from './logics/commanders/DefaultCommander'
 import { LoadMinkysPickCommander } from './logics/commanders/LoadMinkysPickCommander'
 
-const { layoutState } = useLayoutStateStore()
+const { layoutState, setCommander } = useLayoutStateStore()
 
 if (import.meta.env.PROD) {
   onMounted(function set_double_checking_on_leaving_window() {
@@ -45,14 +45,6 @@ if (import.meta.env.PROD) {
   })
 }
 
-function openDefaultCommander(startWith = '') {
-  layoutState.activityBar.main.commandCenter.commander = {
-    ...DefaultCommander,
-    defaultValue: startWith,
-  }
-  layoutState.activityBar.main.commandCenter.open = true
-}
-
 useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   // **Shortcuts switcher MUST BE WRITTEN ORDERED by priority.**
   switch (true) {
@@ -72,10 +64,10 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
       break
     case ctrl && shift && code === 'KeyP':
     case code === 'F1':
-      openDefaultCommander('>')
+      setCommander(new DefaultCommander('>'))
       break
     case ctrl && code === 'KeyP':
-      openDefaultCommander()
+      setCommander(new DefaultCommander(''))
       break
 
     default:
@@ -88,7 +80,7 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   <!-- <RouterView /> -->
   <RootLayout
     v-model="layoutState"
-    @open-command-center="openDefaultCommander()"
+    @open-command-center="setCommander(new DefaultCommander(''))"
   >
     <template #activitybar-banner>
       <div class="ml-[5px] flex flex-row items-center gap-[5px]">
@@ -122,13 +114,7 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
         <vscode-button
           icon="bookmark"
           title="Load from Minky's Pick"
-          @click="
-            () => {
-              layoutState.activityBar.main.commandCenter.commander =
-                LoadMinkysPickCommander
-              layoutState.activityBar.main.commandCenter.open = true
-            }
-          "
+          @click="setCommander(new LoadMinkysPickCommander())"
         ></vscode-button>
         <vscode-button
           icon="search"

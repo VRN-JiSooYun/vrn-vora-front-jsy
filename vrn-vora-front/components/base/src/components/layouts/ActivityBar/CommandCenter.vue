@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onClickOutside, useEventListener, watchDebounced } from '@vueuse/core'
-import { onMounted, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { ICommander, ICommanderOption } from './Commander'
 
 const props = defineProps<{
@@ -13,26 +13,16 @@ const emit = defineEmits<{
 
 const dialogRef = useTemplateRef('container')
 onClickOutside(dialogRef, () => emit('close'))
-useEventListener(
-  window,
-  'keydown',
-  (event) => {
-    switch (true) {
-      case event.code === 'Escape':
-        emit('close')
-        break
-      case event.ctrlKey &&
-        event.code === 'SOMETHING MUST BE PREVENTED BEFORE GLOBAL SHORTCUTS':
-        // TODO
-        event.stopPropagation()
-        break
+useEventListener(window, 'keydown', (event) => {
+  switch (true) {
+    case event.code === 'Escape':
+      emit('close')
+      break
 
-      default:
-        break
-    }
-  },
-  { capture: true },
-)
+    default:
+      break
+  }
+})
 
 const inputRef = useTemplateRef('input')
 onMounted(() => inputRef.value?.focus())
@@ -48,9 +38,28 @@ watchDebounced(
 )
 
 const focusedOptionIndex = ref(NaN)
-watchEffect(() => {
+watch([inputValue, options], () => {
   // if inputvalue is changed, reset focusedOptionIndex to 0 or NaN
-  // TODO
+  const activeOption = options.value.filter((option) => !option.disabled).at(0)
+  focusedOptionIndex.value = activeOption
+    ? options.value.indexOf(activeOption)
+    : NaN
+})
+watch(focusedOptionIndex, (newIndex) => {
+  // if focusedOptionIndex is NaN, focus the input
+  nextTick().then(() => {
+    inputRef.value?.focus()
+
+    if (!isNaN(newIndex)) {
+      dialogRef.value
+        ?.querySelector(`button[data-focused="true"]`)
+        ?.scrollIntoView({
+          behavior: 'instant',
+          block: 'center',
+          inline: 'nearest',
+        })
+    }
+  })
 })
 
 function moveFocus(direction: 'up' | 'down') {
@@ -108,16 +117,8 @@ watch(() => props.commander, resetInputNOptions)
 
     <ul
       v-if="props.commander"
-      class="flex flex-col pt-2 gap-1 text-white/40"
-      @wheel.prevent="
-        (event) => {
-          if (event.deltaY < 0) {
-            moveFocus('up')
-          } else if (event.deltaY > 0) {
-            moveFocus('down')
-          }
-        }
-      "
+      class="flex flex-col pt-2 gap-1 text-white/40 max-h-[50vh] overflow-y-auto"
+      style="scrollbar-color: rgba(255, 255, 255, 0.3) transparent"
     >
       <li
         v-for="(option, index) of options"
@@ -125,11 +126,9 @@ watch(() => props.commander, resetInputNOptions)
       >
         <button
           type="button"
-          class="w-full px-3 rounded-sm flex flex-row justify-between disabled:text-white/15 disabled:italic hover:not-disabled:text-white/60 hover:not-disabled:bg-white/20 hover:not-disabled:cursor-pointer"
-          :class="{
-            'bg-white/20 text-white!': focusedOptionIndex === index,
-          }"
+          class="w-full px-3 rounded-sm flex flex-row justify-between disabled:text-white/15 disabled:italic hover:not-disabled:text-white/60 hover:not-disabled:bg-white/10 hover:not-disabled:cursor-pointer data-[focused=true]:bg-white/20! data-[focused=true]:text-white!"
           :disabled="option.disabled"
+          :data-focused="focusedOptionIndex === index"
           @click="props.commander.onSelect(option)"
         >
           <span>

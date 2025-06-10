@@ -24,17 +24,13 @@ async function loadFile(): Promise<File[]> {
   })
 }
 
-async function loadFromRCSB(): Promise<File> {
-  // TODO input for PDB ID
-  const pdbId = '6lub' // Example PDB ID for the file to be fetched
-  const format = 'pdb' // Example format, can be 'cif', 'pdb', etc.
-
-  const url = `https://files.rcsb.org/download/${pdbId}.${format}`
+async function loadFromRCSB(id: string, format = 'pdb'): Promise<File> {
+  const url = `https://files.rcsb.org/download/${id}.${format}`
   // https://files.rcsb.org/download/6LUB.pdb
   return fetch(url).then(async (res) => {
     if (res.ok) {
       const blob = await res.blob()
-      const file = new File([blob], `${pdbId}.${format}`, {
+      const file = new File([blob], `${id}.${format}`, {
         // TODO set the correct MIME type based on the format
         type: 'chemical/x-pdb',
       })
