@@ -16,9 +16,9 @@
     "eslint": "eslint",
     "comp-base": "pnpm --filter @vrn-vora-front/components-base",
     "comp-mol": "pnpm --filter @vrn-vora-front/components-molstar",
-    "comps": "pnpm --filter './components/*' --parallel run",
+    "comps": "pnpm --filter \"{./components/**}\" --parallel run",
     "app-vgw": "pnpm --filter @vrn-vora-front/apps-vora-in-vgw",
-    "apps": "pnpm --filter './apps/*' --parallel run",
+    "apps": "pnpm --filter \"{./apps/**}\" --parallel run",
     "build": "pnpm comps build && pnpm apps build",
     "devmod": "pnpm build && concurrently \"pnpm comps dev\" \"pnpm comps storybook --no-open\" \"pnpm comps build --watch\" \"pnpm apps dev\" \"pnpm apps build --watch\""
   },
