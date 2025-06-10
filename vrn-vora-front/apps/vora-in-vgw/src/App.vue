@@ -123,9 +123,11 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
           icon="bookmark"
           title="Load from Minky's Pick"
           @click="
-            layoutState.activityBar.main.commandCenter.commander =
-              LoadMinkysPickCommander
-            layoutState.activityBar.main.commandCenter.open = true
+            () => {
+              layoutState.activityBar.main.commandCenter.commander =
+                LoadMinkysPickCommander
+              layoutState.activityBar.main.commandCenter.open = true
+            }
           "
         ></vscode-button>
         <vscode-button

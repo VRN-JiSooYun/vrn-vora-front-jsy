@@ -110,8 +110,13 @@ watch(() => props.commander, resetInputNOptions)
       v-if="props.commander"
       class="flex flex-col pt-2 gap-1 text-white/40"
       @wheel.prevent="
-        if ($event.deltaY < 0) moveFocus('up')
-        else if ($event.deltaY > 0) moveFocus('down')
+        (event) => {
+          if (event.deltaY < 0) {
+            moveFocus('up')
+          } else if (event.deltaY > 0) {
+            moveFocus('down')
+          }
+        }
       "
     >
       <li

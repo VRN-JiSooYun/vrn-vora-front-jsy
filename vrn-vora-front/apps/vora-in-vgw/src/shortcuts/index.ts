@@ -1,4 +1,5 @@
 import { useDebounceFn, useEventListener } from '@vueuse/core'
+import { useLayoutStateStore } from '../stores/layoutState'
 
 export type Keys = {
   code: string
@@ -11,6 +12,7 @@ export type Keys = {
 
 export function useGlobalShortcut(switcher: (keys: Keys) => void) {
   const chooseShortcut = useDebounceFn(switcher, 50)
+  const { layoutState } = useLayoutStateStore()
 
   useEventListener(window, 'keydown', (event: KeyboardEvent) => {
     const {
@@ -64,7 +66,12 @@ export function useGlobalShortcut(switcher: (keys: Keys) => void) {
       // 'F12'
     ].includes(code)
 
-    if (ctrlKey || shiftKey || altKey || metaKey || fnKey)
+    if (ctrlKey || shiftKey || altKey || metaKey || fnKey) {
+      if (layoutState.activityBar.main.commandCenter.open) {
+        // If the command center is open, we don't want to trigger shortcuts
+        return
+      }
+
       chooseShortcut({
         code,
         ctrl: ctrlKey,
@@ -73,5 +80,6 @@ export function useGlobalShortcut(switcher: (keys: Keys) => void) {
         meta: metaKey,
         repeat,
       })
+    }
   })
 }
