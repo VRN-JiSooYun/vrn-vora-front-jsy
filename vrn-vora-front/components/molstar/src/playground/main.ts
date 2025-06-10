@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
 import './style.css'
-import App from './App.vue'
+import CompPlayground from './CompPlayground.vue'
 
-createApp(App).mount('#app')
+createApp(CompPlayground).mount('#app')

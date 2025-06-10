@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "check-lint-staged-if-error-occurs": "echo \"===>>> START LINTING <<<===\" ",
-    "prepare-husky": "cd .. && husky ./vrn-vora-front/.husky && cd -",
+    "prepare-husky": "cd .. && husky ./vrn-vora-front/.husky",
     "prepare": "pnpm run prepare-husky",
     "prettier": "prettier --write .",
     "eslint": "eslint",

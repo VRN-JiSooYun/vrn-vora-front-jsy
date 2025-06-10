@@ -11,10 +11,11 @@ import { RootLayout } from '@vrn-vora-front/components-base'
 // import { HelloWorld as HelloWorldMolstar } from '@vrn-vora-front/components-molstar'
 
 import { useGlobalShortcut } from './shortcuts'
-import { loadFile, loadFromRCSB } from './logics/load'
+import { loadFile } from './logics/load'
 import { useLayoutStateStore } from './stores/layoutState'
 import { DefaultCommander } from './logics/commanders/DefaultCommander'
 import { LoadMinkysPickCommander } from './logics/commanders/LoadMinkysPickCommander'
+import { LoadRCSBCommander } from './logics/commanders/LoadRCSBCommander'
 
 const { layoutState, setCommander } = useLayoutStateStore()
 
@@ -109,7 +110,7 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
         <vscode-button
           icon="symbol-key"
           title="Load from RCSB"
-          @click="loadFromRCSB"
+          @click="setCommander(new LoadRCSBCommander())"
         ></vscode-button>
         <vscode-button
           icon="bookmark"

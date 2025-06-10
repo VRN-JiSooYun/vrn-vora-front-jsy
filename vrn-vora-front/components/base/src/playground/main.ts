@@ -1,8 +1,8 @@
 import { createApp } from 'vue'
-import App from './App.vue'
+import Playground from './CompPlayground.vue'
 
 import '../styles/index.css'
 
 import '@vscode-elements/elements/dist/bundled.js'
 
-createApp(App).mount('#app')
+createApp(Playground).mount('#app')
