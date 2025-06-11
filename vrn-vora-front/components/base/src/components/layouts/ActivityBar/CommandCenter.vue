@@ -117,7 +117,7 @@ watch(() => props.commander, resetInputNOptions)
 
     <ul
       v-if="props.commander"
-      class="flex flex-col pt-2 gap-1 text-white/40 max-h-[50vh] overflow-y-auto"
+      class="flex flex-col pt-2 gap-1 text-white/50 max-h-[50vh] overflow-y-auto"
       style="scrollbar-color: rgba(255, 255, 255, 0.3) transparent"
     >
       <li
@@ -126,7 +126,7 @@ watch(() => props.commander, resetInputNOptions)
       >
         <button
           type="button"
-          class="w-full px-3 rounded-sm flex flex-row justify-between disabled:text-white/15 disabled:italic hover:not-disabled:text-white/60 hover:not-disabled:bg-white/10 hover:not-disabled:cursor-pointer data-[focused=true]:bg-white/20! data-[focused=true]:text-white!"
+          class="w-full px-3 rounded-sm flex flex-row justify-between disabled:text-white/25 disabled:italic hover:not-disabled:text-white/75 hover:not-disabled:bg-white/10 hover:not-disabled:cursor-pointer data-[focused=true]:bg-white/20! data-[focused=true]:text-white!"
           :disabled="option.disabled"
           :data-focused="focusedOptionIndex === index"
           @click="props.commander.onSelect(option)"

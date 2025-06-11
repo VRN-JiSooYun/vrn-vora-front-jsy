@@ -5,5 +5,9 @@
 @import './preflight.css' layer(base);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
+@theme {
+  --default-font-family: 'Mona Sans', sans-serif;
+}
+
 @source '../../node_modules/@vrn-vora-front/components-base';
 @source '../../node_modules/@vrn-vora-front/components-molstar';

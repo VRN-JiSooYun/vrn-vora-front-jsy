@@ -46,7 +46,7 @@ export class LoadRCSBCommander implements ICommander {
             disabled: true,
           },
         ]
-      : search(value)!.map((id) => new LoadRCSBOption(id))
+      : search(trimmed)!.map((id) => new LoadRCSBOption(id))
   }
 
   public onSelect(option: ICommanderOption) {

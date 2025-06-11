@@ -1,6 +1,12 @@
 /* https://fonts.google.com/specimen/Hubot+Sans */
-@import url('https://fonts.googleapis.com/css2?family=Hubot+Sans:ital,wght@0,200..900;1,200..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hubot+Sans:ital,wght@0,200..900;1,200..900&display=swap')
+/* https://fonts.google.com/specimen/Mona+Sans */;
+@import url('https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wght@0,200..900;1,200..900&display=swap');
 
 .hubot-sans {
   font-family: 'Hubot Sans', sans-serif;
+}
+
+.mona-sans {
+  font-family: 'Mona Sans', sans-serif;
 }

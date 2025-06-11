@@ -28,15 +28,14 @@ const { size, handleResize, handleResizeEnd } = useResize({
 
     <section
       v-show="state.rightPanel.open"
-      class="flex-1 overflow-hidden bg-[#a0a0a0]"
+      class="flex-1 overflow-hidden bg-linear-to-r from-[#9a9a9abb] to-[#9a9a9aee]"
       :style="{ width: `${size}px` }"
     >
       <slot name="detail"></slot>
     </section>
 
     <nav
-      class="w-[48px] bg-[#a0a0a0] border-l-[1px] border-[#b8b8b8]"
-      @click.self="state.rightPanel.open = !state.rightPanel.open"
+      class="w-[48px] bg-linear-to-br from-[#595959dd] to-[#595959] border-l-[1px] border-[#898989]"
     >
       <slot name="menu"></slot>
     </nav>

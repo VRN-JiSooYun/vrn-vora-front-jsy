@@ -1,6 +1,6 @@
-import { useQuery } from '@pinia/colada'
+import { defineQuery, useQuery } from '@pinia/colada'
 
-export function useRCSBEntryIds() {
+export const useRCSBEntryIds = defineQuery(() => {
   const query = useQuery({
     key: () => ['rcsb', 'entry_ids'],
     query: () =>
@@ -10,10 +10,10 @@ export function useRCSBEntryIds() {
     staleTime: 1000 * 60 * 60 * 24, // 1 day
   })
 
-  function include(s: string) {
+  function search(s: string) {
     const upperS = s.toUpperCase()
     return query.data?.value?.filter((id) => id.includes(upperS))
   }
 
-  return { ...query, search: include }
-}
+  return { ...query, search }
+})

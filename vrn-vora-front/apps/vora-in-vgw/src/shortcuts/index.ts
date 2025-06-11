@@ -1,5 +1,4 @@
 import { useDebounceFn, useEventListener } from '@vueuse/core'
-import { useLayoutStateStore } from '../stores/layoutState'
 
 export type Keys = {
   code: string
@@ -12,7 +11,6 @@ export type Keys = {
 
 export function useGlobalShortcut(switcher: (keys: Keys) => void) {
   const chooseShortcut = useDebounceFn(switcher, 50)
-  const { layoutState } = useLayoutStateStore()
 
   useEventListener(window, 'keydown', (event: KeyboardEvent) => {
     const {
@@ -30,6 +28,7 @@ export function useGlobalShortcut(switcher: (keys: Keys) => void) {
       case code === 'F1': // Go to Help Document
       case code === 'F5': // Reload the page
       case code === 'F7': // Enable Caret browsing
+      case code === 'F11': // Toggle Fullscreen mode
 
       case ctrlKey && code === 'KeyO': // Open a file
       case ctrlKey && code === 'KeyP': // Print
@@ -44,7 +43,6 @@ export function useGlobalShortcut(switcher: (keys: Keys) => void) {
       case ctrlKey && code === 'KeyN': // Create a new tab
       case ctrlKey && code === 'KeyW': // Delete a current tab
         event.preventDefault()
-        // console.info('SHORTCUT OVERRIDED: code: ', code, ', repeat:', repeat)
         break
 
       default:
@@ -62,16 +60,11 @@ export function useGlobalShortcut(switcher: (keys: Keys) => void) {
       'F8',
       'F9',
       'F10',
-      // 'F11',
+      'F11',
       // 'F12'
     ].includes(code)
 
     if (ctrlKey || shiftKey || altKey || metaKey || fnKey) {
-      if (layoutState.activityBar.main.commandCenter.open) {
-        // If the command center is open, we don't want to trigger shortcuts
-        return
-      }
-
       chooseShortcut({
         code,
         ctrl: ctrlKey,

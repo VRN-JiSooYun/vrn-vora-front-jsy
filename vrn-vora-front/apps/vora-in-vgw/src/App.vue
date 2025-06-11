@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 // import { RouterView } from 'vue-router'
-import type {
-  VscodeContextMenu,
-  VscContextMenuSelectEvent,
-} from '@vscode-elements/elements/dist/vscode-context-menu/vscode-context-menu'
-import { useEventListener } from '@vueuse/core'
+import { useEventListener, useFullscreen } from '@vueuse/core'
 
 import { RootLayout } from '@vrn-vora-front/components-base'
 // import { HelloWorld as HelloWorldMolstar } from '@vrn-vora-front/components-molstar'
@@ -16,6 +12,7 @@ import { useLayoutStateStore } from './stores/layoutState'
 import { DefaultCommander } from './logics/commanders/DefaultCommander'
 import { LoadMinkysPickCommander } from './logics/commanders/LoadMinkysPickCommander'
 import { LoadRCSBCommander } from './logics/commanders/LoadRCSBCommander'
+import WelcomeEditorBox from './editor/WelcomeEditorBox.vue'
 
 const { layoutState, setCommander } = useLayoutStateStore()
 
@@ -70,6 +67,9 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
     case ctrl && code === 'KeyP':
       setCommander(new DefaultCommander(''))
       break
+    case code === 'F11':
+      useFullscreen().toggle()
+      break
 
     default:
       break
@@ -85,7 +85,7 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   >
     <template #activitybar-banner>
       <div class="ml-[5px] flex flex-row items-center gap-[5px]">
-        <vscode-icon name="coffee"> </vscode-icon>
+        <span class="codicon codicon-coffee"> </span>
         <span>
           Announcement - VORA is undergoing a major update to incorporate
           <a
@@ -149,70 +149,9 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
 
     <!-- >>>>EDITOR AREA<<<< -->
     <template #editorarea>
-      <div class="menu-wrapper">
-        <vscode-icon
-          action-icon
-          name="menu"
-          style="color: black"
-          title="Menu"
-          @click="
-            ($refs.contextMenu as VscodeContextMenu).show = !(
-              $refs.contextMenu as VscodeContextMenu
-            ).show
-          "
-        ></vscode-icon>
-        <vscode-context-menu
-          ref="contextMenu"
-          :data="[
-            {
-              label: 'Command palette...',
-              keybinding: 'Ctrl+Shift+A',
-              value: 'menuitem1',
-            },
-            {
-              separator: true,
-            },
-            {
-              label: 'Settings',
-              keybinding: 'Ctrl+Comma',
-              value: 'menuitem2',
-            },
-            {
-              label: 'Extensions',
-              keybinding: 'Ctrl+Shift+X',
-              value: 'menuitem3',
-            },
-          ]"
-          @vsc-context-menu-select="
-            (event: VscContextMenuSelectEvent) => {
-              console.log('Selected:', event.detail.keybinding)
-            }
-          "
-        ></vscode-context-menu>
-      </div>
+      <WelcomeEditorBox />
 
-      <vscode-icon name="account"></vscode-icon>
-      <vscode-icon
-        name="account"
-        size="32"
-      ></vscode-icon>
-      <vscode-icon
-        name="account"
-        size="48"
-      ></vscode-icon>
-      <vscode-icon
-        name="account"
-        size="64"
-      ></vscode-icon>
-      <vscode-badge variant="counter">42</vscode-badge>
-
-      <input
-        type="text"
-        placeholder="Search..."
-        class="search-input"
-      />
-      <div class="codicon codicon-add" />
-
+      <!-- TODO -->
       <!-- <HelloWorldMolstar msg="Vite + Vue" /> -->
     </template>
     <!-- >>>>EDITOR AREA<<<< -->
@@ -233,7 +172,7 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
 </template>
 
 <style scoped>
-.toolbar-button-group {
+vscode-button-group.toolbar-button-group {
   --vscode-button-background: rgba(0, 0, 0, 0.2);
   --vscode-button-border: unset;
   --vscode-button-foreground: white;

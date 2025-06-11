@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useFullscreen } from '@vueuse/core'
+
 import type { LayoutState } from '../State'
 import CompanyLogo from '../../../assets/CompanyLogo.vue'
 import CommandCenter from './CommandCenter.vue'
@@ -12,6 +14,18 @@ defineEmits<{
 }>()
 
 const { state } = props
+
+const { isFullscreen, enter, exit } = useFullscreen()
+const noWindowOpener = window.opener == null
+
+function closeWindow() {
+  window.close()
+}
+function openNewVORA() {
+  const currentUrl = new URL(window.location.href)
+  const url = currentUrl.origin + currentUrl.pathname + '?startFrom=empty'
+  window.open(url.toString(), '_blank', 'popup=true')
+}
 </script>
 
 <template>
@@ -41,11 +55,13 @@ const { state } = props
           class="content-center"
           name="discard"
           action-icon
+          disabled
         ></vscode-icon>
         <vscode-icon
           class="content-center"
           name="redo"
           action-icon
+          disabled
         ></vscode-icon>
       </div>
 
@@ -74,11 +90,11 @@ const { state } = props
       class="flex flex-row gap-[6px] items-center h-full absolute top-0 right-0 text-white"
     >
       <div>
-        <vscode-icon
+        <!-- <vscode-icon
           class="p-[3px]"
           action-icon
           name="layout"
-        ></vscode-icon>
+        ></vscode-icon> -->
         <vscode-icon
           class="p-[3px]"
           action-icon
@@ -110,22 +126,24 @@ const { state } = props
       <div>
         <vscode-icon
           class="p-[3px]"
-          name="chrome-minimize"
+          name="add"
           action-icon
+          @click="openNewVORA"
         ></vscode-icon>
         <vscode-icon
           class="p-[3px]"
-          name="chrome-restore"
+          :name="isFullscreen ? 'chrome-restore' : 'chrome-maximize'"
           action-icon
+          @click="isFullscreen ? exit() : enter()"
         ></vscode-icon>
         <vscode-icon
           class="p-[3px]"
-          name="close"
           action-icon
+          :name="noWindowOpener ? 'blank' : 'close'"
+          :disabled="noWindowOpener ? true : undefined"
+          @click="closeWindow"
         ></vscode-icon>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped></style>

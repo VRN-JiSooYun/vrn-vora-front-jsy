@@ -23,7 +23,7 @@ class DefaultCommander implements ICommander {
     } else {
       return [
         {
-          title: "Please start with '>' to see available commands",
+          title: 'Editor navigation will be implemented later.',
           disabled: true,
         },
       ]

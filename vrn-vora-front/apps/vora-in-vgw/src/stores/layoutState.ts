@@ -7,7 +7,7 @@ import {
 
 const startValue = (() => {
   const cloned = structuredClone(DefaultLayoutState)
-  cloned.activityBar.banner.visible = false
+  cloned.activityBar.banner.visible = true
   return cloned
 })()
 
