@@ -4,8 +4,8 @@ import type {
   ICommander,
   ICommanderOption,
 } from '@vrn-vora-front/components-base'
-import { loadFromMinkysPick } from '../load'
-import { useLayoutStateStore } from '../../stores/layoutState'
+import { loadFromMinkysPick } from '../logics/resource'
+import { useLayoutStore } from '../stores/layout'
 
 class MinkysPickOption implements ICommanderOption {
   public readonly minkysPick: {
@@ -55,7 +55,7 @@ const MinkysPickOptions = [
   ['wee1', '7N3U_A_ZN-c3'],
 ].map(([category, detail]) => new MinkysPickOption(category, detail))
 
-class LoadMinkysPickCommander implements ICommander {
+class Commander implements ICommander {
   public readonly defaultValue = ''
   public readonly description = "Select a Minky's Pick"
 
@@ -74,8 +74,8 @@ class LoadMinkysPickCommander implements ICommander {
       // TODO: handle the file loading result
     }
 
-    useLayoutStateStore().setCommander(false)
+    useLayoutStore().setCommander(undefined)
   }
 }
 
-export { LoadMinkysPickCommander }
+export const LoadMinkysPickCommander = new Commander()

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { inject, type Ref } from 'vue'
-import type { LayoutState } from '../types/layout'
+import type { Layout } from '../types/layout'
 
 import { ResizeHandle, useResize } from '../components/Resize'
 
-const state = inject<Ref<LayoutState>>('layoutDetail')!
+const state = inject<Ref<Layout>>('layoutDetail')!
 
 const { size, handleResize, handleResizeEnd } = useResize({
   get value() {

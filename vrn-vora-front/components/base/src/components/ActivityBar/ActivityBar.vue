@@ -1,7 +1,7 @@
 <!-- eslint-disable  -->
 <script setup lang="ts">
 import { inject, type Ref } from 'vue'
-import type { LayoutState } from '../../types/layout'
+import type { Layout } from '../../types/layout'
 import ToolBar from './ToolBar.vue'
 import FavoriteBar from './FavoriteBar.vue'
 import MainBar from './MainBar.vue'
@@ -11,7 +11,7 @@ defineEmits<{
   openCommandCenter: []
 }>()
 
-const state = inject<Ref<LayoutState>>('layoutDetail')!
+const state = inject<Ref<Layout>>('layoutDetail')!
 </script>
 
 <template>

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
 
-import { RootLayout, DefaultLayoutState } from '../index'
+import { RootLayout, DefaultLayout } from '../index'
 
 // replace with actual user configuration store (DataBase)
-const layoutDetails = reactive(structuredClone(DefaultLayoutState))
+const layoutDetails = reactive(structuredClone(DefaultLayout))
 </script>
 
 <template>

@@ -1,13 +1,12 @@
 import type { ICommander } from '../components/ActivityBar/Commander'
 
-export type LayoutState = {
+export type Layout = {
   activityBar: {
     banner: {
       visible: boolean
     }
     main: {
       commandCenter: {
-        open: boolean
         commander?: ICommander
       }
     }
@@ -33,14 +32,14 @@ export type LayoutState = {
   statusBar: {}
 }
 
-export const DefaultLayoutState: LayoutState = {
+export const DefaultLayout: Layout = {
   activityBar: {
     banner: {
       visible: false,
     },
     main: {
       commandCenter: {
-        open: false,
+        commander: undefined, // No commander by default
       },
     },
     tool: {

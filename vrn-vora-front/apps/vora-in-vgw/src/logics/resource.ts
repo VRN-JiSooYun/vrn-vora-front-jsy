@@ -2,7 +2,7 @@ async function loadFile(): Promise<File[]> {
   const fileInput = document.createElement('input')
   fileInput.type = 'file'
   fileInput.multiple = true // Allow multiple file selection
-  fileInput.accept = '.cif,.pdb,.json,.txt' // Accept CIF, PDB, JSON, and TXT files
+  fileInput.accept = '.cif,.pdb' // Accept CIF, PDB, JSON, and TXT files
 
   return new Promise<File[]>((resolve) => {
     fileInput.onchange = () => {
@@ -42,14 +42,9 @@ async function loadFromRCSB(id: string, format = 'pdb'): Promise<File> {
 }
 
 async function loadFromMinkysPick(
-  category = 'braf',
-  detail = '3C4C_A_PLX4720',
+  category: string,
+  detail: string,
 ): Promise<File> {
-  // TODO input for category and details
-
-  // const category = 'braf'
-  // const detail = '3C4C_A_PLX4720'
-
   const url = `/media/VDE/minky/${category}/${detail}.pdb`
   return fetch(url).then(async (res) => {
     if (res.ok) {

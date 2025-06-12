@@ -6,8 +6,7 @@ import type {
 } from '@vrn-vora-front/components-base'
 import { options } from './DefaultOptions'
 
-class DefaultCommander implements ICommander {
-  static Singleton = new DefaultCommander()
+class Commander implements ICommander {
   public readonly defaultValue: string
   public readonly description =
     "Please start with '>' to see available commands"
@@ -30,7 +29,7 @@ class DefaultCommander implements ICommander {
     }
   }
 
-  constructor(defaultValue = '>') {
+  constructor(defaultValue: string) {
     this.defaultValue = defaultValue
   }
 
@@ -44,4 +43,5 @@ class DefaultCommander implements ICommander {
   }
 }
 
-export { DefaultCommander }
+export const DefaultCommander = new Commander('>')
+export const EmptyCommander = new Commander('')

@@ -14,7 +14,7 @@ import '@vscode-elements/elements/dist/bundled.js'
 import './styles/index.css'
 import App from './App.vue'
 
-import { useRCSBEntryIds } from './stores/rcsbEntryIds'
+import { useRCSBEntryIdsQuery } from './queries/rcsbEntryIds'
 
 const app = createApp(App)
 app.use(createPinia())
@@ -23,4 +23,4 @@ app.use(router)
 
 app.mount('#app')
 
-useRCSBEntryIds().refresh()
+useRCSBEntryIdsQuery().refresh()

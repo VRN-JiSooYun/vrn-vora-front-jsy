@@ -7,13 +7,17 @@ import { RootLayout, WelcomeEditor } from '@vrn-vora-front/components-base'
 // import { HelloWorld as HelloWorldMolstar } from '@vrn-vora-front/components-molstar'
 
 import { useGlobalShortcut } from './shortcuts'
-import { loadFile } from './logics/load'
-import { useLayoutStateStore } from './stores/layoutState'
-import { DefaultCommander } from './logics/commanders/DefaultCommander'
-import { LoadMinkysPickCommander } from './logics/commanders/LoadMinkysPickCommander'
-import { LoadRCSBCommander } from './logics/commanders/LoadRCSBCommander'
+import { loadFile } from './logics/resource'
+import { useLayoutStore } from './stores/layout'
+import { DefaultCommander, EmptyCommander } from './commanders/DefaultCommander'
+import { LoadMinkysPickCommander } from './commanders/LoadMinkysPickCommander'
+import { LoadRCSBCommander } from './commanders/LoadRCSBCommander'
+import { useEntriesStore } from './stores/entries'
+import { useEditorAreaStore } from './stores/editorArea'
 
-const { layoutState, setCommander } = useLayoutStateStore()
+const { layout, setCommander } = useLayoutStore()
+const { addFile } = useEntriesStore()
+const editorAreaStore = useEditorAreaStore()
 
 if (import.meta.env.PROD) {
   onMounted(function set_double_checking_on_leaving_window() {
@@ -46,25 +50,24 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   // **Shortcuts switcher MUST BE WRITTEN ORDERED by priority.**
   switch (true) {
     case ctrl && shift && code === 'KeyB':
-      layoutState.activityBar.tool.visible =
-        !layoutState.activityBar.tool.visible
+      layout.activityBar.tool.visible = !layout.activityBar.tool.visible
       break
     case ctrl && alt && code === 'KeyB':
-      layoutState.rightPanel.open = !layoutState.rightPanel.open
+      layout.rightPanel.open = !layout.rightPanel.open
       break
     case ctrl && code === 'KeyB':
-      layoutState.leftPanel.open = !layoutState.leftPanel.open
+      layout.leftPanel.open = !layout.leftPanel.open
       break
 
     case ctrl && code === 'KeyJ':
-      layoutState.bottomPanel.open = !layoutState.bottomPanel.open
+      layout.bottomPanel.open = !layout.bottomPanel.open
       break
     case ctrl && shift && code === 'KeyP':
     case code === 'F1':
-      setCommander(new DefaultCommander('>'))
+      setCommander(DefaultCommander)
       break
     case ctrl && code === 'KeyP':
-      setCommander(new DefaultCommander(''))
+      setCommander(EmptyCommander)
       break
     case code === 'F11':
       useFullscreen().toggle()
@@ -79,8 +82,8 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
 <template>
   <!-- <RouterView /> -->
   <RootLayout
-    v-model="layoutState"
-    @open-command-center="setCommander(new DefaultCommander(''))"
+    v-model="layout"
+    @open-command-center="setCommander(EmptyCommander)"
   >
     <template #activitybar-banner>
       <div class="ml-[5px] flex flex-row items-center gap-[5px]">
@@ -103,18 +106,18 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
       <vscode-button-group class="toolbar-button-group">
         <vscode-button
           icon="file-code"
-          title="Load a file"
-          @click="loadFile"
+          title="Load files"
+          @click="loadFile().then((files) => files.forEach(addFile))"
         ></vscode-button>
         <vscode-button
           icon="symbol-key"
           title="Load from RCSB"
-          @click="setCommander(new LoadRCSBCommander())"
+          @click="setCommander(LoadRCSBCommander)"
         ></vscode-button>
         <vscode-button
           icon="bookmark"
           title="Load from Minky's Pick"
-          @click="setCommander(new LoadMinkysPickCommander())"
+          @click="setCommander(LoadMinkysPickCommander)"
         ></vscode-button>
         <vscode-button
           icon="search"
@@ -148,7 +151,9 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
 
     <!-- >>>>EDITOR AREA<<<< -->
     <template #editorarea>
-      <WelcomeEditor />
+      <WelcomeEditor v-if="editorAreaStore.noEditor" />
+
+      <div v-else>Current Editor</div>
 
       <!-- TODO -->
       <!-- <HelloWorldMolstar msg="Vite + Vue" /> -->

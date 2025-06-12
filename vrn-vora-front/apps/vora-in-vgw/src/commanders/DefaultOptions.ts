@@ -1,6 +1,6 @@
 import type { ICommanderOption } from '@vrn-vora-front/components-base'
-import { loadFile } from '../load'
-import { useLayoutStateStore } from '../../stores/layoutState'
+import { loadFile } from '../logics/resource'
+import { useLayoutStore } from '../stores/layout'
 import { LoadMinkysPickCommander } from './LoadMinkysPickCommander'
 import { LoadRCSBCommander } from './LoadRCSBCommander'
 
@@ -10,14 +10,14 @@ const LoadFileOption: ICommanderOption = {
   onSelect() {
     // TODO
     loadFile()
-    useLayoutStateStore().setCommander(false)
+    useLayoutStore().setCommander(undefined)
   },
 } as const
 const LoadCodeOption: ICommanderOption = {
   icon: 'file-code',
   title: 'Load from RCSB',
   onSelect() {
-    useLayoutStateStore().setCommander(new LoadRCSBCommander())
+    useLayoutStore().setCommander(LoadRCSBCommander)
   },
 } as const
 
@@ -25,7 +25,7 @@ const LoadMinkysPickOption: ICommanderOption = {
   icon: 'bookmark',
   title: "Load from Minky's Pick",
   onSelect() {
-    useLayoutStateStore().setCommander(new LoadMinkysPickCommander())
+    useLayoutStore().setCommander(LoadMinkysPickCommander)
   },
 } as const
 const LoadPDBSummaryOption: ICommanderOption = {

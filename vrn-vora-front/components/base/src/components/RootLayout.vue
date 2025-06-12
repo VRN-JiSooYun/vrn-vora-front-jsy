@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { provide } from 'vue'
-import type { LayoutState } from '../types/layout'
+import type { Layout } from '../types/layout'
 
 import ActivityBar from './ActivityBar/ActivityBar.vue'
 import StatusBar from './StatusBar.vue'
@@ -9,7 +9,7 @@ import RightPanel from './RightPanel.vue'
 import EdtiorArea from './Editor/EditorArea.vue'
 import BottomPanel from './BottomPanel.vue'
 
-const state = defineModel<LayoutState>({
+const state = defineModel<Layout>({
   required: true,
 })
 

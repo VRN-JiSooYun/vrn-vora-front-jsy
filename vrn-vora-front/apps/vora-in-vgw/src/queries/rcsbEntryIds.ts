@@ -1,6 +1,6 @@
 import { defineQuery, useQuery } from '@pinia/colada'
 
-export const useRCSBEntryIds = defineQuery(() => {
+export const useRCSBEntryIdsQuery = defineQuery(() => {
   const query = useQuery({
     key: () => ['rcsb', 'entry_ids'],
     query: () =>

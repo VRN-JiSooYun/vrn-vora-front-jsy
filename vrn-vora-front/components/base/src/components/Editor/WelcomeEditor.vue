@@ -6,13 +6,13 @@ const startMenus: {
   disabled?: boolean
 }[] = [
   {
-    icon: 'new-file',
-    label: 'New Lab...',
+    icon: 'file-media',
+    label: 'Open File...',
     action: () => {},
   },
   {
     icon: 'go-to-file',
-    label: 'Open Lab...',
+    label: 'Open Session...',
     action: () => {},
   },
   // {
@@ -31,7 +31,7 @@ const Walkthroughs: {
 }[] = [
   {
     icon: 'lightbulb',
-    label: 'Get Started with Lab',
+    label: 'Get Started with Session',
     action: () => {},
   },
   {
@@ -82,12 +82,12 @@ const Walkthroughs: {
         <ul class="flex flex-col gap-2">
           <li>
             <span class="text-gray-300">
-              You have no recent Labs,
+              You have no recent Sessions,
               <button
                 type="button"
                 class="cursor-pointer text-[#ff6500] hover:text-white"
               >
-                open a lab
+                open a session
               </button>
               to start.
             </span>

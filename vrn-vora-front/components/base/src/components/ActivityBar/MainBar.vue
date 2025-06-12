@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { useFullscreen } from '@vueuse/core'
 
-import type { LayoutState } from '../../types/layout'
+import type { Layout } from '../../types/layout'
 import CompanyLogo from '../../assets/CompanyLogo.vue'
 import CommandCenter from './CommandCenter.vue'
 
 const props = defineProps<{
-  state: LayoutState
+  state: Layout
 }>()
 
 defineEmits<{
@@ -77,9 +77,9 @@ function openNewVORA() {
         </span>
 
         <CommandCenter
-          v-if="state.activityBar.main.commandCenter.open"
+          v-if="state.activityBar.main.commandCenter.commander"
           :commander="state.activityBar.main.commandCenter.commander"
-          @close="state.activityBar.main.commandCenter.open = false"
+          @close="state.activityBar.main.commandCenter.commander = undefined"
         />
       </div>
 

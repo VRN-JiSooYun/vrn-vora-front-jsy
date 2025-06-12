@@ -1,18 +1,22 @@
-type EditorBox = {
+export type EditorArea = {
+  root: Editor | null
+  activeEditor: Editor | null
+}
+
+// export type EditorArea = {
+//   root: EditorPane
+//   activeEditor: Editor | null
+// }
+// type EditorPane = {
+//   direction: 'Horizontal' | 'Vertical'
+//   items:
+//     | [left: EditorPane | EditorGroup, right: EditorPane | EditorGroup]
+//     | [EditorGroup]
+//     | []
+// }
+
+// type EditorGroup = Editor[]
+
+type Editor = {
   type: 'World'
-  reference: string
 }
-
-type EditorGroup = EditorBox[]
-
-type EditorLane = HorizontalEditorLane | VerticalEditorLane
-type HorizontalEditorLane = {
-  direction: 'Horizontal'
-  children: [EditorLane | EditorGroup, ratio: number][]
-}
-type VerticalEditorLane = {
-  direction: 'Vertical'
-  children: [EditorLane | EditorGroup, ratio: number][]
-}
-
-export type EditorArea = EditorLane

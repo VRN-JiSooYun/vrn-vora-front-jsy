@@ -2,9 +2,9 @@ import type {
   ICommander,
   ICommanderOption,
 } from '@vrn-vora-front/components-base'
-import { useRCSBEntryIds } from '../../stores/rcsbEntryIds'
-import { loadFromRCSB } from '../load'
-import { useLayoutStateStore } from '../../stores/layoutState'
+import { useRCSBEntryIdsQuery } from '../queries/rcsbEntryIds'
+import { loadFromRCSB } from '../logics/resource'
+import { useLayoutStore } from '../stores/layout'
 
 class LoadRCSBOption implements ICommanderOption {
   public readonly rcsb: {
@@ -20,7 +20,7 @@ class LoadRCSBOption implements ICommanderOption {
   }
 }
 
-export class LoadRCSBCommander implements ICommander {
+class Commander implements ICommander {
   public readonly defaultValue = ''
   public readonly description = 'Load data from RCSB using a PDB code.'
 
@@ -32,7 +32,7 @@ export class LoadRCSBCommander implements ICommander {
   ]
 
   public onInput(value: string) {
-    const { data, search } = useRCSBEntryIds()
+    const { data, search } = useRCSBEntryIdsQuery()
 
     const allIds = data.value
     if (allIds == null) return this.#notGoodResult
@@ -55,10 +55,8 @@ export class LoadRCSBCommander implements ICommander {
       // TODO
     }
 
-    useLayoutStateStore().setCommander(false)
-  }
-
-  constructor() {
-    useRCSBEntryIds().refresh()
+    useLayoutStore().setCommander(undefined)
   }
 }
+
+export const LoadRCSBCommander = new Commander()
