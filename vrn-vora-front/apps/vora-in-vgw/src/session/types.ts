@@ -1,14 +1,22 @@
-import type { EditorArea } from '../editor/types'
+import type { LayoutState, EditorArea } from '@vrn-vora-front/components-base'
 
 export type Session = {
-  meta: {
-    id: string // UUID
-    description: string
-    createdAt: string
-    updatedAt: string
-  }
+  meta: Meta
 
-  resources: Record<string, unknown>
+  resources: Record<string, Resource>
 
-  editors: EditorArea
+  layout: LayoutState
+  editor: EditorArea
+}
+
+type Meta = {
+  id: string // UUID
+  description: string
+  createdAt: string
+  updatedAt: string
+}
+
+type Resource = {
+  format: ''
+  data: string
 }

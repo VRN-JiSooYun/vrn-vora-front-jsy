@@ -1,4 +1,4 @@
-import type { ICommander } from './ActivityBar/Commander'
+import type { ICommander } from '../components/ActivityBar/Commander'
 
 export type LayoutState = {
   activityBar: {

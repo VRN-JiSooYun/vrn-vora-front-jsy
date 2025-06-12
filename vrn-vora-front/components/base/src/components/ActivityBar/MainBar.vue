@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useFullscreen } from '@vueuse/core'
 
-import type { LayoutState } from '../State'
-import CompanyLogo from '../../../assets/CompanyLogo.vue'
+import type { LayoutState } from '../../types/layout'
+import CompanyLogo from '../../assets/CompanyLogo.vue'
 import CommandCenter from './CommandCenter.vue'
 
 const props = defineProps<{

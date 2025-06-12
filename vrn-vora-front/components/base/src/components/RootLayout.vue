@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { provide } from 'vue'
-import type { LayoutState } from './State'
+import type { LayoutState } from '../types/layout'
 
 import ActivityBar from './ActivityBar/ActivityBar.vue'
 import StatusBar from './StatusBar.vue'
 import LeftPanel from './LeftPanel.vue'
 import RightPanel from './RightPanel.vue'
-import EdtiorArea from './EditorArea.vue'
+import EdtiorArea from './Editor/EditorArea.vue'
 import BottomPanel from './BottomPanel.vue'
 
 const state = defineModel<LayoutState>({

@@ -3,7 +3,7 @@ import { onMounted } from 'vue'
 // import { RouterView } from 'vue-router'
 import { useEventListener, useFullscreen } from '@vueuse/core'
 
-import { RootLayout } from '@vrn-vora-front/components-base'
+import { RootLayout, WelcomeEditor } from '@vrn-vora-front/components-base'
 // import { HelloWorld as HelloWorldMolstar } from '@vrn-vora-front/components-molstar'
 
 import { useGlobalShortcut } from './shortcuts'
@@ -12,7 +12,6 @@ import { useLayoutStateStore } from './stores/layoutState'
 import { DefaultCommander } from './logics/commanders/DefaultCommander'
 import { LoadMinkysPickCommander } from './logics/commanders/LoadMinkysPickCommander'
 import { LoadRCSBCommander } from './logics/commanders/LoadRCSBCommander'
-import WelcomeEditorBox from './editor/WelcomeEditorBox.vue'
 
 const { layoutState, setCommander } = useLayoutStateStore()
 
@@ -149,7 +148,7 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
 
     <!-- >>>>EDITOR AREA<<<< -->
     <template #editorarea>
-      <WelcomeEditorBox />
+      <WelcomeEditor />
 
       <!-- TODO -->
       <!-- <HelloWorldMolstar msg="Vite + Vue" /> -->
