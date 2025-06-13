@@ -4,7 +4,7 @@ import { onMounted } from 'vue'
 import { useEventListener, useFullscreen } from '@vueuse/core'
 
 import { RootLayout, WelcomeEditor } from '@vrn-vora-front/components-base'
-// import { HelloWorld as HelloWorldMolstar } from '@vrn-vora-front/components-molstar'
+import { VMolstar } from '@vrn-vora-front/components-molstar'
 
 import { useGlobalShortcut } from './shortcuts'
 import { loadFile } from './logics/resource'
@@ -152,11 +152,7 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
     <!-- >>>>EDITOR AREA<<<< -->
     <template #editorarea>
       <WelcomeEditor v-if="editorAreaStore.noEditor" />
-
-      <div v-else>Current Editor</div>
-
-      <!-- TODO -->
-      <!-- <HelloWorldMolstar msg="Vite + Vue" /> -->
+      <VMolstar v-else />
     </template>
     <!-- >>>>EDITOR AREA<<<< -->
 

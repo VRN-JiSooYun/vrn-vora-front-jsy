@@ -54,7 +54,7 @@ export const DefaultLayout: Layout = {
     open: true,
   },
   bottomPanel: {
-    height: 200,
+    height: 160,
     open: true,
   },
   rightPanel: {

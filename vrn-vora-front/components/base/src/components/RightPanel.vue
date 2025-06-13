@@ -6,14 +6,20 @@ import { ResizeHandle, useResize } from '../components/Resize'
 
 const state = inject<Ref<Layout>>('layoutDetail')!
 
-const { size, handleResize, handleResizeEnd } = useResize({
-  get value() {
-    return state.value.rightPanel.width
+const { size, handleResize, handleResizeEnd } = useResize(
+  {
+    get value() {
+      return state.value.rightPanel.width
+    },
+    set value(value: number) {
+      state.value.rightPanel.width = value
+    },
   },
-  set value(value: number) {
-    state.value.rightPanel.width = value
+  {
+    min: 180,
+    max: 400,
   },
-})
+)
 </script>
 
 <template>

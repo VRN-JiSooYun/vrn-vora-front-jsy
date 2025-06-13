@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { provide } from 'vue'
+import { onMounted, provide, ref, useTemplateRef } from 'vue'
+import { useResizeObserver } from '@vueuse/core'
+
 import type { Layout } from '../types/layout'
 
 import ActivityBar from './ActivityBar/ActivityBar.vue'
@@ -18,11 +20,35 @@ defineEmits<{
 }>()
 
 provide('layoutDetail', state)
+
+const activityBar = useTemplateRef('activityBar')
+const statusBar = useTemplateRef('statusBar')
+const middleRowMaxHeight = ref<string>()
+onMounted(() => {
+  const activityBarRootEl = activityBar.value!.$el as HTMLElement
+  const statusBarRootEl = statusBar.value!.$el as HTMLElement
+
+  useResizeObserver([activityBarRootEl, statusBarRootEl], () => {
+    middleRowMaxHeight.value = `calc(100% - ${activityBarRootEl.offsetHeight}px - ${statusBarRootEl.offsetHeight}px)`
+  })
+})
+
+const bottomPanel = useTemplateRef('bottomPanel')
+const editorAreaHeight = ref<string>()
+onMounted(() => {
+  const bottomPanelRootEl = bottomPanel.value!.$el as HTMLElement
+  useResizeObserver([bottomPanelRootEl], () => {
+    editorAreaHeight.value = `calc(100% - ${bottomPanelRootEl.offsetHeight}px)`
+  })
+})
 </script>
 
 <template>
   <div class="flex flex-col h-dvh w-dvw select-none">
-    <ActivityBar @open-command-center="$emit('openCommandCenter')">
+    <ActivityBar
+      ref="activityBar"
+      @open-command-center="$emit('openCommandCenter')"
+    >
       <template #banner>
         <slot name="activitybar-banner" />
       </template>
@@ -32,7 +58,12 @@ provide('layoutDetail', state)
       </template>
     </ActivityBar>
 
-    <div class="flex-1 flex flex-row">
+    <div
+      class="flex-1 flex flex-row"
+      :style="{
+        maxHeight: middleRowMaxHeight,
+      }"
+    >
       <LeftPanel>
         <template #menu>
           <slot name="leftpanel-menu" />
@@ -43,11 +74,18 @@ provide('layoutDetail', state)
         </template>
       </LeftPanel>
 
-      <div class="flex-1 flex flex-col">
-        <EdtiorArea class="flex-1">
+      <!-- overflow-x-hidden for left right panel resize -->
+      <!-- overflow-y-hidden for bottomPanel size:0 & open: true -->
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <EdtiorArea
+          class="overflow-hidden"
+          :style="{
+            height: editorAreaHeight,
+          }"
+        >
           <slot name="editorarea" />
         </EdtiorArea>
-        <BottomPanel>
+        <BottomPanel ref="bottomPanel">
           <slot name="bottompanel" />
         </BottomPanel>
       </div>
@@ -63,7 +101,7 @@ provide('layoutDetail', state)
       </RightPanel>
     </div>
 
-    <StatusBar>
+    <StatusBar ref="statusBar">
       <slot name="statusbar" />
     </StatusBar>
   </div>

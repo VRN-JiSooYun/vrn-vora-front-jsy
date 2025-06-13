@@ -1,14 +1,31 @@
 import { ref } from 'vue'
 
-export function useResize(target: {
-  get value(): number
-  set value(value: number)
-}) {
+export function useResize(
+  target: {
+    get value(): number
+    set value(value: number)
+  },
+  options?: {
+    min?: number
+    max?: number
+  },
+) {
   const size = ref(target.value)
 
   const handleResize = (diff: number) => {
     const next = target.value - diff
-    size.value = next > 0 ? next : 0
+
+    if (next > 0) {
+      if (options?.min != null && next < options.min) {
+        size.value = options.min
+      } else if (options?.max != null && next > options.max) {
+        size.value = options.max
+      } else {
+        size.value = next
+      }
+    } else {
+      size.value = 0
+    }
   }
 
   const handleResizeEnd = () => {
@@ -16,7 +33,7 @@ export function useResize(target: {
   }
 
   return {
-    size: size,
+    size,
     handleResize,
     handleResizeEnd,
   }

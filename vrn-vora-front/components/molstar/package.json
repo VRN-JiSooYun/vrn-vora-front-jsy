@@ -21,14 +21,15 @@
   },
   "peerDependencies": {
     "@tailwindcss/vite": "catalog:",
+    "molstar": "catalog:",
     "tailwindcss": "catalog:",
-    "vue": "catalog:",
-    "molstar": "catalog:"
+    "vue": "catalog:"
   },
   "devDependencies": {
     "@storybook/addon-docs": "^9.0.6",
     "@storybook/addon-onboarding": "^9.0.6",
     "@storybook/vue3-vite": "^9.0.6",
+    "@types/node": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/tsconfig": "catalog:",
     "storybook": "^9.0.6",

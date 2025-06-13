@@ -8,8 +8,7 @@
 
     /* Linting */
     "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
+
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
@@ -20,7 +19,9 @@
     /* Library Mode Override */
     // declarationMap is temporarily disabled to avoid [build --watch issue](https://github.com/vitejs/vite/issues/16694)
     "declarationMap": true,
-    "outDir": "dist"
+    "outDir": "dist",
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],
   "exclude": [

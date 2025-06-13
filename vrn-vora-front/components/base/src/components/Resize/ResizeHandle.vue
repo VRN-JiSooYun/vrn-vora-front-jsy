@@ -82,7 +82,7 @@ function handlePointerDown(event: PointerEvent) {
   >
     <!-- `touch-action: none` must be set for touch-device dragging -->
     <div
-      class="absolute touch-none transition-colors delay-150 ease-in hover:bg-sky-500/50"
+      class="absolute touch-none transition-colors delay-150 ease-in hover:bg-gray-500/60"
       :class="classes.handle"
       @pointerdown="handlePointerDown"
     />
