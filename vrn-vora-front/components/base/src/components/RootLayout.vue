@@ -21,22 +21,22 @@ defineEmits<{
 
 provide('layoutDetail', state)
 
-const activityBar = useTemplateRef('activityBar')
-const statusBar = useTemplateRef('statusBar')
+const activityBarRef = useTemplateRef('activityBar')
+const statusBarRef = useTemplateRef('statusBar')
 const middleRowMaxHeight = ref<string>()
 onMounted(() => {
-  const activityBarRootEl = activityBar.value!.$el as HTMLElement
-  const statusBarRootEl = statusBar.value!.$el as HTMLElement
+  const activityBarRootEl = activityBarRef.value!.$el as HTMLElement
+  const statusBarRootEl = statusBarRef.value!.$el as HTMLElement
 
   useResizeObserver([activityBarRootEl, statusBarRootEl], () => {
     middleRowMaxHeight.value = `calc(100% - ${activityBarRootEl.offsetHeight}px - ${statusBarRootEl.offsetHeight}px)`
   })
 })
 
-const bottomPanel = useTemplateRef('bottomPanel')
+const bottomPanelRef = useTemplateRef('bottomPanel')
 const editorAreaHeight = ref<string>()
 onMounted(() => {
-  const bottomPanelRootEl = bottomPanel.value!.$el as HTMLElement
+  const bottomPanelRootEl = bottomPanelRef.value!.$el as HTMLElement
   useResizeObserver([bottomPanelRootEl], () => {
     editorAreaHeight.value = `calc(100% - ${bottomPanelRootEl.offsetHeight}px)`
   })

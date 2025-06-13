@@ -35,7 +35,13 @@ export default defineConfig({
       formats: ['es'],
     },
     rollupOptions: {
-      external: ['vue'],
+      external: [
+        '@tailwindcss/vite',
+        '@vscode-elements/elements',
+        '@vueuse/core',
+        'tailwindcss',
+        'vue',
+      ],
     },
   },
 })
