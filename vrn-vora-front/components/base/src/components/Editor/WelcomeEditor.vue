@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useDropZone } from '@vueuse/core'
+import { useTemplateRef } from 'vue'
+
 const startMenus: {
   icon: string
   label: string
@@ -40,11 +43,24 @@ const Walkthroughs: {
     action: () => {},
   },
 ]
+
+const containerRef = useTemplateRef('container')
+const { isOverDropZone } = useDropZone(containerRef, {
+  onDrop(files, event) {
+    console.log('Files dropped:', files)
+    console.log('Drop event:', event)
+  },
+  onEnter(files, event) {
+    console.log('Files entered:', files)
+    console.log('Enter event:', event)
+  },
+})
 </script>
 
 <template>
   <div
-    class="w-full h-full bg-linear-to-r/srgb from-[#000000]/75 to-gray-900/75 inset-shadow-sm/50 inset-shadow-black/50 content-center"
+    ref="container"
+    class="w-full h-full bg-linear-to-r/srgb from-[#000000]/75 to-gray-900/75 inset-shadow-sm/50 inset-shadow-black/50 content-center relative"
   >
     <div
       class="pl-[50px] flex flex-col items-start justify-center h-full gap-[24px]"
@@ -118,6 +134,13 @@ const Walkthroughs: {
           </li>
         </ul>
       </div>
+    </div>
+
+    <div
+      v-if="isOverDropZone"
+      class="absolute top-0 left-0 w-full h-full border-2 border-dashed border-gray-300 bg-gray-800/80 content-center text-center text-white text-2xl"
+    >
+      Drop files here
     </div>
   </div>
 </template>
