@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@pinia/colada": "^0.17.0",
+    "@pinia/colada": "^0.17.1",
     "@tailwindcss/vite": "catalog:",
     "@vscode-elements/elements": "catalog:",
     "@vueuse/core": "catalog:",
@@ -25,7 +25,7 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
-    "@vitest/ui": "^3.2.1",
+    "@vitest/ui": "^3.2.3",
     "@vrn-vora-front/components-base": "workspace:*",
     "@vrn-vora-front/components-molstar": "workspace:*",
     "@vue/tsconfig": "catalog:",
@@ -33,7 +33,7 @@
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "catalog:",
-    "vitest": "^3.2.1",
+    "vitest": "^3.2.3",
     "vue-tsc": "catalog:"
   },
   "volta": {
