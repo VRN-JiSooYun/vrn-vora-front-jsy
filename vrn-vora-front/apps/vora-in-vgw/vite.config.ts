@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import basicSsl from '@vitejs/plugin-basic-ssl'
 import tailwindcss from '@tailwindcss/vite'
 import vueDevtools from 'vite-plugin-vue-devtools'
 import TurboConsole from 'unplugin-turbo-console/vite'
@@ -35,6 +36,30 @@ export default defineConfig({
     tailwindcss(),
     vueDevtools(),
     TurboConsole(),
+
+    {
+      ...basicSsl({
+        name: 'VORA Development Environment',
+        domains: [
+          // REAL APP
+          'voronoi.app',
+          // LOCALHOST
+          'localhost',
+          '*.localhost',
+          // AI COMMON SERVER
+          '172.16.1.99',
+          '169.254.3.1',
+          // KIMJUHO COMPUTER
+          '172.16.1.84',
+          '192.168.1.80',
+        ],
+      }),
+      apply(_, env) {
+        // Conditional Application / Using Plugins
+        // https://vite.dev/guide/using-plugins.html#conditional-application
+        return env.isPreview === true
+      },
+    },
   ],
   build: {
     outDir: path.resolve(__dirname + '../../../static/vde'),

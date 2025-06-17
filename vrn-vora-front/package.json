@@ -20,7 +20,8 @@
     "app-vgw": "pnpm --filter @vrn-vora-front/apps-vora-in-vgw",
     "apps": "pnpm --filter \"{./apps/**}\" --parallel run",
     "build": "pnpm comps build && pnpm apps build",
-    "devmod": "pnpm build && concurrently \"pnpm comps dev\" \"pnpm comps storybook --no-open\" \"pnpm comps build --watch\" \"pnpm apps dev\" \"pnpm apps build --watch\""
+    "devmod": "pnpm build && concurrently \"pnpm comps build --watch\" \"pnpm apps dev\"",
+    "devmod-full": "pnpm build && concurrently \"pnpm comps dev\" \"pnpm comps storybook --no-open\" \"pnpm comps build --watch\" \"pnpm apps dev\" \"pnpm apps build --watch\""
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
@@ -33,7 +34,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.1.2",
     "prettier": "3.5.3",
-    "typescript-eslint": "^8.34.0"
+    "typescript-eslint": "^8.34.1"
   },
   "lint-staged": {
     "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue,css,scss,sass,less,styl,md}": [
@@ -47,5 +48,8 @@
   "engines": {
     "node": ">=24.1.0",
     "pnpm": ">=10.12.1"
+  },
+  "scarfSettings": {
+    "enabled": false
   }
 }
