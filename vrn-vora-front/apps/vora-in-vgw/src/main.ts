@@ -4,8 +4,6 @@ import router from './router'
 import { createPinia } from 'pinia'
 import { PiniaColada } from '@pinia/colada'
 
-import '@vscode-elements/elements/dist/bundled.js'
-
 // import monorepo components styles (if generated, uncomment below)
 // import '@vrn-vora-front/components-base/style.css'
 // import monorepo components styles (if generated, uncomment below)

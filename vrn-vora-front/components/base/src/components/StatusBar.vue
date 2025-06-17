@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { useMemory } from '@vueuse/core'
 import { computed } from 'vue'
+import { useMemory } from '@vueuse/core'
+import IconButton from './Button/IconButton.vue'
 
 const { memory, isSupported } = useMemory()
 
@@ -53,10 +54,12 @@ const usage = computed(() => {
     <div
       class="absolute right-0 top-0 h-full flex items-center justify-end pr-1"
     >
-      <vscode-icon
+      <IconButton
+        preset="default"
+        category="codicons"
         name="bell"
-        action-icon
-      ></vscode-icon>
+        title="Start Debugging"
+      />
     </div>
   </footer>
 </template>

@@ -4,6 +4,7 @@ import { useFullscreen } from '@vueuse/core'
 import type { Layout } from '../../types/layout'
 import CompanyLogo from '../../assets/CompanyLogo.vue'
 import CommandCenter from './CommandCenter.vue'
+import IconButton from '../Button/IconButton.vue'
 
 const props = defineProps<{
   state: Layout
@@ -49,20 +50,20 @@ function openNewVORA() {
       style="margin: 0 auto"
     >
       <div
-        class="absolute mr-[12px] top-0 right-full h-full flex flex-row gap-[10px] align-middle"
+        class="absolute mr-[12px] top-0 right-full h-full flex flex-row gap-[10px] align-middle items-center"
       >
-        <vscode-icon
-          class="content-center"
+        <IconButton
+          preset="default"
+          category="codicons"
           name="discard"
-          action-icon
           disabled
-        ></vscode-icon>
-        <vscode-icon
-          class="content-center"
+        />
+        <IconButton
+          preset="default"
+          category="codicons"
           name="redo"
-          action-icon
           disabled
-        ></vscode-icon>
+        />
       </div>
 
       <div
@@ -87,62 +88,62 @@ function openNewVORA() {
     </div>
 
     <div
-      class="flex flex-row gap-[6px] items-center h-full absolute top-0 right-0 text-white"
+      class="flex flex-row gap-[10px] items-center h-full absolute top-0 right-0"
     >
-      <div>
-        <!-- <vscode-icon
-          class="p-[3px]"
-          action-icon
+      <div class="flex flex-row items-center gap-[3px]">
+        <IconButton
+          preset="default"
+          category="codicons"
           name="layout"
-        ></vscode-icon> -->
-        <vscode-icon
-          class="p-[3px]"
-          action-icon
+        />
+        <IconButton
+          preset="default"
+          category="codicons"
           :name="
             state.leftPanel.open
               ? 'layout-sidebar-left'
               : 'layout-sidebar-left-off'
           "
           @click="state.leftPanel.open = !state.leftPanel.open"
-        ></vscode-icon>
-        <vscode-icon
-          class="p-[3px]"
-          action-icon
+        />
+        <IconButton
+          preset="default"
+          category="codicons"
           :name="state.bottomPanel.open ? 'layout-panel' : 'layout-panel-off'"
           @click="state.bottomPanel.open = !state.bottomPanel.open"
-        ></vscode-icon>
-        <vscode-icon
-          class="p-[3px]"
-          action-icon
+        />
+        <IconButton
+          preset="default"
+          category="codicons"
           :name="
             state.rightPanel.open
               ? 'layout-sidebar-right'
               : 'layout-sidebar-right-off'
           "
           @click="state.rightPanel.open = !state.rightPanel.open"
-        ></vscode-icon>
+        />
       </div>
 
-      <div>
-        <vscode-icon
-          class="p-[3px]"
+      <div class="flex flex-row items-center gap-[3px] mr-[3px]">
+        <IconButton
+          preset="default"
+          category="codicons"
           name="add"
-          action-icon
           @click="openNewVORA"
-        ></vscode-icon>
-        <vscode-icon
-          class="p-[3px]"
+        />
+        <IconButton
+          preset="default"
+          category="codicons"
           :name="isFullscreen ? 'chrome-restore' : 'chrome-maximize'"
-          action-icon
           @click="isFullscreen ? exit() : enter()"
-        ></vscode-icon>
-        <vscode-icon
-          class="p-[3px]"
-          action-icon
+        />
+        <IconButton
+          preset="default"
+          category="codicons"
           :name="noWindowOpener ? 'blank' : 'close'"
           :disabled="noWindowOpener ? true : undefined"
           @click="closeWindow"
-        ></vscode-icon>
+        />
       </div>
     </div>
   </div>

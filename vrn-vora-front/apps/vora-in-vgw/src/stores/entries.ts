@@ -5,29 +5,32 @@ import { format } from 'date-fns'
 
 export const useEntriesStore = defineStore('entries', () => {
   const session$ = useSessionStore()
+  const entries = session$.entries
 
   async function addFile(file: File) {
-    const ext = getFileExtension(file)
-    const data = await file.text()
-
-    const resourceId = session$.entries.has(file.name)
+    const resourceId = entries.has(file.name)
       ? file.name + '_' + format(Date.now(), `HHmmss`)
       : file.name
 
-    session$.entries.set(resourceId, {
+    const ext = getFileExtension(file)
+    // const data = await file.text()
+
+    entries.set(resourceId, {
+      name: file.name,
       ext,
-      data,
+      data: file,
     })
 
-    if (session$.editorArea.activeEditor) {
-      // TODO: add view on activeEdtior
-    } else {
-      // TODO: add editor on editorArea
-      session$.editorArea.root = {
+    if (session$.editorArea.activeEditor == null) {
+      session$.editorArea.activeEditor = {
         type: 'World',
       }
+    } else {
+      alert(
+        'An editor is already active. Please close it before adding a new file.',
+      )
     }
   }
 
-  return { entries: session$.entries, addFile }
+  return { entries, addFile }
 })

@@ -21,7 +21,6 @@
   },
   "peerDependencies": {
     "@tailwindcss/vite": "catalog:",
-    "@vscode-elements/elements": "catalog:",
     "@vueuse/core": "catalog:",
     "tailwindcss": "catalog:",
     "vue": "catalog:"
@@ -36,9 +35,9 @@
     "storybook": "^9.0.10",
     "typescript": "catalog:",
     "unplugin-turbo-console": "catalog:",
-    "vite": "catalog:",
     "vite-plugin-dts": "catalog:",
     "vite-plugin-vue-devtools": "catalog:",
+    "vite": "catalog:",
     "vue-tsc": "catalog:"
   },
   "volta": {

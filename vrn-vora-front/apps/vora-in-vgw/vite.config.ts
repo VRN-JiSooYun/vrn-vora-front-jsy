@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import basicSsl from '@vitejs/plugin-basic-ssl'
 import tailwindcss from '@tailwindcss/vite'
 import vueDevtools from 'vite-plugin-vue-devtools'
 import TurboConsole from 'unplugin-turbo-console/vite'
+import basicSsl from '@vitejs/plugin-basic-ssl'
 
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -32,11 +32,9 @@ export default defineConfig({
         },
       },
     }),
-    ,
     tailwindcss(),
     vueDevtools(),
     TurboConsole(),
-
     {
       ...basicSsl({
         name: 'VORA Development Environment',

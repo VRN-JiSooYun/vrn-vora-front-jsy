@@ -1,10 +1,10 @@
+import { ref, shallowReactive } from 'vue'
+import { defineStore } from 'pinia'
 import {
   DefaultLayout,
   type EditorArea,
   type Layout,
 } from '@vrn-vora-front/components-base'
-import { defineStore } from 'pinia'
-import { ref, shallowReactive } from 'vue'
 
 type Session = {
   meta: Meta
@@ -19,7 +19,11 @@ type Meta = {
   title?: string
 }
 
-type Resource = { ext: string; data: string }
+type Resource = {
+  name: string
+  ext: string
+  data: File
+}
 type Resources = Map<string, Resource>
 
 export const useSessionStore = defineStore('session', () => {

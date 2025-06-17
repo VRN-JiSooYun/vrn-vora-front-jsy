@@ -3,7 +3,13 @@ import { onMounted } from 'vue'
 // import { RouterView } from 'vue-router'
 import { useEventListener, useFullscreen } from '@vueuse/core'
 
-import { RootLayout, WelcomeEditor } from '@vrn-vora-front/components-base'
+import {
+  ButtonGroup,
+  IconfifyIcon,
+  IconButton,
+  RootLayout,
+  WelcomeEditor,
+} from '@vrn-vora-front/components-base'
 import { VMolstar } from '@vrn-vora-front/components-molstar'
 
 import { useGlobalShortcut } from './shortcuts'
@@ -87,7 +93,10 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   >
     <template #activitybar-banner>
       <div class="ml-[5px] flex flex-row items-center gap-[5px]">
-        <span class="codicon codicon-coffee"> </span>
+        <IconfifyIcon
+          collection="codicons"
+          name="coffee"
+        />
         <span>
           Announcement - VORA is undergoing a major update to incorporate
           <a
@@ -103,45 +112,60 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
     </template>
 
     <template #activitybar-toolbar>
-      <vscode-button-group class="toolbar-button-group">
-        <vscode-button
-          icon="file-code"
+      <ButtonGroup>
+        <IconButton
+          preset="toolbar"
+          category="codicons"
+          name="file-code"
           title="Load files"
           @click="loadFile().then((files) => files.forEach(addFile))"
-        ></vscode-button>
-        <vscode-button
-          icon="symbol-key"
+        />
+        <IconButton
+          preset="toolbar"
+          category="codicons"
+          name="symbol-key"
           title="Load from RCSB"
           @click="setCommander(LoadRCSBCommander)"
-        ></vscode-button>
-        <vscode-button
-          icon="bookmark"
+        />
+        <IconButton
+          preset="toolbar"
+          category="codicons"
+          name="bookmark"
           title="Load from Minky's Pick"
           @click="setCommander(LoadMinkysPickCommander)"
-        ></vscode-button>
-        <vscode-button
-          icon="search"
+        />
+        <IconButton
+          preset="toolbar"
+          category="codicons"
+          name="search"
           title="Load from PDB Summary"
           disabled
-        ></vscode-button>
-      </vscode-button-group>
-      <vscode-button-group class="toolbar-button-group">
-        <vscode-button
-          icon="device-camera"
+        />
+      </ButtonGroup>
+
+      <ButtonGroup>
+        <IconButton
+          preset="toolbar"
+          category="codicons"
+          name="device-camera"
           title="Take a screenshot"
           disabled
-        ></vscode-button>
-        <vscode-button
-          icon="export"
+        />
+        <IconButton
+          preset="toolbar"
+          category="codicons"
+          name="export"
           title="Export selected"
           disabled
-        ></vscode-button>
-        <vscode-button
-          icon="desktop-download"
+        />
+        <IconButton
+          preset="toolbar"
+          category="codicons"
+          name="desktop-download"
           title="Download workspace"
           disabled
-        ></vscode-button>
-      </vscode-button-group>
+        />
+      </ButtonGroup>
     </template>
 
     <!-- >>>>LEFT PANEL<<<< -->
@@ -152,7 +176,10 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
     <!-- >>>>EDITOR AREA<<<< -->
     <template #editorarea>
       <WelcomeEditor v-if="editorAreaStore.noEditor" />
-      <VMolstar v-else />
+      <VMolstar
+        v-else
+        ref="vmol"
+      />
     </template>
     <!-- >>>>EDITOR AREA<<<< -->
 

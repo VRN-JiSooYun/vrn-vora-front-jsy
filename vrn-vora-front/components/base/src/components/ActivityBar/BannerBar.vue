@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import IconButton from '../Button/IconButton.vue'
+
 defineEmits<{
   close: []
 }>()
@@ -12,13 +14,14 @@ defineEmits<{
       <!-- default w:22px h:22px -->
       <!-- so i add padding 2 -> w:2+22+2px h:2+22+2px -->
       <!-- margin-right 1px for align with mainbar X button -->
-      <vscode-icon
+      <IconButton
         class="p-[2px] mr-[1px]"
+        preset="default"
+        category="codicons"
         name="close"
-        action-icon
         title="Close Banner"
         @click="$emit('close')"
-      ></vscode-icon>
+      />
     </button>
   </div>
 </template>

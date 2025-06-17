@@ -55,11 +55,11 @@ export const DefaultLayout: Layout = {
   },
   bottomPanel: {
     height: 160,
-    open: true,
+    open: false,
   },
   rightPanel: {
     width: 224,
-    open: true,
+    open: false,
   },
   statusBar: {},
 }
