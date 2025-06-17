@@ -5,6 +5,7 @@ import type { Layout } from '../../types/layout'
 import CompanyLogo from '../../assets/CompanyLogo.vue'
 import CommandCenter from './CommandCenter.vue'
 import IconButton from '../Button/IconButton.vue'
+import IconifyIcon from '../IconifyIcon.vue'
 
 const props = defineProps<{
   state: Layout
@@ -73,7 +74,10 @@ function openNewVORA() {
           class="flex flex-row items-center justify-center gap-1 cursor-pointer text-[#a59dd1] hover:text-white"
           @click="$emit('openCommandCenter')"
         >
-          <span class="codicon codicon-search" />
+          <IconifyIcon
+            collection="codicons"
+            name="search"
+          />
           <span> Workspace </span>
         </span>
 

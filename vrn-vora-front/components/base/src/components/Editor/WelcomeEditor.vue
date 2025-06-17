@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useDropZone } from '@vueuse/core'
 import { useTemplateRef } from 'vue'
+import IconifyIcon from '../IconifyIcon.vue'
 
 const startMenus: {
   icon: string
@@ -38,7 +39,7 @@ const Walkthroughs: {
     action: () => {},
   },
   {
-    icon: 'lightbulb-sparkle',
+    icon: 'lightbulb',
     label: 'Get Started with Docking',
     action: () => {},
   },
@@ -82,10 +83,11 @@ const { files: dzFiles, isOverDropZone } = useDropZone(containerRef, {
               :disabled="menu.disabled"
               @click="menu.action"
             >
-              <span
-                class="codicon mr-2 text-[22px]!"
-                :class="`codicon-${menu.icon}`"
-              ></span>
+              <IconifyIcon
+                class="mr-2 text-[22px]!"
+                collection="codicons"
+                :name="menu.icon"
+              />
               <span>{{ menu.label }}</span>
             </button>
           </li>
@@ -124,10 +126,11 @@ const { files: dzFiles, isOverDropZone } = useDropZone(containerRef, {
               class="py-3 pl-4 pr-7 w-full bg-gray-600 rounded-md flex flex-row items-center cursor-pointer text-white hover:bg-gray-500"
               @click="walkthrough.action"
             >
-              <span
-                class="codicon mr-2"
-                :class="`codicon-${walkthrough.icon}`"
-              ></span>
+              <IconifyIcon
+                class="mr-2 text-[22px]!"
+                collection="codicons"
+                :name="walkthrough.icon"
+              />
               <span>{{ walkthrough.label }}</span>
             </button>
           </li>
