@@ -17,7 +17,7 @@ defineEmits<{
       <IconButton
         class="p-[2px] mr-[1px]"
         preset="default"
-        category="codicons"
+        category="codicon"
         name="close"
         title="Close Banner"
         @click="$emit('close')"

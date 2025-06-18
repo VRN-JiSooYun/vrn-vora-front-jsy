@@ -94,7 +94,7 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
     <template #activitybar-banner>
       <div class="ml-[5px] flex flex-row items-center gap-[5px]">
         <IconfifyIcon
-          collection="codicons"
+          collection="codicon"
           name="coffee"
         />
         <span>
@@ -115,28 +115,35 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
       <ButtonGroup>
         <IconButton
           preset="toolbar"
-          category="codicons"
+          category="codicon"
           name="file-code"
           title="Load files"
           @click="loadFile().then((files) => files.forEach(addFile))"
         />
         <IconButton
           preset="toolbar"
-          category="codicons"
+          category="codicon"
           name="symbol-key"
           title="Load from RCSB"
           @click="setCommander(LoadRCSBCommander)"
         />
         <IconButton
           preset="toolbar"
-          category="codicons"
+          category="codicon"
           name="bookmark"
           title="Load from Minky's Pick"
           @click="setCommander(LoadMinkysPickCommander)"
         />
         <IconButton
           preset="toolbar"
-          category="codicons"
+          category="codicon"
+          name="star-full"
+          title="Load from Voronoi Internal"
+          disabled
+        />
+        <IconButton
+          preset="toolbar"
+          category="codicon"
           name="search"
           title="Load from PDB Summary"
           disabled
@@ -146,21 +153,60 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
       <ButtonGroup>
         <IconButton
           preset="toolbar"
-          category="codicons"
+          category="mdi"
+          name="camera-focus"
+          title="Fit all entries to view"
+          disabled
+        />
+        <IconButton
+          preset="toolbar"
+          category="mdi"
+          name="image-filter-center-focus-strong"
+          title="Fit to Selected Entry"
+          disabled
+        />
+        <IconButton
+          preset="toolbar"
+          category="mdi"
+          name="image-filter-center-focus-weak"
+          title="Fit to Selected Entity"
+          disabled
+        />
+        <IconButton
+          preset="toolbar"
+          category="mdi"
+          name="camera-lock"
+          title="Lock All Cameras"
+          disabled
+          data-todo="Need to be toggle button?"
+        />
+      </ButtonGroup>
+
+      <ButtonGroup>
+        <IconButton
+          preset="toolbar"
+          category="codicon"
           name="device-camera"
           title="Take a screenshot"
           disabled
         />
         <IconButton
           preset="toolbar"
-          category="codicons"
+          category="codicon"
           name="export"
           title="Export selected"
           disabled
         />
         <IconButton
           preset="toolbar"
-          category="codicons"
+          category="codicon"
+          name="go-to-file"
+          title="Open Session"
+          disabled
+        />
+        <IconButton
+          preset="toolbar"
+          category="codicon"
           name="desktop-download"
           title="Download workspace"
           disabled

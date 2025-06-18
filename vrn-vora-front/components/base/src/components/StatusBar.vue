@@ -56,7 +56,7 @@ const usage = computed(() => {
     >
       <IconButton
         preset="default"
-        category="codicons"
+        category="codicon"
         name="bell"
         title="Start Debugging"
       />

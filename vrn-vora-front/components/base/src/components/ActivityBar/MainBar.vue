@@ -55,13 +55,13 @@ function openNewVORA() {
       >
         <IconButton
           preset="default"
-          category="codicons"
+          category="codicon"
           name="discard"
           disabled
         />
         <IconButton
           preset="default"
-          category="codicons"
+          category="codicon"
           name="redo"
           disabled
         />
@@ -75,7 +75,7 @@ function openNewVORA() {
           @click="$emit('openCommandCenter')"
         >
           <IconifyIcon
-            collection="codicons"
+            collection="codicon"
             name="search"
           />
           <span> Workspace </span>
@@ -97,12 +97,12 @@ function openNewVORA() {
       <div class="flex flex-row items-center gap-[3px]">
         <IconButton
           preset="default"
-          category="codicons"
+          category="codicon"
           name="layout"
         />
         <IconButton
           preset="default"
-          category="codicons"
+          category="codicon"
           :name="
             state.leftPanel.open
               ? 'layout-sidebar-left'
@@ -112,13 +112,13 @@ function openNewVORA() {
         />
         <IconButton
           preset="default"
-          category="codicons"
+          category="codicon"
           :name="state.bottomPanel.open ? 'layout-panel' : 'layout-panel-off'"
           @click="state.bottomPanel.open = !state.bottomPanel.open"
         />
         <IconButton
           preset="default"
-          category="codicons"
+          category="codicon"
           :name="
             state.rightPanel.open
               ? 'layout-sidebar-right'
@@ -131,19 +131,19 @@ function openNewVORA() {
       <div class="flex flex-row items-center gap-[3px] mr-[3px]">
         <IconButton
           preset="default"
-          category="codicons"
+          category="codicon"
           name="add"
           @click="openNewVORA"
         />
         <IconButton
           preset="default"
-          category="codicons"
+          category="codicon"
           :name="isFullscreen ? 'chrome-restore' : 'chrome-maximize'"
           @click="isFullscreen ? exit() : enter()"
         />
         <IconButton
           preset="default"
-          category="codicons"
+          category="codicon"
           :name="noWindowOpener ? 'blank' : 'close'"
           :disabled="noWindowOpener ? true : undefined"
           @click="closeWindow"

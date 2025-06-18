@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import Icons from 'unplugin-icons/vite'
 import tailwindcss from '@tailwindcss/vite'
 import dts from 'vite-plugin-dts'
 import vueDevtools from 'vite-plugin-vue-devtools'
@@ -14,6 +15,9 @@ export default defineConfig({
           isCustomElement: (tag) => tag.startsWith('vscode-'),
         },
       },
+    }),
+    Icons({
+      /* options */
     }),
     tailwindcss(),
     vueDevtools(),

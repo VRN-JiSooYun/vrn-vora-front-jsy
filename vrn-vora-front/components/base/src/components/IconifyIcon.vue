@@ -1,27 +1,43 @@
 <!-- eslint-disable vue/no-v-html -->
 <script setup lang="ts">
-import { computed } from 'vue'
-import { icons as codicons } from '../assets/icons/Codicons'
+import { computed, type VNode } from 'vue'
+import { Codicon, MDI } from '../assets/icons'
 
 const props = defineProps<{
-  collection: 'codicons'
+  collection: 'codicon' | 'mdi'
   name: string
 }>()
 
 const icon = computed(() => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const name = props.name as any
+  const collection = (() => {
+    switch (true) {
+      case props.collection === 'codicon':
+        return Codicon
+      case props.collection === 'mdi':
+        return MDI
 
-  switch (true) {
-    case props.collection === 'codicons':
-      return codicons.get(name)
+      default:
+        throw new Error(
+          `Icon collection "${props.collection}" is not supported.`,
+        )
+    }
+  })()
 
-    default:
-      throw new Error(`Icon collection "${props.collection}" is not supported.`)
-  }
+  const icon = collection[props.name as keyof typeof collection]
+
+  if (import.meta.env.DEV && !icon)
+    throw new Error(
+      `Icon "${props.name}" not found in collection "${props.collection}".`,
+    )
+
+  return icon as VNode
 })
 </script>
 
 <template>
-  <span v-html="icon" />
+  <component
+    :is="icon"
+    width="1em"
+    height="1em"
+  />
 </template>

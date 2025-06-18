@@ -10,7 +10,7 @@ const startMenus: {
   disabled?: boolean
 }[] = [
   {
-    icon: 'file-media',
+    icon: 'file-code',
     label: 'Open File...',
     action: () => {},
   },
@@ -85,7 +85,7 @@ const { files: dzFiles, isOverDropZone } = useDropZone(containerRef, {
             >
               <IconifyIcon
                 class="mr-2 text-[22px]!"
-                collection="codicons"
+                collection="codicon"
                 :name="menu.icon"
               />
               <span>{{ menu.label }}</span>
@@ -128,7 +128,7 @@ const { files: dzFiles, isOverDropZone } = useDropZone(containerRef, {
             >
               <IconifyIcon
                 class="mr-2 text-[22px]!"
-                collection="codicons"
+                collection="codicon"
                 :name="walkthrough.icon"
               />
               <span>{{ walkthrough.label }}</span>
