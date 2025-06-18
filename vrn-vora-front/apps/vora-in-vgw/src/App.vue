@@ -5,7 +5,7 @@ import { useEventListener, useFullscreen } from '@vueuse/core'
 
 import {
   ButtonGroup,
-  IconfifyIcon,
+  IconifyIcon,
   IconButton,
   RootLayout,
   WelcomeEditor,
@@ -20,6 +20,7 @@ import { LoadMinkysPickCommander } from './commanders/LoadMinkysPickCommander'
 import { LoadRCSBCommander } from './commanders/LoadRCSBCommander'
 import { useEntriesStore } from './stores/entries'
 import { useEditorAreaStore } from './stores/editorArea'
+import NavigatorPanel from './panels/NavigatorPanel.vue'
 
 const { layout, setCommander } = useLayoutStore()
 const { addFile } = useEntriesStore()
@@ -52,6 +53,13 @@ if (import.meta.env.PROD) {
   })
 }
 
+useEventListener(window, 'contextmenu', (event) => {
+  // Prevent right-click context menu in the whole app.
+  // This is to prevent accidental opening of the context menu.
+  // Note: This will not prevent the context menu in the editor area.
+  event.preventDefault()
+})
+
 useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   // **Shortcuts switcher MUST BE WRITTEN ORDERED by priority.**
   switch (true) {
@@ -83,6 +91,23 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
       break
   }
 })
+
+function openPanelMenu(position: 'left' | 'right', menu: string) {
+  const panel = position === 'left' ? layout.leftPanel : layout.rightPanel
+
+  const { open, active } = panel
+
+  if (open && active === menu) {
+    // If the panel is already open and active, close it.
+    panel.open = false
+    panel.active = null
+    return
+  } else {
+    // If the panel is not open or not active, open it and set it as active.
+    panel.open = true
+    panel.active = menu
+  }
+}
 </script>
 
 <template>
@@ -93,7 +118,7 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   >
     <template #activitybar-banner>
       <div class="ml-[5px] flex flex-row items-center gap-[5px]">
-        <IconfifyIcon
+        <IconifyIcon
           collection="codicon"
           name="coffee"
         />
@@ -113,6 +138,13 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
 
     <template #activitybar-toolbar>
       <ButtonGroup>
+        <IconButton
+          preset="toolbar"
+          category="codicon"
+          name="go-to-file"
+          title="Open Session"
+          disabled
+        />
         <IconButton
           preset="toolbar"
           category="codicon"
@@ -185,6 +217,47 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
       <ButtonGroup>
         <IconButton
           preset="toolbar"
+          category="mdi"
+          name="google-circles-extended"
+          title="View interaction"
+          disabled
+        />
+        <IconButton
+          preset="toolbar"
+          category="mdi"
+          name="eraser-variant"
+          title="Clear interaction"
+          disabled
+        />
+      </ButtonGroup>
+
+      <ButtonGroup>
+        <IconButton
+          preset="toolbar"
+          category="mdi"
+          name="map-marker-distance"
+          title="Measure distance between 2 entities"
+          disabled
+        />
+        <IconButton
+          preset="toolbar"
+          category="mdi"
+          name="angle-acute"
+          title="Measure angle between 3 entities"
+          disabled
+        />
+        <IconButton
+          preset="toolbar"
+          category="mdi"
+          name="triangle-wave"
+          title="Measure dihedral angle between entities"
+          disabled
+        />
+      </ButtonGroup>
+
+      <ButtonGroup>
+        <IconButton
+          preset="toolbar"
           category="codicon"
           name="device-camera"
           title="Take a screenshot"
@@ -193,17 +266,11 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
         <IconButton
           preset="toolbar"
           category="codicon"
-          name="export"
+          name="symbol-method-arrow"
           title="Export selected"
           disabled
         />
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="go-to-file"
-          title="Open Session"
-          disabled
-        />
+
         <IconButton
           preset="toolbar"
           category="codicon"
@@ -215,8 +282,23 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
     </template>
 
     <!-- >>>>LEFT PANEL<<<< -->
-    <template #leftpanel-menu> </template>
-    <template #leftpanel-detail> </template>
+    <template #leftpanel-menu-top>
+      <IconButton
+        preset="panel"
+        :class="{
+          'text-white!':
+            layout.leftPanel.open && layout.leftPanel.active === 'navigator',
+        }"
+        category="codicon"
+        name="symbol-class"
+        title="Docking"
+        @click="openPanelMenu('left', 'navigator')"
+      />
+    </template>
+
+    <template #leftpanel-detail>
+      <NavigatorPanel />
+    </template>
     <!-- >>>>LEFT PANEL<<<< -->
 
     <!-- >>>>EDITOR AREA<<<< -->
@@ -234,8 +316,68 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
     <!-- >>>>BOTTOM PANEL<<<< -->
 
     <!-- >>>>RIGHT PANEL<<<< -->
-    <template #rightpanel-detail> </template>
-    <template #rightpanel-menu> </template>
+    <template #rightpanel-detail> TODO: Right panel detail. </template>
+    <template #rightpanel-menu-top>
+      <IconButton
+        preset="panel"
+        :class="{
+          'text-white!':
+            layout.rightPanel.open && layout.rightPanel.active === 'docking',
+        }"
+        category="mdi"
+        name="vector-link"
+        title="Docking"
+        @click="openPanelMenu('right', 'docking')"
+      />
+    </template>
+    <template #rightpanel-menu-bottom>
+      <IconButton
+        preset="panel"
+        :class="{
+          'text-white!':
+            layout.rightPanel.open && layout.rightPanel.active === 'help',
+        }"
+        category="mdi"
+        name="help"
+        title="Help"
+        @click="openPanelMenu('right', 'help')"
+      />
+      <IconButton
+        preset="panel"
+        :class="{
+          'text-white!':
+            layout.rightPanel.open &&
+            layout.rightPanel.active === 'requestfeature',
+        }"
+        category="mdi"
+        name="vote"
+        title="Request Feature"
+        @click="openPanelMenu('right', 'requestfeature')"
+      />
+      <IconButton
+        preset="panel"
+        :class="{
+          'text-white!':
+            layout.rightPanel.open &&
+            layout.rightPanel.active === 'displaysettings',
+        }"
+        category="mdi"
+        name="eye-settings"
+        title="Display Settings"
+        @click="openPanelMenu('right', 'displaysettings')"
+      />
+      <IconButton
+        preset="panel"
+        :class="{
+          'text-white!':
+            layout.rightPanel.open && layout.rightPanel.active === 'settings',
+        }"
+        category="codicon"
+        name="settings-gear"
+        title="Settings"
+        @click="openPanelMenu('right', 'settings')"
+      />
+    </template>
     <!-- >>>>RIGHT PANEL<<<< -->
 
     <!-- >>>>STATUS BAR<<<< -->

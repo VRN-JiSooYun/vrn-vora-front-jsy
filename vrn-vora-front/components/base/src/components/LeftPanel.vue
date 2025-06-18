@@ -25,9 +25,14 @@ const { size, handleResize, handleResizeEnd } = useResize(
 <template>
   <div class="h-full flex flex-row z-[300] shadow-sm/10">
     <nav
-      class="w-[48px] bg-linear-to-bl from-[#595959dd] to-[#595959] border-r-[1px] border-[#898989]"
+      class="flex flex-col justify-between items-center py-3 w-[48px] bg-linear-to-bl from-[#595959dd] to-[#595959] border-r-[1px] border-[#898989]"
     >
-      <slot name="menu"></slot>
+      <div class="flex flex-col items-center gap-4">
+        <slot name="menu-top"></slot>
+      </div>
+      <div class="flex flex-col items-center gap-4">
+        <slot name="menu-bottom"></slot>
+      </div>
     </nav>
 
     <section

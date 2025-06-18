@@ -1,21 +1,33 @@
 <!-- eslint-disable  -->
 <script setup lang="ts">
-import { inject, type Ref } from 'vue'
+import { inject, useTemplateRef, type Ref } from 'vue'
 import type { Layout } from '../../types/layout'
 import ToolBar from './ToolBar.vue'
 import FavoriteBar from './FavoriteBar.vue'
 import MainBar from './MainBar.vue'
 import BannerBar from './BannerBar.vue'
+import { useEventListener } from '@vueuse/core'
 
 defineEmits<{
   openCommandCenter: []
 }>()
 
 const state = inject<Ref<Layout>>('layoutDetail')!
+
+const containerRef = useTemplateRef('container')
+
+useEventListener(containerRef, 'contextmenu', (event) => {
+  // Prevent right-click context menu in the activity bar.
+  // This is to prevent accidental opening of the context menu.
+  console.log('123')
+})
 </script>
 
 <template>
-  <header class="flex flex-col w-full">
+  <header
+    ref="container"
+    class="flex flex-col w-full"
+  >
     <BannerBar
       v-show="state.activityBar.banner.visible"
       @close="state.activityBar.banner.visible = false"

@@ -2,6 +2,7 @@ import Codicon_Add from '~icons/codicon/add'
 import Codicon_Bell from '~icons/codicon/bell'
 import Codicon_Blank from '~icons/codicon/blank'
 import Codicon_Bookmark from '~icons/codicon/bookmark'
+import Codicon_Coffee from '~icons/codicon/coffee'
 import Codicon_ChromeMaximize from '~icons/codicon/chrome-maximize'
 import Codicon_ChromeRestore from '~icons/codicon/chrome-restore'
 import Codicon_Close from '~icons/codicon/close'
@@ -23,6 +24,15 @@ import Codicon_Redo from '~icons/codicon/redo'
 import Codicon_Search from '~icons/codicon/search'
 import Codicon_SymbolKey from '~icons/codicon/symbol-key'
 import Codicon_StarFull from '~icons/codicon/star-full'
+import Codicon_SettingsGear from '~icons/codicon/settings-gear'
+import Codicon_SymbolClass from '~icons/codicon/symbol-class'
+import Codicon_SymbolMethodArrow from '~icons/codicon/symbol-method-arrow'
+import Codicon_ChevronDown from '~icons/codicon/chevron-down'
+import Codicon_ChevronUp from '~icons/codicon/chevron-up'
+import Codicon_ChevronLeft from '~icons/codicon/chevron-left'
+import Codicon_ChevronRight from '~icons/codicon/chevron-right'
+import Codicon_Eye from '~icons/codicon/eye'
+import Codicon_Question from '~icons/codicon/question'
 
 export const Codicon = {
   'chrome-maximize': Codicon_ChromeMaximize,
@@ -50,6 +60,16 @@ export const Codicon = {
   redo: Codicon_Redo,
   search: Codicon_Search,
   'star-full': Codicon_StarFull,
+  'settings-gear': Codicon_SettingsGear,
+  'symbol-class': Codicon_SymbolClass,
+  'symbol-method-arrow': Codicon_SymbolMethodArrow,
+  coffee: Codicon_Coffee,
+  'chevron-down': Codicon_ChevronDown,
+  'chevron-up': Codicon_ChevronUp,
+  'chevron-left': Codicon_ChevronLeft,
+  'chevron-right': Codicon_ChevronRight,
+  eye: Codicon_Eye,
+  question: Codicon_Question,
 } as const
 
 import MDI_CameraFocus from '~icons/mdi/camera-focus'
@@ -57,10 +77,29 @@ import MDI_ImageFilterCenterFocusStrong from '~icons/mdi/image-filter-center-foc
 import MDI_ImageFilterCenterFocusWeak from '~icons/mdi/image-filter-center-focus-weak'
 import MDI_CameraLock from '~icons/mdi/camera-lock'
 import MDI_CameraLockOpen from '~icons/mdi/camera-lock-open'
+import MDI_MapMarkerDistance from '~icons/mdi/map-marker-distance'
+import MDI_AngleAcute from '~icons/mdi/angle-acute'
+import MDI_TriangleWave from '~icons/mdi/triangle-wave'
+import MDI_EyeSettings from '~icons/mdi/eye-settings'
+import MDI_VectorLink from '~icons/mdi/vector-link'
+import MDI_GoogleCirclesExtended from '~icons/mdi/google-circles-extended'
+import MDI_EraserVariant from '~icons/mdi/eraser-variant'
+import MDI_Help from '~icons/mdi/help'
+import MDI_Vote from '~icons/mdi/vote'
+
 export const MDI = {
   'image-filter-center-focus-strong': MDI_ImageFilterCenterFocusStrong,
   'image-filter-center-focus-weak': MDI_ImageFilterCenterFocusWeak,
   'camera-focus': MDI_CameraFocus,
   'camera-lock': MDI_CameraLock,
   'camera-lock-open': MDI_CameraLockOpen,
+  'map-marker-distance': MDI_MapMarkerDistance,
+  'angle-acute': MDI_AngleAcute,
+  'triangle-wave': MDI_TriangleWave,
+  'eye-settings': MDI_EyeSettings,
+  'vector-link': MDI_VectorLink,
+  'google-circles-extended': MDI_GoogleCirclesExtended,
+  'eraser-variant': MDI_EraserVariant,
+  help: MDI_Help,
+  vote: MDI_Vote,
 } as const

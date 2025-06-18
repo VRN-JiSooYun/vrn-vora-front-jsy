@@ -1,9 +1,5 @@
 @import './fonts.css';
-
-@layer theme, base, components, utilities;
-@import 'tailwindcss/theme.css' layer(theme);
-@import './preflight.css' layer(base);
-@import 'tailwindcss/utilities.css' layer(utilities);
+@import 'tailwindcss';
 
 @theme {
   --default-font-family: 'Mona Sans', sans-serif;

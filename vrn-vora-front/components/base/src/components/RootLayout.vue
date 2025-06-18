@@ -65,8 +65,11 @@ onMounted(() => {
       }"
     >
       <LeftPanel>
-        <template #menu>
-          <slot name="leftpanel-menu" />
+        <template #menu-top>
+          <slot name="leftpanel-menu-top" />
+        </template>
+        <template #menu-bottom>
+          <slot name="leftpanel-menu-bottom" />
         </template>
 
         <template #detail>
@@ -95,8 +98,11 @@ onMounted(() => {
           <slot name="rightpanel-detail" />
         </template>
 
-        <template #menu>
-          <slot name="rightpanel-menu" />
+        <template #menu-top>
+          <slot name="rightpanel-menu-top" />
+        </template>
+        <template #menu-bottom>
+          <slot name="rightpanel-menu-bottom" />
         </template>
       </RightPanel>
     </div>

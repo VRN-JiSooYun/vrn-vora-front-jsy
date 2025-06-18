@@ -41,9 +41,14 @@ const { size, handleResize, handleResizeEnd } = useResize(
     </section>
 
     <nav
-      class="w-[48px] bg-linear-to-br from-[#595959dd] to-[#595959] border-l-[1px] border-[#898989]"
+      class="flex flex-col justify-between items-center py-3 w-[48px] bg-linear-to-br from-[#595959dd] to-[#595959] border-l-[1px] border-[#898989]"
     >
-      <slot name="menu"></slot>
+      <div class="flex flex-col items-center gap-4">
+        <slot name="menu-top"></slot>
+      </div>
+      <div class="flex flex-col items-center gap-4">
+        <slot name="menu-bottom"></slot>
+      </div>
     </nav>
   </div>
 </template>

@@ -30,7 +30,7 @@ const icon = computed(() => {
       `Icon "${props.name}" not found in collection "${props.collection}".`,
     )
 
-  return icon as VNode
+  return icon as unknown as VNode
 })
 </script>
 

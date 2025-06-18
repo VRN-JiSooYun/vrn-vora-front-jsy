@@ -29,6 +29,15 @@ onMounted(async () => {
     console.error('Failed to initialize mol* viewer')
     return
   }
+
+  window.dispatchEvent(
+    new CustomEvent('molstarready', {
+      detail: { plugin },
+    }),
+  )
+
+  // @ts-expect-error why
+  window.plugin = plugin
 })
 </script>
 
