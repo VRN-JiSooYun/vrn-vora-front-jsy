@@ -12,7 +12,7 @@ const isCollapsed = ref(false)
 <template>
   <div>
     <div
-      class="flex flex-row items-center gap-2 pl-1 py-[1px] focus:outline-1 bg-[#7b7b7bdd]"
+      class="flex flex-row items-center gap-2 pl-1 py-[1px] focus:outline-1 bg-[#7b7b7bdd] cursor-pointer"
       @click="isCollapsed = !isCollapsed"
     >
       <IconifyIcon

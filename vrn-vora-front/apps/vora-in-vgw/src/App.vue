@@ -21,6 +21,11 @@ import { LoadRCSBCommander } from './commanders/LoadRCSBCommander'
 import { useEntriesStore } from './stores/entries'
 import { useEditorAreaStore } from './stores/editorArea'
 import NavigatorPanel from './panels/NavigatorPanel.vue'
+import DockingPanel from './panels/DockingPanel.vue'
+import HelpPanel from './panels/HelpPanel.vue'
+import RequestFeaturePanel from './panels/RequestFeaturePanel.vue'
+import DisplaySettingsPanel from './panels/DisplaySettingsPanel.vue'
+import SettingsPanel from './panels/SettingsPanel.vue'
 
 const { layout, setCommander } = useLayoutStore()
 const { addFile } = useEntriesStore()
@@ -108,6 +113,19 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     panel.active = menu
   }
 }
+
+function loadFileFromToolbar() {
+  loadFile().then(async (files) => {
+    for (const file of files) {
+      await addFile(file)
+      await new Promise((resolve) => {
+        setTimeout(() => {
+          resolve(undefined)
+        }, 500)
+      })
+    }
+  })
+}
 </script>
 
 <template>
@@ -150,7 +168,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
           category="codicon"
           name="file-code"
           title="Load files"
-          @click="loadFile().then((files) => files.forEach(addFile))"
+          @click="loadFileFromToolbar"
         />
         <IconButton
           preset="toolbar"
@@ -316,7 +334,17 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     <!-- >>>>BOTTOM PANEL<<<< -->
 
     <!-- >>>>RIGHT PANEL<<<< -->
-    <template #rightpanel-detail> TODO: Right panel detail. </template>
+    <template #rightpanel-detail>
+      <DockingPanel v-if="layout.rightPanel.active === 'docking'" />
+      <HelpPanel v-else-if="layout.rightPanel.active === 'help'" />
+      <RequestFeaturePanel
+        v-else-if="layout.rightPanel.active === 'requestfeature'"
+      />
+      <DisplaySettingsPanel
+        v-else-if="layout.rightPanel.active === 'displaysettings'"
+      />
+      <SettingsPanel v-else-if="layout.rightPanel.active === 'settings'" />
+    </template>
     <template #rightpanel-menu-top>
       <IconButton
         preset="panel"

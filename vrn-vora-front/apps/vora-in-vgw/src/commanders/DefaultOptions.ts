@@ -3,6 +3,7 @@ import { loadFile } from '../logics/resource'
 import { useLayoutStore } from '../stores/layout'
 import { LoadMinkysPickCommander } from './LoadMinkysPickCommander'
 import { LoadRCSBCommander } from './LoadRCSBCommander'
+import { useEntriesStore } from '../stores/entries'
 
 const OpenSessionOption: ICommanderOption = {
   title: 'Open Session',
@@ -15,7 +16,17 @@ const LoadFileOption: ICommanderOption = {
   title: 'Load File',
   onSelect() {
     // TODO
-    loadFile()
+    loadFile().then(async (files) => {
+      const { addFile } = useEntriesStore()
+      for (const file of files) {
+        await addFile(file)
+        await new Promise((resolve) => {
+          setTimeout(() => {
+            resolve(undefined)
+          }, 500)
+        })
+      }
+    })
     useLayoutStore().setCommander(undefined)
   },
 } as const

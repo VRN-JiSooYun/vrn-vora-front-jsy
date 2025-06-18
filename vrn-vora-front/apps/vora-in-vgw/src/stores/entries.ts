@@ -34,8 +34,6 @@ export const useEntriesStore = defineStore('entries', () => {
         async (e: CustomEvent) => {
           const plugin = e.detail.plugin as PluginContext
 
-          console.log(plugin)
-
           const url = URL.createObjectURL(file)
 
           const data = await plugin.builders.data.download(
@@ -51,6 +49,8 @@ export const useEntriesStore = defineStore('entries', () => {
             trajectory,
             'default',
           )
+
+          URL.revokeObjectURL(url)
         },
         { once: true },
       )
@@ -58,8 +58,6 @@ export const useEntriesStore = defineStore('entries', () => {
       ;(async () => {
         // @ts-expect-error why
         const plugin = window.plugin as PluginContext
-
-        console.log(plugin)
 
         const url = URL.createObjectURL(file)
 
