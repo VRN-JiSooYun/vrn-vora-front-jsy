@@ -4,65 +4,109 @@ import { PanelCollapsible } from '@vrn-vora-front/components-base'
 
 <template>
   <div>
-    <PanelCollapsible title="MAKE DOCKING">
+    <PanelCollapsible title="CONTROL">
+      <div>Control Preset</div>
+
+      <label>
+        <input
+          type="radio"
+          name="preset"
+          value="PyMOL"
+          checked
+        />
+        PyMOL
+      </label>
+
+      <label>
+        <input
+          type="radio"
+          name="preset"
+          value="Schrödinger"
+          checked
+        />
+        Schrödinger
+      </label>
+
+      <label>
+        <input
+          type="radio"
+          name="preset"
+          value="PyMOL"
+          checked
+        />
+        Discovery Studio
+      </label>
+
+      <div>PZR Speed</div>
       <div>
-        <h3>Step1 : select program</h3>
+        <label class="block mb-2">
+          Pan
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+          />
+        </label>
+      </div>
+      <div>
+        <label class="block mb-2">
+          Zoom
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+          />
+        </label>
+      </div>
+      <div>
+        <label class="block mb-2">
+          Rotate
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+          />
+        </label>
+      </div>
+    </PanelCollapsible>
+    <PanelCollapsible title="RENDERING">
+      <label class="block mb-2">
+        Quality
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+        />
+      </label>
+      <label>
+        Background Color
+        <input type="color" />
+      </label>
+    </PanelCollapsible>
+    <PanelCollapsible title="APPLICATION">
+      <div>
+        <div>Open Mode</div>
         <label>
           <input
             type="radio"
-            name="program"
-            value="A"
-            checked
+            name="openMode"
+            value="window"
           />
-          A Dock
+          New Window
         </label>
         <label>
           <input
             type="radio"
-            name="program"
-            value="G"
-            checked
+            name="openMode"
+            value="tab"
           />
-          G Dock
+          New Tab
         </label>
       </div>
-
-      <hr class="my-3" />
-
-      <div>
-        <h3>Step2 : select Protein</h3>
-
-        SELECTED PROTEIN: 6LUB.pdb
-      </div>
-      <hr class="my-3" />
-      <div>
-        <h3>Step3 : Add Ligand</h3>
-
-        SELECTED PROTEIN: 6LUB.pdb
-      </div>
-      <hr class="my-3" />
-      <div>
-        <h3>Step2 : select Protein</h3>
-
-        SELECTED PROTEIN: 6LUB.pdb
-      </div>
-    </PanelCollapsible>
-    <PanelCollapsible title="TASK QUEUES">
-      [id: 29784]: remaining time: 2h 30m
-
-      <br />
-      [id: 29785]: remaining time: 1h 15m
-
-      <br />
-
-      [id: 29786]: remaining time: 45m
-    </PanelCollapsible>
-    <PanelCollapsible title="SERVER STATUS">
-      Server1: busy (10 tasks in queue)
-      <br />
-      Server2: idle (0 tasks in queue)
-      <br />
-      Server3: busy (5 tasks in queue)
     </PanelCollapsible>
   </div>
 </template>

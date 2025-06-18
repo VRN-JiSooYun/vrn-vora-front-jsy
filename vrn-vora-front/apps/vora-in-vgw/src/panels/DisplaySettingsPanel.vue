@@ -4,107 +4,64 @@ import { PanelCollapsible } from '@vrn-vora-front/components-base'
 
 <template>
   <div>
-    <PanelCollapsible title="CONTROL">
-      <div>Control Preset</div>
+    <PanelCollapsible title="PROJECTION">
+      <label>
+        <input
+          type="radio"
+          name="preset"
+          value="Orthographic"
+          checked
+        />
+        Orthographic
+      </label>
+
+      <br />
 
       <label>
         <input
           type="radio"
           name="preset"
-          value="PyMOL"
+          value="Perspective"
           checked
         />
-        PyMOL
+        Perspective"
       </label>
 
-      <label>
-        <input
-          type="radio"
-          name="preset"
-          value="Schrödinger"
-          checked
-        />
-        Schrödinger
-      </label>
+      <br />
 
       <label>
+        POV
         <input
-          type="radio"
-          name="preset"
-          value="PyMOL"
-          checked
+          type="number"
+          class="bg-white"
+          value="0.5"
         />
-        Discovery Studio
-      </label>
-
-      <div>PZR Speed</div>
-      <div>
-        <label class="block mb-2">
-          Pan
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value="50"
-          />
-        </label>
-      </div>
-      <div>
-        <label class="block mb-2">
-          Zoom
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value="50"
-          />
-        </label>
-      </div>
-      <div>
-        <label class="block mb-2">
-          Rotate
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value="50"
-          />
-        </label>
-      </div>
-    </PanelCollapsible>
-    <PanelCollapsible title="RENDERING">
-      <label class="block mb-2">
-        Quality
-        <input
-          type="range"
-          min="0"
-          max="100"
-          value="50"
-        />
-      </label>
-      <label>
-        Background Color
-        <input type="color" />
       </label>
     </PanelCollapsible>
-    <PanelCollapsible title="APPLICATION">
+
+    <PanelCollapsible title="Label">
       <div>
-        <div>Open Mode</div>
-        <label>
-          <input
-            type="radio"
-            name="openMode"
-            value="window"
-          />
-          New Window
+        <label class="block mb-2">
+          Type
+          <select class="bg-white">
+            <option
+              value="atom"
+              selected
+            >
+              Atom
+            </option>
+            <option value="molecule">Molecule</option>
+            <option value="residue">Residue</option>
+          </select>
         </label>
-        <label>
-          <input
-            type="radio"
-            name="openMode"
-            value="tab"
-          />
-          New Tab
+      </div>
+      <div>
+        <label class="block mb-2">
+          Value
+          <select class="bg-white">
+            <option value="name">Name</option>
+            <option value="charge">Charge</option>
+          </select>
         </label>
       </div>
     </PanelCollapsible>
