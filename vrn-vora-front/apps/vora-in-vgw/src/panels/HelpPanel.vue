@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { PanelCollapsible } from '@vrn-vora-front/components-base'
+import { PanelSection } from '@vrn-vora-front/components-base'
 
 const window = globalThis
 </script>
 
 <template>
   <div>
-    <PanelCollapsible title="BASIC FEATURES">
+    <PanelSection title="BASIC FEATURES">
       <ul style="list-style-type: disc; padding-left: 1.5em; margin-bottom: 0">
         <li style="margin-bottom: 0.5em">3D molecular visualization</li>
         <li style="margin-bottom: 0.5em">Structure editing and building</li>
@@ -21,8 +21,8 @@ const window = globalThis
         <li style="margin-bottom: 0.5em">Rendering and image export</li>
         <li>Selection and labeling of atoms/residues</li>
       </ul>
-    </PanelCollapsible>
-    <PanelCollapsible title="AI FEATURES">
+    </PanelSection>
+    <PanelSection title="AI FEATURES">
       <ul style="list-style-type: disc; padding-left: 1.5em; margin-bottom: 0">
         <li style="margin-bottom: 0.5em">AI-driven structure prediction</li>
         <li style="margin-bottom: 0.5em">Automated docking simulations</li>
@@ -32,8 +32,8 @@ const window = globalThis
         <li style="margin-bottom: 0.5em">AI-assisted molecular design</li>
         <li>Predictive modeling of interactions</li>
       </ul>
-    </PanelCollapsible>
-    <PanelCollapsible title="CAMERA CONTROLS">
+    </PanelSection>
+    <PanelSection title="CAMERA CONTROLS">
       <ul style="list-style-type: disc; padding-left: 1.5em; margin-bottom: 0">
         <li style="margin-bottom: 0.5em">
           <b>Rotate:</b> Left mouse button drag
@@ -44,8 +44,8 @@ const window = globalThis
         <li style="margin-bottom: 0.5em"><b>Zoom:</b> Mouse wheel scroll</li>
         <li><b>Reset view:</b> Double-click on the background</li>
       </ul>
-    </PanelCollapsible>
-    <PanelCollapsible title="CALL">
+    </PanelSection>
+    <PanelSection title="CALL">
       <button
         type="button"
         class="bg-blue-500 text-white rounded hover:bg-blue-600 block mb-5"
@@ -73,6 +73,6 @@ const window = globalThis
       >
         CALL DOHYUN(VORA AI Researcher)
       </button>
-    </PanelCollapsible>
+    </PanelSection>
   </div>
 </template>

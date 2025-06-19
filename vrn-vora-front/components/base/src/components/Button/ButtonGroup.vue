@@ -1,21 +1,22 @@
 <script setup lang="ts">
-import { defineSlots, type VNode } from 'vue'
+import { computed, type VNode } from 'vue'
 
 const slots = defineSlots<{
   default?(): VNode[]
 }>()
-const children = slots.default?.() ?? []
+
+const children = computed(() =>
+  (slots.default?.() ?? []).filter((child) => typeof child.type !== 'symbol'),
+)
+const lastIndex = computed(() => children.value.length - 1)
 
 function needDivider(index: number): boolean {
-  return index !== children.length - 1
+  return index !== lastIndex.value
 }
 function overrideRounded(index: number) {
   const classes = []
-
-  if (index !== children.length - 1) classes.push('rounded-r-none')
-
+  if (index !== lastIndex.value) classes.push('rounded-r-none')
   if (index !== 0) classes.push('rounded-l-none')
-
   return classes.join(' ')
 }
 </script>

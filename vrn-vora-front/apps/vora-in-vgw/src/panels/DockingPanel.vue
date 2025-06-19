@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { PanelCollapsible } from '@vrn-vora-front/components-base'
+import { PanelSection } from '@vrn-vora-front/components-base'
 </script>
 
 <template>
   <div>
-    <PanelCollapsible title="MAKE DOCKING">
+    <PanelSection title="MAKE DOCKING">
       <div>
         <h3>Step1 : select program</h3>
         <label>
@@ -73,8 +73,8 @@ import { PanelCollapsible } from '@vrn-vora-front/components-base'
           />
         </div>
       </div>
-    </PanelCollapsible>
-    <PanelCollapsible title="TASK QUEUES">
+    </PanelSection>
+    <PanelSection title="TASK QUEUES">
       [id: 29784]: remaining time: 2h 30m
 
       <br />
@@ -83,13 +83,13 @@ import { PanelCollapsible } from '@vrn-vora-front/components-base'
       <br />
 
       [id: 29786]: remaining time: 45m
-    </PanelCollapsible>
-    <PanelCollapsible title="SERVER STATUS">
+    </PanelSection>
+    <PanelSection title="SERVER STATUS">
       Server1: busy (10 tasks in queue)
       <br />
       Server2: idle (0 tasks in queue)
       <br />
       Server3: busy (5 tasks in queue)
-    </PanelCollapsible>
+    </PanelSection>
   </div>
 </template>

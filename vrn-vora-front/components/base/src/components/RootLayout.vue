@@ -6,8 +6,8 @@ import type { Layout } from '../types/layout'
 
 import ActivityBar from './ActivityBar/ActivityBar.vue'
 import StatusBar from './StatusBar.vue'
-import LeftPanel from './LeftPanel.vue'
-import RightPanel from './RightPanel.vue'
+import LeftPanel from './Panel/LeftPanel.vue'
+import RightPanel from './Panel/RightPanel.vue'
 import EdtiorArea from './Editor/EditorArea.vue'
 import BottomPanel from './BottomPanel.vue'
 
@@ -22,15 +22,22 @@ defineEmits<{
 provide('layoutDetail', state)
 
 const activityBarRef = useTemplateRef('activityBar')
-const statusBarRef = useTemplateRef('statusBar')
+// const statusBarRef = useTemplateRef('statusBar')
+// NOTE: use hardcoded 22px for status bar height
 const middleRowMaxHeight = ref<string>()
 onMounted(() => {
   const activityBarRootEl = activityBarRef.value!.$el as HTMLElement
-  const statusBarRootEl = statusBarRef.value!.$el as HTMLElement
+  // const statusBarRootEl = statusBarRef.value!.$el as HTMLElement
 
-  useResizeObserver([activityBarRootEl, statusBarRootEl], () => {
-    middleRowMaxHeight.value = `calc(100% - ${activityBarRootEl.offsetHeight}px - ${statusBarRootEl.offsetHeight}px)`
-  })
+  useResizeObserver(
+    [
+      activityBarRootEl,
+      // statusBarRootEl
+    ],
+    () => {
+      middleRowMaxHeight.value = `calc(100% - ${activityBarRootEl.offsetHeight}px - ${22}px)`
+    },
+  )
 })
 
 const bottomPanelRef = useTemplateRef('bottomPanel')

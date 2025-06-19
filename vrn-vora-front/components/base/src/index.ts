@@ -8,7 +8,8 @@ export { default as IconifyIcon } from './components/IconifyIcon.vue'
 export { default as IconButton } from './components/Button/IconButton.vue'
 export { default as ButtonGroup } from './components/Button/ButtonGroup.vue'
 
-export { default as PanelCollapsible } from './components/PanelCollapsible.vue'
+export { default as PanelBase } from './components/Panel/PanelBase.vue'
+export { default as PanelSection } from './components/Panel/PanelSection.vue'
 
 export type {
   ICommander,

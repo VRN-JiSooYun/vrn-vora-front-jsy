@@ -37,9 +37,9 @@
     "typescript": "catalog:",
     "unplugin-icons": "^22.1.0",
     "unplugin-turbo-console": "catalog:",
+    "vite": "catalog:",
     "vite-plugin-dts": "catalog:",
     "vite-plugin-vue-devtools": "catalog:",
-    "vite": "catalog:",
     "vue-tsc": "catalog:"
   },
   "volta": {
@@ -48,5 +48,8 @@
   "engines": {
     "node": ">=24.1.0",
     "pnpm": ">=10.12.1"
+  },
+  "dependencies": {
+    "splitpanes": "^4.0.4"
   }
 }

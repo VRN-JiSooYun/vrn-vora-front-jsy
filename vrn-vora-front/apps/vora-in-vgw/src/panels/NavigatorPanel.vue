@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { IconButton, PanelCollapsible } from '@vrn-vora-front/components-base'
+import { IconButton, PanelSection } from '@vrn-vora-front/components-base'
 </script>
 
 <template>
-  <div class="w-full h-full flex flex-col overflow-y-auto">
-    <PanelCollapsible title="ENTRY LIST">
+  <!-- <PanelBase
+    class="w-full h-full flex flex-col overflow-y-auto"
+    title="Navigator"
+  > -->
+  <div>
+    <PanelSection title="ENTRY LIST">
       <div class="px-2 py-1">
         <input
           type="checkbox"
@@ -47,8 +51,8 @@ import { IconButton, PanelCollapsible } from '@vrn-vora-front/components-base'
           class="float-right"
         />
       </div>
-    </PanelCollapsible>
-    <PanelCollapsible title="ENTITIES">
+    </PanelSection>
+    <PanelSection title="ENTITIES">
       <div>
         <div class="font-semibold pl-1">
           <h3>6LUB.pdb</h3>
@@ -133,6 +137,35 @@ import { IconButton, PanelCollapsible } from '@vrn-vora-front/components-base'
           </div>
         </div>
       </div>
-    </PanelCollapsible>
+      <div>
+        <div class="font-semibold pl-1">
+          <h3>6LUB.pdb</h3>
+
+          <div class="ml-3">
+            <h4>Protein</h4>
+
+            <ul>
+              <li>
+                <div class="ml-3">chain A</div>
+                <ul class="ml-3">
+                  <li class="ml-3">GLY696</li>
+                  <li class="ml-3">GLU697</li>
+                  <li class="ml-3">ALA698</li>
+                  <li class="ml-3">PRO699</li>
+                  <li class="ml-3">ASN700</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+          <div class="ml-3">
+            <h4>Ligand</h4>
+          </div>
+          <div class="ml-3">
+            <h4>Water</h4>
+          </div>
+        </div>
+      </div>
+    </PanelSection>
   </div>
+  <!-- </PanelBase> -->
 </template>

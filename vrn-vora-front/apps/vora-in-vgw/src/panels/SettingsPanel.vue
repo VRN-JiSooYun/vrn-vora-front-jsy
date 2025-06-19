@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { PanelCollapsible } from '@vrn-vora-front/components-base'
+import { PanelSection } from '@vrn-vora-front/components-base'
 </script>
 
 <template>
   <div>
-    <PanelCollapsible title="CONTROL">
+    <PanelSection title="CONTROL">
       <div>Control Preset</div>
 
       <label>
@@ -71,8 +71,8 @@ import { PanelCollapsible } from '@vrn-vora-front/components-base'
           />
         </label>
       </div>
-    </PanelCollapsible>
-    <PanelCollapsible title="RENDERING">
+    </PanelSection>
+    <PanelSection title="RENDERING">
       <label class="block mb-2">
         Quality
         <input
@@ -86,8 +86,8 @@ import { PanelCollapsible } from '@vrn-vora-front/components-base'
         Background Color
         <input type="color" />
       </label>
-    </PanelCollapsible>
-    <PanelCollapsible title="APPLICATION">
+    </PanelSection>
+    <PanelSection title="APPLICATION">
       <div>
         <div>Open Mode</div>
         <label>
@@ -107,6 +107,6 @@ import { PanelCollapsible } from '@vrn-vora-front/components-base'
           New Tab
         </label>
       </div>
-    </PanelCollapsible>
+    </PanelSection>
   </div>
 </template>

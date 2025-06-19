@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { PanelCollapsible } from '@vrn-vora-front/components-base'
+import { PanelSection } from '@vrn-vora-front/components-base'
 </script>
 
 <template>
   <div>
-    <PanelCollapsible title="REQUEST FEATURE">
+    <PanelSection title="REQUEST FEATURE">
       <form @submit.prevent>
         <div style="margin-bottom: 1rem">
           <label for="feature-title">Feature 제목</label>
@@ -32,11 +32,11 @@ import { PanelCollapsible } from '@vrn-vora-front/components-base'
           요청하기
         </button>
       </form>
-    </PanelCollapsible>
-    <PanelCollapsible title="KANBAN BOARD">
+    </PanelSection>
+    <PanelSection title="KANBAN BOARD">
       <img
         src="https://images.squarespace-cdn.com/content/v1/62460a56418af8236d4f3fee/13b53dd7-47d5-479e-90c6-c30d1c7b9bc4/PI+Planning+Template+Mockup+%E2%80%93+1.png?format=1000w"
       />
-    </PanelCollapsible>
+    </PanelSection>
   </div>
 </template>

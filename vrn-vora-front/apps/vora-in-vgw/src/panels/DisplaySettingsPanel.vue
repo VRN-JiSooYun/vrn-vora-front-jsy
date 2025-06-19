@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { PanelCollapsible } from '@vrn-vora-front/components-base'
+import { PanelSection } from '@vrn-vora-front/components-base'
 </script>
 
 <template>
   <div>
-    <PanelCollapsible title="PROJECTION">
+    <PanelSection title="PROJECTION">
       <label>
         <input
           type="radio"
@@ -37,9 +37,9 @@ import { PanelCollapsible } from '@vrn-vora-front/components-base'
           value="0.5"
         />
       </label>
-    </PanelCollapsible>
+    </PanelSection>
 
-    <PanelCollapsible title="Label">
+    <PanelSection title="Label">
       <div>
         <label class="block mb-2">
           Type
@@ -64,6 +64,6 @@ import { PanelCollapsible } from '@vrn-vora-front/components-base'
           </select>
         </label>
       </div>
-    </PanelCollapsible>
+    </PanelSection>
   </div>
 </template>
