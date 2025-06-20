@@ -11,6 +11,13 @@ export { default as ButtonGroup } from './components/Button/ButtonGroup.vue'
 export { default as PanelBase } from './components/Panel/PanelBase.vue'
 export { default as PanelSection } from './components/Panel/PanelSection.vue'
 
+import { default as WBase } from './components/Panel/WBase.vue'
+import { default as WSection } from './components/Panel/WSection.vue'
+export const Panel = {
+  WBase,
+  WSection,
+}
+
 export type {
   ICommander,
   ICommanderOption,
