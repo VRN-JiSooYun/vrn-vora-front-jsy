@@ -6,6 +6,7 @@ import { useElementSize } from '@vueuse/core'
 export type SectionPropsFromBase = {
   open?: boolean
   contentHeight?: number
+  resizing?: boolean
 }
 
 const props = defineProps<
@@ -62,6 +63,9 @@ const { height: headerHeight } = useElementSize(
 
     <div
       class="overflow-auto transition-all duration-200 ease-in-out"
+      :class="{
+        'transition-none': $props.resizing,
+      }"
       :style="{
         height: $props.open ? `${$props.contentHeight}px` : '0px',
       }"

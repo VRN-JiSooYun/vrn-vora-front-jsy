@@ -48,11 +48,6 @@ function handleToggleOpen(index: number) {
   const currentOpenCount = sectionOptions.value.filter(
     (option) => option.open,
   ).length
-  // const position = (() => {
-  //   if (index === 0) return 'first';
-  //   if (index === children.value.length - 1) return 'last';
-  //   return 'inside';
-  // })()
 
   if (nextOpen) {
     openSection(index, currentOpenCount)
@@ -127,8 +122,67 @@ function handleHeightChanged(index: number, height: number) {
 
 function needResizeHandle(index: number) {
   return (
-    sectionOptions.value[index]?.open && index !== children.value.length - 1
+    sectionOptions.value[index]?.open &&
+    sectionOptions.value.filter((opt) => opt.open).length > 1 &&
+    index !== sectionOptions.value.findLastIndex((opt) => opt.open)
   )
+}
+
+const sectionResizeContext = {
+  init: false,
+
+  option: null as SectionPropsFromBase | null,
+  optionStartContentHeight: NaN as number,
+
+  heightNeighbor: null as SectionPropsFromBase | null,
+  heightNeighborStartContentHeight: NaN as number,
+
+  requestAnimationFrameId: NaN as number,
+}
+function handleResize(index: number, diff: number) {
+  const ctx = sectionResizeContext
+  if (ctx.init !== true) {
+    ctx.init = true
+    ctx.option = sectionOptions.value[index]
+    ctx.optionStartContentHeight = ctx.option.contentHeight!
+    ctx.heightNeighbor =
+      sectionOptions.value[
+        findHeightNeighborIndex(
+          index,
+          sectionOptions.value.filter((opt) => opt.open).length,
+        )
+      ]
+    ctx.heightNeighborStartContentHeight = ctx.heightNeighbor.contentHeight!
+
+    ctx.option.resizing = true
+    ctx.heightNeighbor.resizing = true
+  }
+
+  const option = ctx.option!
+  const heightNeighbor = ctx.heightNeighbor!
+
+  const nextOptionContentHeight = ctx.optionStartContentHeight - diff
+  const nextHeightNeighborContentHeight =
+    ctx.heightNeighborStartContentHeight + diff
+  if (nextOptionContentHeight < 20 || nextHeightNeighborContentHeight < 20)
+    return
+
+  cancelAnimationFrame(ctx.requestAnimationFrameId)
+  ctx.requestAnimationFrameId = requestAnimationFrame(() => {
+    option.contentHeight = nextOptionContentHeight
+    heightNeighbor.contentHeight = nextHeightNeighborContentHeight
+  })
+}
+function handleResizeEnd() {
+  sectionResizeContext.option!.resizing = undefined
+  sectionResizeContext.heightNeighbor!.resizing = undefined
+
+  sectionResizeContext.init = false
+  sectionResizeContext.option = null
+  sectionResizeContext.optionStartContentHeight = NaN
+  sectionResizeContext.heightNeighbor = null
+  sectionResizeContext.heightNeighborStartContentHeight = NaN
+  sectionResizeContext.requestAnimationFrameId = NaN
 }
 </script>
 
@@ -157,6 +211,7 @@ function needResizeHandle(index: number) {
           ref="components"
           :open="sectionOptions[index]?.open ?? false"
           :contentHeight="sectionOptions[index]?.contentHeight ?? 0"
+          :resizing="sectionOptions[index]?.resizing ?? false"
           @toggle-open="handleToggleOpen(index)"
           @height-changed="handleHeightChanged(index, $event)"
         />
@@ -165,6 +220,8 @@ function needResizeHandle(index: number) {
           v-if="needResizeHandle(index)"
           direction="column"
           position="backward"
+          @resize="handleResize(index, $event)"
+          @resizeend="handleResizeEnd"
         />
       </template>
     </div>
