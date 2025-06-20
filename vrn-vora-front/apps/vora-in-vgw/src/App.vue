@@ -315,7 +315,12 @@ function loadFileFromToolbar() {
     </template>
 
     <template #leftpanel-detail>
-      <NavigatorPanel />
+      <KeepAlive>
+        <component
+          :is="layout.leftPanel.active === 'navigator' ? NavigatorPanel : null"
+          class=""
+        />
+      </KeepAlive>
     </template>
     <!-- >>>>LEFT PANEL<<<< -->
 
@@ -335,15 +340,24 @@ function loadFileFromToolbar() {
 
     <!-- >>>>RIGHT PANEL<<<< -->
     <template #rightpanel-detail>
-      <DockingPanel v-if="layout.rightPanel.active === 'docking'" />
-      <HelpPanel v-else-if="layout.rightPanel.active === 'help'" />
-      <RequestFeaturePanel
-        v-else-if="layout.rightPanel.active === 'requestfeature'"
-      />
-      <DisplaySettingsPanel
-        v-else-if="layout.rightPanel.active === 'displaysettings'"
-      />
-      <SettingsPanel v-else-if="layout.rightPanel.active === 'settings'" />
+      <KeepAlive>
+        <component
+          :is="
+            layout.rightPanel.active === 'docking'
+              ? DockingPanel
+              : layout.rightPanel.active === 'help'
+                ? HelpPanel
+                : layout.rightPanel.active === 'requestfeature'
+                  ? RequestFeaturePanel
+                  : layout.rightPanel.active === 'displaysettings'
+                    ? DisplaySettingsPanel
+                    : layout.rightPanel.active === 'settings'
+                      ? SettingsPanel
+                      : null
+          "
+          class=""
+        />
+      </KeepAlive>
     </template>
     <template #rightpanel-menu-top>
       <IconButton

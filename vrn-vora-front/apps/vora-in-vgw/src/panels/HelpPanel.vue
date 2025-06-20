@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { PanelSection } from '@vrn-vora-front/components-base'
+import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 
 const window = globalThis
 </script>
 
 <template>
-  <div>
+  <PanelBase title="Help">
     <PanelSection title="BASIC FEATURES">
       <ul style="list-style-type: disc; padding-left: 1.5em; margin-bottom: 0">
         <li style="margin-bottom: 0.5em">3D molecular visualization</li>
@@ -74,5 +74,5 @@ const window = globalThis
         CALL DOHYUN(VORA AI Researcher)
       </button>
     </PanelSection>
-  </div>
+  </PanelBase>
 </template>

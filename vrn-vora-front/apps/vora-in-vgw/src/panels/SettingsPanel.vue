@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { PanelSection } from '@vrn-vora-front/components-base'
+import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 </script>
 
 <template>
-  <div>
+  <PanelBase title="Settings">
     <PanelSection title="CONTROL">
       <div>Control Preset</div>
 
@@ -108,5 +108,5 @@ import { PanelSection } from '@vrn-vora-front/components-base'
         </label>
       </div>
     </PanelSection>
-  </div>
+  </PanelBase>
 </template>

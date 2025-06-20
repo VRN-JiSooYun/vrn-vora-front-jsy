@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { PanelSection } from '@vrn-vora-front/components-base'
+import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 </script>
 
 <template>
-  <div>
+  <PanelBase title="Request Feature">
     <PanelSection title="REQUEST FEATURE">
       <form @submit.prevent>
         <div style="margin-bottom: 1rem">
@@ -38,5 +38,5 @@ import { PanelSection } from '@vrn-vora-front/components-base'
         src="https://images.squarespace-cdn.com/content/v1/62460a56418af8236d4f3fee/13b53dd7-47d5-479e-90c6-c30d1c7b9bc4/PI+Planning+Template+Mockup+%E2%80%93+1.png?format=1000w"
       />
     </PanelSection>
-  </div>
+  </PanelBase>
 </template>

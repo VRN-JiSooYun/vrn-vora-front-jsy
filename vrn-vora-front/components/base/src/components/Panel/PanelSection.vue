@@ -1,52 +1,54 @@
 <script setup lang="ts">
-import { onMounted, useTemplateRef } from 'vue'
+import { onMounted, useTemplateRef, watchEffect } from 'vue'
 import IconifyIcon from '../IconifyIcon.vue'
+import { useElementSize } from '@vueuse/core'
 
-withDefaults(
-  defineProps<{
-    title: string
-    height?: number
-    isCollapsed?: boolean
-  }>(),
-  {
-    height: undefined,
-    isCollapsed: true,
-  },
-)
+export type SectionPropsFromBase = {
+  open?: boolean
+  contentHeight?: number
+  resizing?: boolean
+}
 
-const containerRef = useTemplateRef('container')
-
-onMounted(() => {
-  console.log(containerRef.value!.parentElement)
-  containerRef
-    .value!.parentElement?.querySelectorAll('.panel-section')
-    .forEach((el, key) => {
-      console.log('panel-section element: ', el, key)
-    })
-  // console.log('containerRef.value!.parentElement?.children: ', containerRef.value!.parentElement?.children);
-})
+defineProps<{ title: string } & SectionPropsFromBase>()
 
 const emit = defineEmits<{
-  toggleCollapsed: []
+  toggleOpen: []
   resize: [diff: number]
   resizeend: []
+  heightChanged: [height: number]
 }>()
+const containerRef = useTemplateRef('container')
+const { height: containerHeight } = useElementSize(containerRef, undefined, {
+  box: 'border-box',
+})
+watchEffect(() => {
+  emit('heightChanged', containerHeight.value)
+})
+onMounted(() => {
+  emit('heightChanged', containerRef.value!.offsetHeight)
+})
+
+const { height: headerHeight } = useElementSize(
+  useTemplateRef('header'),
+  undefined,
+  { box: 'border-box' },
+)
 </script>
 
 <template>
   <div
     ref="container"
-    class="panel-section"
-    :style="{ height: 'auto' }"
+    :style="{ minHeight: `${headerHeight}px` }"
   >
     <div
+      ref="header"
       class="flex flex-row items-center gap-2 pl-1 py-[1px] focus:outline-1 bg-[#7b7b7bdd] cursor-pointer"
-      @click="emit('toggleCollapsed')"
+      @click="$emit('toggleOpen')"
     >
       <IconifyIcon
         collection="codicon"
         class="text-white"
-        :name="$props.isCollapsed ? 'chevron-right' : 'chevron-down'"
+        :name="$props.open ? 'chevron-down' : 'chevron-right'"
       />
       <span class="uppercase text-xs font-semibold text-white/80">
         {{ $props.title }}
@@ -54,8 +56,13 @@ const emit = defineEmits<{
     </div>
 
     <div
-      v-show="!isCollapsed"
-      class="max-h-fit"
+      class="overflow-auto transition-all duration-200 ease-in-out [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-gray-500/10 [&::-webkit-scrollbar-thumb]:bg-gray-500/55 [&:hover::-webkit-scrollbar]:w-3 [&:hover::-webkit-scrollbar-track]:bg-gray-500/30 [&:hover::-webkit-scrollbar-thumb]:bg-gray-500/70"
+      :class="{
+        'transition-none': $props.resizing,
+      }"
+      :style="{
+        height: $props.open ? `${$props.contentHeight}px` : '0px',
+      }"
     >
       <slot />
     </div>

@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { IconButton, Panel } from '@vrn-vora-front/components-base'
+import {
+  IconButton,
+  PanelBase,
+  PanelSection,
+} from '@vrn-vora-front/components-base'
 </script>
 
 <template>
-  <!-- <PanelBase
-    class="w-full h-full flex flex-col overflow-y-auto"
-    title="Navigator"
-  > -->
-  <Panel.WBase title="Navigator">
-    <Panel.WSection title="ENTRY LIST">
+  <PanelBase title="Navigator">
+    <PanelSection title="ENTRY LIST">
       <div class="px-2 py-1">
         <input
           type="checkbox"
@@ -51,8 +51,8 @@ import { IconButton, Panel } from '@vrn-vora-front/components-base'
           class="float-right"
         />
       </div>
-    </Panel.WSection>
-    <Panel.WSection title="ENTITIES">
+    </PanelSection>
+    <PanelSection title="ENTITIES">
       <div>
         <div class="font-semibold pl-1">
           <h3>6LUB.pdb</h3>
@@ -165,8 +165,8 @@ import { IconButton, Panel } from '@vrn-vora-front/components-base'
           </div>
         </div>
       </div>
-    </Panel.WSection>
-    <Panel.WSection title="MAGO">
+    </PanelSection>
+    <PanelSection title="MAGO">
       <div>
         <div class="font-semibold pl-1">
           <h3>6LUB.pdb</h3>
@@ -279,7 +279,6 @@ import { IconButton, Panel } from '@vrn-vora-front/components-base'
           </div>
         </div>
       </div>
-    </Panel.WSection>
-  </Panel.WBase>
-  <!-- </PanelBase> -->
+    </PanelSection>
+  </PanelBase>
 </template>

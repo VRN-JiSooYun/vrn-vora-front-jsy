@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { PanelSection } from '@vrn-vora-front/components-base'
+import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 </script>
 
 <template>
-  <div>
+  <PanelBase title="Docking">
     <PanelSection title="MAKE DOCKING">
       <div>
         <h3>Step1 : select program</h3>
@@ -91,5 +91,5 @@ import { PanelSection } from '@vrn-vora-front/components-base'
       <br />
       Server3: busy (5 tasks in queue)
     </PanelSection>
-  </div>
+  </PanelBase>
 </template>
