@@ -5,7 +5,6 @@ import {
   ref,
   useTemplateRef,
   watch,
-  watchEffect,
   type VNode,
 } from 'vue'
 import IconifyIcon from '../IconifyIcon.vue'
@@ -53,10 +52,40 @@ const remainedHeight = computed(() => {
 
 onMounted(() => {
   watch(sectionsContainerHeight, (newHeight, oldHeight) => {
-    if (newHeight === 0 && oldHeight! > 0) {
-      // DO NOTHING
+    //#region FOLD
+    if (newHeight === 0 && oldHeight > 0) {
+      // fold: DO NOTHING
       return
     }
+    //#endregion
+
+    //#region UNFOLD
+    if (oldHeight === 0) {
+      if (remainedHeight.value > 0) {
+        // panel unfolded and container height is bigger than before
+        const lastOpened = sectionOptions.value.findLast((opt) => opt.open)
+        if (lastOpened) lastOpened.contentHeight! += remainedHeight.value
+      } else if (remainedHeight.value === 0) {
+        // perfectly fit: DO NOTHING
+      } else if (remainedHeight.value < 0) {
+        // panel unfolded and container height is smaller than before
+        const openeds = sectionOptions.value.filter((opt) => opt.open)
+        const totalOpenHeight = openeds.reduce(
+          (acc, opt) => acc + (opt.contentHeight ?? 0),
+          0,
+        )
+
+        const nextHeight =
+          (totalOpenHeight + remainedHeight.value) / openeds.length
+        for (const opt of openeds) {
+          opt.contentHeight = nextHeight
+        }
+      }
+      return
+    }
+    //#endregion
+
+    //#region RESIZE ON UNFOLDED
     if (newHeight > oldHeight) {
       // container height bigger, so we need to adjust section heights
       const diff = newHeight - oldHeight
@@ -79,6 +108,7 @@ onMounted(() => {
       })
       return
     }
+    //#endregion
   })
 })
 
