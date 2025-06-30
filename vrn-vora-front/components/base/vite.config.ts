@@ -33,7 +33,7 @@ export default defineConfig({
   build: {
     lib: {
       entry: 'src/index.ts',
-      name: 'MyLib',
+      name: '@vrn-vora-front/components-base',
       fileName: 'index',
       cssFileName: 'style',
       formats: ['es'],

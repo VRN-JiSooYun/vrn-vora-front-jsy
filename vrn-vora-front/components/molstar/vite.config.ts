@@ -23,7 +23,7 @@ export default defineConfig({
   build: {
     lib: {
       entry: 'src/index.ts',
-      name: 'MyLib',
+      name: '@vrn-vora-front/components-molstar',
       fileName: 'index',
       cssFileName: 'style',
       formats: ['es'],

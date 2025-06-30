@@ -25,7 +25,7 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
-    "@vitest/ui": "^3.2.3",
+    "@vitest/ui": "^3.2.4",
     "@vrn-vora-front/components-base": "workspace:*",
     "@vrn-vora-front/components-molstar": "workspace:*",
     "@vue/tsconfig": "catalog:",
@@ -33,14 +33,14 @@
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "catalog:",
-    "vitest": "^3.2.3",
+    "vitest": "^3.2.4",
     "vue-tsc": "catalog:"
   },
   "volta": {
-    "node": "24.1.0"
+    "node": "24.3.0"
   },
   "engines": {
-    "node": ">=24.1.0",
-    "pnpm": ">=10.12.1"
+    "node": ">=24.3.0",
+    "pnpm": ">=10.12.4"
   }
 }
