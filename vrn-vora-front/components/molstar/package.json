@@ -26,13 +26,13 @@
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@storybook/addon-docs": "^9.0.14",
-    "@storybook/addon-onboarding": "^9.0.14",
-    "@storybook/vue3-vite": "^9.0.14",
+    "@storybook/addon-docs": "^9.0.15",
+    "@storybook/addon-onboarding": "^9.0.15",
+    "@storybook/vue3-vite": "^9.0.15",
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/tsconfig": "catalog:",
-    "storybook": "^9.0.14",
+    "storybook": "^9.0.15",
     "typescript": "catalog:",
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
