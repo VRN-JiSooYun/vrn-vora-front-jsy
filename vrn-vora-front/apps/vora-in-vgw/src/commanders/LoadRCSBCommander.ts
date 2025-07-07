@@ -5,7 +5,6 @@ import type {
 import { useRCSBEntryIdsQuery } from '../queries/rcsbEntryIds'
 import { loadFromRCSB } from '../logics/resource'
 import { useLayoutStore } from '../stores/layout'
-import { useEntriesStore } from '../stores/entries'
 
 class LoadRCSBOption implements ICommanderOption {
   public readonly rcsb: {
@@ -53,7 +52,7 @@ class Commander implements ICommander {
   public onSelect(option: ICommanderOption) {
     if (option instanceof LoadRCSBOption) {
       loadFromRCSB(option.rcsb.id).then((file) => {
-        useEntriesStore().addFile(file)
+        // useEntriesStore().addFile(file)
       })
     }
 

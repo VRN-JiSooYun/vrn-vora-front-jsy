@@ -18,8 +18,6 @@ import { useLayoutStore } from './stores/layout'
 import { DefaultCommander, EmptyCommander } from './commanders/DefaultCommander'
 import { LoadMinkysPickCommander } from './commanders/LoadMinkysPickCommander'
 import { LoadRCSBCommander } from './commanders/LoadRCSBCommander'
-import { useEntriesStore } from './stores/entries'
-import { useEditorAreaStore } from './stores/editorArea'
 import NavigatorPanel from './panels/NavigatorPanel.vue'
 import DockingPanel from './panels/DockingPanel.vue'
 import HelpPanel from './panels/HelpPanel.vue'
@@ -28,8 +26,6 @@ import DisplaySettingsPanel from './panels/DisplaySettingsPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
 
 const { layout, setCommander } = useLayoutStore()
-const { addFile } = useEntriesStore()
-const editorAreaStore = useEditorAreaStore()
 
 if (import.meta.env.PROD) {
   onMounted(function set_double_checking_on_leaving_window() {
@@ -117,12 +113,12 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
 function loadFileFromToolbar() {
   loadFile().then(async (files) => {
     for (const file of files) {
-      await addFile(file)
-      await new Promise((resolve) => {
-        setTimeout(() => {
-          resolve(undefined)
-        }, 500)
-      })
+      // await addFile(file)
+      // await new Promise((resolve) => {
+      //   setTimeout(() => {
+      //     resolve(undefined)
+      //   }, 500)
+      // })
     }
   })
 }
@@ -326,11 +322,8 @@ function loadFileFromToolbar() {
 
     <!-- >>>>EDITOR AREA<<<< -->
     <template #editorarea>
-      <WelcomeEditor v-if="editorAreaStore.noEditor" />
-      <VMolstar
-        v-else
-        ref="vmol"
-      />
+      <!-- <WelcomeEditor v-if="true" /> -->
+      <VMolstar ref="vmol" />
     </template>
     <!-- >>>>EDITOR AREA<<<< -->
 

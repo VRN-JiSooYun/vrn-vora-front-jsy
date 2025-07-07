@@ -1,5 +1,4 @@
 export { type Layout, DefaultLayout } from './types/layout'
-export { type EditorArea } from './types/editor'
 
 export { default as RootLayout } from './components/RootLayout.vue'
 export { default as WelcomeEditor } from './components/Editor/WelcomeEditor.vue'

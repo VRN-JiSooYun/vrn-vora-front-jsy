@@ -1,16 +1,13 @@
-import { watchEffect } from 'vue'
+import { reactive, watchEffect } from 'vue'
 import { defineStore } from 'pinia'
 
-import type { ICommander } from '@vrn-vora-front/components-base'
-
-import { useSessionStore } from './session'
+import { DefaultLayout, type ICommander } from '@vrn-vora-front/components-base'
 
 export const useLayoutStore = defineStore('layout', () => {
-  const session$ = useSessionStore()
-  const layout = session$.layout
+  const layout = reactive(initLayout())
 
   function setCommander(commander: ICommander | undefined) {
-    session$.layout.activityBar.main.commandCenter.commander = commander
+    layout.activityBar.main.commandCenter.commander = commander
   }
 
   watchEffect(() => {
@@ -21,5 +18,13 @@ export const useLayoutStore = defineStore('layout', () => {
       layout.rightPanel.active = 'docking'
   })
 
-  return { layout: session$.layout, setCommander }
+  return { layout, setCommander }
 })
+
+function initLayout() {
+  const cloned = structuredClone(DefaultLayout)
+
+  cloned.activityBar.banner.visible = true
+
+  return cloned
+}
