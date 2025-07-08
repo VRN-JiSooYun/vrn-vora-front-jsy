@@ -6,6 +6,7 @@ import type {
 } from '@vrn-vora-front/components-base'
 import { loadFromMinkysPick } from '../logics/resource'
 import { useLayoutStore } from '../stores/layout'
+import { usePlugin } from '../stores/plugin'
 
 class MinkysPickOption implements ICommanderOption {
   public readonly minkysPick: {
@@ -74,7 +75,7 @@ class Commander implements ICommander {
         option.minkysPick.category,
         option.minkysPick.detail,
       ).then((file) => {
-        // useEntriesStore().addFile(file)
+        usePlugin().addFile(file)
       })
       // TODO: handle the file loading result
     }

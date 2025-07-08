@@ -12,7 +12,7 @@ export const useLayoutStore = defineStore('layout', () => {
 
   watchEffect(() => {
     if (layout.leftPanel.open && !layout.leftPanel.active)
-      layout.leftPanel.active = 'navigator'
+      layout.leftPanel.active = 'statetree'
 
     if (layout.rightPanel.open && !layout.rightPanel.active)
       layout.rightPanel.active = 'docking'

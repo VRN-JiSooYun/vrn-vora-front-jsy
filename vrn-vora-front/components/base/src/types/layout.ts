@@ -54,7 +54,7 @@ export const DefaultLayout: Layout = {
   leftPanel: {
     width: 230,
     open: true,
-    active: 'navigator', // No active view by default
+    active: 'statetree', // No active view by default
   },
   bottomPanel: {
     height: 160,

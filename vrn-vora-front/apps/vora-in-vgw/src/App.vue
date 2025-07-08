@@ -24,7 +24,10 @@ import HelpPanel from './panels/HelpPanel.vue'
 import RequestFeaturePanel from './panels/RequestFeaturePanel.vue'
 import DisplaySettingsPanel from './panels/DisplaySettingsPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
+import StateTreePanel from './panels/StateTreePanel.vue'
+import { usePlugin } from './stores/plugin'
 
+const { setPlugin: onMolstarInit, addFile } = usePlugin()
 const { layout, setCommander } = useLayoutStore()
 
 if (import.meta.env.PROD) {
@@ -113,12 +116,12 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
 function loadFileFromToolbar() {
   loadFile().then(async (files) => {
     for (const file of files) {
-      // await addFile(file)
-      // await new Promise((resolve) => {
-      //   setTimeout(() => {
-      //     resolve(undefined)
-      //   }, 500)
-      // })
+      await addFile(file)
+      await new Promise((resolve) => {
+        setTimeout(() => {
+          resolve(undefined)
+        }, 500)
+      })
     }
   })
 }
@@ -305,16 +308,32 @@ function loadFileFromToolbar() {
         }"
         category="codicon"
         name="symbol-class"
-        title="Docking"
+        title="Navigator"
         @click="openPanelMenu('left', 'navigator')"
+      />
+      <IconButton
+        preset="panel"
+        :class="{
+          'text-white!':
+            layout.leftPanel.open && layout.leftPanel.active === 'statetree',
+        }"
+        category="codicon"
+        name="symbol-class"
+        title="State Tree"
+        @click="openPanelMenu('left', 'statetree')"
       />
     </template>
 
     <template #leftpanel-detail>
       <KeepAlive>
         <component
-          :is="layout.leftPanel.active === 'navigator' ? NavigatorPanel : null"
-          class=""
+          :is="
+            layout.leftPanel.active === 'navigator'
+              ? NavigatorPanel
+              : layout.leftPanel.active === 'statetree'
+                ? StateTreePanel
+                : null
+          "
         />
       </KeepAlive>
     </template>
@@ -323,7 +342,10 @@ function loadFileFromToolbar() {
     <!-- >>>>EDITOR AREA<<<< -->
     <template #editorarea>
       <!-- <WelcomeEditor v-if="true" /> -->
-      <VMolstar ref="vmol" />
+      <VMolstar
+        ref="vmol"
+        @init="onMolstarInit"
+      />
     </template>
     <!-- >>>>EDITOR AREA<<<< -->
 

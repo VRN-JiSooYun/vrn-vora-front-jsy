@@ -4,48 +4,56 @@ import { PluginContext } from 'molstar/lib/mol-plugin/context'
 import { DefaultPluginSpec, type PluginSpec } from 'molstar/lib/mol-plugin/spec'
 import { PluginConfig } from 'molstar/lib/mol-plugin/config'
 
-const containerRef = useTemplateRef('molstar-container')
-const canvasRef = useTemplateRef('molstar-canvas')
+const emit = defineEmits<{
+  init: [plugin: PluginContext]
+}>()
 
-let plugin: PluginContext | null = null
+const containerRef = useTemplateRef('container')
+const canvasRef = useTemplateRef('canvas')
 
-onMounted(async () => {
-  const MySpec: PluginSpec = {
-    ...DefaultPluginSpec(),
-    config: [[PluginConfig.VolumeStreaming.Enabled, false]],
-  }
+const MySpec: PluginSpec = {
+  ...DefaultPluginSpec(),
+  config: [[PluginConfig.VolumeStreaming.Enabled, false]],
+}
 
-  plugin = new PluginContext(MySpec)
+const plugin = new PluginContext(MySpec)
 
+onMounted(() => {
   plugin.handleResize()
 
-  onBeforeUnmount(() => {
-    plugin?.dispose()
-  })
+  plugin
+    .init()
+    .then(() => {
+      const result = plugin.initViewer(canvasRef.value!, containerRef.value!)
 
-  await plugin.init()
+      // for debugging purposes
+      // @ts-expect-error global variable
+      window.plugin = plugin
 
-  if (!plugin.initViewer(canvasRef.value!, containerRef.value!)) {
-    console.error('Failed to initialize mol* viewer')
-    return
-  }
+      if (result) {
+        emit('init', plugin)
+      } else {
+        throw new Error('on initViewer failed')
+      }
+    })
+    .catch((error) => {
+      console.error('Error initializing mol* viewer:', error)
+    })
+})
+onBeforeUnmount(() => {
+  plugin.dispose()
+})
 
-  window.dispatchEvent(
-    new CustomEvent('molstarready', {
-      detail: { plugin },
-    }),
-  )
-
-  // @ts-expect-error why
-  window.plugin = plugin
+defineExpose({
+  plugin,
 })
 </script>
 
 <template>
   <div
-    ref="molstar-container"
+    ref="container"
     style="position: relative; width: 100%; height: 100%"
   >
-    <canvas ref="molstar-canvas"></canvas>
+    <canvas ref="canvas"></canvas>
   </div>
 </template>
