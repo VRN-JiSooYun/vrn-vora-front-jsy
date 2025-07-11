@@ -30,7 +30,8 @@
     },
     "editor.quickSuggestions": {
       "strings": "on"
-    }
+    },
+    "vue-vine.dataTrack": false
   },
   "extensions": {
     "recommendations": [
@@ -38,7 +39,8 @@
       "bradlc.vscode-tailwindcss",
       "esbenp.prettier-vscode",
       "editorconfig.editorconfig",
-      "antfu.pnpm-catalog-lens"
+      "antfu.pnpm-catalog-lens",
+      "shenqingchuan.vue-vine-extension"
     ]
   }
 }

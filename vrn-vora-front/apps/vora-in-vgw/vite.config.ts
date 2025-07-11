@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { VineVitePlugin } from 'vue-vine/vite'
 import tailwindcss from '@tailwindcss/vite'
 import vueDevtools from 'vite-plugin-vue-devtools'
 import TurboConsole from 'unplugin-turbo-console/vite'
@@ -32,6 +33,7 @@ export default defineConfig({
         },
       },
     }),
+    VineVitePlugin(),
     tailwindcss(),
     vueDevtools(),
     TurboConsole(),

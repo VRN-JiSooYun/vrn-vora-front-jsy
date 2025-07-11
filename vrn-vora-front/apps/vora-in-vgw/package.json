@@ -19,8 +19,8 @@
     "molstar": "catalog:",
     "pinia": "^3.0.3",
     "tailwindcss": "catalog:",
-    "vue-router": "^4.5.1",
-    "vue": "catalog:"
+    "vue": "catalog:",
+    "vue-router": "^4.5.1"
   },
   "devDependencies": {
     "@types/node": "catalog:",
@@ -34,13 +34,14 @@
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "catalog:",
     "vitest": "^3.2.4",
-    "vue-tsc": "catalog:"
+    "vue-tsc": "catalog:",
+    "vue-vine": "^1.6.0"
   },
   "volta": {
-    "node": "24.3.0"
+    "node": "24.4.0"
   },
   "engines": {
-    "node": ">=24.3.0",
-    "pnpm": ">=10.12.4"
+    "node": ">=24.4.0",
+    "pnpm": ">=10.13.1"
   }
 }

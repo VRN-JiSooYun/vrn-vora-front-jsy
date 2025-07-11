@@ -5,6 +5,7 @@ import {
   PanelBase,
   PanelSection,
 } from '@vrn-vora-front/components-base'
+import { SequencePanel } from './SequencePanel.vine'
 
 import { usePlugin } from '../stores/plugin'
 import { StateTransform } from 'molstar/lib/mol-state'
@@ -52,6 +53,7 @@ const rootCell = computed(() => {
       title="WOW"
       :open="true"
     >
+      <SequencePanel />
       <div v-if="plugin$.plugin == null">
         <p class="text-center text-gray-500">Plugin is not initialized.</p>
       </div>

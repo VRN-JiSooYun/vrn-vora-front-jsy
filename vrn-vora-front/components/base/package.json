@@ -26,14 +26,14 @@
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@iconify/json": "^2.2.355",
-    "@storybook/addon-docs": "^9.0.15",
-    "@storybook/addon-onboarding": "^9.0.15",
-    "@storybook/vue3-vite": "^9.0.15",
+    "@iconify/json": "^2.2.357",
+    "@storybook/addon-docs": "^9.0.16",
+    "@storybook/addon-onboarding": "^9.0.16",
+    "@storybook/vue3-vite": "^9.0.16",
     "@types/web-bluetooth": "^0.0.21",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/tsconfig": "catalog:",
-    "storybook": "^9.0.15",
+    "storybook": "^9.0.16",
     "typescript": "catalog:",
     "unplugin-icons": "^22.1.0",
     "unplugin-turbo-console": "catalog:",
@@ -43,11 +43,11 @@
     "vue-tsc": "catalog:"
   },
   "volta": {
-    "node": "24.3.0"
+    "node": "24.4.0"
   },
   "engines": {
-    "node": ">=24.3.0",
-    "pnpm": ">=10.12.4"
+    "node": ">=24.4.0",
+    "pnpm": ">=10.13.1"
   },
   "dependencies": {}
 }
