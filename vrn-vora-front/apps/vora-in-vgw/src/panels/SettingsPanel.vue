@@ -1,5 +1,44 @@
 <script setup lang="ts">
 import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
+import { usePlugin } from '../stores/plugin'
+import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
+import { Color } from 'molstar/lib/mol-util/color'
+import { onActivated, ref } from 'vue'
+
+const plugin$ = usePlugin()
+const backgroundColor = ref('')
+
+let changeBackgroundDispachted = NaN
+function onBackgroundColorChange(event: Event) {
+  const plugin = plugin$.plugin
+  if (plugin == null) return
+
+  const value = (event.target as HTMLInputElement).value
+  const color = Color.fromHexStyle(value)
+
+  cancelAnimationFrame(changeBackgroundDispachted)
+  changeBackgroundDispachted = requestAnimationFrame(() => {
+    plugin.commands.dispatch(PluginCommands.Canvas3D.SetSettings, {
+      settings: {
+        renderer: {
+          ...plugin.canvas3d!.props.renderer,
+          backgroundColor: color,
+        },
+      },
+    })
+    changeBackgroundDispachted = NaN
+  })
+}
+
+onActivated(() => {
+  if (plugin$.plugin == null) return
+
+  const colorInNumber = plugin$.plugin.canvas3d!.props.renderer.backgroundColor
+  const colorInHexString =
+    `#${colorInNumber.toString(16).padStart(6, '0')}`.toLowerCase()
+
+  backgroundColor.value = colorInHexString
+})
 </script>
 
 <template>
@@ -84,7 +123,11 @@ import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
       </label>
       <label>
         Background Color
-        <input type="color" />
+        <input
+          type="color"
+          :value="backgroundColor"
+          @input="onBackgroundColorChange"
+        />
       </label>
     </PanelSection>
     <PanelSection title="APPLICATION">

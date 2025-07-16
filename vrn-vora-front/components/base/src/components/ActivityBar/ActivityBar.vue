@@ -19,7 +19,6 @@ const containerRef = useTemplateRef('container')
 useEventListener(containerRef, 'contextmenu', (event) => {
   // Prevent right-click context menu in the activity bar.
   // This is to prevent accidental opening of the context menu.
-  console.log('123')
 })
 </script>
 
@@ -41,6 +40,8 @@ useEventListener(containerRef, 'contextmenu', (event) => {
     <ToolBar v-show="state.activityBar.tool.visible">
       <slot name="toolbar" />
     </ToolBar>
-    <FavoriteBar v-show="state.activityBar.favorite.visible" />
+    <FavoriteBar v-show="state.activityBar.favorite.visible">
+      <slot name="favorite" />
+    </FavoriteBar>
   </header>
 </template>

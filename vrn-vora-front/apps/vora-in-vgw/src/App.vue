@@ -13,7 +13,7 @@ import {
 import { VMolstar } from '@vrn-vora-front/components-molstar'
 
 import { useGlobalShortcut } from './shortcuts'
-import { loadFile } from './logics/resource'
+import { loadFile, loadFromMinkysPick, loadFromRCSB } from './logics/resource'
 import { useLayoutStore } from './stores/layout'
 import { DefaultCommander, EmptyCommander } from './commanders/DefaultCommander'
 import { LoadMinkysPickCommander } from './commanders/LoadMinkysPickCommander'
@@ -27,7 +27,7 @@ import SettingsPanel from './panels/SettingsPanel.vue'
 import StateTreePanel from './panels/StateTreePanel.vue'
 import { usePlugin } from './stores/plugin'
 
-const { setPlugin: onMolstarInit, addFile } = usePlugin()
+const plugin$ = usePlugin()
 const { layout, setCommander } = useLayoutStore()
 
 if (import.meta.env.PROD) {
@@ -68,7 +68,7 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   // **Shortcuts switcher MUST BE WRITTEN ORDERED by priority.**
   switch (true) {
     case ctrl && shift && code === 'KeyB':
-      layout.activityBar.tool.visible = !layout.activityBar.tool.visible
+      layout.activityBar.favorite.visible = !layout.activityBar.favorite.visible
       break
     case ctrl && alt && code === 'KeyB':
       layout.rightPanel.open = !layout.rightPanel.open
@@ -116,7 +116,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
 function loadFileFromToolbar() {
   loadFile().then(async (files) => {
     for (const file of files) {
-      await addFile(file)
+      await plugin$.addFile(file)
       await new Promise((resolve) => {
         setTimeout(() => {
           resolve(undefined)
@@ -298,6 +298,45 @@ function loadFileFromToolbar() {
       </ButtonGroup>
     </template>
 
+    <template #activitybar-favorite>
+      <div class="inline-flex flex-row gap-[4px]">
+        <template
+          v-for="recent of plugin$.recents"
+          :key="recent.join('.')"
+        >
+          <button
+            v-if="recent[0] === 'minkyspick'"
+            class="text-[13px] px-[8px] py-[1px] cursor-pointer text-white bg-black/20 hover:bg-black/35 hover:active:bg-black/50 hover:active:font-bold"
+            type="button"
+            :title="`Minky's Pick | ${recent[1].toLocaleUpperCase()} - ${recent[2]}`"
+            @click="
+              loadFromMinkysPick(recent[1], recent[2]).then((file) => {
+                plugin$.addFile(file, recent)
+              })
+            "
+          >
+            {{ `${recent[1].toLocaleUpperCase()} - ${recent[2].slice(0, 4)}` }}
+          </button>
+          <button
+            v-else-if="recent[0] === 'rcsb'"
+            class="text-[13px] px-[8px] py-[1px] cursor-pointer text-white bg-black/20 hover:bg-black/35 hover:active:bg-black/50 hover:active:font-bold"
+            type="button"
+            :title="`RCSB | ${recent[1]}`"
+            @click="
+              loadFromRCSB(recent[1]).then((file) => {
+                plugin$.addFile(file, recent)
+              })
+            "
+          >
+            {{ recent[1] }}
+          </button>
+        </template>
+        <template v-if="plugin$.recents.length === 0">
+          <span class="text-[13px] text-white">No recent files</span>
+        </template>
+      </div>
+    </template>
+
     <!-- >>>>LEFT PANEL<<<< -->
     <template #leftpanel-menu-top>
       <IconButton
@@ -344,7 +383,7 @@ function loadFileFromToolbar() {
       <!-- <WelcomeEditor v-if="true" /> -->
       <VMolstar
         ref="vmol"
-        @init="onMolstarInit"
+        @init="plugin$.setPlugin"
       />
     </template>
     <!-- >>>>EDITOR AREA<<<< -->

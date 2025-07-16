@@ -50,10 +50,9 @@ const rootCell = computed(() => {
 <template>
   <PanelBase title="State Tree">
     <PanelSection
-      title="WOW"
+      title="Raw State"
       :open="true"
     >
-      <SequencePanel />
       <div v-if="plugin$.plugin == null">
         <p class="text-center text-gray-500">Plugin is not initialized.</p>
       </div>

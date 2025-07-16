@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { PluginContext } from 'molstar/lib/mol-plugin/context'
-import { DefaultPluginSpec, type PluginSpec } from 'molstar/lib/mol-plugin/spec'
+import { type PluginSpec } from 'molstar/lib/mol-plugin/spec'
+// import { DefaultPluginSpec, type PluginSpec } from 'molstar/lib/mol-plugin/spec'
 import { PluginConfig } from 'molstar/lib/mol-plugin/config'
+import { One } from './StructurePresentationPresetProviders'
+// import { PluginCommands } from 'molstar/lib/mol-plugin/commands';
+// import { Color } from 'molstar/lib/mol-util/color';
+import { ColorNames } from 'molstar/lib/mol-util/color/names'
 
 const emit = defineEmits<{
   init: [plugin: PluginContext]
@@ -12,7 +17,15 @@ const containerRef = useTemplateRef('container')
 const canvasRef = useTemplateRef('canvas')
 
 const MySpec: PluginSpec = {
-  ...DefaultPluginSpec(),
+  // ...DefaultPluginSpec(),
+  actions: [],
+  behaviors: [],
+  animations: [],
+  canvas3d: {
+    renderer: {
+      backgroundColor: ColorNames.gainsboro, // Set background color to black
+    },
+  },
   config: [[PluginConfig.VolumeStreaming.Enabled, false]],
 }
 
@@ -25,6 +38,17 @@ onMounted(() => {
     .init()
     .then(() => {
       const result = plugin.initViewer(canvasRef.value!, containerRef.value!)
+
+      plugin.builders.structure.representation.registerPreset(One)
+
+      // plugin.commands.dispatch(PluginCommands.Canvas3D.SetSettings, {
+      //   settings: {
+      //     renderer: {
+      //       ...plugin.canvas3d!.props.renderer,
+      //       backgroundColor: Color(0x000000), // Set background color to black
+      //     }
+      //   }
+      // })
 
       // for debugging purposes
       // @ts-expect-error global variable

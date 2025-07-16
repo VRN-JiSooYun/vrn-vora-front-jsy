@@ -3,15 +3,38 @@ import { defineStore } from 'pinia'
 import type { PluginContext } from 'molstar/lib/mol-plugin/context'
 import { getFileBasename } from '../logics/file'
 import { getTree, logNode } from '@vrn-vora-front/components-molstar'
+import { useLocalStorage } from '@vueuse/core'
+// import { compileIdListSelection } from 'molstar/lib/mol-script/util/id-list'
+// import { MolScriptBuilder } from 'molstar/lib/mol-script/language/builder'
+// import { Structure, StructureElement } from 'molstar/lib/mol-model/structure'
+type Recent =
+  | [type: 'minkyspick', category: string, detail: string]
+  | [type: 'rcsb', code: string]
 
 export const usePlugin = defineStore('plugin', () => {
   const pluginRef = shallowRef<PluginContext>()
+  const recents = useLocalStorage<Recent[]>('VGW_VORA_RECENTS', [])
+  // const recents = shallowRef<Recent[]>(getRecents())
 
   function setPlugin(p: PluginContext) {
     pluginRef.value = p
   }
 
-  async function addFile(file: File) {
+  function addRecent(recent: Recent) {
+    const existingIndex = recents.value.findIndex(
+      (r) => JSON.stringify(r) === JSON.stringify(recent),
+    )
+    // 있으면 지운다
+    if (existingIndex !== -1) recents.value.splice(existingIndex, 1)
+
+    // 맨 앞에 추가한다
+    recents.value.unshift(recent)
+
+    // 최근 5개만 유지한다
+    if (recents.value.length > 5) recents.value.pop()
+  }
+
+  async function addFile(file: File, recent?: Recent) {
     const plugin = pluginRef.value
     if (plugin == null) {
       console.error('Plugin is not initialized.')
@@ -19,67 +42,39 @@ export const usePlugin = defineStore('plugin', () => {
     }
 
     const url = URL.createObjectURL(file)
+    const label = getFileBasename(file)
+    // TODO: double support for .pdb and .cif files
 
-    const data = await plugin.builders.data.download(
-      { url, label: getFileBasename(file) },
-      {
-        state: { isGhost: true },
-      },
-    )
-
-    const trajectory = await plugin.builders.structure.parseTrajectory(
-      data,
-      'pdb',
-    )
-
-    console.log('Data:', data)
-    console.log('Trajectory:', trajectory)
-
-    let simpleVisualize = true
-    if (simpleVisualize) {
-      await plugin.builders.structure.hierarchy
-        .applyPreset(trajectory, 'default', {
-          representationPreset: 'polymer-and-ligand',
-        })
-        ?.then((result) =>
-          // plugin.builders.structure.tryCreateComponentStatic(
-          //   result.structure,
-          //   'protein',
-          // ),{}
-          {},
-        )
-        .then((comp) => {
-          // plugin.managers.structure.component.addRepresentation()
-        })
-    } else {
-      const model = await plugin.builders.structure.createModel(trajectory, {
-        modelIndex: 0,
-      })
-      // const structure = await plugin.builders.structure.createStructure(model) // protein만 생성
-      const structure = await plugin.builders.structure.createStructure(model, {
-        name: 'model',
-        params: [true, false],
-      })
-      const repr =
-        await plugin.builders.structure.representation.addRepresentation(
-          structure,
-          { type: 'cartoon' },
-        )
-      await plugin.builders.structure.representation.addRepresentation(
-        structure,
-        { type: 'ball-and-stick' },
+    try {
+      const data = await plugin.builders.data.download(
+        { url, label },
+        {
+          state: {
+            isGhost: true,
+          },
+        },
       )
-      console.log('Model:', model)
-      console.log('Structure:', structure)
-      console.log('Representation:', repr)
-    }
+      const trajectory = await plugin.builders.structure.parseTrajectory(
+        data,
+        'pdb',
+      )
 
-    setTimeout(() => {
-      const tree = getTree(plugin)
-      logNode(tree)
-      // console.log('My Lemon Tree:', tree)
-    }, 1000)
+      await plugin.builders.structure.hierarchy.applyPreset(
+        trajectory,
+        'default',
+        {
+          representationPreset:
+            'voronoi-preset-structure-representation-1' as any,
+        },
+      )
+
+      if (recent) addRecent(recent)
+    } catch (error) {
+      console.error('Error in addFile:', error)
+    } finally {
+      URL.revokeObjectURL(url) // Clean up the object URL after use
+    }
   }
 
-  return { plugin: pluginRef, setPlugin, addFile }
+  return { plugin: pluginRef, setPlugin, addFile, recents }
 })

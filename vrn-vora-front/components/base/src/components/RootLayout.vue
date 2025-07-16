@@ -63,6 +63,10 @@ onMounted(() => {
       <template #toolbar>
         <slot name="activitybar-toolbar" />
       </template>
+
+      <template #favorite>
+        <slot name="activitybar-favorite" />
+      </template>
     </ActivityBar>
 
     <div

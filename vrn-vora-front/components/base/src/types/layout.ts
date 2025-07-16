@@ -48,11 +48,11 @@ export const DefaultLayout: Layout = {
       visible: true,
     },
     favorite: {
-      visible: false,
+      visible: true,
     },
   },
   leftPanel: {
-    width: 230,
+    width: 300,
     open: true,
     active: 'statetree', // No active view by default
   },

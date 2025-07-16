@@ -2,7 +2,7 @@
 import type { PluginContext } from 'molstar/lib/mol-plugin/context'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import type { State, StateAction, StateObjectCell } from 'molstar/lib/mol-state'
-import { computed, onUnmounted, reactive, watchEffect } from 'vue'
+import { computed, onUnmounted, reactive } from 'vue'
 
 const props = defineProps<{
   plugin: PluginContext
@@ -51,8 +51,8 @@ function refreshState() {
   state.action = void 0
   state.currentAction = void 0
 
-  state.label = props.cell.obj?.label ?? 'labe1l empty'
-  state.description = props.cell.obj?.description ?? 'description empty'
+  state.label = props.cell.obj?.label ?? 'label empty'
+  state.description = props.cell.obj?.description ?? '_'
 }
 
 const su$ = props.plugin.state.events.cell.stateUpdated.subscribe((e) => {
@@ -89,16 +89,16 @@ onUnmounted(() => {
 <template>
   <div
     @click.left="
+      PluginCommands.State.ToggleVisibility(props.plugin, {
+        state: props.cell.parent!,
+        ref: thisRef,
+      })
+    "
+    @click.right="
       PluginCommands.State.RemoveObject(props.plugin, {
         state: props.cell.parent!,
         ref: thisRef,
         removeParentGhosts: true,
-      })
-    "
-    @click.right="
-      PluginCommands.State.ToggleVisibility(props.plugin, {
-        state: props.cell.parent!,
-        ref: thisRef,
       })
     "
   >

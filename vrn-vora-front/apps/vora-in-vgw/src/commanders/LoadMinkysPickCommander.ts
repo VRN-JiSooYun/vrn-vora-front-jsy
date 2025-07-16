@@ -75,7 +75,11 @@ class Commander implements ICommander {
         option.minkysPick.category,
         option.minkysPick.detail,
       ).then((file) => {
-        usePlugin().addFile(file)
+        usePlugin().addFile(file, [
+          'minkyspick',
+          option.minkysPick.category,
+          option.minkysPick.detail,
+        ])
       })
       // TODO: handle the file loading result
     }

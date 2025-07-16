@@ -1,5 +1,7 @@
 <template>
-  <div class="h-[35px] bg-indigo-500 z-[500] shadow-sm/10">
-    <slot name="sub2"></slot>
+  <div
+    class="px-[10px] py-[3px] bg-[#9184d0] z-[500] shadow-sm/10 flex flex-row gap-[8px] items-center"
+  >
+    <slot></slot>
   </div>
 </template>
