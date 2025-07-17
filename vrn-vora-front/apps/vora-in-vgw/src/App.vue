@@ -121,7 +121,7 @@ onMounted(() => {
 
   // @ts-expect-error add function to window for global access
   // Urls are PDB IDs can be loaded from RCSB
-  window.fileDownloadFromRCSB = async (ids: string[]) => {
+  window.fileDownloadByPdbID = async (ids: string[]) => {
     for (const id of Array.from(new Set(ids))) {
       await loadFromRCSB(id)
         .then((file) => plugin$.addFile(file, ['rcsb', id]))
