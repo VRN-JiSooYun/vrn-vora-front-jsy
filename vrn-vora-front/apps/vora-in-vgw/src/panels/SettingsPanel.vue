@@ -34,8 +34,7 @@ onActivated(() => {
   if (plugin$.plugin == null) return
 
   const colorInNumber = plugin$.plugin.canvas3d!.props.renderer.backgroundColor
-  const colorInHexString =
-    `#${colorInNumber.toString(16).padStart(6, '0')}`.toLowerCase()
+  const colorInHexString = Color.toHexStyle(colorInNumber)
 
   backgroundColor.value = colorInHexString
 })

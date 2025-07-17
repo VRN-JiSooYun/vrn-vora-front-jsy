@@ -23,7 +23,7 @@ const MySpec: PluginSpec = {
   animations: [],
   canvas3d: {
     renderer: {
-      backgroundColor: ColorNames.gainsboro, // Set background color to black
+      backgroundColor: ColorNames.gainsboro,
     },
   },
   config: [[PluginConfig.VolumeStreaming.Enabled, false]],
@@ -38,17 +38,7 @@ onMounted(() => {
     .init()
     .then(() => {
       const result = plugin.initViewer(canvasRef.value!, containerRef.value!)
-
       plugin.builders.structure.representation.registerPreset(One)
-
-      // plugin.commands.dispatch(PluginCommands.Canvas3D.SetSettings, {
-      //   settings: {
-      //     renderer: {
-      //       ...plugin.canvas3d!.props.renderer,
-      //       backgroundColor: Color(0x000000), // Set background color to black
-      //     }
-      //   }
-      // })
 
       // for debugging purposes
       // @ts-expect-error global variable
