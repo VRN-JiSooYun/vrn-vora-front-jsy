@@ -18,10 +18,15 @@ export default defineConfig({
     port: 20000,
     host: '0.0.0.0',
     proxy: {
+      // for PDB Summary Files
+      '^/media/raw_datas/structure/.*': {
+        target: 'https://voronoi.app',
+        changeOrigin: true,
+      },
+      // for Minky's Pick Files
       '^/media/VDE/minky/.*': {
         target: 'https://voronoi.app',
         changeOrigin: true,
-        // rewrite: (path) => path.replace(/^\/media\/VDE\/minky/, '/media/VDE/minky'),
       },
     },
   },

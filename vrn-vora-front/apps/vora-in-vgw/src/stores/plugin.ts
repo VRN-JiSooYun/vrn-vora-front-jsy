@@ -1,7 +1,7 @@
 import { shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import type { PluginContext } from 'molstar/lib/mol-plugin/context'
-import { getFileBasename } from '../logics/file'
+import { getFileBasename, getFileExtension } from '../logics/file'
 import { getTree, logNode } from '@vrn-vora-front/components-molstar'
 import { useLocalStorage } from '@vueuse/core'
 // import { compileIdListSelection } from 'molstar/lib/mol-script/util/id-list'
@@ -43,7 +43,12 @@ export const usePlugin = defineStore('plugin', () => {
 
     const url = URL.createObjectURL(file)
     const label = getFileBasename(file)
-    // TODO: double support for .pdb and .cif files
+    const ext = getFileExtension(file)
+    const chemicalExtension = ext.includes('cif')
+      ? 'mmcif'
+      : ext === 'pdb'
+        ? 'pdb'
+        : (ext as any) // TODO: check unsupported extensions
 
     try {
       const data = await plugin.builders.data.download(
@@ -56,7 +61,7 @@ export const usePlugin = defineStore('plugin', () => {
       )
       const trajectory = await plugin.builders.structure.parseTrajectory(
         data,
-        'pdb',
+        chemicalExtension,
       )
 
       await plugin.builders.structure.hierarchy.applyPreset(

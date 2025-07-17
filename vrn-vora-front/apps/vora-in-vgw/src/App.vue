@@ -13,7 +13,12 @@ import {
 import { VMolstar } from '@vrn-vora-front/components-molstar'
 
 import { useGlobalShortcut } from './shortcuts'
-import { loadFile, loadFromMinkysPick, loadFromRCSB } from './logics/resource'
+import {
+  loadFile,
+  loadFromMinkysPick,
+  loadFromRCSB,
+  loadFromVgwPrivateUrl,
+} from './logics/resource'
 import { useLayoutStore } from './stores/layout'
 import { DefaultCommander, EmptyCommander } from './commanders/DefaultCommander'
 import { LoadMinkysPickCommander } from './commanders/LoadMinkysPickCommander'
@@ -96,6 +101,41 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   }
 })
 
+// Interfaces to load files from PDB Summary and Structure vgw window
+onMounted(() => {
+  // @ts-expect-error add function to window for global access
+  // Urls are private URLs from vgw
+  window.fileDownloadByUrl = async (urls: string[]) => {
+    for (const url of Array.from(new Set(urls))) {
+      await loadFromVgwPrivateUrl(url)
+        .then((file) => plugin$.addFile(file))
+        .catch((error) => {
+          console.error(
+            'Error loading file from URL requested by other window: ',
+            `url - ${url}`,
+            error,
+          )
+        })
+    }
+  }
+
+  // @ts-expect-error add function to window for global access
+  // Urls are PDB IDs can be loaded from RCSB
+  window.fileDownloadFromRCSB = async (ids: string[]) => {
+    for (const id of Array.from(new Set(ids))) {
+      await loadFromRCSB(id)
+        .then((file) => plugin$.addFile(file, ['rcsb', id]))
+        .catch((error) => {
+          console.error(
+            'Error loading file from RCSB requested by other window: ',
+            `id - ${id}`,
+            error,
+          )
+        })
+    }
+  }
+})
+
 function openPanelMenu(position: 'left' | 'right', menu: string) {
   const panel = position === 'left' ? layout.leftPanel : layout.rightPanel
 
@@ -124,6 +164,14 @@ function loadFileFromToolbar() {
       })
     }
   })
+}
+
+function openPDBSummary() {
+  window.open(
+    'https://voronoi.app/structure/pdb-summary?wasm=1&popup=1',
+    '_blank',
+    'width=1400,height=750',
+  )
 }
 </script>
 
@@ -195,7 +243,7 @@ function loadFileFromToolbar() {
           category="codicon"
           name="search"
           title="Load from PDB Summary"
-          disabled
+          @click="openPDBSummary"
         />
       </ButtonGroup>
 
