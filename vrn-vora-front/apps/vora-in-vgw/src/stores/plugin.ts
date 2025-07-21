@@ -2,11 +2,8 @@ import { shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import type { PluginContext } from 'molstar/lib/mol-plugin/context'
 import { getFileBasename, getFileExtension } from '../logics/file'
-import { getTree, logNode } from '@vrn-vora-front/components-molstar'
 import { useLocalStorage } from '@vueuse/core'
-// import { compileIdListSelection } from 'molstar/lib/mol-script/util/id-list'
-// import { MolScriptBuilder } from 'molstar/lib/mol-script/language/builder'
-// import { Structure, StructureElement } from 'molstar/lib/mol-model/structure'
+
 type Recent =
   | [type: 'minkyspick', category: string, detail: string]
   | [type: 'rcsb', code: string]
@@ -22,7 +19,7 @@ export const usePlugin = defineStore('plugin', () => {
 
   function addRecent(recent: Recent) {
     const existingIndex = recents.value.findIndex(
-      (r) => JSON.stringify(r) === JSON.stringify(recent),
+      (r: unknown) => JSON.stringify(r) === JSON.stringify(recent),
     )
     // 있으면 지운다
     if (existingIndex !== -1) recents.value.splice(existingIndex, 1)
@@ -64,9 +61,9 @@ export const usePlugin = defineStore('plugin', () => {
         chemicalExtension,
       )
 
-      await plugin.builders.structure.hierarchy.applyPreset(
+      const result = await plugin.builders.structure.hierarchy.applyPreset(
         trajectory,
-        'default',
+        'voronoi-preset-trajectory-1' as any,
         {
           representationPreset:
             'voronoi-preset-structure-representation-1' as any,

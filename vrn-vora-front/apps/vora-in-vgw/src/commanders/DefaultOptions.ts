@@ -15,7 +15,6 @@ const OpenSessionOption: ICommanderOption = {
 const LoadFileOption: ICommanderOption = {
   title: 'Load File',
   onSelect() {
-    // TODO
     loadFile().then(async (files) => {
       for (const file of files) {
         await usePlugin().addFile(file)

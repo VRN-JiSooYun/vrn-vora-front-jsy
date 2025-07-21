@@ -29,7 +29,7 @@ function getChildrenCell(cell: StateObjectCell): StateObjectCell[] {
 
 function logNode(node: Node) {
   const info = infoNode(node)
-  console.log(info)
+  console.debug(info)
 }
 
 function hasDecorator(cell: StateObjectCell): boolean {
@@ -54,7 +54,7 @@ function infoNode(node: Node, depth = 0): string {
 
   if (me.obj?.label === 'Model' && me.obj.type.name === 'Structure' && !hD) {
     // Special case for 'Model' Structure to show label
-    console.log('where is assem', me)
+    console.debug('where is assem', me)
   }
 
   const line =

@@ -35,13 +35,13 @@
     "vite-plugin-vue-devtools": "catalog:",
     "vitest": "^3.2.4",
     "vue-tsc": "catalog:",
-    "vue-vine": "^1.6.0"
+    "vue-vine": "^1.6.3"
   },
   "volta": {
-    "node": "24.4.0"
+    "node": "24.3.0"
   },
   "engines": {
-    "node": ">=24.4.0",
+    "node": ">=24.3.0",
     "pnpm": ">=10.13.1"
   }
 }

@@ -8,7 +8,7 @@ import {
   PolymerNames,
   CommonProteinCaps,
 } from 'molstar/lib/mol-model/structure/model/types'
-import { ChainTestExpression } from './chain'
+import { specificChain } from './chain'
 
 /**
  * this is to get non-polymer and peptide terminus components in polymer entities,
@@ -24,6 +24,7 @@ const _nonPolymerResidueTest = MS.core.str.match([
 export function ligandWithChain(chain: string) {
   const label = 'Ligand with Chain ' + chain
 
+  // mol-plugin-state/helpers/structure-selection-query.ts#L322
   const expression = MS.struct.modifier.union([
     MS.struct.modifier.exceptBy({
       0: MS.struct.modifier.union([
@@ -44,7 +45,7 @@ export function ligandWithChain(chain: string) {
               ]),
               'chain-test': MS.core.logic.and([
                 MS.core.rel.eq([MS.ammp('objectPrimitive'), 'atomistic']),
-                ChainTestExpression(chain),
+                specificChain(chain), // this part is changed from the original nucleic query
               ]),
               'residue-test': MS.core.logic.not([
                 MS.core.str.match([
@@ -59,7 +60,7 @@ export function ligandWithChain(chain: string) {
               'entity-test': MS.core.rel.eq([MS.ammp('entityType'), 'polymer']),
               'chain-test': MS.core.logic.and([
                 MS.core.rel.eq([MS.ammp('objectPrimitive'), 'atomistic']),
-                ChainTestExpression(chain),
+                specificChain(chain), // this part is changed from the original nucleic query
               ]),
               'residue-test': _nonPolymerResidueTest,
             }),

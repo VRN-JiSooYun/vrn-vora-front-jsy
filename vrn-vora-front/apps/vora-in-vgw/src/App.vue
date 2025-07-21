@@ -124,7 +124,7 @@ onMounted(() => {
   window.fileDownloadByPdbID = async (ids: string[]) => {
     for (const id of Array.from(new Set(ids))) {
       await loadFromRCSB(id)
-        .then((file) => plugin$.addFile(file, ['rcsb', id]))
+        .then((file) => plugin$.addFile(file, ['rcsb', id.toUpperCase()]))
         .catch((error) => {
           console.error(
             'Error loading file from RCSB requested by other window: ',
@@ -157,11 +157,6 @@ function loadFileFromToolbar() {
   loadFile().then(async (files) => {
     for (const file of files) {
       await plugin$.addFile(file)
-      await new Promise((resolve) => {
-        setTimeout(() => {
-          resolve(undefined)
-        }, 500)
-      })
     }
   })
 }

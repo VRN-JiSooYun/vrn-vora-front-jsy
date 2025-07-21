@@ -37,7 +37,7 @@ class Commander implements ICommander {
     if (option.onSelect) {
       option.onSelect()
     } else {
-      console.log(`Selected command: ${option.title}`)
+      console.debug(`Selected command: ${option.title}`)
       // TODO
     }
   }

@@ -53,7 +53,7 @@ class Commander implements ICommander {
   public onSelect(option: ICommanderOption) {
     if (option instanceof LoadRCSBOption) {
       loadFromRCSB(option.rcsb.id).then((file) => {
-        usePlugin().addFile(file, ['rcsb', option.rcsb.id])
+        usePlugin().addFile(file, ['rcsb', option.rcsb.id.toUpperCase()])
       })
     }
 
