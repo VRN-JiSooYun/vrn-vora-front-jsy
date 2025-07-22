@@ -12,8 +12,15 @@ export const useVMC = defineStore('voramolstar', () => {
 
   const recents = useLocalStorage<Recent[]>('VGW_VORA_RECENTS', [])
 
-  function setVmc(p: VoraMolstarController) {
-    vmcRef.value = p
+  function setVmc(vmc: VoraMolstarController) {
+    vmcRef.value = vmc
+
+    if (import.meta.env.DEV) {
+      // @ts-expect-error for debugging purpose
+      window.vmc = vmc
+      // @ts-expect-error for debugging purpose
+      window.plugin = vmc.plugin
+    }
   }
 
   function addRecent(recent: Recent) {

@@ -9,6 +9,7 @@ import {
 import { StateTransformer } from 'molstar/lib/mol-state'
 import { PluginConfig } from 'molstar/lib/mol-plugin/config'
 import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
+import { type VStructReprPresetProvider1 } from './StructurePresentationPresetProviders'
 
 const CommonParams = TrajectoryHierarchyPresetProvider.CommonParams
 
@@ -58,6 +59,7 @@ export const VTrajHierPresetProvider1 = TrajectoryHierarchyPresetProvider({
       // IMPORTANT: use 'model' to all assembly shown
       // mol-plugin-state/transforms/model.ts#L616
     )
+
     const structureProperties = await builder.insertStructureProperties(
       structure,
       params.structureProperties,
@@ -79,20 +81,26 @@ export const VTrajHierPresetProvider1 = TrajectoryHierarchyPresetProvider({
       | 'lower'
       | 'lowest' = 'highest'
 
-    const representation =
-      await plugin.builders.structure.representation.applyPreset(
+    const { chains, protein, nucleic, ligand, lipid, ion, water } =
+      await (plugin.builders.structure.representation.applyPreset(
         structureProperties,
         representationPreset,
         { ...params.representationPresetParams, quality },
         // IMPORTANT: `quality` field is used to set the quality of the representation
-      )
+      ) as ReturnType<(typeof VStructReprPresetProvider1)['apply']>)
 
     return {
       model,
       modelProperties,
       structure,
       structureProperties,
-      representation,
+      chains,
+      protein,
+      nucleic,
+      ligand,
+      lipid,
+      ion,
+      water,
     }
   },
 })

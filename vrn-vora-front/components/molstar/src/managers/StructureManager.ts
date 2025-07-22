@@ -1,6 +1,9 @@
+import type { StateObjectSelector } from 'molstar/lib/mol-state'
+import type { VTrajHierPresetProvider1 } from '../presets/TrajectoryHierarchyPresetProvider'
 import { getFileExtension, getFileName } from '../utils/file'
 import { getExtensionFromUrl, getNameFromUrl } from '../utils/url'
 import type { VoraMolstarController } from '../VoraMolstarController'
+import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 
 export class StructureManager {
   readonly wrapper: VoraMolstarController
@@ -50,24 +53,34 @@ export class StructureManager {
   async #loadData(url: string, label: string, format: 'mmcif' | 'pdb') {
     const plugin = this.wrapper.plugin
 
-    const data = await plugin.builders.data.download(
+    const data = (await plugin.builders.data.download(
       { url, label },
       { state: { isGhost: true }, tags: [] },
-    )
+    )) as StateObjectSelector<PluginStateObject.Data.String>
 
     const trajectory = await plugin.builders.structure.parseTrajectory(
       data,
       format,
     )
 
-    const result = await plugin.builders.structure.hierarchy.applyPreset(
+    const {
+      model,
+      structure,
+      chains,
+      protein,
+      nucleic,
+      ligand,
+      lipid,
+      ion,
+      water,
+    } = await (plugin.builders.structure.hierarchy.applyPreset(
       trajectory,
       'voronoi-preset-trajectory-1' as any,
       {
         representationPreset:
           'voronoi-preset-structure-representation-1' as any,
       },
-    )
+    ) as ReturnType<(typeof VTrajHierPresetProvider1)['apply']>)
   }
 }
 

@@ -3,7 +3,7 @@ import {
   StructureSelectionQuery,
 } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { MolScriptBuilder as MS } from 'molstar/lib/mol-script/language/builder'
-import { specificChain } from './chain'
+import { specificChain } from '../chain'
 
 const _nucleiEntityTest = MS.core.logic.and([
   MS.core.rel.eq([MS.ammp('entityType'), 'polymer']),
