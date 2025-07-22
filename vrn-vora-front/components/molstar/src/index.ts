@@ -1,2 +1,2 @@
-export { default as VMolstar } from './components/VMolstar.vue'
-export { getTree, logNode } from './debug'
+export { default as VoraMolstarComponent } from './components/VoraMolstar.vue'
+export { VoraMolstarController } from './VoraMolstarController'

@@ -3,7 +3,7 @@ import { loadFile } from '../logics/resource'
 import { useLayoutStore } from '../stores/layout'
 import { LoadMinkysPickCommander } from './LoadMinkysPickCommander'
 import { LoadRCSBCommander } from './LoadRCSBCommander'
-import { usePlugin } from '../stores/plugin'
+import { useVMC } from '../stores/voramolstar'
 
 const OpenSessionOption: ICommanderOption = {
   title: 'Open Session',
@@ -17,7 +17,7 @@ const LoadFileOption: ICommanderOption = {
   onSelect() {
     loadFile().then(async (files) => {
       for (const file of files) {
-        await usePlugin().addFile(file)
+        await useVMC().addData(file)
       }
     })
     useLayoutStore().setCommander(undefined)

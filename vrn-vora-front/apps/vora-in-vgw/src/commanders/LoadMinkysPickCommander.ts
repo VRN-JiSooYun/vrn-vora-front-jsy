@@ -6,7 +6,7 @@ import type {
 } from '@vrn-vora-front/components-base'
 import { loadFromMinkysPick } from '../logics/resource'
 import { useLayoutStore } from '../stores/layout'
-import { usePlugin } from '../stores/plugin'
+import { useVMC } from '../stores/voramolstar'
 
 class MinkysPickOption implements ICommanderOption {
   public readonly minkysPick: {
@@ -71,17 +71,16 @@ class Commander implements ICommander {
   }
   public readonly onSelect = (option: ICommanderOption) => {
     if (option instanceof MinkysPickOption) {
-      loadFromMinkysPick(
+      const url = loadFromMinkysPick(
         option.minkysPick.category,
         option.minkysPick.detail,
-      ).then((file) => {
-        usePlugin().addFile(file, [
-          'minkyspick',
-          option.minkysPick.category,
-          option.minkysPick.detail,
-        ])
-      })
-      // TODO: handle the file loading result
+      )
+
+      useVMC().addData(url, [
+        'minkyspick',
+        option.minkysPick.category,
+        option.minkysPick.detail,
+      ])
     }
 
     useLayoutStore().setCommander(undefined)

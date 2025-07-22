@@ -5,7 +5,7 @@ import type {
 import { useRCSBEntryIdsQuery } from '../queries/rcsbEntryIds'
 import { loadFromRCSB } from '../logics/resource'
 import { useLayoutStore } from '../stores/layout'
-import { usePlugin } from '../stores/plugin'
+import { useVMC } from '../stores/voramolstar'
 
 class LoadRCSBOption implements ICommanderOption {
   public readonly rcsb: {
@@ -52,9 +52,8 @@ class Commander implements ICommander {
 
   public onSelect(option: ICommanderOption) {
     if (option instanceof LoadRCSBOption) {
-      loadFromRCSB(option.rcsb.id).then((file) => {
-        usePlugin().addFile(file, ['rcsb', option.rcsb.id.toUpperCase()])
-      })
+      const url = loadFromRCSB(option.rcsb.id)
+      useVMC().addData(url, ['rcsb', option.rcsb.id.toUpperCase()])
     }
 
     useLayoutStore().setCommander(undefined)

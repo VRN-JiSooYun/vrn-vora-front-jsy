@@ -1,42 +1,18 @@
 <script setup lang="ts">
-import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
-import { usePlugin } from '../stores/plugin'
-import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
-import { Color } from 'molstar/lib/mol-util/color'
 import { onActivated, ref } from 'vue'
+import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
+import { useVMC } from '../stores/voramolstar'
 
-const plugin$ = usePlugin()
+const vmc$ = useVMC()
 const backgroundColor = ref('')
 
-let changeBackgroundDispachted = NaN
 function onBackgroundColorChange(event: Event) {
-  const plugin = plugin$.plugin
-  if (plugin == null) return
-
   const value = (event.target as HTMLInputElement).value
-  const color = Color.fromHexStyle(value)
-
-  cancelAnimationFrame(changeBackgroundDispachted)
-  changeBackgroundDispachted = requestAnimationFrame(() => {
-    plugin.commands.dispatch(PluginCommands.Canvas3D.SetSettings, {
-      settings: {
-        renderer: {
-          ...plugin.canvas3d!.props.renderer,
-          backgroundColor: color,
-        },
-      },
-    })
-    changeBackgroundDispachted = NaN
-  })
+  vmc$.vmc?.managers.setting.setBackgroundColor(value)
 }
 
 onActivated(() => {
-  if (plugin$.plugin == null) return
-
-  const colorInNumber = plugin$.plugin.canvas3d!.props.renderer.backgroundColor
-  const colorInHexString = Color.toHexStyle(colorInNumber)
-
-  backgroundColor.value = colorInHexString
+  backgroundColor.value = vmc$.vmc?.managers.setting.backgroundColor ?? ''
 })
 </script>
 

@@ -7,31 +7,33 @@ import {
 } from '@vrn-vora-front/components-base'
 import { SequencePanel } from './SequencePanel.vine'
 
-import { usePlugin } from '../stores/plugin'
+import { useVMC } from '../stores/voramolstar'
 import { StateTransform } from 'molstar/lib/mol-state'
 import StateTreeNode from './StateTreeNode.vue'
 
-const plugin$ = usePlugin()
+const vmc$ = useVMC()
 
 const state = reactive({
   showActions: true,
 })
 
 function refreshState() {
-  if (plugin$.plugin == null) return
+  const plugin = vmc$.vmc?.plugin
+  if (plugin == null) return
 
-  const n = plugin$.plugin.state.data.tree.root.ref
-  const children = plugin$.plugin.state.data.tree.children.get(n)
+  const n = plugin.state.data.tree.root.ref
+  const children = plugin.state.data.tree.children.get(n)
   state.showActions = children.size === 0
 }
 
 watchEffect((onCleanup) => {
-  if (plugin$.plugin == null) return
+  const plugin = vmc$.vmc?.plugin
+  if (plugin == null) return
 
-  const c$ = plugin$.plugin.state.events.cell.created.subscribe((e) => {
+  const c$ = plugin.state.events.cell.created.subscribe((e) => {
     if (e.cell.transform.parent === StateTransform.RootRef) refreshState()
   })
-  const r$ = plugin$.plugin.state.events.cell.removed.subscribe((e) => {
+  const r$ = plugin.state.events.cell.removed.subscribe((e) => {
     if (e.parent === StateTransform.RootRef) refreshState()
   })
 
@@ -42,8 +44,11 @@ watchEffect((onCleanup) => {
 })
 
 const rootCell = computed(() => {
-  const ref = plugin$.plugin?.state.data.tree.root.ref
-  return ref ? plugin$.plugin?.state.data.cells.get(ref) : null
+  const plugin = vmc$.vmc?.plugin
+  if (plugin == null) return null
+
+  const ref = plugin.state.data.tree.root.ref
+  return ref ? plugin.state.data.cells.get(ref) : null
 })
 </script>
 
@@ -53,7 +58,7 @@ const rootCell = computed(() => {
       title="Raw State"
       :open="true"
     >
-      <div v-if="plugin$.plugin == null">
+      <div v-if="vmc$.vmc == null">
         <p class="text-center text-gray-500">Plugin is not initialized.</p>
       </div>
       <div
@@ -65,7 +70,7 @@ const rootCell = computed(() => {
       </div>
       <StateTreeNode
         v-else
-        :plugin="plugin$.plugin"
+        :plugin="vmc$.vmc.plugin"
         :cell="rootCell!"
         :depth="0"
       />
