@@ -6,22 +6,22 @@ import { waterWithChain } from './query'
 export class VoraWaterEntity {
   static readonly Type = 'water'
   static async create(
-    vmc: VoraMolstar,
+    vm: VoraMolstar,
     structure: Structure,
     chains: string[],
   ): Promise<VoraWaterEntity> {
-    const entity = new VoraWaterEntity(vmc)
+    const entity = new VoraWaterEntity(vm)
     await entity.#initialize(structure, chains)
     return entity
   }
-  readonly #vmc: VoraMolstar
+  readonly #vm: VoraMolstar
   readonly components = new Map<string, Component>()
-  private constructor(vmc: VoraMolstar) {
-    this.#vmc = vmc
+  private constructor(vm: VoraMolstar) {
+    this.#vm = vm
   }
   async #initialize(structure: Structure, chains: string[]) {
     const chainCompPairs = await createChainComponentPairs(
-      this.#vmc.plugin,
+      this.#vm.plugin,
       structure,
       waterWithChain,
       chains,
@@ -33,7 +33,7 @@ export class VoraWaterEntity {
 
   addDefaultReprs() {
     for (const component of this.components.values()) {
-      this.#vmc.plugin.builders.structure.representation.addRepresentation(
+      this.#vm.plugin.builders.structure.representation.addRepresentation(
         component,
         {
           type: 'ball-and-stick',

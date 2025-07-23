@@ -6,22 +6,22 @@ import { lipidWithChain } from './query'
 export class VoraLipidEntity {
   static readonly Type = 'lipid'
   static async create(
-    vmc: VoraMolstar,
+    vm: VoraMolstar,
     structure: Structure,
     chains: string[],
   ): Promise<VoraLipidEntity> {
-    const entity = new VoraLipidEntity(vmc)
+    const entity = new VoraLipidEntity(vm)
     await entity.#initialize(structure, chains)
     return entity
   }
-  readonly #vmc: VoraMolstar
+  readonly #vm: VoraMolstar
   readonly components = new Map<string, Component>()
-  private constructor(vmc: VoraMolstar) {
-    this.#vmc = vmc
+  private constructor(vm: VoraMolstar) {
+    this.#vm = vm
   }
   async #initialize(structure: Structure, chains: string[]) {
     const chainCompPairs = await createChainComponentPairs(
-      this.#vmc.plugin,
+      this.#vm.plugin,
       structure,
       lipidWithChain,
       chains,
@@ -33,7 +33,7 @@ export class VoraLipidEntity {
 
   addDefaultReprs() {
     for (const component of this.components.values()) {
-      this.#vmc.plugin.builders.structure.representation.addRepresentation(
+      this.#vm.plugin.builders.structure.representation.addRepresentation(
         component,
         {
           type: 'ball-and-stick',

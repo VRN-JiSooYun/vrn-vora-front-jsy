@@ -25,9 +25,9 @@ import RequestFeaturePanel from './panels/RequestFeaturePanel.vue'
 import DisplaySettingsPanel from './panels/DisplaySettingsPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
 import StateTreePanel from './panels/StateTreePanel.vue'
-import { useVMC } from './stores/voramolstar'
+import { useVoraMolstar } from './stores/VoraMolstar'
 
-const vmc$ = useVMC()
+const vm$ = useVoraMolstar()
 const { layout, setCommander } = useLayoutStore()
 
 if (import.meta.env.PROD) {
@@ -102,7 +102,7 @@ onMounted(() => {
   // Urls are private URLs from vgw
   window.fileDownloadByUrl = async (urls: string[]) => {
     for (const url of Array.from(new Set(urls))) {
-      await vmc$.addData(url).catch((error) => {
+      await vm$.addData(url).catch((error) => {
         console.error(
           'Error loading file from URL requested by other window: ',
           `url - ${url}`,
@@ -117,7 +117,7 @@ onMounted(() => {
   window.fileDownloadByPdbID = async (ids: string[]) => {
     for (const id of Array.from(new Set(ids))) {
       const url = loadFromRCSB(id)
-      await vmc$.addData(url, ['rcsb', id.toUpperCase()]).catch((error) => {
+      await vm$.addData(url, ['rcsb', id.toUpperCase()]).catch((error) => {
         console.error(
           'Error loading file from RCSB requested by other window: ',
           `id - ${id}`,
@@ -148,7 +148,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
 function loadFileFromToolbar() {
   loadFile().then(async (files) => {
     for (const file of files) {
-      await vmc$.addData(file)
+      await vm$.addData(file)
     }
   })
 }
@@ -336,7 +336,7 @@ function openPDBSummary() {
     <template #activitybar-favorite>
       <div class="inline-flex flex-row gap-[4px]">
         <template
-          v-for="recent of vmc$.recents"
+          v-for="recent of vm$.recents"
           :key="recent.join('.')"
         >
           <button
@@ -345,7 +345,7 @@ function openPDBSummary() {
             type="button"
             :title="`Minky's Pick | ${recent[1].toLocaleUpperCase()} - ${recent[2]}`"
             @click="
-              vmc$.addData(loadFromMinkysPick(recent[1], recent[2]), recent)
+              vm$.addData(loadFromMinkysPick(recent[1], recent[2]), recent)
             "
           >
             {{ `${recent[1].toLocaleUpperCase()} - ${recent[2].slice(0, 4)}` }}
@@ -355,12 +355,12 @@ function openPDBSummary() {
             class="text-[13px] px-[8px] py-[1px] cursor-pointer text-white bg-black/20 hover:bg-black/35 hover:active:bg-black/50 hover:active:font-bold"
             type="button"
             :title="`RCSB | ${recent[1]}`"
-            @click="vmc$.addData(loadFromRCSB(recent[1]), recent)"
+            @click="vm$.addData(loadFromRCSB(recent[1]), recent)"
           >
             {{ recent[1] }}
           </button>
         </template>
-        <template v-if="vmc$.recents.length === 0">
+        <template v-if="vm$.recents.length === 0">
           <span class="text-[13px] text-white">No recent files</span>
         </template>
       </div>
@@ -412,7 +412,7 @@ function openPDBSummary() {
       <!-- <WelcomeEditor v-if="true" /> -->
       <VoraMolstarComponent
         ref="vmol"
-        @init="(event) => vmc$.setVmc(event)"
+        @init="(event) => vm$.setVM(event)"
       />
     </template>
     <!-- >>>>EDITOR AREA<<<< -->

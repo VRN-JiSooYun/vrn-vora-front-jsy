@@ -6,22 +6,22 @@ import { ionWithChain } from './query'
 export class VoraIonEntity {
   static readonly Type = 'ion'
   static async create(
-    vmc: VoraMolstar,
+    vm: VoraMolstar,
     structure: Structure,
     chains: string[],
   ): Promise<VoraIonEntity> {
-    const entity = new VoraIonEntity(vmc)
+    const entity = new VoraIonEntity(vm)
     await entity.#initialize(structure, chains)
     return entity
   }
-  readonly #vmc: VoraMolstar
+  readonly #vm: VoraMolstar
   readonly components = new Map<string, Component>()
-  private constructor(vmc: VoraMolstar) {
-    this.#vmc = vmc
+  private constructor(vm: VoraMolstar) {
+    this.#vm = vm
   }
   async #initialize(structure: Structure, chains: string[]) {
     const chainCompPairs = await createChainComponentPairs(
-      this.#vmc.plugin,
+      this.#vm.plugin,
       structure,
       ionWithChain,
       chains,
@@ -33,7 +33,7 @@ export class VoraIonEntity {
 
   addDefaultReprs() {
     for (const component of this.components.values()) {
-      this.#vmc.plugin.builders.structure.representation.addRepresentation(
+      this.#vm.plugin.builders.structure.representation.addRepresentation(
         component,
         {
           type: 'spacefill',

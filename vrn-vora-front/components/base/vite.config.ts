@@ -39,7 +39,7 @@ export default defineConfig({
       formats: ['es'],
     },
     rollupOptions: {
-      external: ['@tailwindcss/vite', '@vueuse/core', 'tailwindcss', 'vue'],
+      external: ['@tailwindcss/vite', 'tailwindcss', '@vueuse/core', 'vue'],
     },
   },
 })

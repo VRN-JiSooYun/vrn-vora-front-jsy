@@ -1,25 +1,25 @@
 import { shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
-import type { VoraMolstarController } from '../../../../components/molstar/dist/VoraMolstarController'
+import type { VoraMolstar } from '@vrn-vora-front/components-molstar'
 
 type Recent =
   | [type: 'minkyspick', category: string, detail: string]
   | [type: 'rcsb', code: string]
 
-export const useVMC = defineStore('voramolstar', () => {
-  const vmcRef = shallowRef<VoraMolstarController>()
+export const useVoraMolstar = defineStore('voramolstar', () => {
+  const vmRef = shallowRef<VoraMolstar>()
 
   const recents = useLocalStorage<Recent[]>('VGW_VORA_RECENTS', [])
 
-  function setVmc(vmc: VoraMolstarController) {
-    vmcRef.value = vmc
+  function setVM(vm: VoraMolstar) {
+    vmRef.value = vm
 
     if (import.meta.env.DEV) {
       // @ts-expect-error for debugging purpose
-      window.vmc = vmc
+      window.vm = vm
       // @ts-expect-error for debugging purpose
-      window.plugin = vmc.plugin
+      window.plugin = vm.plugin
     }
   }
 
@@ -43,20 +43,20 @@ export const useVMC = defineStore('voramolstar', () => {
     resource: File | string,
     recent?: Recent,
   ): Promise<void> {
-    const vmc = vmcRef.value
-    if (vmc == null) {
+    const vm = vmRef.value
+    if (vm == null) {
       console.error('Plugin is not initialized.')
       return
     }
 
     if (resource instanceof File) {
-      await vmc.managers.structure.addDataFromFile(resource)
+      await vm.managers.structure.addDataFromFile(resource)
     } else {
-      await vmc.managers.structure.addDataFromUrl(resource)
+      await vm.managers.structure.addDataFromUrl(resource)
     }
 
     if (recent) addRecent(recent)
   }
 
-  return { vmc: vmcRef, setVmc, addData, recents }
+  return { vm: vmRef, setVM, addData, recents }
 })

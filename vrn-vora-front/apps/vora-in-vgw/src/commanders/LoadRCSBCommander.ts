@@ -5,7 +5,7 @@ import type {
 import { useRCSBEntryIdsQuery } from '../queries/rcsbEntryIds'
 import { loadFromRCSB } from '../logics/resource'
 import { useLayoutStore } from '../stores/layout'
-import { useVMC } from '../stores/voramolstar'
+import { useVoraMolstar } from '../stores/VoraMolstar'
 
 class LoadRCSBOption implements ICommanderOption {
   public readonly rcsb: {
@@ -53,7 +53,7 @@ class Commander implements ICommander {
   public onSelect(option: ICommanderOption) {
     if (option instanceof LoadRCSBOption) {
       const url = loadFromRCSB(option.rcsb.id)
-      useVMC().addData(url, ['rcsb', option.rcsb.id.toUpperCase()])
+      useVoraMolstar().addData(url, ['rcsb', option.rcsb.id.toUpperCase()])
     }
 
     useLayoutStore().setCommander(undefined)

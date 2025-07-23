@@ -6,22 +6,22 @@ import { proteinWithChain } from './query'
 export class VoraProteinEntity {
   static readonly Type = 'protein'
   static async create(
-    vmc: VoraMolstar,
+    vm: VoraMolstar,
     structure: Structure,
     chains: string[],
   ): Promise<VoraProteinEntity> {
-    const entity = new VoraProteinEntity(vmc)
+    const entity = new VoraProteinEntity(vm)
     await entity.#initialize(structure, chains)
     return entity
   }
-  readonly #vmc: VoraMolstar
+  readonly #vm: VoraMolstar
   readonly components = new Map<string, Component>()
-  private constructor(vmc: VoraMolstar) {
-    this.#vmc = vmc
+  private constructor(vm: VoraMolstar) {
+    this.#vm = vm
   }
   async #initialize(structure: Structure, chains: string[]) {
     const chainCompPairs = await createChainComponentPairs(
-      this.#vmc.plugin,
+      this.#vm.plugin,
       structure,
       proteinWithChain,
       chains,
@@ -33,7 +33,7 @@ export class VoraProteinEntity {
 
   addDefaultReprs() {
     for (const component of this.components.values()) {
-      this.#vmc.plugin.builders.structure.representation.addRepresentation(
+      this.#vm.plugin.builders.structure.representation.addRepresentation(
         component,
         {
           type: 'cartoon',

@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { onActivated, ref } from 'vue'
 import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
-import { useVMC } from '../stores/voramolstar'
+import { useVoraMolstar } from '../stores/VoraMolstar'
 
-const vmc$ = useVMC()
+const vm$ = useVoraMolstar()
 const backgroundColor = ref('')
 
 function onBackgroundColorChange(event: Event) {
   const value = (event.target as HTMLInputElement).value
-  vmc$.vmc?.managers.setting.setBackgroundColor(value)
+  vm$.vm?.managers.setting.setBackgroundColor(value)
 }
 
 onActivated(() => {
-  backgroundColor.value = vmc$.vmc?.managers.setting.backgroundColor ?? ''
+  backgroundColor.value = vm$.vm?.managers.setting.backgroundColor ?? ''
 })
 </script>
 

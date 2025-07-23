@@ -6,22 +6,22 @@ import { ligandWithChain } from './query'
 export class VoraLigandEntity {
   static readonly Type = 'ligand'
   static async create(
-    vmc: VoraMolstar,
+    vm: VoraMolstar,
     structure: Structure,
     chains: string[],
   ): Promise<VoraLigandEntity> {
-    const entity = new VoraLigandEntity(vmc)
+    const entity = new VoraLigandEntity(vm)
     await entity.#initialize(structure, chains)
     return entity
   }
-  readonly #vmc: VoraMolstar
+  readonly #vm: VoraMolstar
   readonly components = new Map<string, Component>()
-  private constructor(vmc: VoraMolstar) {
-    this.#vmc = vmc
+  private constructor(vm: VoraMolstar) {
+    this.#vm = vm
   }
   async #initialize(structure: Structure, chains: string[]) {
     const chainCompPairs = await createChainComponentPairs(
-      this.#vmc.plugin,
+      this.#vm.plugin,
       structure,
       ligandWithChain,
       chains,
@@ -33,7 +33,7 @@ export class VoraLigandEntity {
 
   addDefaultReprs() {
     for (const component of this.components.values()) {
-      this.#vmc.plugin.builders.structure.representation.addRepresentation(
+      this.#vm.plugin.builders.structure.representation.addRepresentation(
         component,
         {
           type: 'ball-and-stick',

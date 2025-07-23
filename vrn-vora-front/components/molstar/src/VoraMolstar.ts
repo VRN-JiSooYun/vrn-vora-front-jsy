@@ -2,7 +2,7 @@ import { PluginContext } from 'molstar/lib/mol-plugin/context'
 import type { PluginSpec } from 'molstar/lib/mol-plugin/spec'
 import { ColorNames } from 'molstar/lib/mol-util/color/names'
 import { PluginConfig } from 'molstar/lib/mol-plugin/config'
-import { StructureManager } from './structure/StructureManager'
+import { StructureManager } from './structure/VoraStructureManager'
 import { SettingManager } from './setting/SettingManager'
 
 const MySpec: PluginSpec = {

@@ -17,15 +17,15 @@ import { VoraWaterEntity } from './entities/water/VoraWaterEntity'
 
 export class VoraStructureEntry {
   static async create(
-    vmc: VoraMolstar,
+    vm: VoraMolstar,
     data: Data,
     format: SupportedStructureChemicalFormat,
   ) {
-    const entry = new VoraStructureEntry(vmc, data, format)
+    const entry = new VoraStructureEntry(vm, data, format)
     await entry.#initialize()
     return entry
   }
-  #vmc: VoraMolstar
+  #vm: VoraMolstar
   readonly data: Data
   readonly format: SupportedStructureChemicalFormat
 
@@ -41,16 +41,16 @@ export class VoraStructureEntry {
   readonly water!: VoraWaterEntity
 
   private constructor(
-    vmc: VoraMolstar,
+    vm: VoraMolstar,
     data: Data,
     format: SupportedStructureChemicalFormat,
   ) {
-    this.#vmc = vmc
+    this.#vm = vm
     this.data = data
     this.format = format
   }
   async #initialize() {
-    const builder = this.#vmc.plugin.builders.structure
+    const builder = this.#vm.plugin.builders.structure
 
     const trajectory = await builder.parseTrajectory(this.data, this.format)
 
@@ -78,29 +78,29 @@ export class VoraStructureEntry {
     // const quality: RenderingQuality = 'highest'
 
     const structureCell = StateObjectRef.resolveAndCheck(
-      this.#vmc.plugin.state.data,
+      this.#vm.plugin.state.data,
       structure,
     )
     if (structureCell == null) throw new Error('Structure not found')
 
     const chains = getChainEntries(structureCell)
 
-    const protein = await VoraProteinEntity.create(this.#vmc, structure, chains)
+    const protein = await VoraProteinEntity.create(this.#vm, structure, chains)
     protein.addDefaultReprs()
 
-    const nucleic = await VoraNucleicEntity.create(this.#vmc, structure, chains)
+    const nucleic = await VoraNucleicEntity.create(this.#vm, structure, chains)
     nucleic.addDefaultReprs()
 
-    const ligand = await VoraLigandEntity.create(this.#vmc, structure, chains)
+    const ligand = await VoraLigandEntity.create(this.#vm, structure, chains)
     ligand.addDefaultReprs()
 
-    const lipid = await VoraLipidEntity.create(this.#vmc, structure, chains)
+    const lipid = await VoraLipidEntity.create(this.#vm, structure, chains)
     lipid.addDefaultReprs()
 
-    const ion = await VoraIonEntity.create(this.#vmc, structure, chains)
+    const ion = await VoraIonEntity.create(this.#vm, structure, chains)
     ion.addDefaultReprs()
 
-    const water = await VoraWaterEntity.create(this.#vmc, structure, chains)
+    const water = await VoraWaterEntity.create(this.#vm, structure, chains)
     water.addDefaultReprs()
 
     //#region Awaited initialized

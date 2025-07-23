@@ -3,7 +3,7 @@ import { getFileExtension, getFileName } from '../utils/file'
 import { getExtensionFromUrl, getNameFromUrl } from '../utils/url'
 import type { VoraMolstar } from '../VoraMolstar'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
-import { VoraStructureEntry } from './StructureEntry'
+import { VoraStructureEntry } from './VoraStructureEntry'
 
 export class StructureManager {
   readonly wrapper: VoraMolstar
@@ -60,14 +60,10 @@ export class StructureManager {
       { state: { isGhost: true }, tags: [] },
     )) as StateObjectSelector<PluginStateObject.Data.String>
 
-    console.log('Data loaded:', data)
-
     const dataId = data.obj!.id
     const entry = await VoraStructureEntry.create(this.wrapper, data, format)
 
     this.entries.set(dataId, entry)
-
-    console.log(this.entries)
   }
 }
 

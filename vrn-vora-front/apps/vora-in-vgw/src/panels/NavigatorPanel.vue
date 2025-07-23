@@ -4,6 +4,16 @@ import {
   PanelBase,
   PanelSection,
 } from '@vrn-vora-front/components-base'
+import { useVoraMolstar } from '../stores/VoraMolstar'
+import { computed, watchEffect } from 'vue'
+
+const vm$ = useVoraMolstar()
+
+const entr = computed(() => vm$.vm?.managers.structure.reactive.entries)
+
+watchEffect(() => {
+  console.log('Structure entries:', entr.value)
+})
 </script>
 
 <template>
@@ -15,6 +25,13 @@ import {
           checked
         />
         <span> 6LUB.pdb </span>
+
+        <div
+          v-for="e in entr"
+          :key="e[0]"
+        >
+          {{ e }} proteins
+        </div>
 
         <IconButton
           preset="default"

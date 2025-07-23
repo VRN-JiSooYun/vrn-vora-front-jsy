@@ -7,18 +7,18 @@ import {
 } from '@vrn-vora-front/components-base'
 import { SequencePanel } from './SequencePanel.vine'
 
-import { useVMC } from '../stores/voramolstar'
+import { useVoraMolstar } from '../stores/VoraMolstar'
 import { StateTransform } from 'molstar/lib/mol-state'
 import StateTreeNode from './StateTreeNode.vue'
 
-const vmc$ = useVMC()
+const vm$ = useVoraMolstar()
 
 const state = reactive({
   showActions: true,
 })
 
 function refreshState() {
-  const plugin = vmc$.vmc?.plugin
+  const plugin = vm$.vm?.plugin
   if (plugin == null) return
 
   const n = plugin.state.data.tree.root.ref
@@ -27,7 +27,7 @@ function refreshState() {
 }
 
 watchEffect((onCleanup) => {
-  const plugin = vmc$.vmc?.plugin
+  const plugin = vm$.vm?.plugin
   if (plugin == null) return
 
   const c$ = plugin.state.events.cell.created.subscribe((e) => {
@@ -44,7 +44,7 @@ watchEffect((onCleanup) => {
 })
 
 const rootCell = computed(() => {
-  const plugin = vmc$.vmc?.plugin
+  const plugin = vm$.vm?.plugin
   if (plugin == null) return null
 
   const ref = plugin.state.data.tree.root.ref
@@ -58,7 +58,7 @@ const rootCell = computed(() => {
       title="Raw State"
       :open="true"
     >
-      <div v-if="vmc$.vmc == null">
+      <div v-if="vm$.vm == null">
         <p class="text-center text-gray-500">Plugin is not initialized.</p>
       </div>
       <div
@@ -70,7 +70,7 @@ const rootCell = computed(() => {
       </div>
       <StateTreeNode
         v-else
-        :plugin="vmc$.vmc.plugin"
+        :plugin="vm$.vm.plugin"
         :cell="rootCell!"
         :depth="0"
       />
