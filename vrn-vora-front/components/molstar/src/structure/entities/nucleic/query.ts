@@ -3,24 +3,24 @@ import {
   StructureSelectionQuery,
 } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { MolScriptBuilder as MS } from 'molstar/lib/mol-script/language/builder'
-import { specificChain } from '../chain'
+import { specificChain } from '../../chain'
 
-const _proteinEntityTest = MS.core.logic.and([
+const _nucleiEntityTest = MS.core.logic.and([
   MS.core.rel.eq([MS.ammp('entityType'), 'polymer']),
   MS.core.str.match([
-    MS.re('(polypeptide|cyclic-pseudo-peptide|peptide-like)', 'i'),
+    MS.re('(nucleotide|peptide nucleic acid)', 'i'),
     MS.ammp('entitySubtype'),
   ]),
 ])
 
-export function proteinWithChain(chain: string) {
-  const label = 'Protein with Chain ' + chain
+export function nucleicWithChain(chain: string) {
+  const label = 'Nucleic with Chain ' + chain
 
-  // mol-plugin-state/helpers/structure-selection-query.ts#L238
+  // mol-plugin-state/helpers/structure-selection-query.ts#L242
   const expression = MS.struct.modifier.union([
     MS.struct.generator.atomGroups({
-      'entity-test': _proteinEntityTest,
-      'chain-test': specificChain(chain), // this part is changed from the original protein query
+      'entity-test': _nucleiEntityTest,
+      'chain-test': specificChain(chain), // this part is changed from the original nucleic query
     }),
   ])
 

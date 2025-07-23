@@ -1,28 +1,32 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
-import { VoraMolstarController } from '../VoraMolstarController'
+import {
+  getCurrentInstance,
+  onBeforeUnmount,
+  onMounted,
+  useTemplateRef,
+} from 'vue'
+import { VoraMolstar } from '../VoraMolstar'
 
 const emit = defineEmits<{
-  init: [wrapper: VoraMolstarController]
+  init: [wrapper: VoraMolstar]
 }>()
 
 const containerRef = useTemplateRef('container')
 const canvasRef = useTemplateRef('canvas')
 
 onMounted(() => {
-  const wrapper = new VoraMolstarController(
-    canvasRef.value!,
-    containerRef.value!,
-  )
-  wrapper.events.addEventListener(
-    'init',
-    () => {
-      emit('init', wrapper)
-    },
-    { once: true },
-  )
+  const comp = getCurrentInstance()
 
-  onBeforeUnmount(() => wrapper.plugin.dispose())
+  VoraMolstar.create(canvasRef.value!, containerRef.value!)
+    .then((voraMolstar) => {
+      emit('init', voraMolstar)
+      onBeforeUnmount(() => {
+        voraMolstar.plugin.dispose()
+      }, comp)
+    })
+    .catch((error) => {
+      console.error('Error initializing VoraMolstar:', error)
+    })
 })
 </script>
 

@@ -1,11 +1,11 @@
 import { Color } from 'molstar/lib/mol-util/color'
-import type { VoraMolstarController } from '../VoraMolstarController'
+import type { VoraMolstar } from '../VoraMolstar'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 
 export class SettingManager {
-  readonly wrapper: VoraMolstarController
+  readonly wrapper: VoraMolstar
 
-  constructor(wrapper: VoraMolstarController) {
+  constructor(wrapper: VoraMolstar) {
     this.wrapper = wrapper
   }
 

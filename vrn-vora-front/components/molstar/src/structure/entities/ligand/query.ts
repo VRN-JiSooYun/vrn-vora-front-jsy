@@ -8,7 +8,7 @@ import {
   PolymerNames,
   CommonProteinCaps,
 } from 'molstar/lib/mol-model/structure/model/types'
-import { specificChain } from '../chain'
+import { specificChain } from '../../chain'
 
 /**
  * this is to get non-polymer and peptide terminus components in polymer entities,

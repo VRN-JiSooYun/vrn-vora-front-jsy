@@ -1,2 +1,2 @@
 export { default as VoraMolstarComponent } from './components/VoraMolstar.vue'
-export { VoraMolstarController } from './VoraMolstarController'
+export { VoraMolstar as VoraMolstarController } from './VoraMolstar'
