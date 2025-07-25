@@ -32,7 +32,10 @@ import Codicon_ChevronUp from '~icons/codicon/chevron-up'
 import Codicon_ChevronLeft from '~icons/codicon/chevron-left'
 import Codicon_ChevronRight from '~icons/codicon/chevron-right'
 import Codicon_Eye from '~icons/codicon/eye'
+import Codicon_EyeClosed from '~icons/codicon/eye-closed'
 import Codicon_Question from '~icons/codicon/question'
+import Codicon_Trash from '~icons/codicon/trash'
+import Codicon_BracketDot from '~icons/codicon/bracket-dot'
 
 export const Codicon = {
   'chrome-maximize': Codicon_ChromeMaximize,
@@ -69,7 +72,10 @@ export const Codicon = {
   'chevron-left': Codicon_ChevronLeft,
   'chevron-right': Codicon_ChevronRight,
   eye: Codicon_Eye,
+  'eye-closed': Codicon_EyeClosed,
   question: Codicon_Question,
+  trash: Codicon_Trash,
+  'bracket-dot': Codicon_BracketDot,
 } as const
 
 import MDI_CameraFocus from '~icons/mdi/camera-focus'

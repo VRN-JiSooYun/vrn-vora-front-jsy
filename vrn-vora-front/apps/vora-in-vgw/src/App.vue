@@ -386,7 +386,7 @@ function openPDBSummary() {
             layout.leftPanel.open && layout.leftPanel.active === 'statetree',
         }"
         category="codicon"
-        name="symbol-class"
+        name="bracket-dot"
         title="State Tree"
         @click="openPanelMenu('left', 'statetree')"
       />

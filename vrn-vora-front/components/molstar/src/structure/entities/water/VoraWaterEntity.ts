@@ -1,10 +1,8 @@
-import type { Component, Structure } from '../../../types'
+import type { Structure } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
-import { createChainComponentPairs } from '../../componentUtils'
-import { waterWithChain } from './query'
+import { VoraWaterChainComponent } from './VoraWaterChainComponent'
 
 export class VoraWaterEntity {
-  static readonly Type = 'water'
   static async create(
     vm: VoraMolstar,
     structure: Structure,
@@ -15,41 +13,19 @@ export class VoraWaterEntity {
     return entity
   }
   readonly #vm: VoraMolstar
-  readonly components = new Map<string, Component>()
+  readonly components = new Map<string, VoraWaterChainComponent>()
   private constructor(vm: VoraMolstar) {
     this.#vm = vm
   }
   async #initialize(structure: Structure, chains: string[]) {
-    const chainCompPairs = await createChainComponentPairs(
-      this.#vm.plugin,
-      structure,
-      waterWithChain,
-      chains,
-    )
-
-    for (const { chain, component } of chainCompPairs)
-      this.components.set(chain, component)
-  }
-
-  addDefaultReprs() {
-    for (const component of this.components.values()) {
-      this.#vm.plugin.builders.structure.representation.addRepresentation(
-        component,
-        {
-          type: 'ball-and-stick',
-          typeParams: {
-            ignoreHydrogens: false,
-            ignoreHydrogensVariant: 'all',
-            ignoreLight: false,
-            quality: 'highest', // TODO: use RenderingQuality type
-          },
-          color: undefined,
-          colorParams: {
-            carbonColor: { name: 'element-symbol', params: {} },
-          },
-        },
-        { tag: VoraWaterEntity.Type },
-      )
-    }
+    return Promise.all(
+      chains.map((chain) =>
+        VoraWaterChainComponent.create(this.#vm, structure, chain),
+      ),
+    ).then((comps) => {
+      comps
+        .filter((comp) => comp != null)
+        .forEach((comp) => this.components.set(comp.chain, comp))
+    })
   }
 }

@@ -4,17 +4,18 @@ import { getExtensionFromUrl, getNameFromUrl } from '../utils/url'
 import type { VoraMolstar } from '../VoraMolstar'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { VoraStructureEntry } from './VoraStructureEntry'
+import { Subject } from 'rxjs'
 
 export class StructureManager {
   readonly wrapper: VoraMolstar
-
-  readonly entries = new Map<string, VoraStructureEntry>()
+  readonly entries: VoraStructureEntry[] = []
+  readonly changed = new Subject()
 
   constructor(wrapper: VoraMolstar) {
     this.wrapper = wrapper
   }
 
-  async addDataFromUrl(url: string) {
+  async createEntryFromUrl(url: string) {
     const name = getNameFromUrl(url)
     const ext = getExtensionFromUrl(url)
 
@@ -26,13 +27,13 @@ export class StructureManager {
     }
 
     try {
-      await this.#loadData(url, name, chemExt)
+      await this.#createEntry(url, name, chemExt)
     } catch (error) {
       console.error('Error adding data from URL:', error)
     }
   }
 
-  async addDataFromFile(file: File) {
+  async createEntryFromFile(file: File) {
     const name = getFileName(file)
     const ext = getFileExtension(file)
 
@@ -45,14 +46,14 @@ export class StructureManager {
 
     const url = URL.createObjectURL(file)
     try {
-      await this.#loadData(url, name, chemExt)
+      await this.#createEntry(url, name, chemExt)
     } finally {
       // Clean up the object URL after use
       URL.revokeObjectURL(url)
     }
   }
 
-  async #loadData(url: string, label: string, format: 'mmcif' | 'pdb') {
+  async #createEntry(url: string, label: string, format: 'mmcif' | 'pdb') {
     const plugin = this.wrapper.plugin
 
     const data = (await plugin.builders.data.download(
@@ -60,10 +61,10 @@ export class StructureManager {
       { state: { isGhost: true }, tags: [] },
     )) as StateObjectSelector<PluginStateObject.Data.String>
 
-    const dataId = data.obj!.id
     const entry = await VoraStructureEntry.create(this.wrapper, data, format)
+    this.entries.push(entry)
 
-    this.entries.set(dataId, entry)
+    this.changed.next(null)
   }
 }
 

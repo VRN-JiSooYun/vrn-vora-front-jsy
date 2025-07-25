@@ -50,9 +50,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     }
 
     if (resource instanceof File) {
-      await vm.managers.structure.addDataFromFile(resource)
+      await vm.managers.structure.createEntryFromFile(resource)
     } else {
-      await vm.managers.structure.addDataFromUrl(resource)
+      await vm.managers.structure.createEntryFromUrl(resource)
     }
 
     if (recent) addRecent(recent)

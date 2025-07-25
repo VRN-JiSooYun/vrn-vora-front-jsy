@@ -13,7 +13,8 @@ export type Model = StateObjectSelector<PluginStateObject.Molecule.Model>
 export type Structure =
   StateObjectSelector<PluginStateObject.Molecule.Structure>
 
-export type Component = StateObjectRef<PluginStateObject.Molecule.Structure>
+export type Component =
+  StateObjectSelector<PluginStateObject.Molecule.Structure>
 export type Representation =
   StateObjectRef<PluginStateObject.Molecule.Structure.Representation3D>
 

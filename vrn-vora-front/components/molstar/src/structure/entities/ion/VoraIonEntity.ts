@@ -1,7 +1,6 @@
-import type { Component, Structure } from '../../../types'
+import type { Structure } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
-import { createChainComponentPairs } from '../../componentUtils'
-import { ionWithChain } from './query'
+import { VoraIonChainComponent } from './VoraIonChainComponent'
 
 export class VoraIonEntity {
   static readonly Type = 'ion'
@@ -15,41 +14,19 @@ export class VoraIonEntity {
     return entity
   }
   readonly #vm: VoraMolstar
-  readonly components = new Map<string, Component>()
+  readonly components = new Map<string, VoraIonChainComponent>()
   private constructor(vm: VoraMolstar) {
     this.#vm = vm
   }
   async #initialize(structure: Structure, chains: string[]) {
-    const chainCompPairs = await createChainComponentPairs(
-      this.#vm.plugin,
-      structure,
-      ionWithChain,
-      chains,
-    )
-
-    for (const { chain, component } of chainCompPairs)
-      this.components.set(chain, component)
-  }
-
-  addDefaultReprs() {
-    for (const component of this.components.values()) {
-      this.#vm.plugin.builders.structure.representation.addRepresentation(
-        component,
-        {
-          type: 'spacefill',
-          typeParams: {
-            ignoreHydrogens: false,
-            ignoreHydrogensVariant: 'all',
-            ignoreLight: false,
-            quality: 'highest', // TODO: use RenderingQuality type
-          },
-          color: undefined,
-          colorParams: {
-            carbonColor: { name: 'element-symbol', params: {} },
-          },
-        },
-        { tag: VoraIonEntity.Type },
-      )
-    }
+    return Promise.all(
+      chains.map((chain) =>
+        VoraIonChainComponent.create(this.#vm, structure, chain),
+      ),
+    ).then((comps) => {
+      comps
+        .filter((comp) => comp != null)
+        .forEach((comp) => this.components.set(comp.chain, comp))
+    })
   }
 }

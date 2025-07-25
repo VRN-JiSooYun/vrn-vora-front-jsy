@@ -14,6 +14,8 @@ import { VoraLigandEntity } from './entities/ligand/VoraLigandEntity'
 import { VoraLipidEntity } from './entities/lipid/VoraLipidEntity'
 import { VoraIonEntity } from './entities/ion/VoraIonEntity'
 import { VoraWaterEntity } from './entities/water/VoraWaterEntity'
+import { Subject, type Subscription } from 'rxjs'
+import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 
 export class VoraStructureEntry {
   static async create(
@@ -22,13 +24,13 @@ export class VoraStructureEntry {
     format: SupportedStructureChemicalFormat,
   ) {
     const entry = new VoraStructureEntry(vm, data, format)
-    await entry.#initialize()
+    await entry.#initializeEntities()
+    entry.#subscribeEvents()
     return entry
   }
   #vm: VoraMolstar
   readonly data: Data
   readonly format: SupportedStructureChemicalFormat
-
   readonly trajectory!: Trajectory
   readonly model!: Model
   readonly structure!: Structure
@@ -40,6 +42,7 @@ export class VoraStructureEntry {
   readonly ion!: VoraIonEntity
   readonly water!: VoraWaterEntity
 
+  readonly changed = new Subject()
   private constructor(
     vm: VoraMolstar,
     data: Data,
@@ -49,7 +52,23 @@ export class VoraStructureEntry {
     this.data = data
     this.format = format
   }
-  async #initialize() {
+
+  toggleVisiblity() {
+    this.#vm.plugin.commands.dispatch(PluginCommands.State.ToggleVisibility, {
+      state: this.#vm.plugin.state.data,
+      ref: this.data.ref,
+    })
+  }
+
+  delete() {
+    this.#vm.plugin.commands.dispatch(PluginCommands.State.RemoveObject, {
+      state: this.#vm.plugin.state.data,
+      ref: this.data.ref,
+      removeParentGhosts: true,
+    })
+  }
+
+  async #initializeEntities() {
     const builder = this.#vm.plugin.builders.structure
 
     const trajectory = await builder.parseTrajectory(this.data, this.format)
@@ -86,22 +105,22 @@ export class VoraStructureEntry {
     const chains = getChainEntries(structureCell)
 
     const protein = await VoraProteinEntity.create(this.#vm, structure, chains)
-    protein.addDefaultReprs()
+    protein.components.values().forEach((c) => c.addDefaultRepr())
 
     const nucleic = await VoraNucleicEntity.create(this.#vm, structure, chains)
-    nucleic.addDefaultReprs()
+    nucleic.components.values().forEach((c) => c.addDefaultRepr())
 
     const ligand = await VoraLigandEntity.create(this.#vm, structure, chains)
-    ligand.addDefaultReprs()
+    ligand.components.values().forEach((c) => c.addDefaultRepr())
 
     const lipid = await VoraLipidEntity.create(this.#vm, structure, chains)
-    lipid.addDefaultReprs()
+    lipid.components.values().forEach((c) => c.addDefaultRepr())
 
     const ion = await VoraIonEntity.create(this.#vm, structure, chains)
-    ion.addDefaultReprs()
+    ion.components.values().forEach((c) => c.addDefaultRepr())
 
     const water = await VoraWaterEntity.create(this.#vm, structure, chains)
-    water.addDefaultReprs()
+    water.components.values().forEach((c) => c.addDefaultRepr())
 
     //#region Awaited initialized
     // @ts-expect-error Awaited initialized
@@ -125,5 +144,57 @@ export class VoraStructureEntry {
     // @ts-expect-error Awaited initialized
     this.water = water
     //#endregion
+  }
+  #subscriptions = new Set<Subscription>()
+  #subscribeEvents() {
+    const events = this.#vm.plugin.state.events
+
+    // const created$ = events.cell.created.subscribe((e) => {
+    //   if (e.cell.transform.parent === this.structure.cell!.transform.parent) {
+    //     // Handle cell creation related to this structure entry
+    //     console.log('Cell created:', e.cell)
+    //   }
+    // })
+    // created event must be handled in the structure manager
+
+    const updated$ = events.cell.stateUpdated.subscribe((e) => {
+      switch (e.ref) {
+        case this.data.ref:
+          this.#vm.managers.structure.changed.next(null)
+          this.changed.next(null)
+          break
+        case this.trajectory.ref:
+        case this.model.ref:
+        case this.structure.ref:
+          this.changed.next(null)
+          break
+
+        default:
+          break
+      }
+    })
+
+    // check this.data removed
+    const removed$ = events.cell.removed.subscribe((e) => {
+      if (e.ref === this.data.ref) {
+        const index = this.#vm.managers.structure.entries.indexOf(this)
+        if (index !== -1) {
+          this.#vm.managers.structure.entries.splice(index, 1)
+          this.#vm.managers.structure.changed.next(null)
+        }
+
+        this[Symbol.dispose]()
+      }
+    })
+
+    // this.#subscriptions.add(created$)
+    this.#subscriptions.add(updated$)
+    this.#subscriptions.add(removed$)
+  }
+
+  [Symbol.dispose]() {
+    this.#subscriptions.forEach((sub) => sub.unsubscribe())
+    this.#subscriptions.clear()
+    this.changed.complete()
   }
 }
