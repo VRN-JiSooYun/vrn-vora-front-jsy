@@ -64,13 +64,23 @@ onBeforeUnmount(() => {
             v-for="[chain, component] of entry.protein.components"
             :key="chain"
           >
-            {{ console.log(`Protein Chain ${chain}`, component) }}
-
             <div class="px-2 py-[1px] pl-4">
               Chain {{ chain }} | AR
               {{ component.component.data?.atomicResidueCount }} | EC
               {{ component.component.data?.elementCount }} | UEC
               {{ component.component.data?.uniqueElementCount }}
+
+              <div
+                v-for="r of component.residues"
+                :key="r.authSeqId"
+                class="px-2 py-[1px] pl-5"
+              >
+                {{ r.chain }} | {{ r.labelCompId }} {{ r.authSeqId }} |
+                {{ r.elements.length }}
+                <div class="text-xs">
+                  {{ r.elements.map((e) => e.labelAtomId).join('_') }}
+                </div>
+              </div>
             </div>
           </template>
         </template>
