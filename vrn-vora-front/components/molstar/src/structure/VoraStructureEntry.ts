@@ -72,11 +72,16 @@ export class VoraStructureEntry {
     const builder = this.#vm.plugin.builders.structure
 
     const trajectory = await builder.parseTrajectory(this.data, this.format)
+    // @ts-expect-error Awaited initialized
+    this.trajectory = trajectory
 
     const model = await builder.createModel(
       trajectory,
       undefined, // currently no params
     )
+    // @ts-expect-error Awaited initialized
+    this.model = model
+
     const modelProperties = await builder.insertModelProperties(
       model,
       undefined, // currently no params
@@ -88,6 +93,8 @@ export class VoraStructureEntry {
       // IMPORTANT: use 'model' to all assembly shown
       // mol-plugin-state/transforms/model.ts#L616
     )
+    // @ts-expect-error Awaited initialized
+    this.structure = structure
 
     const structureProperties = await builder.insertStructureProperties(
       structure,
@@ -104,46 +111,48 @@ export class VoraStructureEntry {
 
     const chains = getChainEntries(structureCell)
 
-    const protein = await VoraProteinEntity.create(this.#vm, structure, chains)
-    protein.components.values().forEach((c) => c.addDefaultRepr())
+    await this.#vm.plugin.dataTransaction(async () => {
+      const proteinP = VoraProteinEntity.create(this.#vm, structure, chains)
+      const nucleicP = VoraNucleicEntity.create(this.#vm, structure, chains)
+      const ligandP = VoraLigandEntity.create(this.#vm, structure, chains)
+      const lipidP = VoraLipidEntity.create(this.#vm, structure, chains)
+      const ionP = VoraIonEntity.create(this.#vm, structure, chains)
+      const waterP = VoraWaterEntity.create(this.#vm, structure, chains)
 
-    const nucleic = await VoraNucleicEntity.create(this.#vm, structure, chains)
-    nucleic.components.values().forEach((c) => c.addDefaultRepr())
+      const [protein, nucleic, ligand, lipid, ion, water] = await Promise.all([
+        proteinP,
+        nucleicP,
+        ligandP,
+        lipidP,
+        ionP,
+        waterP,
+      ])
 
-    const ligand = await VoraLigandEntity.create(this.#vm, structure, chains)
-    ligand.components.values().forEach((c) => c.addDefaultRepr())
+      // @ts-expect-error Awaited initialized
+      this.protein = protein
+      // @ts-expect-error Awaited initialized
+      this.nucleic = nucleic
+      // @ts-expect-error Awaited initialized
+      this.ligand = ligand
+      // @ts-expect-error Awaited initialized
+      this.lipid = lipid
+      // @ts-expect-error Awaited initialized
+      this.ion = ion
+      // @ts-expect-error Awaited initialized
+      this.water = water
+    })
 
-    const lipid = await VoraLipidEntity.create(this.#vm, structure, chains)
-    lipid.components.values().forEach((c) => c.addDefaultRepr())
+    const reprs = this.#vm.plugin.build()
+    this.protein.chains
+      .values()
+      .forEach((c) => c.residues.forEach((r) => r.buildDefaultRepr(reprs)))
+    await reprs.commit()
 
-    const ion = await VoraIonEntity.create(this.#vm, structure, chains)
-    ion.components.values().forEach((c) => c.addDefaultRepr())
-
-    const water = await VoraWaterEntity.create(this.#vm, structure, chains)
-    water.components.values().forEach((c) => c.addDefaultRepr())
-
-    //#region Awaited initialized
-    // @ts-expect-error Awaited initialized
-    this.trajectory = trajectory
-    // @ts-expect-error Awaited initialized
-    this.model = model
-    // @ts-expect-error Awaited initialized
-    this.structure = structure
-    // @ts-expect-error Awaited initialized
-    this.chains = chains
-    // @ts-expect-error Awaited initialized
-    this.protein = protein
-    // @ts-expect-error Awaited initialized
-    this.nucleic = nucleic
-    // @ts-expect-error Awaited initialized
-    this.ligand = ligand
-    // @ts-expect-error Awaited initialized
-    this.lipid = lipid
-    // @ts-expect-error Awaited initialized
-    this.ion = ion
-    // @ts-expect-error Awaited initialized
-    this.water = water
-    //#endregion
+    this.nucleic.components.values().forEach((c) => c.addDefaultRepr())
+    this.ligand.components.values().forEach((c) => c.addDefaultRepr())
+    this.lipid.components.values().forEach((c) => c.addDefaultRepr())
+    this.ion.components.values().forEach((c) => c.addDefaultRepr())
+    this.water.components.values().forEach((c) => c.addDefaultRepr())
   }
   #subscriptions = new Set<Subscription>()
   #subscribeEvents() {

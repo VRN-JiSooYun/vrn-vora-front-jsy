@@ -1,8 +1,9 @@
 import { Unit } from 'molstar/lib/mol-model/structure'
-import type { Component, Structure } from '../../../types'
+import type { Structure, Component, Residue, Element } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
 import { proteinWithChain } from './query'
-import type { UnitIndex } from 'molstar/lib/mol-model/structure/structure/element/util'
+import { VoraProteinResidueComponent } from './VoraProteinResidueComponent'
+import { ProteinCartoonProps } from './representation'
 
 export class VoraProteinChainComponent {
   static async create(vm: VoraMolstar, structure: Structure, chain: string) {
@@ -11,14 +12,12 @@ export class VoraProteinChainComponent {
     return component.component == null ? undefined : component
   }
 
+  readonly residues!: VoraProteinResidueComponent[]
   readonly chain!: string
   readonly component!: Component
   readonly #vm: VoraMolstar
 
-  #residues: Residue[] | undefined
-  get residues() {
-    if (this.#residues) return this.#residues
-
+  get #residues() {
     const data = this.component.data!
     const model = data.model
     const unit = data.units[0]! as Unit.Atomic
@@ -26,7 +25,7 @@ export class VoraProteinChainComponent {
 
     const residues: Residue[] = Map.groupBy(
       elements.values().map((eIdx) => ({
-        rIdx: unit.getResidueIndex(eIdx as UnitIndex),
+        rIdx: unit.residueIndex[eIdx],
         eIdx,
         lAtomId: model.atomicHierarchy.atoms.label_atom_id.value(eIdx),
       })),
@@ -56,9 +55,9 @@ export class VoraProteinChainComponent {
       })
       .toArray()
 
-    this.#residues = residues
     return residues
   }
+
   private constructor(vm: VoraMolstar) {
     this.#vm = vm
   }
@@ -77,52 +76,24 @@ export class VoraProteinChainComponent {
     this.chain = chain
     // @ts-expect-error asyncronous component creation
     this.component = component
+
+    if (this.component == null) return
+
+    const residues = await Promise.all(
+      this.#residues.map((residue) =>
+        VoraProteinResidueComponent.create(this.#vm, this.component, residue),
+      ),
+    )
+
+    // @ts-expect-error asyncronous component creation
+    this.residues = residues
   }
 
   addDefaultRepr() {
     this.#vm.plugin.builders.structure.representation.addRepresentation(
       this.component,
-      {
-        type: 'cartoon',
-        typeParams: {
-          ignoreHydrogens: false,
-          ignoreHydrogensVariant: 'all',
-          ignoreLight: false,
-          quality: 'highest', // TODO: use RenderingQuality type
-        },
-      },
+      ProteinCartoonProps,
       { tag: 'protein' },
     )
   }
-}
-
-type Residue = {
-  /**
-   * molstar residueIndex, 0-based index
-   */
-  index: number
-  /**
-   * @example 'A'
-   */
-  chain: string
-  /**
-   * @example 696
-   */
-  authSeqId: number
-  /**
-   * @example 'GLY'
-   */
-  labelCompId: string
-  elements: Element[]
-}
-
-type Element = {
-  /**
-   * molstar elementIndex, 0-based index
-   */
-  index: number
-  /**
-   * @example 'N'
-   */
-  labelAtomId: string
 }

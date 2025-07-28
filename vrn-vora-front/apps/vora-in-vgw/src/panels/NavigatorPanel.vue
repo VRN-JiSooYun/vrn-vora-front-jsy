@@ -57,11 +57,11 @@ onBeforeUnmount(() => {
           {{ entry.data.obj!.label }}
         </div>
 
-        <template v-if="entry.protein.components.size > 0">
+        <template v-if="entry.protein.chains.size > 0">
           <div class="px-2 py-[1px] pl-3">PROTEIN</div>
 
           <template
-            v-for="[chain, component] of entry.protein.components"
+            v-for="[chain, component] of entry.protein.chains"
             :key="chain"
           >
             <div class="px-2 py-[1px] pl-4">
@@ -71,14 +71,15 @@ onBeforeUnmount(() => {
               {{ component.component.data?.uniqueElementCount }}
 
               <div
-                v-for="r of component.residues"
-                :key="r.authSeqId"
+                v-for="{ residue } of component.residues"
+                :key="residue.authSeqId"
                 class="px-2 py-[1px] pl-5"
               >
-                {{ r.chain }} | {{ r.labelCompId }} {{ r.authSeqId }} |
-                {{ r.elements.length }}
+                {{ residue.chain }} | {{ residue.labelCompId }}
+                {{ residue.authSeqId }} |
+                {{ residue.elements.length }}
                 <div class="text-xs">
-                  {{ r.elements.map((e) => e.labelAtomId).join('_') }}
+                  {{ residue.elements.map((e) => e.labelAtomId).join('_') }}
                 </div>
               </div>
             </div>

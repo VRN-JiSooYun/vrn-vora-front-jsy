@@ -18,6 +18,37 @@ export type Component =
 export type Representation =
   StateObjectRef<PluginStateObject.Molecule.Structure.Representation3D>
 
+export type Residue = {
+  /**
+   * molstar residueIndex, 0-based index
+   */
+  index: number
+  /**
+   * @example 'A'
+   */
+  chain: string
+  /**
+   * @example 696
+   */
+  authSeqId: number
+  /**
+   * @example 'GLY'
+   */
+  labelCompId: string
+  elements: Element[]
+}
+
+export type Element = {
+  /**
+   * molstar elementIndex, 0-based index
+   */
+  index: number
+  /**
+   * @example 'N'
+   */
+  labelAtomId: string
+}
+
 export type RenderingQuality =
   | 'auto'
   | 'medium'

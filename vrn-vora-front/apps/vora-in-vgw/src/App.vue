@@ -396,11 +396,10 @@ function openPDBSummary() {
       <KeepAlive>
         <component
           :is="
-            layout.leftPanel.active === 'navigator'
-              ? NavigatorPanel
-              : layout.leftPanel.active === 'statetree'
-                ? StateTreePanel
-                : null
+            layout.leftPanel.active === 'navigator' ? NavigatorPanel : null
+            // : layout.leftPanel.active === 'statetree'
+            //   ? StateTreePanel
+            //   : null
           "
         />
       </KeepAlive>

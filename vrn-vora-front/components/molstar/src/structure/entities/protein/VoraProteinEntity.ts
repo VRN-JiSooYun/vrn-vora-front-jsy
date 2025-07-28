@@ -13,7 +13,7 @@ export class VoraProteinEntity {
     return entity
   }
   readonly #vm: VoraMolstar
-  readonly components = new Map<string, VoraProteinChainComponent>()
+  readonly chains = new Map<string, VoraProteinChainComponent>()
   private constructor(vm: VoraMolstar) {
     this.#vm = vm
   }
@@ -25,7 +25,7 @@ export class VoraProteinEntity {
     ).then((comps) => {
       comps
         .filter((comp) => comp != null)
-        .forEach((comp) => this.components.set(comp.chain, comp))
+        .forEach((comp) => this.chains.set(comp.chain, comp))
     })
   }
 }
