@@ -36,7 +36,7 @@
     "vite-plugin-vue-devtools": "catalog:",
     "vitest": "^3.2.4",
     "vue-tsc": "catalog:",
-    "vue-vine": "^1.6.3"
+    "vue-vine": "^1.6.5"
   },
   "volta": {
     "node": "24.3.0"
