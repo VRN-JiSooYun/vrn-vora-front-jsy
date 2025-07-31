@@ -1,6 +1,6 @@
 import { StructureRepresentationPresetProvider } from 'molstar/lib/mol-plugin-state/builder/structure/representation-preset'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
-import type { StateObjectRef, StateObjectSelector } from 'molstar/lib/mol-state'
+import type { StateObjectSelector } from 'molstar/lib/mol-state'
 
 export type ReprBuilderReturn = ReturnType<
   typeof StructureRepresentationPresetProvider.reprBuilder
@@ -16,7 +16,7 @@ export type Structure =
 export type Component =
   StateObjectSelector<PluginStateObject.Molecule.Structure>
 export type Representation =
-  StateObjectRef<PluginStateObject.Molecule.Structure.Representation3D>
+  StateObjectSelector<PluginStateObject.Molecule.Structure.Representation3D>
 
 export type Residue = {
   /**

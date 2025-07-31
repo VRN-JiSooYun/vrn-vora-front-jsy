@@ -57,6 +57,6 @@ export class VoraProteinResidueComponent {
         { tag: 'protein' }, // options
       )
 
-    // repr.cell!.obj!.data.repr
+    // TODO - maintain repr list
   }
 }

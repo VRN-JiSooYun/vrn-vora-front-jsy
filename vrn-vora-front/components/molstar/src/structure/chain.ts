@@ -7,14 +7,14 @@ export function getChainEntries(
   structure: StateObjectCell<PluginStateObject.Molecule.Structure>,
 ) {
   const chains =
-    structure.obj!.data.model.atomicHierarchy.chains.label_asym_id.toArray()
+    structure.obj!.data.model.atomicHierarchy.chains.auth_asym_id.toArray()
 
   if (Array.isArray(chains) === false) {
     console.error(
       'Expected chains to be an array, but got: ' + typeof chains,
       chains,
     )
-    throw new Error('label_asym_id.toArray() did not return an array')
+    throw new Error('auth_asym_id.toArray() did not return an array')
   }
 
   return new Set(chains as string[]).values().toArray().sort()
