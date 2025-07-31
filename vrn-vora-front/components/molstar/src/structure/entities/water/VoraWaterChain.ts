@@ -1,10 +1,10 @@
 import type { Component, Structure } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
-import { nucleicWithChain } from './query'
+import { waterWithChain } from './query'
 
-export class VoraNucleicChainComponent {
+export class VoraWaterChain {
   static async create(vm: VoraMolstar, structure: Structure, chain: string) {
-    const component = new VoraNucleicChainComponent(vm)
+    const component = new VoraWaterChain(vm)
     await component.#initialize(structure, chain)
     return component.component == null ? undefined : component
   }
@@ -17,7 +17,7 @@ export class VoraNucleicChainComponent {
   }
 
   async #initialize(structure: Structure, chain: string) {
-    const query = nucleicWithChain(chain)
+    const query = waterWithChain(chain)
     const component =
       await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
         structure,
@@ -36,7 +36,7 @@ export class VoraNucleicChainComponent {
     this.#vm.plugin.builders.structure.representation.addRepresentation(
       this.component,
       {
-        type: 'cartoon',
+        type: 'ball-and-stick',
         typeParams: {
           ignoreHydrogens: false,
           ignoreHydrogensVariant: 'all',
@@ -44,9 +44,11 @@ export class VoraNucleicChainComponent {
           quality: 'highest', // TODO: use RenderingQuality type
         },
         color: undefined,
-        colorParams: {},
+        colorParams: {
+          carbonColor: { name: 'element-symbol', params: {} },
+        },
       },
-      { tag: 'nucleic' },
+      { tag: 'water' },
     )
   }
 }

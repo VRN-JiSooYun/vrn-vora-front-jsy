@@ -1,6 +1,6 @@
 import type { Structure } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
-import { VoraWaterChainComponent } from './VoraWaterChainComponent'
+import { VoraWaterChain } from './VoraWaterChain'
 
 export class VoraWaterEntity {
   static async create(
@@ -13,15 +13,13 @@ export class VoraWaterEntity {
     return entity
   }
   readonly #vm: VoraMolstar
-  readonly components = new Map<string, VoraWaterChainComponent>()
+  readonly components = new Map<string, VoraWaterChain>()
   private constructor(vm: VoraMolstar) {
     this.#vm = vm
   }
   async #initialize(structure: Structure, chains: string[]) {
     return Promise.all(
-      chains.map((chain) =>
-        VoraWaterChainComponent.create(this.#vm, structure, chain),
-      ),
+      chains.map((chain) => VoraWaterChain.create(this.#vm, structure, chain)),
     ).then((comps) => {
       comps
         .filter((comp) => comp != null)

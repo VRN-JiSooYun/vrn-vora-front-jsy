@@ -1,14 +1,19 @@
 import type { Component, Structure } from '../../../types'
+import { mapAsync } from '../../../utils/async'
 import type { VoraMolstar } from '../../../VoraMolstar'
-import { lipidWithChain } from './query'
+import { inChain } from '../../query'
+import { getResidues } from '../../residue'
+import { IonSpacefillProps } from './representation'
+import { VoraIonResidue } from './VoraIonResidue'
 
-export class VoraLipidChainComponent {
+export class VoraIonChain {
   static async create(vm: VoraMolstar, structure: Structure, chain: string) {
-    const component = new VoraLipidChainComponent(vm)
+    const component = new VoraIonChain(vm)
     await component.#initialize(structure, chain)
     return component.component == null ? undefined : component
   }
 
+  readonly residues!: VoraIonResidue[]
   readonly chain!: string
   readonly component!: Component
   readonly #vm: VoraMolstar
@@ -17,7 +22,7 @@ export class VoraLipidChainComponent {
   }
 
   async #initialize(structure: Structure, chain: string) {
-    const query = lipidWithChain(chain)
+    const query = inChain(chain)
     const component =
       await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
         structure,
@@ -30,23 +35,23 @@ export class VoraLipidChainComponent {
     this.chain = chain
     // @ts-expect-error asyncronous component creation
     this.component = component
+
+    if (this.component == null) return
+
+    const residues = await mapAsync(
+      getResidues(this.component, chain),
+      (residue) => VoraIonResidue.create(this.#vm, this.component, residue),
+    )
+
+    // @ts-expect-error asyncronous component creation
+    this.residues = residues
   }
 
   addDefaultRepr() {
     this.#vm.plugin.builders.structure.representation.addRepresentation(
       this.component,
-      {
-        type: 'ball-and-stick',
-        typeParams: {
-          ignoreHydrogens: false,
-          ignoreHydrogensVariant: 'all',
-          ignoreLight: false,
-          quality: 'highest', // TODO: use RenderingQuality type
-        },
-        color: undefined,
-        colorParams: {},
-      },
-      { tag: 'lipid' },
+      IonSpacefillProps,
+      { tag: 'ion' },
     )
   }
 }

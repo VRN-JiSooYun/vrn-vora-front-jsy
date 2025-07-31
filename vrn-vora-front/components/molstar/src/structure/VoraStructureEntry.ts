@@ -1,4 +1,4 @@
-import { StateObjectRef } from 'molstar/lib/mol-state'
+import { StateBuilder, StateObjectRef } from 'molstar/lib/mol-state'
 import type {
   SupportedStructureChemicalFormat,
   Data,
@@ -16,6 +16,7 @@ import { VoraIonEntity } from './entities/ion/VoraIonEntity'
 import { VoraWaterEntity } from './entities/water/VoraWaterEntity'
 import { Subject, type Subscription } from 'rxjs'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
+import type { VoraProteinResidue } from './entities/protein/VoraProteinResidue'
 
 export class VoraStructureEntry {
   static async create(
@@ -143,15 +144,29 @@ export class VoraStructureEntry {
     })
 
     const reprs = this.#vm.plugin.build()
-    this.protein.chains
-      .values()
-      .forEach((c) => c.residues.forEach((r) => r.buildDefaultRepr(reprs)))
+
+    this.protein.chains.forEach((c) =>
+      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
+    )
+
+    this.nucleic.chains.forEach((c) =>
+      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
+    )
+
+    this.ligand.chains.forEach((c) =>
+      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
+    )
+
+    this.ion.chains.forEach((c) =>
+      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
+    )
+
+    this.lipid.chains.forEach((c) =>
+      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
+    )
+
     await reprs.commit()
 
-    this.nucleic.components.values().forEach((c) => c.addDefaultRepr())
-    this.ligand.components.values().forEach((c) => c.addDefaultRepr())
-    this.lipid.components.values().forEach((c) => c.addDefaultRepr())
-    this.ion.components.values().forEach((c) => c.addDefaultRepr())
     this.water.components.values().forEach((c) => c.addDefaultRepr())
   }
   #subscriptions = new Set<Subscription>()

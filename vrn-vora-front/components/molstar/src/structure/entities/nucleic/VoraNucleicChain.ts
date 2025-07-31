@@ -1,31 +1,31 @@
-import type { Structure, Component } from '../../../types'
+import type { Component, Structure } from '../../../types'
+import { mapAsync } from '../../../utils/async'
 import type { VoraMolstar } from '../../../VoraMolstar'
-import { proteinWithChain } from './query'
-import { VoraProteinResidueComponent } from './VoraProteinResidueComponent'
-import { ProteinCartoonProps } from './representation'
+import { inChain } from '../../query'
 import { getResidues } from '../../residue'
+import { NucleicCartoonProps } from './representation'
+import { VoraNucleicResidue } from './VoraNucleicResidue'
 
-export class VoraProteinChainComponent {
-  static async create(vm: VoraMolstar, entity: Structure, chain: string) {
-    const component = new VoraProteinChainComponent(vm)
-    await component.#initialize(entity, chain)
+export class VoraNucleicChain {
+  static async create(vm: VoraMolstar, structure: Structure, chain: string) {
+    const component = new VoraNucleicChain(vm)
+    await component.#initialize(structure, chain)
     return component.component == null ? undefined : component
   }
 
-  readonly residues!: VoraProteinResidueComponent[]
+  readonly residues!: VoraNucleicResidue[]
   readonly chain!: string
   readonly component!: Component
   readonly #vm: VoraMolstar
-
   private constructor(vm: VoraMolstar) {
     this.#vm = vm
   }
 
-  async #initialize(entity: Structure, chain: string) {
-    const query = proteinWithChain(chain)
+  async #initialize(structure: Structure, chain: string) {
+    const query = inChain(chain)
     const component =
       await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
-        entity,
+        structure,
         query,
         query.label,
         undefined, // params
@@ -38,10 +38,9 @@ export class VoraProteinChainComponent {
 
     if (this.component == null) return
 
-    const residues = await Promise.all(
-      getResidues(this.component, chain).map((residue) =>
-        VoraProteinResidueComponent.create(this.#vm, this.component, residue),
-      ),
+    const residues = await mapAsync(
+      getResidues(this.component, chain),
+      (residue) => VoraNucleicResidue.create(this.#vm, this.component, residue),
     )
 
     // @ts-expect-error asyncronous component creation
@@ -51,8 +50,8 @@ export class VoraProteinChainComponent {
   addDefaultRepr() {
     this.#vm.plugin.builders.structure.representation.addRepresentation(
       this.component,
-      ProteinCartoonProps,
-      { tag: 'protein' },
+      NucleicCartoonProps,
+      { tag: 'nucleic' },
     )
   }
 }

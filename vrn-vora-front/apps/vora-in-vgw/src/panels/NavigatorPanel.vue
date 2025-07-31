@@ -85,6 +85,36 @@ onBeforeUnmount(() => {
             </div>
           </template>
         </template>
+
+        {{ console.log('hihi', entry.lipid) }}
+        <template v-if="entry.lipid.chains.size > 0">
+          <div class="px-2 py-[1px] pl-3">LIPID</div>
+
+          <template
+            v-for="[chain, component] of entry.lipid.chains"
+            :key="chain"
+          >
+            <div class="px-2 py-[1px] pl-4">
+              Chain {{ chain }} | AR
+              {{ component.component.data?.atomicResidueCount }} | EC
+              {{ component.component.data?.elementCount }} | UEC
+              {{ component.component.data?.uniqueElementCount }}
+
+              <div
+                v-for="{ residue } of component.residues"
+                :key="residue.authSeqId"
+                class="px-2 py-[1px] pl-5"
+              >
+                {{ residue.chain }} | {{ residue.labelCompId }}
+                {{ residue.authSeqId }} |
+                {{ residue.elements.length }}
+                <div class="text-xs">
+                  {{ residue.elements.map((e) => e.labelAtomId).join('_') }}
+                </div>
+              </div>
+            </div>
+          </template>
+        </template>
       </div>
     </PanelSection>
   </PanelBase>

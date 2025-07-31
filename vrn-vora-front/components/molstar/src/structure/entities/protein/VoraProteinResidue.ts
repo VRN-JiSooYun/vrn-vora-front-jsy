@@ -1,16 +1,16 @@
 import type { VoraMolstar } from '../../../VoraMolstar'
 import type { Component, Residue } from '../../../types'
 import { ProteinCartoonProps } from './representation'
-import { proteinResidue } from './query'
+import { inResidue } from '../../query'
 import type { StateBuilder } from 'molstar/lib/mol-state'
 
-export class VoraProteinResidueComponent {
+export class VoraProteinResidue {
   static async create(
     vm: VoraMolstar,
     chainComponent: Component,
     residue: Residue,
   ) {
-    const component = new VoraProteinResidueComponent(vm)
+    const component = new VoraProteinResidue(vm)
     await component.#initialize(chainComponent, residue)
     return component
   }
@@ -24,7 +24,7 @@ export class VoraProteinResidueComponent {
   }
 
   async #initialize(chainComponent: Component, residue: Residue) {
-    const query = proteinResidue(residue)
+    const query = inResidue(residue)
     const component =
       await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
         chainComponent,

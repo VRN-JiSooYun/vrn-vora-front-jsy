@@ -1,9 +1,11 @@
-import type { Structure } from '../../../types'
+import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
+import type { Component, Structure } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
-import { VoraIonChainComponent } from './VoraIonChainComponent'
+import { mapAndExistsAsync } from '../../../utils/async'
+import { VoraIonChain } from './VoraIonChain'
 
+const query = StructureSelectionQueries.ion
 export class VoraIonEntity {
-  static readonly Type = 'ion'
   static async create(
     vm: VoraMolstar,
     structure: Structure,
@@ -13,20 +15,27 @@ export class VoraIonEntity {
     await entity.#initialize(structure, chains)
     return entity
   }
+
   readonly #vm: VoraMolstar
-  readonly components = new Map<string, VoraIonChainComponent>()
+  readonly chains = new Map<string, VoraIonChain>()
+  readonly component!: Component
   private constructor(vm: VoraMolstar) {
     this.#vm = vm
   }
   async #initialize(structure: Structure, chains: string[]) {
-    return Promise.all(
-      chains.map((chain) =>
-        VoraIonChainComponent.create(this.#vm, structure, chain),
-      ),
-    ).then((comps) => {
-      comps
-        .filter((comp) => comp != null)
-        .forEach((comp) => this.components.set(comp.chain, comp))
-    })
+    const component =
+      await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
+        structure,
+        query,
+        query.label,
+        undefined, // params
+      )
+
+    // @ts-expect-error asyncronous component creation
+    this.component = component
+
+    return await mapAndExistsAsync(chains, (chain) =>
+      VoraIonChain.create(this.#vm, this.component, chain),
+    ).then((comps) => comps.forEach((c) => this.chains.set(c.chain, c)))
   }
 }
