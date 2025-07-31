@@ -62,11 +62,11 @@ export class VoraProteinChainComponent {
     this.#vm = vm
   }
 
-  async #initialize(structure: Structure, chain: string) {
+  async #initialize(entity: Structure, chain: string) {
     const query = proteinWithChain(chain)
     const component =
       await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
-        structure,
+        entity,
         query,
         query.label,
         undefined, // params
