@@ -157,17 +157,18 @@ export class VoraStructureEntry {
       c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
     )
 
+    this.lipid.chains.forEach((c) =>
+      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
+    )
     this.ion.chains.forEach((c) =>
       c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
     )
 
-    this.lipid.chains.forEach((c) =>
+    this.water.chains.forEach((c) =>
       c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
     )
 
     await reprs.commit()
-
-    this.water.components.values().forEach((c) => c.addDefaultRepr())
   }
   #subscriptions = new Set<Subscription>()
   #subscribeEvents() {

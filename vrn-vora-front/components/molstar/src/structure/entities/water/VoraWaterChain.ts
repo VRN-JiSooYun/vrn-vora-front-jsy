@@ -1,6 +1,10 @@
 import type { Component, Structure } from '../../../types'
+import { mapAsync } from '../../../utils/async'
 import type { VoraMolstar } from '../../../VoraMolstar'
-import { waterWithChain } from './query'
+import { inChain } from '../../query'
+import { getResidues } from '../../residue'
+import { WaterBallAndStickProps } from './representation'
+import { VoraWaterResidue } from './VoraWaterResidue'
 
 export class VoraWaterChain {
   static async create(vm: VoraMolstar, structure: Structure, chain: string) {
@@ -9,6 +13,7 @@ export class VoraWaterChain {
     return component.component == null ? undefined : component
   }
 
+  readonly residues!: VoraWaterResidue[]
   readonly chain!: string
   readonly component!: Component
   readonly #vm: VoraMolstar
@@ -17,7 +22,7 @@ export class VoraWaterChain {
   }
 
   async #initialize(structure: Structure, chain: string) {
-    const query = waterWithChain(chain)
+    const query = inChain(chain)
     const component =
       await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
         structure,
@@ -30,24 +35,22 @@ export class VoraWaterChain {
     this.chain = chain
     // @ts-expect-error asyncronous component creation
     this.component = component
+
+    if (this.component == null) return
+
+    const residues = await mapAsync(
+      getResidues(this.component, chain),
+      (residue) => VoraWaterResidue.create(this.#vm, this.component, residue),
+    )
+
+    // @ts-expect-error asyncronous component creation
+    this.residues = residues
   }
 
   addDefaultRepr() {
     this.#vm.plugin.builders.structure.representation.addRepresentation(
       this.component,
-      {
-        type: 'ball-and-stick',
-        typeParams: {
-          ignoreHydrogens: false,
-          ignoreHydrogensVariant: 'all',
-          ignoreLight: false,
-          quality: 'highest', // TODO: use RenderingQuality type
-        },
-        color: undefined,
-        colorParams: {
-          carbonColor: { name: 'element-symbol', params: {} },
-        },
-      },
+      WaterBallAndStickProps,
       { tag: 'water' },
     )
   }
