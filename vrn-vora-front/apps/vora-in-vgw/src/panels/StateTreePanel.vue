@@ -5,7 +5,6 @@ import {
   PanelBase,
   PanelSection,
 } from '@vrn-vora-front/components-base'
-import { SequencePanel } from './SequencePanel.vine'
 
 import { useVoraMolstar } from '../stores/VoraMolstar'
 import { StateTransform } from 'molstar/lib/mol-state'
