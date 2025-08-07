@@ -1,7 +1,10 @@
 import { shallowRef } from 'vue'
+import { useRoute } from 'vue-router'
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
+import { loadFromRCSB } from '../logics/resource'
 import type { VoraMolstar } from '@vrn-vora-front/components-molstar'
+import { useRCSBEntryIdsQuery } from '../queries/rcsbEntryIds'
 
 type Recent =
   | [type: 'minkyspick', category: string, detail: string]
@@ -12,14 +15,44 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
 
   const recents = useLocalStorage<Recent[]>('VGW_VORA_RECENTS', [])
 
+  const route = useRoute()
+
   function setVM(vm: VoraMolstar) {
     vmRef.value = vm
+
+    startWithRCSBPDB()
 
     if (import.meta.env.DEV) {
       // @ts-expect-error for debugging purpose
       window.vm = vm
       // @ts-expect-error for debugging purpose
       window.plugin = vm.plugin
+    }
+  }
+
+  async function startWithRCSBPDB() {
+    const rawRcsbPdbSearchParam = route.query.rcsb_pdb as
+      | string
+      | string[]
+      | undefined
+
+    const pdbs = (
+      Array.isArray(rawRcsbPdbSearchParam)
+        ? rawRcsbPdbSearchParam
+        : typeof rawRcsbPdbSearchParam === 'string'
+          ? [rawRcsbPdbSearchParam]
+          : []
+    ).map((p) => p.trim().toUpperCase())
+
+    console.info(`Start with RCSB PDB entry: ${pdbs.join(', ')}`)
+    for (const id of pdbs) {
+      await addData(loadFromRCSB(id), ['rcsb', id])
+        .then(() => {
+          console.info(`Loaded RCSB PDB entry ${id} successfully.`)
+        })
+        .catch((error) => {
+          console.error(`Failed to load RCSB PDB entry ${id}:`, error)
+        })
     }
   }
 
