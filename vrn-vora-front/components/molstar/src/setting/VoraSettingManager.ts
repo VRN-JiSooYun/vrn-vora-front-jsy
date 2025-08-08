@@ -6,16 +6,16 @@ import { ParamDefinition as PD } from 'molstar/lib/mol-util/param-definition'
 import { Subject } from 'rxjs'
 
 export class VoraSettingManager {
-  readonly wrapper: VoraMolstar
+  readonly vm: VoraMolstar
 
   get #plugin() {
-    return this.wrapper.plugin
+    return this.vm.plugin
   }
 
   readonly changed = new Subject<unknown>()
 
-  constructor(wrapper: VoraMolstar) {
-    this.wrapper = wrapper
+  constructor(vm: VoraMolstar) {
+    this.vm = vm
 
     this.#plugin.events.canvas3d.settingsUpdated.subscribe((e) => {
       this.changed.next(e)
@@ -28,7 +28,7 @@ export class VoraSettingManager {
 
     cancelAnimationFrame(this.#changeBackgroundDispachted)
     this.#changeBackgroundDispachted = requestAnimationFrame(() => {
-      const plugin = this.wrapper.plugin
+      const plugin = this.vm.plugin
       plugin.commands.dispatch(PluginCommands.Canvas3D.SetSettings, {
         settings: {
           renderer: {
@@ -43,7 +43,7 @@ export class VoraSettingManager {
 
   // TODO: remove this, replace with settingUpdated subscription
   get backgroundColor() {
-    const plugin = this.wrapper.plugin
+    const plugin = this.vm.plugin
 
     const colorInNumber = plugin.canvas3d!.props.renderer.backgroundColor
     const colorInHexString = Color.toHexStyle(colorInNumber)

@@ -1,11 +1,5 @@
 import { StateObjectRef } from 'molstar/lib/mol-state'
-import type {
-  SupportedStructureChemicalFormat,
-  Data,
-  Trajectory,
-  Model,
-  Structure,
-} from '../types'
+import type { Data, Trajectory, Model, Structure } from '../types'
 import type { VoraMolstar } from '../VoraMolstar'
 import { getChainEntries } from './chain'
 import { VoraProteinEntity } from './entities/protein/VoraProteinEntity'
@@ -16,6 +10,8 @@ import { VoraIonEntity } from './entities/ion/VoraIonEntity'
 import { VoraWaterEntity } from './entities/water/VoraWaterEntity'
 import { Subject, type Subscription } from 'rxjs'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
+
+type SupportedStructureChemicalFormat = 'mmcif' | 'pdb'
 
 export class VoraStructureEntry {
   static async create(

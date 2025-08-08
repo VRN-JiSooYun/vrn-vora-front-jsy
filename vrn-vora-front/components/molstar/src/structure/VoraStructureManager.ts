@@ -8,18 +8,18 @@ import { Subject } from 'rxjs'
 import { VoraStructureMeasurementManager } from './VoraStructureMeasurementManager'
 
 export class VoraStructureManager {
-  readonly wrapper: VoraMolstar
+  readonly vm: VoraMolstar
   readonly measurement: VoraStructureMeasurementManager
   readonly entries: VoraStructureEntry[] = []
   readonly changed = new Subject()
 
   get #plugin() {
-    return this.wrapper.plugin
+    return this.vm.plugin
   }
 
-  constructor(wrapper: VoraMolstar) {
-    this.wrapper = wrapper
-    this.measurement = new VoraStructureMeasurementManager(this.wrapper)
+  constructor(vm: VoraMolstar) {
+    this.vm = vm
+    this.measurement = new VoraStructureMeasurementManager(this.vm)
   }
 
   async createEntryFromUrl(url: string) {
@@ -66,14 +66,14 @@ export class VoraStructureManager {
       { state: { isGhost: true }, tags: [] },
     )) as StateObjectSelector<PluginStateObject.Data.String>
 
-    const entry = await VoraStructureEntry.create(this.wrapper, data, format)
+    const entry = await VoraStructureEntry.create(this.vm, data, format)
     this.entries.push(entry)
 
     this.changed.next(null)
   }
 }
 
-function convertToChemicalExtension(ext: string): 'mmcif' | 'pdb' {
+function convertToChemicalExtension(ext: string) {
   switch (ext.toLowerCase()) {
     case 'cif':
       return 'mmcif'

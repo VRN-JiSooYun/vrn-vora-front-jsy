@@ -6,14 +6,14 @@ import type { StructureElement } from 'molstar/lib/mol-model/structure'
 // this.#plugin.managers.structure.selection.additionsHistory = StructureSelectionHistoryEntry[]
 
 export class VoraStructureMeasurementManager {
-  readonly wrapper: VoraMolstar
+  readonly vm: VoraMolstar
 
   get #plugin() {
-    return this.wrapper.plugin
+    return this.vm.plugin
   }
 
-  constructor(wrapper: VoraMolstar) {
-    this.wrapper = wrapper
+  constructor(vm: VoraMolstar) {
+    this.vm = vm
   }
 
   measureDistance(loci1: StructureElement.Loci, loci2: StructureElement.Loci) {

@@ -1,73 +1,61 @@
-import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import type { VoraMolstar } from '../VoraMolstar'
 import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
-import type { Camera } from 'molstar/lib/mol-canvas3d/camera'
-import type { Structure } from 'molstar/lib/mol-model/structure'
-import type { PluginState } from 'molstar/lib/mol-plugin/state'
+
+// src/mol-plugin/behavior/static/camera.ts
+// src/mol-plugin-state/manager/camera.ts
 
 export class VoraCameraManager {
-  readonly wrapper: VoraMolstar
+  readonly vm: VoraMolstar
 
   get #plugin() {
-    return this.wrapper.plugin
+    return this.vm.plugin
   }
 
-  constructor(wrapper: VoraMolstar) {
-    this.wrapper = wrapper
+  constructor(vm: VoraMolstar) {
+    this.vm = vm
   }
 
-  //#region Totally Set Camera
-  reset(durationMs?: number) {
-    this.#plugin.commands.dispatch(PluginCommands.Camera.Reset, {
-      durationMs,
-    })
-  }
-  setSnapshot(snapshot: Partial<Camera.Snapshot>, durationMs?: number) {
-    this.#plugin.commands.dispatch(PluginCommands.Camera.SetSnapshot, {
-      snapshot,
-      durationMs,
-    })
-  }
-  //#endregion
+  readonly focusRenderObjects =
+    this.#plugin.managers.camera.focusRenderObjects.bind(
+      this.#plugin.managers.camera,
+    )
 
-  //#region Set Axes
-  orientAxes(structures?: Structure[], durationMs?: number) {
-    this.#plugin.commands.dispatch(PluginCommands.Camera.OrientAxes, {
-      structures,
-      durationMs,
-    })
-  }
-  resetAxes(durationMs?: number) {
-    this.#plugin.commands.dispatch(PluginCommands.Camera.ResetAxes, {
-      durationMs,
-    })
-  }
-  //#endregion
+  readonly focusLoci = this.#plugin.managers.camera.focusLoci.bind(
+    this.#plugin.managers.camera,
+  )
 
-  //#region Focus
-  focusObject(
-    targets?: PluginState.SnapshotFocusTargetInfo[],
-    direction?: [x: number, y: number, z: number],
-    up?: [x: number, y: number, z: number],
-    durationMs?: number,
-  ) {
-    this.#plugin.commands.dispatch(PluginCommands.Camera.FocusObject, {
-      targets,
-      direction: direction ? Vec3.create(...direction) : undefined,
-      up: up ? Vec3.create(...up) : undefined,
-      durationMs,
-    })
+  readonly focusSpheres = this.#plugin.managers.camera.focusSpheres.bind(
+    this.#plugin.managers.camera,
+  )
+
+  readonly focusSphere = this.#plugin.managers.camera.focusSphere.bind(
+    this.#plugin.managers.camera,
+  )
+
+  focus(params: { center: Vec3; radius: number; durationMs?: number }) {
+    this.focusSphere(
+      { center: params.center, radius: params.radius },
+      { durationMs: params.durationMs },
+    )
   }
-  focus(
-    center: [x: number, y: number, z: number],
-    radius: number = 50,
-    durationMs?: number,
-  ) {
-    this.#plugin.commands.dispatch(PluginCommands.Camera.Focus, {
-      center: Vec3.create(...center),
-      radius,
-      durationMs,
-    })
-  }
-  //#endregion
+
+  readonly focusObject = this.#plugin.managers.camera.focusObject.bind(
+    this.#plugin.managers.camera,
+  )
+
+  readonly orientAxes = this.#plugin.managers.camera.orientAxes.bind(
+    this.#plugin.managers.camera,
+  )
+
+  readonly resetAxes = this.#plugin.managers.camera.resetAxes.bind(
+    this.#plugin.managers.camera,
+  )
+
+  readonly reset = this.#plugin.managers.camera.reset.bind(
+    this.#plugin.managers.camera,
+  )
+
+  readonly setSnapshot = this.#plugin.managers.camera.setSnapshot.bind(
+    this.#plugin.managers.camera,
+  )
 }
