@@ -28,31 +28,6 @@ export class VoraInteractivityManager {
     p.behaviors.interaction.key.subscribe(this.#handleKey)
     p.behaviors.interaction.keyReleased.subscribe(this.#handleKeyReleased)
     p.behaviors.interaction.selectionMode.subscribe(this.#handleSelectionMode)
-
-    p.behaviors.interaction.selectionMode.subscribe((e) => {
-      // if (e.current.loci.kind !== 'empty-loci') {
-      //   console.log('hover with loci', e.current, e.position)
-      //   this.plugin.managers.interactivity.lociHighlights.clearHighlights()
-      //   this.plugin.managers.interactivity.lociHighlights.highlightOnly(
-      //     e.current,
-      //   )
-      //   this.plugin.managers.interactivity.lociHighlights.highlight(e.current)
-      // }
-    })
-    // this.plugin.behaviors.interaction.key.subscribe((e) => {
-    //   console.log('key', e)
-    // })
-    // this.plugin.behaviors.interaction.keyReleased.subscribe((e) => {
-    //   console.log('keyReleased', e)
-    // })
-    // this.plugin.behaviors.interaction.selectionMode.subscribe((e) => {
-    //   console.log('selectionMode', e)
-    // })
-
-    // //?
-    // this.plugin.behaviors.labels.highlight.subscribe((e) => {
-    //   console.log('highlight', e)
-    // })
   }
 
   #handleClick = (e: InteractivityManager.ClickEvent) => {
@@ -78,9 +53,6 @@ export class VoraInteractivityManager {
       console.log(p.managers.structure.selection.entries)
       console.log(p.managers.structure.selection.additionsHistory)
     }, 1000)
-
-    this.#plugin.managers.camera
-
     // if (e.current.loci.kind === 'empty-loci') {
     //   this.plugin.managers.camera.reset()
     // } else {

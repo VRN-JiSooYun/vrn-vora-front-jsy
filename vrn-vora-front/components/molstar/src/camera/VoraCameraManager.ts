@@ -1,3 +1,4 @@
+import type { CameraManager } from 'molstar/lib/mol-plugin-state/manager/camera'
 import type { VoraMolstar } from '../VoraMolstar'
 import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
 
@@ -15,22 +16,22 @@ export class VoraCameraManager {
     this.vm = vm
   }
 
-  readonly focusRenderObjects =
-    this.#plugin.managers.camera.focusRenderObjects.bind(
-      this.#plugin.managers.camera,
-    )
+  focusRenderObjects(
+    ...params: Parameters<CameraManager['focusRenderObjects']>
+  ) {
+    this.#plugin.managers.camera.focusRenderObjects(...params)
+  }
 
-  readonly focusLoci = this.#plugin.managers.camera.focusLoci.bind(
-    this.#plugin.managers.camera,
-  )
+  focusLoci(...params: Parameters<CameraManager['focusLoci']>) {
+    this.#plugin.managers.camera.focusLoci(...params)
+  }
 
-  readonly focusSpheres = this.#plugin.managers.camera.focusSpheres.bind(
-    this.#plugin.managers.camera,
-  )
-
-  readonly focusSphere = this.#plugin.managers.camera.focusSphere.bind(
-    this.#plugin.managers.camera,
-  )
+  focusSpheres(...params: Parameters<CameraManager['focusSpheres']>) {
+    this.#plugin.managers.camera.focusSpheres(...params)
+  }
+  focusSphere(...params: Parameters<CameraManager['focusSphere']>) {
+    this.#plugin.managers.camera.focusSphere(...params)
+  }
 
   focus(params: { center: Vec3; radius: number; durationMs?: number }) {
     this.focusSphere(
@@ -39,23 +40,25 @@ export class VoraCameraManager {
     )
   }
 
-  readonly focusObject = this.#plugin.managers.camera.focusObject.bind(
-    this.#plugin.managers.camera,
-  )
+  focusObject(...params: Parameters<CameraManager['focusObject']>) {
+    this.#plugin.managers.camera.focusObject(...params)
+  }
 
-  readonly orientAxes = this.#plugin.managers.camera.orientAxes.bind(
-    this.#plugin.managers.camera,
-  )
+  orientAxes(...params: Parameters<CameraManager['orientAxes']>) {
+    this.#plugin.managers.camera.orientAxes(...params)
+  }
 
-  readonly resetAxes = this.#plugin.managers.camera.resetAxes.bind(
-    this.#plugin.managers.camera,
-  )
+  resetAxes(...params: Parameters<CameraManager['resetAxes']>) {
+    this.#plugin.managers.camera.resetAxes(...params)
+  }
 
-  readonly reset = this.#plugin.managers.camera.reset.bind(
-    this.#plugin.managers.camera,
-  )
+  reset(...params: Parameters<CameraManager['reset']>) {
+    this.#plugin.managers.camera.reset(...params)
+  }
 
-  readonly setSnapshot = this.#plugin.managers.camera.setSnapshot.bind(
-    this.#plugin.managers.camera,
-  )
+  setSnapshot(
+    ...params: Parameters<CameraManager['setSnapshot']>
+  ): ReturnType<CameraManager['setSnapshot']> {
+    return this.#plugin.managers.camera.setSnapshot(...params)
+  }
 }
