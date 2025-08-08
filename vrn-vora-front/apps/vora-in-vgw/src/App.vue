@@ -18,7 +18,7 @@ import { useLayoutStore } from './stores/layout'
 import { DefaultCommander, EmptyCommander } from './commanders/DefaultCommander'
 import { LoadMinkysPickCommander } from './commanders/LoadMinkysPickCommander'
 import { LoadRCSBCommander } from './commanders/LoadRCSBCommander'
-import NavigatorPanel from './panels/NavigatorPanel.vue'
+import NavigatorPanel from './panels/Navigator/NavigatorPanel.vue'
 import DockingPanel from './panels/DockingPanel.vue'
 import HelpPanel from './panels/HelpPanel.vue'
 import RequestFeaturePanel from './panels/RequestFeaturePanel.vue'
@@ -393,7 +393,7 @@ function openPDBSummary() {
     </template>
 
     <template #leftpanel-detail>
-      <KeepAlive>
+      <KeepAlive v-if="vm$.vm">
         <component
           :is="
             layout.leftPanel.active === 'navigator' ? NavigatorPanel : null
@@ -422,7 +422,7 @@ function openPDBSummary() {
 
     <!-- >>>>RIGHT PANEL<<<< -->
     <template #rightpanel-detail>
-      <KeepAlive>
+      <KeepAlive v-if="vm$.vm">
         <component
           :is="
             layout.rightPanel.active === 'docking'

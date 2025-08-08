@@ -4,7 +4,7 @@ import {
   PanelBase,
   PanelSection,
 } from '@vrn-vora-front/components-base'
-import { useVoraMolstar } from '../stores/VoraMolstar'
+import { useVoraMolstar } from '../../stores/VoraMolstar'
 import { shallowRef, onBeforeUnmount } from 'vue'
 import type { VoraStructureEntry } from '@vrn-vora-front/components-molstar'
 
@@ -13,6 +13,7 @@ const vm$ = useVoraMolstar()
 const entries = shallowRef<VoraStructureEntry[]>(
   vm$.vm!.managers.structure.entries,
 )
+
 const changed$ = vm$.vm!.managers.structure.changed.subscribe(() => {
   entries.value = vm$.vm!.managers.structure.entries.slice()
 })
@@ -86,7 +87,6 @@ onBeforeUnmount(() => {
           </template>
         </template>
 
-        {{ console.log('hihi', entry.lipid) }}
         <template v-if="entry.lipid.chains.size > 0">
           <div class="px-2 py-[1px] pl-3">LIPID</div>
 
