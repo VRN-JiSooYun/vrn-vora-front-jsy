@@ -1,4 +1,4 @@
-import { StateBuilder, StateObjectRef } from 'molstar/lib/mol-state'
+import { StateObjectRef } from 'molstar/lib/mol-state'
 import type {
   SupportedStructureChemicalFormat,
   Data,
@@ -16,7 +16,6 @@ import { VoraIonEntity } from './entities/ion/VoraIonEntity'
 import { VoraWaterEntity } from './entities/water/VoraWaterEntity'
 import { Subject, type Subscription } from 'rxjs'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
-import type { VoraProteinResidue } from './entities/protein/VoraProteinResidue'
 
 export class VoraStructureEntry {
   static async create(

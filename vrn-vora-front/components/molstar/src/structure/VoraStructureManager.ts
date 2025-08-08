@@ -5,14 +5,21 @@ import type { VoraMolstar } from '../VoraMolstar'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { VoraStructureEntry } from './VoraStructureEntry'
 import { Subject } from 'rxjs'
+import { VoraStructureMeasurementManager } from './VoraStructureMeasurementManager'
 
-export class StructureManager {
+export class VoraStructureManager {
   readonly wrapper: VoraMolstar
+  readonly measurement: VoraStructureMeasurementManager
   readonly entries: VoraStructureEntry[] = []
   readonly changed = new Subject()
 
+  get #plugin() {
+    return this.wrapper.plugin
+  }
+
   constructor(wrapper: VoraMolstar) {
     this.wrapper = wrapper
+    this.measurement = new VoraStructureMeasurementManager(this.wrapper)
   }
 
   async createEntryFromUrl(url: string) {
@@ -54,9 +61,7 @@ export class StructureManager {
   }
 
   async #createEntry(url: string, label: string, format: 'mmcif' | 'pdb') {
-    const plugin = this.wrapper.plugin
-
-    const data = (await plugin.builders.data.download(
+    const data = (await this.#plugin.builders.data.download(
       { url, label },
       { state: { isGhost: true }, tags: [] },
     )) as StateObjectSelector<PluginStateObject.Data.String>
