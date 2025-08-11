@@ -76,12 +76,12 @@ onMounted(() => {
       }"
     >
       <LeftPanel>
-        <template #menu-top>
+        <!-- <template #menu-top>
           <slot name="leftpanel-menu-top" />
         </template>
         <template #menu-bottom>
           <slot name="leftpanel-menu-bottom" />
-        </template>
+        </template> -->
 
         <template #detail>
           <slot name="leftpanel-detail" />
