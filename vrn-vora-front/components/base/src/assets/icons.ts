@@ -92,6 +92,7 @@ import MDI_GoogleCirclesExtended from '~icons/mdi/google-circles-extended'
 import MDI_EraserVariant from '~icons/mdi/eraser-variant'
 import MDI_Help from '~icons/mdi/help'
 import MDI_Vote from '~icons/mdi/vote'
+import Mdi_LinkVariant from '~icons/mdi/link-variant'
 
 export const MDI = {
   'image-filter-center-focus-strong': MDI_ImageFilterCenterFocusStrong,
@@ -108,4 +109,49 @@ export const MDI = {
   'eraser-variant': MDI_EraserVariant,
   help: MDI_Help,
   vote: MDI_Vote,
+  'link-variant': Mdi_LinkVariant,
 } as const
+
+import BI_DropletFill from '~icons/bi/droplet-fill'
+// import BiLink45deg from '~icons/bi/link-45deg'
+export const BI = {
+  'droplet-fill': BI_DropletFill,
+} as const
+
+// import FluentEmojiHighContrast_SweatDroplets from '~icons/fluent-emoji-high-contrast/sweat-droplets'
+
+// export const FluentEmojiHighContrast = {
+//   'sweat-droplets': FluentEmojiHighContrast_SweatDroplets,
+// }
+
+import VoraCustom_Ligand from './ligand.png'
+import VoraCustom_Protein from './protein.png'
+import VoraCustom_Residue from './residue.png'
+export const VoraCustom = {
+  initialize() {
+    VoraCustom.ligand = getObjectURLFromBase64PNG(VoraCustom_Ligand)
+    VoraCustom.protein = getObjectURLFromBase64PNG(VoraCustom_Protein)
+    VoraCustom.residue = getObjectURLFromBase64PNG(VoraCustom_Residue)
+
+    VoraCustom.initialize = () => {}
+  },
+  ligand: VoraCustom_Ligand,
+  protein: VoraCustom_Protein,
+  residue: VoraCustom_Residue,
+}
+
+function getObjectURLFromBase64PNG(base64PNG: string) {
+  // Base64에서 실제 데이터 부분만 추출
+  const base64Data = base64PNG.split(',')[1]
+
+  // Base64를 바이너리 데이터로 변환
+  const binaryString = atob(base64Data)
+  const len = binaryString.length
+  const bytes = new Uint8Array(len)
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binaryString.charCodeAt(i)
+  }
+
+  const blob = new Blob([bytes], { type: 'image/png' })
+  return URL.createObjectURL(blob)
+}

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {
+  CustomIcon,
   IconButton,
+  IconifyIcon,
   PanelBase,
   PanelSection,
 } from '@vrn-vora-front/components-base'
@@ -24,8 +26,34 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <PanelBase title="Navigator">
-    <PanelSection title="ENTRY LIST">
+  <PanelBase title="Structure Panel">
+    <PanelSection title="Structure list">
+      <CustomIcon
+        name="protein"
+        style="width: 20px"
+      />
+      <CustomIcon
+        name="ligand"
+        style="width: 20px"
+      />
+      <CustomIcon
+        name="residue"
+        style="width: 20px"
+      />
+
+      <IconifyIcon
+        collection="bi"
+        class="text-white"
+        name="droplet-fill"
+        width="20px"
+      />
+      <IconifyIcon
+        collection="mdi"
+        class="text-white"
+        name="link-variant"
+        width="20px"
+      />
+
       <div
         v-for="entry in entries"
         :key="entry.data.obj!.id"
@@ -49,7 +77,7 @@ onBeforeUnmount(() => {
         />
       </div>
     </PanelSection>
-    <PanelSection title="ENTITIES">
+    <PanelSection title="Structure tree">
       <div
         v-for="entry in entries"
         :key="entry.data.obj!.id"

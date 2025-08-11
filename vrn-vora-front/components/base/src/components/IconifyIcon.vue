@@ -1,10 +1,10 @@
 <!-- eslint-disable vue/no-v-html -->
 <script setup lang="ts">
 import { computed, type VNode } from 'vue'
-import { Codicon, MDI } from '../assets/icons'
+import { BI, Codicon, MDI } from '../assets/icons'
 
 const props = defineProps<{
-  collection: 'codicon' | 'mdi'
+  collection: 'codicon' | 'mdi' | 'bi'
   name: string
 }>()
 
@@ -15,6 +15,8 @@ const icon = computed(() => {
         return Codicon
       case props.collection === 'mdi':
         return MDI
+      case props.collection === 'bi':
+        return BI
 
       default:
         throw new Error(
