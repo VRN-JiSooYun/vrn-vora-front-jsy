@@ -64,6 +64,26 @@ export class VoraStructureEntry {
     })
   }
 
+  toggleCollapsed() {
+    this.#vm.plugin.commands
+      .dispatch(PluginCommands.State.ToggleExpanded, {
+        state: this.structure.cell!.parent!,
+        ref: this.structure.cell!.transform.ref,
+      })
+      .then(() => {
+        // TODO FIX THIS
+        // this.plugin.state.events.cell.stateUpdated 활용?
+
+        this.#vm.managers.structure.changed.next(null)
+      })
+
+    // PluginCommands.State.ToggleExpanded(this.plugin, {
+    //   state: this.props.cell.parent!,
+    //   ref: this.ref,
+    // })
+    // e.currentTarget.blur()
+  }
+
   async #initializeEntities() {
     const builder = this.#vm.plugin.builders.structure
 
@@ -86,6 +106,7 @@ export class VoraStructureEntry {
     const structure = await builder.createStructure(
       modelProperties || model,
       { name: 'model', params: {} },
+      { isCollapsed: false },
       // IMPORTANT: use 'model' to all assembly shown
       // mol-plugin-state/transforms/model.ts#L616
     )

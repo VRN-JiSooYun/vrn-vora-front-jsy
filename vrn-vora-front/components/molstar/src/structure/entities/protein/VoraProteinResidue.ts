@@ -3,6 +3,7 @@ import type { Component, Residue } from '../../../types'
 import { ProteinCartoonProps } from './representation'
 import { inResidue } from '../../query'
 import type { StateBuilder } from 'molstar/lib/mol-state'
+import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 
 export class VoraProteinResidue {
   static async create(

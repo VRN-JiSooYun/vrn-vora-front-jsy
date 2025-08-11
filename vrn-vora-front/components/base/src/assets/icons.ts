@@ -36,46 +36,50 @@ import Codicon_EyeClosed from '~icons/codicon/eye-closed'
 import Codicon_Question from '~icons/codicon/question'
 import Codicon_Trash from '~icons/codicon/trash'
 import Codicon_BracketDot from '~icons/codicon/bracket-dot'
+import Codicon_TriangleRight from '~icons/codicon/triangle-right'
+import Codicon_TriangleDown from '~icons/codicon/triangle-down'
 
 export const Codicon = {
+  'bracket-dot': Codicon_BracketDot,
+  'chevron-down': Codicon_ChevronDown,
+  'chevron-left': Codicon_ChevronLeft,
+  'chevron-right': Codicon_ChevronRight,
+  'chevron-up': Codicon_ChevronUp,
   'chrome-maximize': Codicon_ChromeMaximize,
   'chrome-restore': Codicon_ChromeRestore,
   'desktop-download': Codicon_DesktopDownload,
   'device-camera': Codicon_DeviceCamera,
+  'eye-closed': Codicon_EyeClosed,
   'file-code': Codicon_FileCode,
   'go-to-file': Codicon_GoToFile,
+  'layout-panel-off': Codicon_LayoutPanelOff,
+  'layout-panel': Codicon_LayoutPanel,
   'layout-sidebar-left-off': Codicon_LayoutSidebarLeftOff,
   'layout-sidebar-left': Codicon_LayoutSidebarLeft,
   'layout-sidebar-right-off': Codicon_LayoutSidebarRightOff,
   'layout-sidebar-right': Codicon_LayoutSidebarRight,
-  'layout-panel': Codicon_LayoutPanel,
-  'layout-panel-off': Codicon_LayoutPanelOff,
+  'settings-gear': Codicon_SettingsGear,
+  'star-full': Codicon_StarFull,
+  'symbol-class': Codicon_SymbolClass,
   'symbol-key': Codicon_SymbolKey,
+  'symbol-method-arrow': Codicon_SymbolMethodArrow,
+  'triangle-down': Codicon_TriangleDown,
+  'triangle-right': Codicon_TriangleRight,
   add: Codicon_Add,
   bell: Codicon_Bell,
   blank: Codicon_Blank,
   bookmark: Codicon_Bookmark,
   close: Codicon_Close,
+  coffee: Codicon_Coffee,
   discard: Codicon_Discard,
   export: Codicon_Export,
+  eye: Codicon_Eye,
   layout: Codicon_Layout,
   lightbulb: Codicon_Lightbulb,
+  question: Codicon_Question,
   redo: Codicon_Redo,
   search: Codicon_Search,
-  'star-full': Codicon_StarFull,
-  'settings-gear': Codicon_SettingsGear,
-  'symbol-class': Codicon_SymbolClass,
-  'symbol-method-arrow': Codicon_SymbolMethodArrow,
-  coffee: Codicon_Coffee,
-  'chevron-down': Codicon_ChevronDown,
-  'chevron-up': Codicon_ChevronUp,
-  'chevron-left': Codicon_ChevronLeft,
-  'chevron-right': Codicon_ChevronRight,
-  eye: Codicon_Eye,
-  'eye-closed': Codicon_EyeClosed,
-  question: Codicon_Question,
   trash: Codicon_Trash,
-  'bracket-dot': Codicon_BracketDot,
 } as const
 
 import MDI_CameraFocus from '~icons/mdi/camera-focus'
@@ -93,29 +97,34 @@ import MDI_EraserVariant from '~icons/mdi/eraser-variant'
 import MDI_Help from '~icons/mdi/help'
 import MDI_Vote from '~icons/mdi/vote'
 import Mdi_LinkVariant from '~icons/mdi/link-variant'
+import Mdi_DotsVertical from '~icons/mdi/dots-vertical'
+import Mdi_Atom from '~icons/mdi/atom'
 
 export const MDI = {
+  'angle-acute': MDI_AngleAcute,
+  'camera-focus': MDI_CameraFocus,
+  'camera-lock-open': MDI_CameraLockOpen,
+  'camera-lock': MDI_CameraLock,
+  'dots-vertical': Mdi_DotsVertical,
+  'eraser-variant': MDI_EraserVariant,
+  'eye-settings': MDI_EyeSettings,
+  'google-circles-extended': MDI_GoogleCirclesExtended,
   'image-filter-center-focus-strong': MDI_ImageFilterCenterFocusStrong,
   'image-filter-center-focus-weak': MDI_ImageFilterCenterFocusWeak,
-  'camera-focus': MDI_CameraFocus,
-  'camera-lock': MDI_CameraLock,
-  'camera-lock-open': MDI_CameraLockOpen,
+  'link-variant': Mdi_LinkVariant,
   'map-marker-distance': MDI_MapMarkerDistance,
-  'angle-acute': MDI_AngleAcute,
   'triangle-wave': MDI_TriangleWave,
-  'eye-settings': MDI_EyeSettings,
   'vector-link': MDI_VectorLink,
-  'google-circles-extended': MDI_GoogleCirclesExtended,
-  'eraser-variant': MDI_EraserVariant,
+  atom: Mdi_Atom,
   help: MDI_Help,
   vote: MDI_Vote,
-  'link-variant': Mdi_LinkVariant,
 } as const
 
 import BI_DropletFill from '~icons/bi/droplet-fill'
-// import BiLink45deg from '~icons/bi/link-45deg'
+import BI_Box from '~icons/bi/box'
 export const BI = {
   'droplet-fill': BI_DropletFill,
+  box: BI_Box,
 } as const
 
 // import FluentEmojiHighContrast_SweatDroplets from '~icons/fluent-emoji-high-contrast/sweat-droplets'

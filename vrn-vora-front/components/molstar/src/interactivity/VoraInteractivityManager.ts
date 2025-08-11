@@ -19,7 +19,7 @@ export class VoraInteractivityManager {
 
     p.behaviors.interaction.click.subscribe(this.#handleClick)
     p.behaviors.interaction.drag.subscribe(this.#handleDrag)
-    p.behaviors.interaction.hover.subscribe(this.#handleHover)
+    // p.behaviors.interaction.hover.subscribe(this.#handleHover)
     p.behaviors.interaction.key.subscribe(this.#handleKey)
     p.behaviors.interaction.keyReleased.subscribe(this.#handleKeyReleased)
     p.behaviors.interaction.selectionMode.subscribe(this.#handleSelectionMode)
@@ -40,6 +40,9 @@ export class VoraInteractivityManager {
   #handleClick = (e: InteractivityManager.ClickEvent) => {
     console.log('VIM - click', e.current)
     const p = this.#plugin
+
+    this.#plugin.managers.interactivity.lociHighlights.highlight(e.current)
+    this.#plugin.canvas3d!.mark(e.current, MarkerAction.Highlight)
 
     // p.managers.lociLabels.
 
