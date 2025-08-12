@@ -38,6 +38,10 @@ export class VoraWaterChain {
 
     if (this.component == null) return
 
+    this.#vm.plugin.state.data.updateCellState(component!.cell!.transform.ref, {
+      isCollapsed: true,
+    })
+
     const residues = await mapAsync(
       getResidues(this.component, chain),
       (residue) => VoraWaterResidue.create(this.#vm, this.component, residue),

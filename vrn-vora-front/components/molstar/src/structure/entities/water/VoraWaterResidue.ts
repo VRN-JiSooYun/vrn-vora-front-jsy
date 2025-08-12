@@ -33,6 +33,10 @@ export class VoraWaterResidue {
         undefined, // params
       )
 
+    this.#vm.plugin.state.data.updateCellState(component!.cell!.transform.ref, {
+      isCollapsed: true,
+    })
+
     // @ts-expect-error asyncronous component creation
     this.residue = residue
 

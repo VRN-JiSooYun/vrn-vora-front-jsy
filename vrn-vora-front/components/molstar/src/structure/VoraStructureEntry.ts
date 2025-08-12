@@ -56,14 +56,6 @@ export class VoraStructureEntry {
     })
   }
 
-  delete() {
-    this.#vm.plugin.commands.dispatch(PluginCommands.State.RemoveObject, {
-      state: this.#vm.plugin.state.data,
-      ref: this.data.ref,
-      removeParentGhosts: true,
-    })
-  }
-
   toggleCollapsed() {
     this.#vm.plugin.commands
       .dispatch(PluginCommands.State.ToggleExpanded, {
@@ -76,12 +68,14 @@ export class VoraStructureEntry {
 
         this.#vm.managers.structure.changed.next(null)
       })
+  }
 
-    // PluginCommands.State.ToggleExpanded(this.plugin, {
-    //   state: this.props.cell.parent!,
-    //   ref: this.ref,
-    // })
-    // e.currentTarget.blur()
+  delete() {
+    this.#vm.plugin.commands.dispatch(PluginCommands.State.RemoveObject, {
+      state: this.#vm.plugin.state.data,
+      ref: this.data.ref,
+      removeParentGhosts: true,
+    })
   }
 
   async #initializeEntities() {

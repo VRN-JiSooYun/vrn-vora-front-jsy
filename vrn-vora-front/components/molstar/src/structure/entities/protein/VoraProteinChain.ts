@@ -39,6 +39,10 @@ export class VoraProteinChain {
 
     if (this.component == null) return
 
+    this.#vm.plugin.state.data.updateCellState(component!.cell!.transform.ref, {
+      isCollapsed: true,
+    })
+
     const residues = await mapAsync(
       getResidues(this.component, chain),
       (residue) => VoraProteinResidue.create(this.#vm, this.component, residue),
