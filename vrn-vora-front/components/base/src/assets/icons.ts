@@ -96,26 +96,31 @@ import MDI_GoogleCirclesExtended from '~icons/mdi/google-circles-extended'
 import MDI_EraserVariant from '~icons/mdi/eraser-variant'
 import MDI_Help from '~icons/mdi/help'
 import MDI_Vote from '~icons/mdi/vote'
-import Mdi_LinkVariant from '~icons/mdi/link-variant'
-import Mdi_DotsVertical from '~icons/mdi/dots-vertical'
-import Mdi_Atom from '~icons/mdi/atom'
-
+import MDI_LinkVariant from '~icons/mdi/link-variant'
+import MDI_DotsVertical from '~icons/mdi/dots-vertical'
+import MDI_Atom from '~icons/mdi/atom'
+import MDI_Dna from '~icons/mdi/dna'
+import MDI_GradientVertical from '~icons/mdi/gradient-vertical'
+import MDI_AtomVariant from '~icons/mdi/atom-variant'
 export const MDI = {
   'angle-acute': MDI_AngleAcute,
   'camera-focus': MDI_CameraFocus,
   'camera-lock-open': MDI_CameraLockOpen,
   'camera-lock': MDI_CameraLock,
-  'dots-vertical': Mdi_DotsVertical,
+  'dots-vertical': MDI_DotsVertical,
   'eraser-variant': MDI_EraserVariant,
   'eye-settings': MDI_EyeSettings,
   'google-circles-extended': MDI_GoogleCirclesExtended,
   'image-filter-center-focus-strong': MDI_ImageFilterCenterFocusStrong,
   'image-filter-center-focus-weak': MDI_ImageFilterCenterFocusWeak,
-  'link-variant': Mdi_LinkVariant,
+  'link-variant': MDI_LinkVariant,
   'map-marker-distance': MDI_MapMarkerDistance,
   'triangle-wave': MDI_TriangleWave,
   'vector-link': MDI_VectorLink,
-  atom: Mdi_Atom,
+  'gradient-vertical': MDI_GradientVertical,
+  atom: MDI_Atom,
+  'atom-variant': MDI_AtomVariant,
+  dna: MDI_Dna,
   help: MDI_Help,
   vote: MDI_Vote,
 } as const

@@ -10,6 +10,10 @@ import { VoraIonEntity } from './entities/ion/VoraIonEntity'
 import { VoraWaterEntity } from './entities/water/VoraWaterEntity'
 import { Subject, type Subscription } from 'rxjs'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
+import { StructureComponentManager } from 'molstar/lib/mol-plugin-state/manager/structure/component'
+import { StructureSelectionQuery } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
+import { StructureSelection } from 'molstar/lib/mol-model/structure'
+import { StructureSelectionManager } from 'molstar/lib/mol-plugin-state/manager/structure/selection'
 
 type SupportedStructureChemicalFormat = 'mmcif' | 'pdb'
 
@@ -49,25 +53,55 @@ export class VoraStructureEntry {
     this.format = format
   }
 
-  toggleVisiblity() {
-    this.#vm.plugin.commands.dispatch(PluginCommands.State.ToggleVisibility, {
-      state: this.#vm.plugin.state.data,
-      ref: this.data.ref,
+  get dataVisible() {
+    return !this.data.cell?.state.isHidden
+  }
+  get structureVisible(): boolean | 'indeterminate' {
+    const visibles = [
+      this.protein,
+      this.nucleic,
+      this.ligand,
+      this.lipid,
+      this.ion,
+      this.water,
+    ]
+      .filter((e) => e.component)
+      .map((e) => e.visible)
+
+    let visibleCount = 0
+    let invisibleCount = 0
+    for (const visible of visibles) {
+      if (visible === 'indeterminate') return 'indeterminate'
+      if (visible) {
+        visibleCount++
+      } else {
+        invisibleCount++
+      }
+      if (visibleCount > 0 && invisibleCount > 0) {
+        return 'indeterminate'
+      }
+    }
+
+    return visibleCount > 0
+  }
+
+  setDataVisiblity(visible: boolean) {
+    this.#vm.plugin.state.data.updateCellState(this.data!.cell!.transform.ref, {
+      isHidden: !visible,
     })
+    this.#vm.managers.structure.changed.next(null)
+  }
+
+  setSubtreeVisibility(visible: boolean) {
+    this.#vm.cmd.setSubtreeVisibility(this.structure, visible)
+  }
+
+  toggleVisiblity() {
+    this.#vm.cmd.toggleVisibility(this.data)
   }
 
   toggleCollapsed() {
-    this.#vm.plugin.commands
-      .dispatch(PluginCommands.State.ToggleExpanded, {
-        state: this.structure.cell!.parent!,
-        ref: this.structure.cell!.transform.ref,
-      })
-      .then(() => {
-        // TODO FIX THIS
-        // this.plugin.state.events.cell.stateUpdated 활용?
-
-        this.#vm.managers.structure.changed.next(null)
-      })
+    this.#vm.cmd.toggleCollapsed(this.structure)
   }
 
   delete() {
@@ -123,7 +157,7 @@ export class VoraStructureEntry {
     const chains = getChainEntries(structureCell)
 
     await this.#vm.plugin.dataTransaction(async () => {
-      const proteinP = VoraProteinEntity.create(this.#vm, structure, chains)
+      const proteinP = VoraProteinEntity.create(this.#vm, this, chains)
       const nucleicP = VoraNucleicEntity.create(this.#vm, structure, chains)
       const ligandP = VoraLigandEntity.create(this.#vm, structure, chains)
       const lipidP = VoraLipidEntity.create(this.#vm, structure, chains)

@@ -58,4 +58,26 @@ export class VoraWaterChain {
       { tag: 'water' },
     )
   }
+  get visible(): boolean | 'indeterminate' {
+    const visibles = this.residues.filter((r) => r.visible)
+
+    switch (visibles.length) {
+      case this.residues.length:
+        return true
+      case 0:
+        return false
+      default:
+        return 'indeterminate'
+    }
+  }
+  setSubtreeVisibility(visible: boolean) {
+    this.#vm.cmd.setSubtreeVisibility(this.component, visible)
+  }
+  toggleVisiblity() {
+    this.#vm.cmd.toggleVisibility(this.component)
+  }
+
+  toggleCollapsed() {
+    this.#vm.cmd.toggleCollapsed(this.component)
+  }
 }

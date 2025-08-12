@@ -4,7 +4,7 @@ import { computed, type VNode } from 'vue'
 import { BI, Codicon, MDI } from '../assets/icons'
 
 const props = defineProps<{
-  collection: 'codicon' | 'mdi' | 'bi'
+  collection: 'codicon' | 'mdi' | 'bi' | 'material-symbols'
   name: string
 }>()
 

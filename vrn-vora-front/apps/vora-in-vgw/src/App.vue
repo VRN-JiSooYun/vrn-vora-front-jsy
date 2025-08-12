@@ -8,7 +8,6 @@ import {
   IconifyIcon,
   IconButton,
   RootLayout,
-  WelcomeEditor,
 } from '@vrn-vora-front/components-base'
 import { VoraMolstarComponent } from '@vrn-vora-front/components-molstar'
 
@@ -24,7 +23,6 @@ import HelpPanel from './panels/HelpPanel.vue'
 import RequestFeaturePanel from './panels/RequestFeaturePanel.vue'
 import DisplaySettingsPanel from './panels/DisplaySettingsPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
-import StateTreePanel from './panels/StateTreePanel.vue'
 import { useVoraMolstar } from './stores/VoraMolstar'
 
 const vm$ = useVoraMolstar()
@@ -377,7 +375,7 @@ function openPDBSummary() {
     </template>
 
     <!-- >>>>LEFT PANEL<<<< -->
-    <template #leftpanel-menu-top>
+    <!-- <template #leftpanel-menu-top>
       <IconButton
         preset="panel"
         :class="{
@@ -400,19 +398,13 @@ function openPDBSummary() {
         title="State Tree"
         @click="openPanelMenu('left', 'statetree')"
       />
-    </template>
+    </template> -->
 
-    <template #leftpanel-detail>
-      <KeepAlive v-if="vm$.vm">
-        <component
-          :is="
-            layout.leftPanel.active === 'navigator' ? NavigatorPanel : null
-            // : layout.leftPanel.active === 'statetree'
-            //   ? StateTreePanel
-            //   : null
-          "
-        />
-      </KeepAlive>
+    <template
+      v-if="vm$.vm"
+      #leftpanel-detail
+    >
+      <NavigatorPanel />
     </template>
     <!-- >>>>LEFT PANEL<<<< -->
 

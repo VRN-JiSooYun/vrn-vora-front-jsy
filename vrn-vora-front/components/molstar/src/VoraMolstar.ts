@@ -4,6 +4,9 @@ import { VoraSettingManager } from './setting/VoraSettingManager'
 import { VoraCameraManager } from './camera/VoraCameraManager'
 import { VoraInteractivityManager } from './interactivity/VoraInteractivityManager'
 import { VoraMolstarSpec } from './VoraMolstarSpec'
+import { setSubtreeVisibility } from 'molstar/lib/mol-plugin/behavior/static/state'
+import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
+import type { StateObjectSelector } from 'molstar/lib/mol-state'
 export class VoraMolstar {
   static async create(canvas: HTMLCanvasElement, container: HTMLDivElement) {
     const vm = new VoraMolstar(canvas, container)
@@ -41,5 +44,44 @@ export class VoraMolstar {
     this.plugin.handleResize()
 
     this.managers.interactivity.initialize()
+  }
+
+  cmd = {
+    toggleVisibility: (selector: StateObjectSelector) => {
+      return this.plugin.commands
+        .dispatch(PluginCommands.State.ToggleVisibility, {
+          state: this.plugin.state.data,
+          ref: selector.cell!.transform.ref,
+        })
+        .then(() => {
+          this.managers.structure.changed.next(null)
+        })
+    },
+    setSubtreeVisibility: (selector: StateObjectSelector, visible: boolean) => {
+      // 3rd param is isHidden
+      setSubtreeVisibility(this.plugin.state.data, selector.ref, !visible)
+      this.managers.structure.changed.next(null)
+    },
+
+    toggleCollapsed: (selector: StateObjectSelector) => {
+      return this.plugin.commands
+        .dispatch(PluginCommands.State.ToggleExpanded, {
+          state: selector.cell!.parent!,
+          ref: selector.cell!.transform.ref,
+        })
+        .then(() => {
+          this.managers.structure.changed.next(null)
+        })
+    },
+
+    watchStateUpdated: (
+      selector: StateObjectSelector,
+      callback: () => unknown,
+    ) => {
+      return this.plugin.state.data.events.cell.stateUpdated.subscribe((e) => {
+        if (e.ref === selector.ref && e.state === selector.cell?.parent)
+          callback()
+      })
+    },
   }
 }

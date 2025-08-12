@@ -29,6 +29,7 @@ onBeforeUnmount(() => {
       <StructureListSectionRow
         v-for="entry in entries"
         :key="entry.data.obj!.id"
+        :vm="vm$.vm!"
         :entry="entry"
       />
     </PanelSection>

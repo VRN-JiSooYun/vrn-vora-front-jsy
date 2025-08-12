@@ -3,6 +3,7 @@ import type { Component, Structure } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
 import { VoraWaterChain } from './VoraWaterChain'
 import { mapAndExistsAsync } from '../../../utils/async'
+import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 
 const query = StructureSelectionQueries.water
 export class VoraWaterEntity {
@@ -15,6 +16,7 @@ export class VoraWaterEntity {
     await entity.#initialize(structure, chains)
     return entity
   }
+  readonly type = 'water'
   readonly #vm: VoraMolstar
   readonly chains = new Map<string, VoraWaterChain>()
   readonly component!: Component
@@ -37,5 +39,37 @@ export class VoraWaterEntity {
     return await mapAndExistsAsync(chains, (chain) =>
       VoraWaterChain.create(this.#vm, this.component, chain),
     ).then((comps) => comps.forEach((c) => this.chains.set(c.chain, c)))
+  }
+
+  get visible(): boolean | 'indeterminate' {
+    const visibles = this.chains.values().map((c) => c.visible)
+
+    let visibleCount = 0
+    let invisibleCount = 0
+    for (const visible of visibles) {
+      if (visible === 'indeterminate') return 'indeterminate'
+
+      if (visible) {
+        visibleCount++
+      } else {
+        invisibleCount++
+      }
+
+      if (visibleCount > 0 && invisibleCount > 0) {
+        return 'indeterminate'
+      }
+    }
+
+    return visibleCount > 0
+  }
+  setSubtreeVisibility(visible: boolean) {
+    this.#vm.cmd.setSubtreeVisibility(this.component, visible)
+  }
+  toggleVisiblity() {
+    this.#vm.cmd.toggleVisibility(this.component)
+  }
+
+  toggleCollapsed() {
+    this.#vm.cmd.toggleCollapsed(this.component)
   }
 }

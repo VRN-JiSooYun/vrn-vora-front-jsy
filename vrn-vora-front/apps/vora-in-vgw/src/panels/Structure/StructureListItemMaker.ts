@@ -23,7 +23,6 @@ export type Row = EntryRow | EntityRow | ChainRow | ResidueRow | AtomRow
 type RowCommon = {
   id: string
   isCollapsed: boolean
-  isVisible: boolean
 }
 
 export type EntryRow = {
@@ -80,11 +79,13 @@ export function getRows(entries: VoraStructureEntry[]): Row[] {
 }
 
 function getRowsFromEntry(entry: VoraStructureEntry): Row[] {
+  const entryVisible = !entry.data.cell?.state.isHidden
+  if (entryVisible === false) return []
+
   const entryRow: EntryRow = {
     type: 'entry',
     id: entry.structure.cell!.transform.ref,
     isCollapsed: !!entry.structure.cell?.state.isCollapsed,
-    isVisible: !entry.structure.cell?.state.isHidden,
     entry,
   }
   if (entryRow.isCollapsed) {
@@ -121,7 +122,6 @@ function getRowsFromEntity(
     type: 'entity',
     id: entity.component.cell!.transform.ref,
     isCollapsed: !!entity.component.cell?.state.isCollapsed,
-    isVisible: !entity.component.cell?.state.isHidden,
     entity,
   }
 
@@ -156,7 +156,6 @@ function getRowsFromChain(
     type: 'chain',
     id: chain.component.cell!.transform.ref,
     isCollapsed: !!chain.component.cell?.state.isCollapsed,
-    isVisible: !chain.component.cell?.state.isHidden,
     chain,
   }
 
@@ -186,7 +185,6 @@ function getRowsFromResidue(
     type: 'residue',
     id: residue.component.cell!.transform.ref,
     isCollapsed: !!residue.component.cell?.state.isCollapsed,
-    isVisible: !residue.component.cell?.state.isHidden,
     residue,
   }
 

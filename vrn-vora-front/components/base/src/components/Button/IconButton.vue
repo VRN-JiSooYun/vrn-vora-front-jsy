@@ -3,7 +3,7 @@ import IconifyIcon from '../IconifyIcon.vue'
 
 defineProps<{
   preset: 'default' | 'toolbar' | 'panel'
-  category: 'codicon' | 'mdi'
+  category: 'codicon' | 'mdi' | 'bi'
   name: string
   disabled?: boolean
   title?: string

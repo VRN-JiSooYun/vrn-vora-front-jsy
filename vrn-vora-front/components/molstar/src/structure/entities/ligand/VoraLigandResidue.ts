@@ -55,4 +55,17 @@ export class VoraLigandResidue {
 
     // TODO - maintain repr list
   }
+  get visible(): boolean {
+    return !this.component.cell?.state.isHidden
+  }
+  setSubtreeVisibility(visible: boolean) {
+    this.#vm.cmd.setSubtreeVisibility(this.component, visible)
+  }
+  toggleVisiblity() {
+    this.#vm.cmd.toggleVisibility(this.component)
+  }
+
+  toggleCollapsed() {
+    this.#vm.cmd.toggleCollapsed(this.component)
+  }
 }

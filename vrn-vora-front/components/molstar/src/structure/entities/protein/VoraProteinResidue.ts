@@ -3,31 +3,35 @@ import type { Component, Residue } from '../../../types'
 import { ProteinCartoonProps } from './representation'
 import { inResidue } from '../../query'
 import type { StateBuilder } from 'molstar/lib/mol-state'
+import type { VoraProteinChain } from './VoraProteinChain'
 
 export class VoraProteinResidue {
   static async create(
     vm: VoraMolstar,
-    chainComponent: Component,
+    chain: VoraProteinChain,
     residue: Residue,
   ) {
-    const component = new VoraProteinResidue(vm)
-    await component.#initialize(chainComponent, residue)
+    const component = new VoraProteinResidue(vm, chain)
+    await component.#initialize(residue)
     return component
   }
 
   readonly residue!: Residue
   readonly component!: Component
-  readonly #vm: VoraMolstar
 
-  private constructor(vm: VoraMolstar) {
+  readonly #vm: VoraMolstar
+  readonly #chain: VoraProteinChain
+
+  private constructor(vm: VoraMolstar, chain: VoraProteinChain) {
     this.#vm = vm
+    this.#chain = chain
   }
 
-  async #initialize(chainComponent: Component, residue: Residue) {
+  async #initialize(residue: Residue) {
     const query = inResidue(residue)
     const component =
       await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
-        chainComponent,
+        this.#chain.component,
         query,
         query.label,
         undefined, // params
@@ -62,5 +66,19 @@ export class VoraProteinResidue {
       )
 
     // TODO - maintain repr list
+  }
+
+  get visible(): boolean {
+    return !this.component.cell?.state.isHidden
+  }
+  setSubtreeVisibility(visible: boolean) {
+    this.#vm.cmd.setSubtreeVisibility(this.component, visible)
+  }
+  toggleVisiblity() {
+    this.#vm.cmd.toggleVisibility(this.component)
+  }
+
+  toggleCollapsed() {
+    this.#vm.cmd.toggleCollapsed(this.component)
   }
 }
