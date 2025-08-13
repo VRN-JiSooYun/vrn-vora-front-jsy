@@ -38,6 +38,8 @@ import Codicon_Trash from '~icons/codicon/trash'
 import Codicon_BracketDot from '~icons/codicon/bracket-dot'
 import Codicon_TriangleRight from '~icons/codicon/triangle-right'
 import Codicon_TriangleDown from '~icons/codicon/triangle-down'
+import Codicon_CircleLarge from '~icons/codicon/circle-large'
+import Codicon_CircleLargeFilled from '~icons/codicon/circle-large-filled'
 
 export const Codicon = {
   'bracket-dot': Codicon_BracketDot,
@@ -47,6 +49,8 @@ export const Codicon = {
   'chevron-up': Codicon_ChevronUp,
   'chrome-maximize': Codicon_ChromeMaximize,
   'chrome-restore': Codicon_ChromeRestore,
+  'circle-large-filled': Codicon_CircleLargeFilled,
+  'circle-large': Codicon_CircleLarge,
   'desktop-download': Codicon_DesktopDownload,
   'device-camera': Codicon_DeviceCamera,
   'eye-closed': Codicon_EyeClosed,
@@ -104,6 +108,7 @@ import MDI_GradientVertical from '~icons/mdi/gradient-vertical'
 import MDI_AtomVariant from '~icons/mdi/atom-variant'
 export const MDI = {
   'angle-acute': MDI_AngleAcute,
+  'atom-variant': MDI_AtomVariant,
   'camera-focus': MDI_CameraFocus,
   'camera-lock-open': MDI_CameraLockOpen,
   'camera-lock': MDI_CameraLock,
@@ -111,15 +116,14 @@ export const MDI = {
   'eraser-variant': MDI_EraserVariant,
   'eye-settings': MDI_EyeSettings,
   'google-circles-extended': MDI_GoogleCirclesExtended,
+  'gradient-vertical': MDI_GradientVertical,
   'image-filter-center-focus-strong': MDI_ImageFilterCenterFocusStrong,
   'image-filter-center-focus-weak': MDI_ImageFilterCenterFocusWeak,
   'link-variant': MDI_LinkVariant,
   'map-marker-distance': MDI_MapMarkerDistance,
   'triangle-wave': MDI_TriangleWave,
   'vector-link': MDI_VectorLink,
-  'gradient-vertical': MDI_GradientVertical,
   atom: MDI_Atom,
-  'atom-variant': MDI_AtomVariant,
   dna: MDI_Dna,
   help: MDI_Help,
   vote: MDI_Vote,
@@ -131,12 +135,6 @@ export const BI = {
   'droplet-fill': BI_DropletFill,
   box: BI_Box,
 } as const
-
-// import FluentEmojiHighContrast_SweatDroplets from '~icons/fluent-emoji-high-contrast/sweat-droplets'
-
-// export const FluentEmojiHighContrast = {
-//   'sweat-droplets': FluentEmojiHighContrast_SweatDroplets,
-// }
 
 import VoraCustom_Ligand from './ligand.png'
 import VoraCustom_Protein from './protein.png'

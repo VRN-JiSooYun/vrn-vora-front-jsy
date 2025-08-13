@@ -3,9 +3,9 @@ import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../../stores/VoraMolstar'
 import { shallowRef, onBeforeUnmount, computed } from 'vue'
 import type { VoraStructureEntry } from '@vrn-vora-front/components-molstar'
-import StructureListSectionRow from './StructureListSectionRow.vue'
 import { getRows } from './StructureListItemMaker'
 import StructureTreeSectionRow from './StructureTreeSectionRow.vue'
+import StructureListSection from './StructureListSection.vue'
 
 const vm$ = useVoraMolstar()
 
@@ -25,14 +25,10 @@ onBeforeUnmount(() => {
 
 <template>
   <PanelBase title="Structure">
-    <PanelSection title="list">
-      <StructureListSectionRow
-        v-for="entry in entries"
-        :key="entry.data.obj!.id"
-        :vm="vm$.vm!"
-        :entry="entry"
-      />
-    </PanelSection>
+    <StructureListSection
+      :vm="vm$.vm!"
+      :entries="entries"
+    />
 
     <PanelSection title="tree">
       <StructureTreeSectionRow

@@ -13,6 +13,12 @@ const props = defineProps<{
   entry: VoraStructureEntry
 }>()
 
+const emit = defineEmits<{
+  (e: 'click'): void
+  (e: 'ctrlclick'): void
+  (e: 'shiftclick'): void
+}>()
+
 const reference = useTemplateRef('row')
 const floating = useTemplateRef('contextmenu')
 onClickOutside(floating, () => {
@@ -25,33 +31,16 @@ const { floatingStyles } = useFloating(reference, floating, {
 
 const isFloatingOpened = ref(false)
 
-const checkbox = useTemplateRef('checkbox')
 const visible = ref(false)
 onMounted(() => {
   const update = () => {
     visible.value = props.entry.dataVisible
-    if (checkbox.value) checkbox.value.checked = visible.value
   }
-
   update()
 
   const stateUpdated$ = props.vm.cmd.watchStateUpdated(props.entry.data, update)
   onBeforeUnmount(() => stateUpdated$.unsubscribe())
 })
-
-function toggleThisEntry() {
-  props.entry.setDataVisiblity(!props.entry.dataVisible)
-}
-
-function showThisEntryOnly() {
-  props.vm.managers.structure.entries
-    .filter((e) => e !== props.entry)
-    .forEach((e) => e.setDataVisiblity(false))
-
-  props.entry.setDataVisiblity(true)
-  visible.value = true
-  if (checkbox.value) checkbox.value.checked = visible.value
-}
 </script>
 
 <template>
@@ -61,14 +50,15 @@ function showThisEntryOnly() {
     @click.right.self="isFloatingOpened = true"
   >
     <div class="flex items-center">
-      <input
-        ref="checkbox"
-        class="mr-1"
-        type="checkbox"
-        :checked="visible"
-        @click.exact="showThisEntryOnly"
-        @click.ctrl.exact="toggleThisEntry"
+      <IconifyIcon
+        class="mr-1 text-blue-700"
+        collection="codicon"
+        :name="visible ? 'circle-large-filled' : 'circle-large'"
+        @click.exact="emit('click')"
+        @click.ctrl.exact="emit('ctrlclick')"
+        @click.shift.exact="emit('shiftclick')"
       />
+
       <span class="font-semibold text-sm group-hover/row:underline">
         {{ entry.data.obj!.label }}
       </span>
