@@ -58,6 +58,6 @@ const LipidBallAndStickProps: StructureRepresentationBuiltInProps = {
   },
   color: undefined,
   colorParams: {},
-}
+} as const
 
 export { VoraLipidResidue, VoraLipidChain, VoraLipidEntity }

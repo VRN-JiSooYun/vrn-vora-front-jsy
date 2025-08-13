@@ -59,7 +59,7 @@ const ProteinCartoonProps: StructureRepresentationBuiltInProps = {
     ignoreLight: false,
     quality: 'highest', // TODO: use RenderingQuality type
   },
-}
+} as const
 // ,
 // sizeFactor: 1,
 // visuals: [

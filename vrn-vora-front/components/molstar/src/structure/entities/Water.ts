@@ -59,6 +59,6 @@ const WaterBallAndStickProps: StructureRepresentationBuiltInProps = {
   colorParams: {
     carbonColor: { name: 'element-symbol', params: {} },
   },
-}
+} as const
 
 export { VoraWaterResidue, VoraWaterChain, VoraWaterEntity }

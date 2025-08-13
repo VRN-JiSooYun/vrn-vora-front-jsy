@@ -58,7 +58,7 @@ const LigandBallAndStickProps: StructureRepresentationBuiltInProps = {
   },
   color: undefined,
   colorParams: {},
-}
+} as const
 
 const LigandStickOnlyProps: StructureRepresentationBuiltInProps = {
   type: 'ball-and-stick',
@@ -75,6 +75,6 @@ const LigandStickOnlyProps: StructureRepresentationBuiltInProps = {
   },
   color: undefined,
   colorParams: {},
-}
+} as const
 
 export { VoraLigandResidue, VoraLigandChain, VoraLigandEntity }

@@ -61,6 +61,6 @@ const NucleicCartoonProps: StructureRepresentationBuiltInProps = {
   },
   color: undefined,
   colorParams: {},
-}
+} as const
 
 export { VoraNucleicResidue, VoraNucleicChain, VoraNucleicEntity }

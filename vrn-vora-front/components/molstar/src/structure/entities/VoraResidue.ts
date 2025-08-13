@@ -1,12 +1,15 @@
 import type { StateBuilder } from 'molstar/lib/mol-state'
 import type { VoraMolstar } from '../../VoraMolstar'
-import type { Component, Residue } from '../../types'
+import type { Component, Representation, Residue } from '../../types'
 import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import { inResidue } from '../query'
 
 abstract class VoraResidue {
   readonly residue: Residue
   readonly component!: Component
+
+  readonly reprsentations = new Map<string, Representation>()
+
   protected readonly vm: VoraMolstar
   protected readonly initialized: Promise<this>
 
@@ -49,6 +52,7 @@ abstract class VoraResidue {
   toggleCollapsed() {
     this.vm.cmd.toggleCollapsed(this.component)
   }
+
   buildDefaultRepr(builder: StateBuilder.Root) {
     const repr =
       this.vm.plugin.builders.structure.representation.buildRepresentation(
@@ -57,6 +61,8 @@ abstract class VoraResidue {
         this.defaultReprProps,
         { tag: this.tag }, // options
       )
+
+    this.reprsentations.set(this.defaultReprProps.type!, repr)
   }
 
   protected abstract get tag(): string

@@ -59,6 +59,6 @@ const IonSpacefillProps: StructureRepresentationBuiltInProps = {
   colorParams: {
     carbonColor: { name: 'element-symbol', params: {} },
   },
-}
+} as const
 
 export { VoraIonResidue, VoraIonChain, VoraIonEntity }

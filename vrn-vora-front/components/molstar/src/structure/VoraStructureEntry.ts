@@ -81,9 +81,50 @@ export class VoraStructureEntry {
     return visibleCount > 0
   }
 
+  #snapshotForDataVisiblityToggle:
+    | (readonly [ref: string, isHidden: boolean])[]
+    | undefined = []
   setDataVisiblity(visible: boolean) {
+    const isHidden = !visible
+
+    if (!!this.data.cell?.state.isHidden === isHidden) {
+      // IGNORE CALL
+      return
+    }
+
+    if (isHidden) {
+      // become hidden, taking snapshot needed
+      this.#snapshotForDataVisiblityToggle = [
+        this.protein,
+        this.nucleic,
+        this.ligand,
+        this.lipid,
+        this.ion,
+        this.water,
+      ].flatMap((entity) => {
+        if (entity.component) {
+          return entity.chains
+            .values()
+            .flatMap((chain) => chain.residues)
+            .flatMap((residue) => residue.reprsentations.values())
+            .map((repr) => [repr.ref, !!repr.cell?.state.isHidden] as const)
+            .toArray()
+        } else {
+          return []
+        }
+      })
+
+      for (const [ref] of this.#snapshotForDataVisiblityToggle)
+        this.#vm.plugin.state.data.updateCellState(ref, { isHidden: true })
+    } else {
+      // become visible, restoring snapshot needed
+      if (this.#snapshotForDataVisiblityToggle)
+        for (const [ref, isHidden] of this.#snapshotForDataVisiblityToggle)
+          this.#vm.plugin.state.data.updateCellState(ref, { isHidden })
+    }
+
     this.#vm.plugin.state.data.updateCellState(this.data!.cell!.transform.ref, {
-      isHidden: !visible,
+      isHidden,
     })
     this.#vm.managers.structure.changed.next(null)
   }
