@@ -1,9 +1,8 @@
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import type { Component, Structure } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
-import { VoraLipidChain } from './VoraLipidChain'
 import { mapAndExistsAsync } from '../../../utils/async'
-import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
+import { VoraLipidChain } from '../VoraChain'
 
 const query = StructureSelectionQueries.lipid
 export class VoraLipidEntity {

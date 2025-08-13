@@ -56,9 +56,6 @@ abstract class VoraResidue {
   toggleCollapsed() {
     this.vm.cmd.toggleCollapsed(this.component)
   }
-
-  protected abstract get tag(): string
-  protected abstract get defaultReprProps(): StructureRepresentationBuiltInProps
   buildDefaultRepr(builder: StateBuilder.Root) {
     const repr =
       this.vm.plugin.builders.structure.representation.buildRepresentation(
@@ -68,15 +65,18 @@ abstract class VoraResidue {
         { tag: this.tag }, // options
       )
   }
+
+  protected abstract get tag(): string
+  protected abstract get defaultReprProps(): StructureRepresentationBuiltInProps
 }
 
-type ResidueCtorParams = ConstructorParameters<typeof VoraResidue>
+type VoraResidueCtorParams = ConstructorParameters<typeof VoraResidue>
 
 class VoraProteinResidue extends VoraResidue {
-  static async create(...params: ResidueCtorParams) {
+  static async create(...params: VoraResidueCtorParams) {
     return await new VoraProteinResidue(...params).initialized
   }
-  private constructor(...params: ResidueCtorParams) {
+  private constructor(...params: VoraResidueCtorParams) {
     super(...params)
   }
 
@@ -89,10 +89,10 @@ class VoraProteinResidue extends VoraResidue {
 }
 
 class VoraNucleicResidue extends VoraResidue {
-  static async create(...params: ResidueCtorParams) {
+  static async create(...params: VoraResidueCtorParams) {
     return await new VoraNucleicResidue(...params).initialized
   }
-  private constructor(...params: ResidueCtorParams) {
+  private constructor(...params: VoraResidueCtorParams) {
     super(...params)
   }
 
@@ -105,10 +105,10 @@ class VoraNucleicResidue extends VoraResidue {
 }
 
 class VoraLigandResidue extends VoraResidue {
-  static async create(...params: ResidueCtorParams) {
+  static async create(...params: VoraResidueCtorParams) {
     return await new VoraLigandResidue(...params).initialized
   }
-  private constructor(...params: ResidueCtorParams) {
+  private constructor(...params: VoraResidueCtorParams) {
     super(...params)
   }
 
@@ -121,10 +121,10 @@ class VoraLigandResidue extends VoraResidue {
 }
 
 class VoraLipidResidue extends VoraResidue {
-  static async create(...params: ResidueCtorParams) {
+  static async create(...params: VoraResidueCtorParams) {
     return await new VoraLipidResidue(...params).initialized
   }
-  private constructor(...params: ResidueCtorParams) {
+  private constructor(...params: VoraResidueCtorParams) {
     super(...params)
   }
 
@@ -137,10 +137,10 @@ class VoraLipidResidue extends VoraResidue {
 }
 
 class VoraIonResidue extends VoraResidue {
-  static async create(...params: ResidueCtorParams) {
+  static async create(...params: VoraResidueCtorParams) {
     return await new VoraIonResidue(...params).initialized
   }
-  private constructor(...params: ResidueCtorParams) {
+  private constructor(...params: VoraResidueCtorParams) {
     super(...params)
   }
 
@@ -153,10 +153,10 @@ class VoraIonResidue extends VoraResidue {
 }
 
 class VoraWaterResidue extends VoraResidue {
-  static async create(...params: ResidueCtorParams) {
+  static async create(...params: VoraResidueCtorParams) {
     return await new VoraWaterResidue(...params).initialized
   }
-  private constructor(...params: ResidueCtorParams) {
+  private constructor(...params: VoraResidueCtorParams) {
     super(...params)
   }
 
@@ -168,6 +168,7 @@ class VoraWaterResidue extends VoraResidue {
   }
 }
 
+export type { VoraResidue, VoraResidueCtorParams }
 export {
   VoraProteinResidue,
   VoraNucleicResidue,

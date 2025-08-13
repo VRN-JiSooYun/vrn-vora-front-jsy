@@ -3,6 +3,14 @@ export { VoraMolstar } from './VoraMolstar'
 export type { VoraStructureEntry } from './structure/VoraStructureEntry'
 
 export type {
+  VoraProteinChain,
+  VoraNucleicChain,
+  VoraLigandChain,
+  VoraLipidChain,
+  VoraIonChain,
+  VoraWaterChain,
+} from './structure/entities/VoraChain'
+export type {
   VoraProteinResidue,
   VoraNucleicResidue,
   VoraLigandResidue,

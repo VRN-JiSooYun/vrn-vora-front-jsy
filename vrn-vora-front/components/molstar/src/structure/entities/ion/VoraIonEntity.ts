@@ -2,8 +2,7 @@ import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/
 import type { Component, Structure } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
 import { mapAndExistsAsync } from '../../../utils/async'
-import { VoraIonChain } from './VoraIonChain'
-import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
+import { VoraIonChain } from '../VoraChain'
 
 const query = StructureSelectionQueries.ion
 export class VoraIonEntity {

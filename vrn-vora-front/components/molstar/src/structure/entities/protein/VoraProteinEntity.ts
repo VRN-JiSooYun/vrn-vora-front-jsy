@@ -1,9 +1,9 @@
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import type { Component } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
-import { VoraProteinChain } from './VoraProteinChain'
 import { mapAndExistsAsync } from '../../../utils/async'
 import type { VoraStructureEntry } from '../../VoraStructureEntry'
+import { VoraProteinChain } from '../VoraChain'
 
 const query = StructureSelectionQueries.protein
 export class VoraProteinEntity {
@@ -40,7 +40,7 @@ export class VoraProteinEntity {
     this.component = component
 
     return await mapAndExistsAsync(chains, (chain) =>
-      VoraProteinChain.create(this.#vm, this, chain),
+      VoraProteinChain.create(this.#vm, this.component, chain),
     ).then((comps) => comps.forEach((c) => this.chains.set(c.chain, c)))
   }
 

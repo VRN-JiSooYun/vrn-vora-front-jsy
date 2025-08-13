@@ -1,8 +1,8 @@
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import type { Component, Structure } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
-import { VoraNucleicChain } from './VoraNucleicChain'
 import { mapAndExistsAsync } from '../../../utils/async'
+import { VoraNucleicChain } from '../VoraChain'
 
 const query = StructureSelectionQueries.nucleic
 
