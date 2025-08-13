@@ -4,14 +4,12 @@ import type { VoraMolstar } from '../VoraMolstar'
 import { getChainEntries } from './chain'
 import { Subject, type Subscription } from 'rxjs'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
-import {
-  VoraIonEntity,
-  VoraLigandEntity,
-  VoraLipidEntity,
-  VoraNucleicEntity,
-  VoraProteinEntity,
-  VoraWaterEntity,
-} from './entities/VoraEntity'
+import { VoraProteinEntity } from './entities/Protein'
+import { VoraNucleicEntity } from './entities/Nucleic'
+import { VoraLigandEntity } from './entities/Ligand'
+import { VoraLipidEntity } from './entities/Lipid'
+import { VoraIonEntity } from './entities/Ion'
+import { VoraWaterEntity } from './entities/Water'
 
 type SupportedStructureChemicalFormat = 'mmcif' | 'pdb'
 

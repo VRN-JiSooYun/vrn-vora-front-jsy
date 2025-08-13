@@ -1,0 +1,74 @@
+import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
+import { VoraChain, type VoraChainCtorParams } from './VoraChain'
+import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
+import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
+import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
+
+class VoraProteinResidue extends VoraResidue {
+  static async create(...params: VoraResidueCtorParams) {
+    return await new VoraProteinResidue(...params).initialized
+  }
+  private constructor(...params: VoraResidueCtorParams) {
+    super(...params)
+  }
+
+  get tag(): string {
+    return 'protein'
+  }
+  get defaultReprProps() {
+    return ProteinCartoonProps
+  }
+}
+
+class VoraProteinChain extends VoraChain<VoraProteinResidue> {
+  static async create(...params: VoraChainCtorParams) {
+    return await new VoraProteinChain(...params).initialized
+  }
+
+  protected createResidue(...params: VoraResidueCtorParams) {
+    return VoraProteinResidue.create(...params)
+  }
+}
+
+class VoraProteinEntity extends VoraEntity<
+  VoraProteinChain,
+  VoraProteinResidue
+> {
+  static async create(...params: VoraEntityCtorParams) {
+    return await new VoraProteinEntity(...params).initialized
+  }
+
+  get type() {
+    return 'protein'
+  }
+
+  get query() {
+    return StructureSelectionQueries.protein
+  }
+
+  protected createChain(...params: VoraChainCtorParams) {
+    return VoraProteinChain.create(...params)
+  }
+}
+const ProteinCartoonProps: StructureRepresentationBuiltInProps = {
+  type: 'cartoon',
+  typeParams: {
+    radialSegments: 10,
+    ignoreHydrogens: false,
+    ignoreHydrogensVariant: 'all',
+    ignoreLight: false,
+    quality: 'highest', // TODO: use RenderingQuality type
+  },
+}
+// ,
+// sizeFactor: 1,
+// visuals: [
+//   'polymer-trace',
+//   //  'polymer-gap',
+//   'nucleotide-ring',
+//   'nucleotide-atomic-ring-fill',
+//   'nucleotide-atomic-bond',
+//   'nucleotide-atomic-element',
+// ],
+
+export { VoraProteinResidue, VoraProteinChain, VoraProteinEntity }

@@ -3,16 +3,7 @@ import { mapAsync } from '../../utils/async'
 import type { VoraMolstar } from '../../VoraMolstar'
 import { inChain } from '../query'
 import { getResidues } from '../residue'
-import {
-  type VoraResidue,
-  type VoraResidueCtorParams,
-  VoraIonResidue,
-  VoraLigandResidue,
-  VoraLipidResidue,
-  VoraNucleicResidue,
-  VoraProteinResidue,
-  VoraWaterResidue,
-} from './VoraResidue'
+import { type VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
 
 abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
   readonly chain: string
@@ -89,67 +80,4 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
 
 type VoraChainCtorParams = ConstructorParameters<typeof VoraChain>
 
-class VoraProteinChain extends VoraChain<VoraProteinResidue> {
-  static async create(...params: VoraChainCtorParams) {
-    return await new VoraProteinChain(...params).initialized
-  }
-
-  protected createResidue(...params: VoraResidueCtorParams) {
-    return VoraProteinResidue.create(...params)
-  }
-}
-class VoraNucleicChain extends VoraChain<VoraNucleicResidue> {
-  static async create(...params: VoraChainCtorParams) {
-    return await new VoraNucleicChain(...params).initialized
-  }
-
-  protected createResidue(...params: VoraResidueCtorParams) {
-    return VoraNucleicResidue.create(...params)
-  }
-}
-class VoraLigandChain extends VoraChain<VoraLigandResidue> {
-  static async create(...params: VoraChainCtorParams) {
-    return await new VoraLigandChain(...params).initialized
-  }
-
-  protected createResidue(...params: VoraResidueCtorParams) {
-    return VoraLigandResidue.create(...params)
-  }
-}
-class VoraLipidChain extends VoraChain<VoraLipidResidue> {
-  static async create(...params: VoraChainCtorParams) {
-    return await new VoraLipidChain(...params).initialized
-  }
-
-  protected createResidue(...params: VoraResidueCtorParams) {
-    return VoraLipidResidue.create(...params)
-  }
-}
-class VoraIonChain extends VoraChain<VoraIonResidue> {
-  static async create(...params: VoraChainCtorParams) {
-    return await new VoraIonChain(...params).initialized
-  }
-
-  protected createResidue(...params: VoraResidueCtorParams) {
-    return VoraIonResidue.create(...params)
-  }
-}
-class VoraWaterChain extends VoraChain<VoraWaterResidue> {
-  static async create(...params: VoraChainCtorParams) {
-    return await new VoraWaterChain(...params).initialized
-  }
-
-  protected createResidue(...params: VoraResidueCtorParams) {
-    return VoraWaterResidue.create(...params)
-  }
-}
-
-export type { VoraChain, VoraChainCtorParams }
-export {
-  VoraProteinChain,
-  VoraNucleicChain,
-  VoraLigandChain,
-  VoraLipidChain,
-  VoraIonChain,
-  VoraWaterChain,
-}
+export { VoraChain, type VoraChainCtorParams }

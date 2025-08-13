@@ -2,30 +2,42 @@ export { default as VoraMolstarComponent } from './components/VoraMolstar.vue'
 export { VoraMolstar } from './VoraMolstar'
 export type { VoraStructureEntry } from './structure/VoraStructureEntry'
 
+export type { VoraChain } from './structure/entities/VoraChain'
+export type { VoraResidue } from './structure/entities/VoraResidue'
+export type { VoraEntity } from './structure/entities/VoraEntity'
+
 export type {
-  VoraChain,
   VoraProteinChain,
-  VoraNucleicChain,
-  VoraLigandChain,
-  VoraLipidChain,
-  VoraIonChain,
-  VoraWaterChain,
-} from './structure/entities/VoraChain'
-export type {
-  VoraResidue,
-  VoraProteinResidue,
-  VoraNucleicResidue,
-  VoraLigandResidue,
-  VoraLipidResidue,
-  VoraIonResidue,
-  VoraWaterResidue,
-} from './structure/entities/VoraResidue'
-export type {
-  VoraEntity,
   VoraProteinEntity,
+  VoraProteinResidue,
+} from './structure/entities/Protein'
+
+export type {
+  VoraNucleicChain,
   VoraNucleicEntity,
+  VoraNucleicResidue,
+} from './structure/entities/Nucleic'
+
+export type {
+  VoraLigandChain,
   VoraLigandEntity,
+  VoraLigandResidue,
+} from './structure/entities/Ligand'
+
+export type {
+  VoraLipidChain,
   VoraLipidEntity,
+  VoraLipidResidue,
+} from './structure/entities/Lipid'
+
+export type {
+  VoraIonChain,
   VoraIonEntity,
+  VoraIonResidue,
+} from './structure/entities/Ion'
+
+export type {
+  VoraWaterChain,
   VoraWaterEntity,
-} from './structure/entities/VoraEntity'
+  VoraWaterResidue,
+} from './structure/entities/Water'

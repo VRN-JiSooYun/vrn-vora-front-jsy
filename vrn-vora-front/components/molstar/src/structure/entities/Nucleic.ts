@@ -1,0 +1,66 @@
+import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
+import { VoraChain, type VoraChainCtorParams } from './VoraChain'
+import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
+import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
+import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
+
+class VoraNucleicResidue extends VoraResidue {
+  static async create(...params: VoraResidueCtorParams) {
+    return await new VoraNucleicResidue(...params).initialized
+  }
+  private constructor(...params: VoraResidueCtorParams) {
+    super(...params)
+  }
+
+  get tag(): string {
+    return 'nucleic'
+  }
+  get defaultReprProps() {
+    return NucleicCartoonProps
+  }
+}
+
+class VoraNucleicChain extends VoraChain<VoraNucleicResidue> {
+  static async create(...params: VoraChainCtorParams) {
+    return await new VoraNucleicChain(...params).initialized
+  }
+
+  protected createResidue(...params: VoraResidueCtorParams) {
+    return VoraNucleicResidue.create(...params)
+  }
+}
+
+class VoraNucleicEntity extends VoraEntity<
+  VoraNucleicChain,
+  VoraNucleicResidue
+> {
+  static async create(...params: VoraEntityCtorParams) {
+    return await new VoraNucleicEntity(...params).initialized
+  }
+
+  get type() {
+    return 'nucleic'
+  }
+
+  get query() {
+    return StructureSelectionQueries.nucleic
+  }
+
+  protected createChain(...params: VoraChainCtorParams) {
+    return VoraNucleicChain.create(...params)
+  }
+}
+
+const NucleicCartoonProps: StructureRepresentationBuiltInProps = {
+  type: 'cartoon',
+  typeParams: {
+    ignoreHydrogens: false,
+    ignoreHydrogensVariant: 'all',
+    ignoreLight: false,
+    quality: 'highest', // TODO: use RenderingQuality type
+  },
+  color: undefined,
+  colorParams: {},
+}
+
+export { VoraNucleicResidue, VoraNucleicChain, VoraNucleicEntity }
