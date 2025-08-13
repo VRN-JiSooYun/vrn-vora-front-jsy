@@ -3,8 +3,8 @@ import type { VoraMolstar } from '../../../VoraMolstar'
 import { getResidues } from '../../residue'
 import { inChain } from '../../query'
 import { LigandBallAndStickProps } from './representation'
-import { VoraLigandResidue } from './VoraLigandResidue'
 import { mapAsync } from '../../../utils/async'
+import { VoraLigandResidue } from '../VoraResidue'
 
 export class VoraLigandChain {
   static async create(vm: VoraMolstar, structure: Structure, chain: string) {

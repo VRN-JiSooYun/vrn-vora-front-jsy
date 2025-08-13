@@ -1,4 +1,12 @@
-import type { VoraStructureEntry } from '@vrn-vora-front/components-molstar'
+import type {
+  VoraIonResidue,
+  VoraLigandResidue,
+  VoraLipidResidue,
+  VoraNucleicResidue,
+  VoraProteinResidue,
+  VoraStructureEntry,
+  VoraWaterResidue,
+} from '@vrn-vora-front/components-molstar'
 import type { VoraProteinEntity } from '../../../../../components/molstar/dist/structure/entities/protein/VoraProteinEntity'
 import type { VoraNucleicEntity } from '../../../../../components/molstar/dist/structure/entities/nucleic/VoraNucleicEntity'
 import type { VoraLigandEntity } from '../../../../../components/molstar/dist/structure/entities/ligand/VoraLigandEntity'
@@ -11,12 +19,6 @@ import type { VoraLigandChain } from '../../../../../components/molstar/dist/str
 import type { VoraLipidChain } from '../../../../../components/molstar/dist/structure/entities/lipid/VoraLipidChain'
 import type { VoraIonChain } from '../../../../../components/molstar/dist/structure/entities/ion/VoraIonChain'
 import type { VoraWaterChain } from '../../../../../components/molstar/dist/structure/entities/water/VoraWaterChain'
-import type { VoraProteinResidue } from '../../../../../components/molstar/dist/structure/entities/protein/VoraProteinResidue'
-import type { VoraNucleicResidue } from '../../../../../components/molstar/dist/structure/entities/nucleic/VoraNucleicResidue'
-import type { VoraLigandResidue } from '../../../../../components/molstar/dist/structure/entities/ligand/VoraLigandResidue'
-import type { VoraLipidResidue } from '../../../../../components/molstar/dist/structure/entities/lipid/VoraLipidResidue'
-import type { VoraIonResidue } from '../../../../../components/molstar/dist/structure/entities/ion/VoraIonResidue'
-import type { VoraWaterResidue } from '../../../../../components/molstar/dist/structure/entities/water/VoraWaterResidue'
 
 export type Row = EntryRow | EntityRow | ChainRow | ResidueRow | AtomRow
 

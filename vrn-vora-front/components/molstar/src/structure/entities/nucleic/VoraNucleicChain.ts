@@ -3,8 +3,8 @@ import { mapAsync } from '../../../utils/async'
 import type { VoraMolstar } from '../../../VoraMolstar'
 import { inChain } from '../../query'
 import { getResidues } from '../../residue'
+import { VoraNucleicResidue } from '../VoraResidue'
 import { NucleicCartoonProps } from './representation'
-import { VoraNucleicResidue } from './VoraNucleicResidue'
 
 export class VoraNucleicChain {
   static async create(vm: VoraMolstar, structure: Structure, chain: string) {

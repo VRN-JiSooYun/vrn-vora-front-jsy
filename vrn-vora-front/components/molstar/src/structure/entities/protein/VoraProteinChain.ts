@@ -1,11 +1,11 @@
 import type { Component } from '../../../types'
 import type { VoraMolstar } from '../../../VoraMolstar'
 import { inChain } from '../../query'
-import { VoraProteinResidue } from './VoraProteinResidue'
 import { ProteinCartoonProps } from './representation'
 import { getResidues } from '../../residue'
 import { mapAsync } from '../../../utils/async'
 import type { VoraProteinEntity } from './VoraProteinEntity'
+import { VoraProteinResidue } from '../VoraResidue'
 
 export class VoraProteinChain {
   static async create(
@@ -53,7 +53,7 @@ export class VoraProteinChain {
 
     const residues = await mapAsync(
       getResidues(this.component, chain),
-      (residue) => VoraProteinResidue.create(this.#vm, this, residue),
+      (residue) => VoraProteinResidue.create(this.#vm, this.component, residue),
     )
 
     // @ts-expect-error asyncronous component creation
