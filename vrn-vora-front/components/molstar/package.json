@@ -15,9 +15,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --build --noEmit && vite build",
-    "preview": "vite preview",
-    "storybook": "storybook dev -p 20012",
-    "build-storybook": "storybook build"
+    "preview": "vite preview"
   },
   "peerDependencies": {
     "@tailwindcss/vite": "catalog:",
@@ -27,13 +25,9 @@
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@storybook/addon-docs": "^9.1.1",
-    "@storybook/addon-onboarding": "^9.1.1",
-    "@storybook/vue3-vite": "^9.1.1",
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/tsconfig": "catalog:",
-    "storybook": "^9.1.1",
     "typescript": "catalog:",
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",

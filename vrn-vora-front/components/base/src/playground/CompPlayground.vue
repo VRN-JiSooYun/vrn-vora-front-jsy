@@ -1,36 +1,5 @@
-<script setup lang="ts">
-import { reactive } from 'vue'
-
-import { RootLayout, DefaultLayout } from '../index'
-
-// replace with actual user configuration store (DataBase)
-const layoutDetails = reactive(structuredClone(DefaultLayout))
-</script>
+<script setup lang="ts"></script>
 
 <template>
-  <RootLayout v-model="layoutDetails">
-    <!-- >>>>LEFT PANEL<<<< -->
-    <template #leftpanel-menu> </template>
-    <template #leftpanel-detail> </template>
-    <!-- >>>>LEFT PANEL<<<< -->
-
-    <!-- >>>>EDITOR AREA<<<< -->
-    <template #editorarea> </template>
-    <!-- >>>>EDITOR AREA<<<< -->
-
-    <!-- >>>>BOTTOM PANEL<<<< -->
-    <template #bottompanel> </template>
-    <!-- >>>>BOTTOM PANEL<<<< -->
-
-    <!-- >>>>RIGHT PANEL<<<< -->
-    <template #rightpanel-detail> </template>
-    <template #rightpanel-menu> </template>
-    <!-- >>>>RIGHT PANEL<<<< -->
-
-    <!-- >>>>STATUS BAR<<<< -->
-    <template #statusbar> </template>
-    <!-- >>>>STATUS BAR<<<< -->
-  </RootLayout>
+  <h1>Comp-Base</h1>
 </template>
-
-<style scoped></style>

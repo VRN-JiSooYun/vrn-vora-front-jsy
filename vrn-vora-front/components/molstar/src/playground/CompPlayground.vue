@@ -1,9 +1,5 @@
-<script setup lang="ts">
-import HelloWorld from '../components/HelloWorld.vue'
-</script>
+<script setup lang="ts"></script>
 
 <template>
-  <HelloWorld msg="Vite + Vue" />
+  <h1>Comp-Molstar</h1>
 </template>
-
-<style scoped></style>
