@@ -2,18 +2,16 @@ import { StateObjectRef } from 'molstar/lib/mol-state'
 import type { Data, Trajectory, Model, Structure } from '../types'
 import type { VoraMolstar } from '../VoraMolstar'
 import { getChainEntries } from './chain'
-import { VoraProteinEntity } from './entities/protein/VoraProteinEntity'
-import { VoraNucleicEntity } from './entities/nucleic/VoraNucleicEntity'
-import { VoraLigandEntity } from './entities/ligand/VoraLigandEntity'
-import { VoraLipidEntity } from './entities/lipid/VoraLipidEntity'
-import { VoraIonEntity } from './entities/ion/VoraIonEntity'
-import { VoraWaterEntity } from './entities/water/VoraWaterEntity'
 import { Subject, type Subscription } from 'rxjs'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
-import { StructureComponentManager } from 'molstar/lib/mol-plugin-state/manager/structure/component'
-import { StructureSelectionQuery } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
-import { StructureSelection } from 'molstar/lib/mol-model/structure'
-import { StructureSelectionManager } from 'molstar/lib/mol-plugin-state/manager/structure/selection'
+import {
+  VoraIonEntity,
+  VoraLigandEntity,
+  VoraLipidEntity,
+  VoraNucleicEntity,
+  VoraProteinEntity,
+  VoraWaterEntity,
+} from './entities/VoraEntity'
 
 type SupportedStructureChemicalFormat = 'mmcif' | 'pdb'
 
@@ -157,7 +155,7 @@ export class VoraStructureEntry {
     const chains = getChainEntries(structureCell)
 
     await this.#vm.plugin.dataTransaction(async () => {
-      const proteinP = VoraProteinEntity.create(this.#vm, this, chains)
+      const proteinP = VoraProteinEntity.create(this.#vm, structure, chains)
       const nucleicP = VoraNucleicEntity.create(this.#vm, structure, chains)
       const ligandP = VoraLigandEntity.create(this.#vm, structure, chains)
       const lipidP = VoraLipidEntity.create(this.#vm, structure, chains)
