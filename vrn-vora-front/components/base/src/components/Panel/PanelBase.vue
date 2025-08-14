@@ -3,7 +3,7 @@ export type { Upstream }
 type Upstream = typeof upstream
 
 import {
-  nextTick,
+  onActivated,
   onMounted,
   provide,
   reactive,
@@ -102,7 +102,6 @@ const upstream = {
     }
 
     props.isOpen = true
-    // props.isResizable = props.isOpen && nextSibling(id, isOpenFn) != null
     updateResizable()
   },
 
@@ -186,7 +185,7 @@ function updateResizable() {
   })
 }
 
-onMounted(function initializeSections() {
+function initializeSections() {
   updateResizable()
   downstreamPropMap.forEach((p) => (p.isResizing = true))
 
@@ -205,30 +204,44 @@ onMounted(function initializeSections() {
     downstreamPropMap.size * Magic.sectionHeaderHeight +
     openeds.reduce((acc, props) => acc + props.bodyHeight, 0)
 
-  if (slotConatinerHeight.value > totalUsedHeight) {
-    openeds.at(-1)!.bodyHeight += slotConatinerHeight.value - totalUsedHeight
+  if (slotConatinerHeight.value === 0) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        initializeSections()
+      })
+    })
+    return
+  }
+
+  const panelContentHeight = panelHeight.value - Magic.baseHeaderHeight
+
+  if (panelContentHeight > totalUsedHeight) {
+    // NEED TO EXPAND LAST OPENED SECTION
+    openeds.at(-1)!.bodyHeight += panelContentHeight - totalUsedHeight
   } else {
-    // need to adjust section heights
-    const diff = totalUsedHeight - (panelHeight.value - Magic.baseHeaderHeight)
+    // NEED TO SHRINK SECTIONS
+    const diff = totalUsedHeight - panelContentHeight
     shrink(diff, openeds)
   }
 
-  nextTick().then(() => {
-    downstreamPropMap.forEach((p) => (p.isResizing = false))
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      downstreamPropMap.forEach((p) => (p.isResizing = false))
+    })
   })
-})
+}
+
+onMounted(initializeSections)
+onActivated(initializeSections)
 
 onMounted(function resizeAllSections() {
   watch(panelHeight, function whenPanelSizeChanged(n, o) {
     const newHeight = Math.ceil(n)
     const oldHeight = Math.ceil(o)
 
-    if (newHeight === 0) {
-      // FOLD: DO NOTHING
-      return
-    } else if (oldHeight === 0) {
-      // TODO: UNFOLD
-
+    if (newHeight === 0 || oldHeight === 0) {
+      // FOLD
+      // DO NOTHING
       return
     } else {
       downstreamPropMap.forEach((p) => (p.isResizing = true))
@@ -250,8 +263,10 @@ onMounted(function resizeAllSections() {
         shrink(Math.abs(diff), openeds)
       }
 
-      nextTick().then(() => {
-        downstreamPropMap.forEach((p) => (p.isResizing = false))
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          downstreamPropMap.forEach((p) => (p.isResizing = false))
+        })
       })
     }
   })

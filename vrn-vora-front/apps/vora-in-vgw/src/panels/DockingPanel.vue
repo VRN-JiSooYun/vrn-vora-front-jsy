@@ -4,7 +4,10 @@ import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 
 <template>
   <PanelBase title="Docking">
-    <PanelSection title="MAKE DOCKING">
+    <PanelSection
+      title="MAKE DOCKING"
+      :initial="{ open: true, height: 1000 }"
+    >
       <div>
         <h3>Step1 : select program</h3>
         <label>
@@ -74,7 +77,10 @@ import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
         </div>
       </div>
     </PanelSection>
-    <PanelSection title="TASK QUEUES">
+    <PanelSection
+      title="TASK QUEUES"
+      :initial="{ open: false }"
+    >
       [id: 29784]: remaining time: 2h 30m
 
       <br />
@@ -84,7 +90,10 @@ import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 
       [id: 29786]: remaining time: 45m
     </PanelSection>
-    <PanelSection title="SERVER STATUS">
+    <PanelSection
+      title="SERVER STATUS"
+      :initial="{ open: false }"
+    >
       Server1: busy (10 tasks in queue)
       <br />
       Server2: idle (0 tasks in queue)
