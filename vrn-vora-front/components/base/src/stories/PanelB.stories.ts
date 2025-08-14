@@ -7,7 +7,7 @@ import { fn } from 'storybook/test'
 import PanelBSection from './PanelBTest.vue'
 
 const meta = {
-  title: 'Example/Button',
+  title: 'VORA/PanelB',
   component: PanelBSection,
   // This component will have an automatically generated docsPage entry: https://storybook.js.org/docs/writing-docs/autodocs
   tags: ['autodocs'],
@@ -20,6 +20,7 @@ const meta = {
     // Use `fn` to spy on the onClick arg, which will appear in the actions panel once invoked: https://storybook.js.org/docs/essentials/actions#action-args
     // onClick: fn(),
   },
+  parameters: {},
 } satisfies Meta<typeof PanelBSection>
 
 export default meta

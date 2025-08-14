@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { watchEffect, reactive, computed } from 'vue'
-import {
-  IconButton,
-  PanelBase,
-  PanelSection,
-} from '@vrn-vora-front/components-base'
-
+import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../stores/VoraMolstar'
 import { StateTransform } from 'molstar/lib/mol-state'
 import StateTreeNode from './StateTreeNode.vue'

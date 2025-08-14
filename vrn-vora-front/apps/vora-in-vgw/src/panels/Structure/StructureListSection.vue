@@ -48,7 +48,11 @@ function showFromLastClickedTo(entry: VoraStructureEntry) {
 </script>
 
 <template>
-  <PanelSection title="list">
+  <PanelSection
+    title="list"
+    :minHeight="80"
+    :initial="{ open: true, height: 80 }"
+  >
     <StructureListSectionRow
       v-for="entry in entries"
       :key="entry.data.obj!.id"

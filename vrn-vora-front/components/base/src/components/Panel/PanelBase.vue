@@ -1,265 +1,270 @@
 <script setup lang="ts">
+export type { Upstream }
+type Upstream = typeof upstream
+
 import {
-  computed,
+  nextTick,
   onMounted,
-  ref,
+  provide,
+  reactive,
   useTemplateRef,
   watch,
-  type VNode,
+  type Reactive,
 } from 'vue'
 import IconifyIcon from '../IconifyIcon.vue'
-import type { SectionPropsFromBase } from './PanelSection.vue'
 import { useElementSize } from '@vueuse/core'
-import { ResizeHandle } from '../Resize'
 
-const props = defineProps<{
-  title: string
-  sectionProps?: ({ open: true; initialHeight?: number } | {})[]
-}>()
+defineProps<{ title: string }>()
 
-const slots = defineSlots<{
-  default: () => VNode[]
-}>()
-const children = computed(() => {
-  const vnodes = slots.default?.() ?? []
-  const sections = vnodes.filter((child) => typeof child.type !== 'symbol')
-  return sections
-})
+const Magic = {
+  baseHeaderHeight: 24, // px
+  sectionHeaderHeight: 18, // px
+} as const
 
-const sectionsContainerRef = useTemplateRef('sectionsContainer')
-const sectionOptions = ref<
-  (SectionPropsFromBase & { initialHeight?: number; sensoredHeight?: number })[]
->(props.sectionProps ?? [])
+type Id = string
+type UpstreamInput = {
+  id: Id
+  minBodyHeight: number
+  initial: {
+    open: boolean
+    height?: number
+  }
+}
+type DownstreamProps = {
+  index: number
+  minBodyHeight: number
+  bodyHeight: number
+  isOpen: boolean
+  isResizable: boolean
+  isResizing: boolean
+}
 
-const { height: sectionsContainerHeight } = useElementSize(
-  sectionsContainerRef,
-  undefined,
-  { box: 'border-box' },
-)
-const remainedHeight = computed(() => {
-  const total =
-    sectionsContainerHeight.value === 0
-      ? (sectionsContainerRef.value?.offsetHeight ?? 0)
-      : sectionsContainerHeight.value
-  return (
-    total -
-    sectionOptions.value.reduce(
-      (acc, option) => acc + (option.sensoredHeight ?? 0),
-      0,
-    )
-  )
-})
+let sectionIndex = 0
+const downstreamPropMap = new Map<Id, Reactive<DownstreamProps>>()
+function beforeSibling(id: Id, predicate: (props: DownstreamProps) => boolean) {
+  const index = downstreamPropMap.get(id)!.index
+  if (index === 0) return undefined
 
-onMounted(() => {
-  watch(sectionsContainerHeight, (newHeight, oldHeight) => {
-    //#region FOLD
-    if (newHeight === 0 && oldHeight > 0) {
-      // fold: DO NOTHING
-      return
+  return downstreamPropMap
+    .values()
+    .filter((props) => props.index < index && predicate(props))
+    .toArray()
+    .sort((a, b) => a.index - b.index)
+    .at(-1)
+}
+function nextSibling(id: Id, predicate: (props: DownstreamProps) => boolean) {
+  const index = downstreamPropMap.get(id)!.index
+  if (index === downstreamPropMap.size - 1) return undefined
+
+  return downstreamPropMap
+    .values()
+    .filter((props) => props.index > index && predicate(props))
+    .toArray()
+    .sort((a, b) => a.index - b.index)
+    .at(0)
+}
+
+const upstream = {
+  register(input: UpstreamInput) {
+    const props = reactive({
+      index: sectionIndex++,
+      minBodyHeight: input.minBodyHeight,
+      bodyHeight: input.initial.height ?? 120, // initialize needed
+      isOpen: input.initial.open,
+      isResizable: false, // initialize needed
+      isResizing: false,
+    })
+
+    downstreamPropMap.set(input.id, props)
+    return props
+  },
+
+  open(id: Id) {
+    const props = downstreamPropMap.get(id)!
+    const isOpenFn = (props: DownstreamProps) => props.isOpen
+    const sibling = nextSibling(id, isOpenFn) ?? beforeSibling(id, isOpenFn)
+
+    if (sibling) {
+      // GET HEIGHT FROM SIBLING
+      if (sibling.bodyHeight > props.bodyHeight) {
+        // RESTORE
+        sibling.bodyHeight = sibling.bodyHeight - props.bodyHeight
+      } else {
+        const half = sibling.bodyHeight / 2
+        sibling.bodyHeight = half
+        props.bodyHeight = half
+      }
+    } else {
+      // FULL HEIGHT (ALL CLOSED)
+      props.bodyHeight =
+        slotConatinerHeight.value -
+        Magic.sectionHeaderHeight * downstreamPropMap.size
     }
-    //#endregion
 
-    //#region UNFOLD
-    if (oldHeight === 0) {
-      if (remainedHeight.value > 0) {
-        // panel unfolded and container height is bigger than before
-        const lastOpened = sectionOptions.value.findLast((opt) => opt.open)
-        if (lastOpened) lastOpened.contentHeight! += remainedHeight.value
-      } else if (remainedHeight.value === 0) {
-        // perfectly fit: DO NOTHING
-      } else if (remainedHeight.value < 0) {
-        // panel unfolded and container height is smaller than before
-        const openeds = sectionOptions.value.filter((opt) => opt.open)
-        const totalOpenHeight = openeds.reduce(
-          (acc, opt) => acc + (opt.contentHeight ?? 0),
-          0,
-        )
+    props.isOpen = true
+    // props.isResizable = props.isOpen && nextSibling(id, isOpenFn) != null
+    updateResizable()
+  },
 
-        const nextHeight =
-          (totalOpenHeight + remainedHeight.value) / openeds.length
-        for (const opt of openeds) {
-          opt.contentHeight = nextHeight
+  close(id: Id) {
+    const props = downstreamPropMap.get(id)!
+    const isOpenFn = (props: DownstreamProps) => props.isOpen
+    const sibling = nextSibling(id, isOpenFn) ?? beforeSibling(id, isOpenFn)
+
+    if (sibling) {
+      // GIVE HEIGHT TO SIBLING
+      sibling.bodyHeight += props.bodyHeight
+    } else {
+      // DROP HEIGHT (BECOME ALL CLOSED)
+      // NOTHING
+    }
+
+    props.isOpen = false
+    updateResizable()
+  },
+  inResize(id: Id, nextBodyHeight: number) {
+    const props = downstreamPropMap.get(id)!
+
+    const sibling = nextSibling(id, (p) => p.isOpen)
+    if (sibling) {
+      const diff = nextBodyHeight - props.bodyHeight
+      if (diff > 0) {
+        // BIGGER
+        const nextSiblingBodyHeight = sibling.bodyHeight - diff
+        if (nextSiblingBodyHeight > sibling.minBodyHeight) {
+          sibling.bodyHeight = nextSiblingBodyHeight
+          props.bodyHeight = nextBodyHeight
+        } else {
+          const sum = sibling.bodyHeight + props.bodyHeight
+          sibling.bodyHeight = sibling.minBodyHeight
+          props.bodyHeight = sum - sibling.minBodyHeight
+        }
+      } else {
+        // SMALLER
+        if (nextBodyHeight > props.minBodyHeight) {
+          props.bodyHeight = nextBodyHeight
+          sibling.bodyHeight = sibling.bodyHeight - diff
+        } else {
+          const sum = sibling.bodyHeight + props.bodyHeight
+          props.bodyHeight = props.minBodyHeight
+          sibling.bodyHeight = sum - props.minBodyHeight
         }
       }
-      return
     }
-    //#endregion
 
-    //#region RESIZE ON UNFOLDED
-    if (newHeight > oldHeight) {
-      // container height bigger, so we need to adjust section heights
-      const diff = newHeight - oldHeight
+    downstreamPropMap.values().forEach((p) => (p.isResizing = true))
+  },
+  endResize() {
+    downstreamPropMap.values().forEach((p) => (p.isResizing = false))
+  },
+}
+provide('PanelBBaseUpstream', upstream)
 
-      const lastOpened = sectionOptions.value.findLast((opt) => opt.open)
-      if (lastOpened) lastOpened.contentHeight! += diff
-      return
+const { height: panelHeight } = useElementSize(useTemplateRef('panel'))
+const { height: slotConatinerHeight } = useElementSize(
+  useTemplateRef('slotContainer'),
+)
+
+function shrink(remove: number, openeds: Reactive<DownstreamProps>[]) {
+  let d = remove
+
+  for (const opened of openeds.toReversed()) {
+    if (d <= 0) return
+    if (opened.bodyHeight - d >= opened.minBodyHeight) {
+      opened.bodyHeight -= d
+      d = 0
+    } else {
+      d -= opened.bodyHeight - opened.minBodyHeight
+      opened.bodyHeight = opened.minBodyHeight
     }
-    if (newHeight < oldHeight!) {
-      // container height smaller, so we need to adjust section heights
-      const diff = oldHeight - newHeight
-      const opens = sectionOptions.value.filter((opt) => opt.open)
-      const totalOpenHeight = opens.reduce(
-        (acc, opt) => acc + (opt.contentHeight ?? 0),
-        0,
-      )
-      const nextHeight = (totalOpenHeight - diff) / opens.length
-      opens.forEach((opt) => {
-        opt.contentHeight = nextHeight
-      })
-      return
-    }
-    //#endregion
+  }
+}
+
+function updateResizable() {
+  downstreamPropMap.forEach((props, id) => {
+    props.isResizable = props.isOpen && nextSibling(id, (p) => p.isOpen) != null
+  })
+}
+
+onMounted(function initializeSections() {
+  updateResizable()
+  downstreamPropMap.forEach((p) => (p.isResizing = true))
+
+  const openeds = downstreamPropMap
+    .values()
+    .filter((props) => props.isOpen)
+    .toArray()
+    .sort((a, b) => a.index - b.index)
+
+  if (openeds.length === 0) {
+    // NO OPENED SECTIONS
+    return
+  }
+
+  const totalUsedHeight =
+    downstreamPropMap.size * Magic.sectionHeaderHeight +
+    openeds.reduce((acc, props) => acc + props.bodyHeight, 0)
+
+  if (slotConatinerHeight.value > totalUsedHeight) {
+    openeds.at(-1)!.bodyHeight += slotConatinerHeight.value - totalUsedHeight
+  } else {
+    // need to adjust section heights
+    const diff = totalUsedHeight - (panelHeight.value - Magic.baseHeaderHeight)
+    shrink(diff, openeds)
+  }
+
+  nextTick().then(() => {
+    downstreamPropMap.forEach((p) => (p.isResizing = false))
   })
 })
 
-function fillPropsIfNotExists(index: number) {
-  if (sectionOptions.value[index] == null) sectionOptions.value[index] = {}
-}
+onMounted(function resizeAllSections() {
+  watch(panelHeight, function whenPanelSizeChanged(n, o) {
+    const newHeight = Math.ceil(n)
+    const oldHeight = Math.ceil(o)
 
-function handleToggleOpen(index: number) {
-  fillPropsIfNotExists(index)
+    if (newHeight === 0) {
+      // FOLD: DO NOTHING
+      return
+    } else if (oldHeight === 0) {
+      // TODO: UNFOLD
 
-  const nextOpen = !sectionOptions.value[index].open
-  const currentOpenCount = sectionOptions.value.filter((o) => o.open).length
-
-  ;(nextOpen ? openSection : closeSection)(index, currentOpenCount)
-}
-
-function openSection(index: number, currentOpenCount: number) {
-  const option = sectionOptions.value[index]
-
-  if (currentOpenCount === 0) {
-    option.contentHeight = remainedHeight.value
-  } else {
-    const heightNeighborIndex = findHeightNeighborIndex(index, currentOpenCount)
-    const heightNeighbor = sectionOptions.value[heightNeighborIndex]
-
-    const wannabeHeight =
-      option.contentHeight == null || option.contentHeight === 0
-        ? heightNeighbor.contentHeight! / 2
-        : option.contentHeight
-
-    if (heightNeighbor.contentHeight! > wannabeHeight) {
-      heightNeighbor.contentHeight =
-        heightNeighbor.contentHeight! - wannabeHeight
-      option.contentHeight = wannabeHeight
+      return
     } else {
-      const nextWannabeHeight = heightNeighbor.contentHeight! / 2
-      heightNeighbor.contentHeight = nextWannabeHeight
-      option.contentHeight = nextWannabeHeight
+      downstreamPropMap.forEach((p) => (p.isResizing = true))
+
+      const diff = newHeight - oldHeight
+
+      const openeds = downstreamPropMap
+        .values()
+        .filter((p) => p.isOpen)
+        .toArray()
+        .sort((a, b) => a.index - b.index)
+
+      if (diff > 0) {
+        // screen bigger
+        const lastOpened = openeds.at(-1)
+        if (lastOpened) lastOpened.bodyHeight += diff
+      } else {
+        // screen smaller
+        shrink(Math.abs(diff), openeds)
+      }
+
+      nextTick().then(() => {
+        downstreamPropMap.forEach((p) => (p.isResizing = false))
+      })
     }
-  }
-
-  option.open = true
-}
-/**
- * reserve contentHeight for next open
- */
-function closeSection(index: number, currentOpenCount: number) {
-  const option = sectionOptions.value[index]
-
-  if (currentOpenCount !== 1) {
-    const heightNeighborIndex = findHeightNeighborIndex(index, currentOpenCount)
-    const heightNeighbor = sectionOptions.value[heightNeighborIndex]
-    heightNeighbor.contentHeight =
-      (heightNeighbor.contentHeight ?? 0) + (option.contentHeight ?? 0)
-  }
-
-  sectionOptions.value[index].open = false
-}
-
-function findHeightNeighborIndex(index: number, currentOpenCount: number) {
-  if (currentOpenCount === 0) return -1
-  if (currentOpenCount === 1)
-    return sectionOptions.value.findIndex((opt) => opt.open)
-
-  const idxBigger = sectionOptions.value.findIndex(
-    (opt, i) => opt.open && i > index,
-  )
-  if (idxBigger !== -1) return idxBigger
-  const idxSmaller = sectionOptions.value.findIndex(
-    (opt, i) => opt.open && i < index,
-  )
-  return idxSmaller
-}
-
-function handleHeightChanged(index: number, height: number) {
-  fillPropsIfNotExists(index)
-  sectionOptions.value[index].sensoredHeight = height
-}
-
-function needResizeHandle(index: number) {
-  return (
-    sectionOptions.value[index]?.open &&
-    sectionOptions.value.filter((opt) => opt.open).length > 1 &&
-    index !== sectionOptions.value.findLastIndex((opt) => opt.open)
-  )
-}
-
-const sectionResizeContext = {
-  init: false,
-
-  option: null as SectionPropsFromBase | null,
-  optionStartContentHeight: NaN as number,
-
-  heightNeighbor: null as SectionPropsFromBase | null,
-  heightNeighborStartContentHeight: NaN as number,
-
-  requestAnimationFrameId: NaN as number,
-}
-function handleResize(index: number, diff: number) {
-  const ctx = sectionResizeContext
-  if (ctx.init !== true) {
-    ctx.init = true
-    ctx.option = sectionOptions.value[index]
-    ctx.optionStartContentHeight = ctx.option.contentHeight!
-    ctx.heightNeighbor =
-      sectionOptions.value[
-        findHeightNeighborIndex(
-          index,
-          sectionOptions.value.filter((opt) => opt.open).length,
-        )
-      ]
-    ctx.heightNeighborStartContentHeight = ctx.heightNeighbor.contentHeight!
-
-    ctx.option.resizing = true
-    ctx.heightNeighbor.resizing = true
-  }
-
-  const option = ctx.option!
-  const heightNeighbor = ctx.heightNeighbor!
-
-  const nextOptionContentHeight = ctx.optionStartContentHeight - diff
-  const nextHeightNeighborContentHeight =
-    ctx.heightNeighborStartContentHeight + diff
-  if (nextOptionContentHeight < 20 || nextHeightNeighborContentHeight < 20)
-    return
-
-  cancelAnimationFrame(ctx.requestAnimationFrameId)
-  ctx.requestAnimationFrameId = requestAnimationFrame(() => {
-    option.contentHeight = nextOptionContentHeight
-    heightNeighbor.contentHeight = nextHeightNeighborContentHeight
   })
-}
-function handleResizeEnd() {
-  sectionResizeContext.option!.resizing = undefined
-  sectionResizeContext.heightNeighbor!.resizing = undefined
-
-  sectionResizeContext.init = false
-  sectionResizeContext.option = null
-  sectionResizeContext.optionStartContentHeight = NaN
-  sectionResizeContext.heightNeighbor = null
-  sectionResizeContext.heightNeighborStartContentHeight = NaN
-  sectionResizeContext.requestAnimationFrameId = NaN
-}
-
-onMounted(() => {
-  // TODO: handle initial heights
 })
 </script>
 
 <template>
-  <div class="w-full h-full flex flex-col">
+  <div
+    ref="panel"
+    class="w-full h-full flex flex-col"
+  >
+    <!-- PANEL BASE HEADER -->
+    <!-- height: 24px -->
     <div class="flex flex-row items-center gap-2 pl-1 py-1 bg-[#7b7b7bdd]">
       <IconifyIcon
         class="inline"
@@ -267,35 +272,16 @@ onMounted(() => {
         name="blank"
       />
       <span class="font-light text-xs text-white uppercase">
-        {{ $props.title }}
+        {{ title }}
       </span>
     </div>
-    <div
-      ref="sectionsContainer"
-      class="flex-1 overflow-auto"
-    >
-      <template
-        v-for="(child, index) in children"
-        :key="index"
-      >
-        <component
-          :is="child"
-          ref="components"
-          :open="sectionOptions[index]?.open ?? false"
-          :contentHeight="sectionOptions[index]?.contentHeight ?? 0"
-          :resizing="sectionOptions[index]?.resizing ?? false"
-          @toggle-open="handleToggleOpen(index)"
-          @height-changed="handleHeightChanged(index, $event)"
-        />
 
-        <ResizeHandle
-          v-if="needResizeHandle(index)"
-          direction="column"
-          position="backward"
-          @resize="handleResize(index, $event)"
-          @resizeend="handleResizeEnd"
-        />
-      </template>
+    <!-- PANEL SECTIONS  -->
+    <div
+      ref="slotContainer"
+      class="flex-1"
+    >
+      <slot />
     </div>
   </div>
 </template>
