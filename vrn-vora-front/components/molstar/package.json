@@ -32,7 +32,6 @@
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "catalog:",
-    "vite-plugin-vue-devtools": "catalog:",
     "vue-tsc": "catalog:"
   },
   "volta": {

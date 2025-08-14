@@ -23,5 +23,10 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],
+  "exclude": [
+    "src/stories/**/*.ts",
+    "src/stories/**/*.tsx",
+    "src/stories/**/*.vue"
+  ]
 }

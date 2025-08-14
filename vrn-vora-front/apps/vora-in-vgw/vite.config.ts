@@ -30,14 +30,10 @@ export default defineConfig({
     },
   },
   plugins: [
-    vue({
-      template: {
-        compilerOptions: {
-          isCustomElement: (tag) => tag.startsWith('vscode-'),
-        },
-      },
-    }),
+    vue(),
     tailwindcss(),
+    // CAUTION vueDevtools (v8.0.0) conflicts with storybook (v9.1.2)
+    // https://github.com/vuejs/devtools/issues/703#issuecomment-3183386820
     vueDevtools(),
     TurboConsole(),
     {

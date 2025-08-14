@@ -34,7 +34,7 @@
     "typescript": "catalog:",
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
-    "vite-plugin-vue-devtools": "catalog:",
+    "vite-plugin-vue-devtools": "^8.0.0",
     "vitest": "^3.2.4",
     "vue-tsc": "catalog:"
   },
