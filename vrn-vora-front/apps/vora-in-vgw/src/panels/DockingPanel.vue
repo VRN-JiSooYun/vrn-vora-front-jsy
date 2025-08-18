@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
+import MoleculeStructure from '../rdkit/MoleculeStructure.vue'
 </script>
 
 <template>
@@ -9,6 +10,13 @@ import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
       :initial="{ open: true, height: 1000 }"
     >
       <div>
+        <MoleculeStructure
+          :id="'docking-molecule'"
+          :structure="'CN1C=NC2=C1C(=O)N(C(=O)N2C)'"
+          :svgMode="true"
+          :width="350"
+          :height="300"
+        ></MoleculeStructure>
         <h3>Step1 : select program</h3>
         <label>
           <input
