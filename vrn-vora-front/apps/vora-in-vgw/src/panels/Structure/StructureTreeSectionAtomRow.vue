@@ -3,13 +3,9 @@ import type { AtomRow } from './StructureListItemMaker'
 import { ref, useTemplateRef } from 'vue'
 import { autoUpdate, useFloating } from '@floating-ui/vue'
 import { onClickOutside } from '@vueuse/core'
-import {
-  CustomIcon,
-  IconButton,
-  IconifyIcon,
-} from '@vrn-vora-front/components-base'
+import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
 
-const props = defineProps<{
+defineProps<{
   row: AtomRow
 }>()
 
@@ -24,18 +20,12 @@ const { floatingStyles } = useFloating(reference, floating, {
 })
 
 const isFloatingOpened = ref(false)
-
-function toggleCollapsed() {
-  // if (props.row.type === 'entry') {
-  //   props.row.entry.toggleCollapsed()
-  // }
-}
 </script>
 
 <template>
   <div
     ref="row"
-    class="group/row text-xs px-2 py-[1px] flex items-center justify-between"
+    class="group/row text-xs px-2 py-[1px] flex items-center justify-between hover:bg-black/10"
   >
     <div class="flex items-center">
       <input

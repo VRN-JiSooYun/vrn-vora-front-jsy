@@ -27,7 +27,7 @@ const isFloatingOpened = ref(false)
 <template>
   <div
     ref="row"
-    class="group/row text-xs px-2 py-[1px] flex items-center justify-between"
+    class="group/row text-xs px-2 py-[1px] flex items-center justify-between hover:bg-black/10"
   >
     <div class="flex items-center">
       <input

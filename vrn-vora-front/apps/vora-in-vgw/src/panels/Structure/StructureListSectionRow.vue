@@ -46,7 +46,7 @@ onMounted(() => {
 <template>
   <div
     ref="row"
-    class="group/row px-2 py-[1px] flex items-center justify-between"
+    class="group/row px-2 py-[1px] flex items-center justify-between hover:bg-black/10"
     @click.right.self="isFloatingOpened = true"
   >
     <div class="flex items-center">

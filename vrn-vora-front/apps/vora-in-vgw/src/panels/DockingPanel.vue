@@ -79,7 +79,8 @@ import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
     </PanelSection>
     <PanelSection
       title="TASK QUEUES"
-      :initial="{ open: false }"
+      :minHeight="100"
+      :initial="{ open: true }"
     >
       [id: 29784]: remaining time: 2h 30m
 
@@ -92,7 +93,8 @@ import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
     </PanelSection>
     <PanelSection
       title="SERVER STATUS"
-      :initial="{ open: false }"
+      :minHeight="100"
+      :initial="{ open: true }"
     >
       Server1: busy (10 tasks in queue)
       <br />
