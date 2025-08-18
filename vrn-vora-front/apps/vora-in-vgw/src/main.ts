@@ -21,4 +21,6 @@ app.use(router)
 
 app.mount('#app')
 
+import './chemdraw/init'
+
 useRCSBEntryIdsQuery().refresh()
