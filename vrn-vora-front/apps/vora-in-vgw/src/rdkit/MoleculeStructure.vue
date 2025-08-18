@@ -32,11 +32,14 @@ const rdkitError = ref(false)
 
 // Molecule state values
 const wasCalled = ref(false)
+// https://www.rdkitjs.com/#drawing-molecules-all-options
 const molDetails = reactive({
   width: props.width,
   height: props.height,
   bondLineWidth: 1,
   addStereoAnnotation: true,
+  minFontSize: 13,
+  annotationFontScale: 1.2,
   ...props.extraDetails,
 })
 const svg = ref('')
