@@ -17,7 +17,7 @@ export const VoraMolstarSpec: PluginSpec = {
   animations: [],
   canvas3d: {
     renderer: {
-      backgroundColor: ColorNames.gainsboro,
+      backgroundColor: ColorNames.white,
     },
   },
   config: [[PluginConfig.VolumeStreaming.Enabled, false]],

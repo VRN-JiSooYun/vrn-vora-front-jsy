@@ -41,7 +41,7 @@ function nextVisiblity() {
       name="box"
       class="text-white mx-1"
     />
-    <span class="group-hover/row:underline">
+    <span class="group-hover/row:underline font-bold">
       {{ row.entry.data.obj!.label }}
     </span>
   </div>

@@ -62,7 +62,7 @@ const isFloatingOpened = ref(false)
   </div>
   <div
     v-if="row.entryLast"
-    class="w-[calc(100%-14px)] ml-[7px] h-0 border-b-[1px] border-black/35"
+    class="w-[calc(100%-14px)] ml-[7px] h-0 border-b-[1px] border-white/30"
   ></div>
 
   <div

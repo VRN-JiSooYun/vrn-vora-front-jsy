@@ -68,7 +68,7 @@ function nextVisiblity() {
     />
 
     <span
-      class="group-hover/row:underline"
+      class="group-hover/row:underline font-bold"
       :title="`Chain: ${row.entity.chains.keys().toArray().sort().join(', ')}`"
     >
       {{ row.entity.component.cell?.obj?.label }}
