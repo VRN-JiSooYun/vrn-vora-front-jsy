@@ -8,6 +8,7 @@ import type {
 } from '@vrn-vora-front/components-molstar'
 import { onClickOutside } from '@vueuse/core'
 import { delay, mergeMap, of, Subject, takeUntil } from 'rxjs'
+import { Color } from 'molstar/lib/mol-util/color'
 
 const props = defineProps<{
   vm: VoraMolstar
@@ -79,7 +80,7 @@ function rename() {
 <template>
   <div
     ref="row"
-    class="group/row px-2 py-[1px] flex items-center justify-between hover:bg-black/10"
+    class="group/row pl-[6px] py-[1px] flex items-center justify-between hover:bg-black/10"
     @click.right.self="isFloatingOpened = true"
   >
     <div class="flex items-center">
@@ -101,6 +102,12 @@ function rename() {
         />
       </div>
 
+      <IconifyIcon
+        class="mr-1 text-xs"
+        collection="bi"
+        name="square-fill"
+        :style="{ color: Color.toHexStyle(props.entry.color) }"
+      />
       <span class="font-semibold text-sm group-hover/row:underline">
         {{ label }}
       </span>

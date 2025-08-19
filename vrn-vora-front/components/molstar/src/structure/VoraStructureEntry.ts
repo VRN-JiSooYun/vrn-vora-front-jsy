@@ -10,6 +10,7 @@ import { VoraLigandEntity } from './entities/Ligand'
 import { VoraLipidEntity } from './entities/Lipid'
 import { VoraIonEntity } from './entities/Ion'
 import { VoraWaterEntity } from './entities/Water'
+import type { Color } from 'molstar/lib/mol-util/color'
 
 type SupportedStructureChemicalFormat = 'mmcif' | 'pdb'
 
@@ -18,8 +19,9 @@ export class VoraStructureEntry {
     vm: VoraMolstar,
     data: Data,
     format: SupportedStructureChemicalFormat,
+    color: Color,
   ) {
-    const entry = new VoraStructureEntry(vm, data, format)
+    const entry = new VoraStructureEntry(vm, data, format, color)
     await entry.#initializeEntities()
     entry.#subscribeEvents()
     return entry
@@ -27,6 +29,8 @@ export class VoraStructureEntry {
   #vm: VoraMolstar
   readonly data: Data
   readonly format: SupportedStructureChemicalFormat
+  readonly color: Color
+
   readonly trajectory!: Trajectory
   readonly model!: Model
   readonly structure!: Structure
@@ -43,10 +47,12 @@ export class VoraStructureEntry {
     vm: VoraMolstar,
     data: Data,
     format: SupportedStructureChemicalFormat,
+    color: Color,
   ) {
     this.#vm = vm
     this.data = data
     this.format = format
+    this.color = color
   }
 
   get dataVisible() {
@@ -192,14 +198,16 @@ export class VoraStructureEntry {
     if (structureCell == null) throw new Error('Structure not found')
 
     const chains = getChainEntries(structureCell)
+    // @ts-expect-error Awaited initialized
+    this.chains = chains
 
     await this.#vm.plugin.dataTransaction(async () => {
-      const proteinP = VoraProteinEntity.create(this.#vm, structure, chains)
-      const nucleicP = VoraNucleicEntity.create(this.#vm, structure, chains)
-      const ligandP = VoraLigandEntity.create(this.#vm, structure, chains)
-      const lipidP = VoraLipidEntity.create(this.#vm, structure, chains)
-      const ionP = VoraIonEntity.create(this.#vm, structure, chains)
-      const waterP = VoraWaterEntity.create(this.#vm, structure, chains)
+      const proteinP = VoraProteinEntity.create(this.#vm, this)
+      const nucleicP = VoraNucleicEntity.create(this.#vm, this)
+      const ligandP = VoraLigandEntity.create(this.#vm, this)
+      const lipidP = VoraLipidEntity.create(this.#vm, this)
+      const ionP = VoraIonEntity.create(this.#vm, this)
+      const waterP = VoraWaterEntity.create(this.#vm, this)
 
       const [protein, nucleic, ligand, lipid, ion, water] = await Promise.all([
         proteinP,

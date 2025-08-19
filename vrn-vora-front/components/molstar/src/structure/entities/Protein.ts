@@ -1,8 +1,9 @@
+import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
+
 import { VoraChain, type VoraChainCtorParams } from './VoraChain'
 import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
 import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
-import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 
 class VoraProteinResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
@@ -16,7 +17,11 @@ class VoraProteinResidue extends VoraResidue {
     return 'protein'
   }
   get defaultReprProps() {
-    return ProteinCartoonProps
+    const props = structuredClone(ProteinCartoonProps)
+    props.colorParams = {
+      value: this.entry.color,
+    }
+    return props
   }
 }
 
@@ -59,6 +64,7 @@ const ProteinCartoonProps: StructureRepresentationBuiltInProps = {
     ignoreLight: false,
     quality: 'highest', // TODO: use RenderingQuality type
   },
+  color: 'uniform',
 } as const
 // ,
 // sizeFactor: 1,

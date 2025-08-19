@@ -40,7 +40,9 @@ import Codicon_TriangleRight from '~icons/codicon/triangle-right'
 import Codicon_TriangleDown from '~icons/codicon/triangle-down'
 import Codicon_CircleLarge from '~icons/codicon/circle-large'
 import Codicon_CircleLargeFilled from '~icons/codicon/circle-large-filled'
-
+/**
+ * https://icones.js.org/collection/codicon
+ */
 export const Codicon = {
   'bracket-dot': Codicon_BracketDot,
   'chevron-down': Codicon_ChevronDown,
@@ -107,6 +109,9 @@ import MDI_Dna from '~icons/mdi/dna'
 import MDI_GradientVertical from '~icons/mdi/gradient-vertical'
 import MDI_AtomVariant from '~icons/mdi/atom-variant'
 import MDI_Rename from '~icons/mdi/rename'
+/**
+ * https://icones.js.org/collection/mdi
+ */
 export const MDI = {
   'angle-acute': MDI_AngleAcute,
   'atom-variant': MDI_AtomVariant,
@@ -134,9 +139,14 @@ export const MDI = {
 import BI_DropletFill from '~icons/bi/droplet-fill'
 import BI_Box from '~icons/bi/box'
 import BI_PinFill from '~icons/bi/pin-fill'
+import BI_SquareFill from '~icons/bi/square-fill'
+/**
+ * https://icones.js.org/collection/bi
+ */
 export const BI = {
   'droplet-fill': BI_DropletFill,
   'pin-fill': BI_PinFill,
+  'square-fill': BI_SquareFill,
   box: BI_Box,
 } as const
 

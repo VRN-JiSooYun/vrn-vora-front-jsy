@@ -6,12 +6,16 @@ import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { VoraStructureEntry } from './VoraStructureEntry'
 import { Subject } from 'rxjs'
 import { VoraStructureMeasurementManager } from './VoraStructureMeasurementManager'
+import { EntryColors } from './Color'
+import { Color } from 'molstar/lib/mol-util/color'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
   readonly measurement: VoraStructureMeasurementManager
   readonly entries: VoraStructureEntry[] = []
   readonly changed = new Subject()
+
+  #entryCreatedCount = 0
 
   get #plugin() {
     return this.vm.plugin
@@ -66,7 +70,14 @@ export class VoraStructureManager {
       { state: { isGhost: true }, tags: [] },
     )) as StateObjectSelector<PluginStateObject.Data.String>
 
-    const entry = await VoraStructureEntry.create(this.vm, data, format)
+    const color = EntryColors.at(this.#entryCreatedCount % EntryColors.length)!
+    this.#entryCreatedCount += 1
+    const entry = await VoraStructureEntry.create(
+      this.vm,
+      data,
+      format,
+      Color.fromHexStyle(color),
+    )
     this.entries.push(entry)
 
     this.changed.next(null)

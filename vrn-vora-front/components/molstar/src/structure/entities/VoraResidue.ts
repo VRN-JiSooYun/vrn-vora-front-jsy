@@ -3,6 +3,7 @@ import type { VoraMolstar } from '../../VoraMolstar'
 import type { Component, Representation, Residue } from '../../types'
 import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import { inResidue } from '../query'
+import type { VoraStructureEntry } from '../VoraStructureEntry'
 
 abstract class VoraResidue {
   readonly residue: Residue
@@ -11,10 +12,17 @@ abstract class VoraResidue {
   readonly reprsentations = new Map<string, Representation>()
 
   protected readonly vm: VoraMolstar
+  protected readonly entry: VoraStructureEntry
   protected readonly initialized: Promise<this>
 
-  constructor(vm: VoraMolstar, chainComponent: Component, residue: Residue) {
+  constructor(
+    vm: VoraMolstar,
+    entry: VoraStructureEntry,
+    chainComponent: Component,
+    residue: Residue,
+  ) {
     this.vm = vm
+    this.entry = entry
     this.residue = residue
     this.initialized = this.#initialize(chainComponent)
   }

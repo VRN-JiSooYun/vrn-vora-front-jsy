@@ -3,6 +3,7 @@ import { mapAsync } from '../../utils/async'
 import type { VoraMolstar } from '../../VoraMolstar'
 import { inChain } from '../query'
 import { getResidues } from '../residue'
+import type { VoraStructureEntry } from '../VoraStructureEntry'
 import { type VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
 
 abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
@@ -10,10 +11,17 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
   readonly residues!: VoraResidueWithType[]
   readonly component!: Component
   protected readonly vm: VoraMolstar
+  readonly entry: VoraStructureEntry
   protected readonly initialized: Promise<this | undefined>
 
-  constructor(vm: VoraMolstar, structure: Structure, chain: string) {
+  constructor(
+    vm: VoraMolstar,
+    entry: VoraStructureEntry,
+    structure: Structure,
+    chain: string,
+  ) {
     this.vm = vm
+    this.entry = entry
     this.chain = chain
     this.initialized = this.#initialize(structure, chain)
   }
@@ -41,7 +49,8 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
 
     const residues = await mapAsync(
       getResidues(this.component, chain),
-      (residue) => this.createResidue(this.vm, this.component, residue),
+      (residue) =>
+        this.createResidue(this.vm, this.entry, this.component, residue),
     )
 
     // @ts-expect-error asyncronous component creation
