@@ -16,7 +16,7 @@ const { size, handleResize, handleResizeEnd } = useResize(
     },
   },
   {
-    min: 200,
+    min: 240,
     max: 400,
   },
 )

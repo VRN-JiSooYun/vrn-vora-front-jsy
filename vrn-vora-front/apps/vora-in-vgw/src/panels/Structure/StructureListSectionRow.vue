@@ -76,7 +76,7 @@ onMounted(() => {
   <div
     v-if="isFloatingOpened"
     ref="contextmenu"
-    class="bg-white border border-gray-300 rounded shadow-lg p-1 text-base"
+    class="bg-white border border-gray-300 rounded shadow-lg p-1 text-xs"
     :style="floatingStyles"
   >
     <button

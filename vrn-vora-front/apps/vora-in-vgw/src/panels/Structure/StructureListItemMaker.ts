@@ -24,19 +24,18 @@ export type Row = EntryRow | EntityRow | ChainRow | ResidueRow | AtomRow
 
 type RowCommon = {
   id: string
-  isCollapsed: boolean
+  entryLast?: true
 }
 
 export type EntryRow = {
   type: 'entry'
-  id: string
   isCollapsed: boolean
   entry: VoraStructureEntry
 } & RowCommon
 
 export type EntityRow = {
   type: 'entity'
-  id: string
+  isCollapsed: boolean
   entity:
     | VoraProteinEntity
     | VoraNucleicEntity
@@ -48,7 +47,7 @@ export type EntityRow = {
 
 export type ChainRow = {
   type: 'chain'
-  id: string
+  isCollapsed: boolean
   chain:
     | VoraProteinChain
     | VoraNucleicChain
@@ -60,7 +59,7 @@ export type ChainRow = {
 
 export type ResidueRow = {
   type: 'residue'
-  id: string
+  isCollapsed: boolean
   residue:
     | VoraProteinResidue
     | VoraNucleicResidue
@@ -72,12 +71,19 @@ export type ResidueRow = {
 
 export type AtomRow = {
   type: 'atom'
-  id: string
   label: string
-}
+} & RowCommon
 
 export function getRows(entries: VoraStructureEntry[]): Row[] {
-  return entries.flatMap(getRowsFromEntry)
+  return entries.map(getRowsFromEntry).flatMap((rows, i, arr) => {
+    const lastRow = rows.at(-1)
+    if (lastRow && i < arr.length - 1) {
+      lastRow.entryLast = true
+    }
+    return rows
+  })
+
+  // return entries.flatMap(getRowsFromEntry)
 }
 
 function getRowsFromEntry(entry: VoraStructureEntry): Row[] {

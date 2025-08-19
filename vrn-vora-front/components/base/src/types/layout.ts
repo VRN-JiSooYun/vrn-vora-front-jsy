@@ -52,7 +52,7 @@ export const DefaultLayout: Layout = {
     },
   },
   leftPanel: {
-    width: 300,
+    width: 240,
     open: true,
     active: 'navigator', // No active view by default
   },
