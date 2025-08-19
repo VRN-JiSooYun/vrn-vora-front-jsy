@@ -133,8 +133,10 @@ export const MDI = {
 
 import BI_DropletFill from '~icons/bi/droplet-fill'
 import BI_Box from '~icons/bi/box'
+import BI_PinFill from '~icons/bi/pin-fill'
 export const BI = {
   'droplet-fill': BI_DropletFill,
+  'pin-fill': BI_PinFill,
   box: BI_Box,
 } as const
 

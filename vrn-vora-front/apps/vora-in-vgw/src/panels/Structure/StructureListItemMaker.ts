@@ -77,9 +77,14 @@ export type AtomRow = {
 export function getRows(entries: VoraStructureEntry[]): Row[] {
   return entries.map(getRowsFromEntry).flatMap((rows, i, arr) => {
     const lastRow = rows.at(-1)
-    if (lastRow && i < arr.length - 1) {
+    if (
+      lastRow && // cond 1) is last row of the entry
+      i < arr.length - 1 && // cond 2) is not the last entry
+      arr.slice(i + 1).some((r) => r.length > 0) // cond 3) there is a next entry with rows
+    ) {
       lastRow.entryLast = true
     }
+
     return rows
   })
 

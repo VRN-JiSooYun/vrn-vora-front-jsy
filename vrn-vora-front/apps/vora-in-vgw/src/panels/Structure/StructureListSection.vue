@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { PanelSection } from '@vrn-vora-front/components-base'
 import {
   VoraMolstar,
@@ -11,16 +12,27 @@ const props = defineProps<{
   entries: VoraStructureEntry[]
 }>()
 
-function toggle(entry: VoraStructureEntry) {
-  entry.setDataVisiblity(!entry.dataVisible)
-}
+const visiblityPins = ref<string[]>([])
 
 function showOnly(entry: VoraStructureEntry) {
   props.vm.managers.structure.entries
     .filter((e) => e !== entry)
+    .filter((e) => visiblityPins.value.includes(e.data.ref) === false)
     .forEach((e) => e.setDataVisiblity(false))
 
   entry.setDataVisiblity(true)
+}
+
+function toggle(entry: VoraStructureEntry) {
+  // pin does not effect on toggle action
+  const nextVisiblity = !entry.dataVisible
+  if (nextVisiblity === false && visiblityPins.value.includes(entry.data.ref)) {
+    // if entry is pinned, remove it from pinned list
+    visiblityPins.value = visiblityPins.value.filter(
+      (ref) => ref !== entry.data.ref,
+    )
+  }
+  entry.setDataVisiblity(nextVisiblity)
 }
 
 let lastClickedEntry = null as VoraStructureEntry | null
@@ -45,6 +57,19 @@ function showFromLastClickedTo(entry: VoraStructureEntry) {
     props.entries[index].setDataVisiblity(true)
   })
 }
+
+function toggleVisiblityPinning(entry: VoraStructureEntry) {
+  if (visiblityPins.value.includes(entry.data.ref)) {
+    // 1. 만약 entry가 pinned에 있다면, pinned에서 제거
+    visiblityPins.value = visiblityPins.value.filter(
+      (ref) => ref !== entry.data.ref,
+    )
+  } else {
+    // 2. entry가 pinned에 없다면, pinned에 추가하면서 visiblity true 적용
+    visiblityPins.value.push(entry.data.ref)
+    entry.setDataVisiblity(true)
+  }
+}
 </script>
 
 <template>
@@ -58,9 +83,11 @@ function showFromLastClickedTo(entry: VoraStructureEntry) {
       :key="entry.data.obj!.id"
       :vm="vm!"
       :entry="entry"
+      :pinned="visiblityPins.includes(entry.data.ref)"
       @click="(showOnly(entry), (lastClickedEntry = entry))"
       @ctrlclick="(toggle(entry), (lastClickedEntry = entry))"
       @shiftclick="(showFromLastClickedTo(entry), (lastClickedEntry = entry))"
+      @dblclick="(toggleVisiblityPinning(entry), (lastClickedEntry = entry))"
     />
   </PanelSection>
 </template>

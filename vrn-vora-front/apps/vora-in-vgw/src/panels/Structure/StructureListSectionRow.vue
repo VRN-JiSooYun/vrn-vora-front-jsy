@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { autoUpdate, useFloating } from '@floating-ui/vue'
 import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
 import type {
@@ -6,17 +7,19 @@ import type {
   VoraStructureEntry,
 } from '@vrn-vora-front/components-molstar'
 import { onClickOutside } from '@vueuse/core'
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { delay, mergeMap, of, Subject, takeUntil } from 'rxjs'
 
 const props = defineProps<{
   vm: VoraMolstar
   entry: VoraStructureEntry
+  pinned: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'click'): void
   (e: 'ctrlclick'): void
   (e: 'shiftclick'): void
+  (e: 'dblclick'): void
 }>()
 
 const reference = useTemplateRef('row')
@@ -30,6 +33,27 @@ const { floatingStyles } = useFloating(reference, floating, {
 })
 
 const isFloatingOpened = ref(false)
+
+const dblclick$ = new Subject<MouseEvent>()
+const click$ = new Subject<MouseEvent>()
+
+onMounted(() => {
+  const sub1 = dblclick$.subscribe(() => {
+    emit('dblclick')
+  })
+  const sub2 = click$
+    .pipe(mergeMap((ev) => of(ev).pipe(delay(200), takeUntil(dblclick$))))
+    .subscribe(() => {
+      emit('click')
+    })
+
+  onBeforeUnmount(() => {
+    sub1.unsubscribe()
+    sub2.unsubscribe()
+    dblclick$.complete()
+    click$.complete()
+  })
+})
 
 const label = ref(props.entry.data.obj!.label)
 const visible = ref(false)
@@ -59,14 +83,23 @@ function rename() {
     @click.right.self="isFloatingOpened = true"
   >
     <div class="flex items-center">
-      <IconifyIcon
-        class="mr-1 text-blue-700"
-        collection="codicon"
-        :name="visible ? 'circle-large-filled' : 'circle-large'"
-        @click.exact="emit('click')"
-        @click.ctrl.exact="emit('ctrlclick')"
-        @click.shift.exact="emit('shiftclick')"
-      />
+      <div class="relative mr-1">
+        <IconifyIcon
+          class="text-blue-700"
+          collection="codicon"
+          :name="visible ? 'circle-large-filled' : 'circle-large'"
+          @dblclick.exact="dblclick$.next($event)"
+          @click.exact="click$.next($event)"
+          @click.ctrl.exact="emit('ctrlclick')"
+          @click.shift.exact="emit('shiftclick')"
+        />
+        <IconifyIcon
+          v-if="pinned"
+          class="absolute left-1/2 top-1/2 -translate-1/2 text-white text-[10px] pointer-events-none"
+          collection="bi"
+          name="pin-fill"
+        />
+      </div>
 
       <span class="font-semibold text-sm group-hover/row:underline">
         {{ label }}
