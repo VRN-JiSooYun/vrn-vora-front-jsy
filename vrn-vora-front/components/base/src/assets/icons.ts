@@ -106,6 +106,7 @@ import MDI_Atom from '~icons/mdi/atom'
 import MDI_Dna from '~icons/mdi/dna'
 import MDI_GradientVertical from '~icons/mdi/gradient-vertical'
 import MDI_AtomVariant from '~icons/mdi/atom-variant'
+import MDI_Rename from '~icons/mdi/rename'
 export const MDI = {
   'angle-acute': MDI_AngleAcute,
   'atom-variant': MDI_AtomVariant,
@@ -127,6 +128,7 @@ export const MDI = {
   dna: MDI_Dna,
   help: MDI_Help,
   vote: MDI_Vote,
+  rename: MDI_Rename,
 } as const
 
 import BI_DropletFill from '~icons/bi/droplet-fill'

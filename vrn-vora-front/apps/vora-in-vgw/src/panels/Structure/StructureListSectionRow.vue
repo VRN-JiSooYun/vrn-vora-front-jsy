@@ -31,9 +31,11 @@ const { floatingStyles } = useFloating(reference, floating, {
 
 const isFloatingOpened = ref(false)
 
+const label = ref(props.entry.data.obj!.label)
 const visible = ref(false)
 onMounted(() => {
   const update = () => {
+    label.value = props.entry.data.obj!.label
     visible.value = props.entry.dataVisible
   }
   update()
@@ -41,6 +43,13 @@ onMounted(() => {
   const stateUpdated$ = props.vm.cmd.watchStateUpdated(props.entry.data, update)
   onBeforeUnmount(() => stateUpdated$.unsubscribe())
 })
+
+function rename() {
+  const newLabel = (prompt('Enter new label:', label.value) ?? '').trim()
+  if (newLabel.length === 0) return
+
+  props.vm.cmd.updateLabel(props.entry.data, newLabel)
+}
 </script>
 
 <template>
@@ -60,7 +69,7 @@ onMounted(() => {
       />
 
       <span class="font-semibold text-sm group-hover/row:underline">
-        {{ entry.data.obj!.label }}
+        {{ label }}
       </span>
     </div>
 
@@ -90,6 +99,18 @@ onMounted(() => {
         class="mr-2"
       />
       Delete
+    </button>
+    <button
+      type="button"
+      class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
+      @click="rename"
+    >
+      <IconifyIcon
+        collection="mdi"
+        name="rename"
+        class="mr-2"
+      />
+      Rename
     </button>
     <button
       type="button"

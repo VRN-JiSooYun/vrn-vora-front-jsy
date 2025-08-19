@@ -74,6 +74,20 @@ export class VoraMolstar {
         })
     },
 
+    updateLabel: (selector: StateObjectSelector, label: string) => {
+      if (selector.cell == null) return
+
+      const update = this.plugin.build()
+      update
+        .to(selector.ref)
+        .update(selector.cell.transform.transformer!, (old) => {
+          old.label = label
+        })
+        .commit({
+          canUndo: true,
+        })
+    },
+
     watchStateUpdated: (
       selector: StateObjectSelector,
       callback: () => unknown,
