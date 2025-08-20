@@ -16,10 +16,7 @@ useResizeObserver(elementRef, () => {
 })
 
 onMounted(() => {
-  initChemDrawDirect({
-    // id,
-    element: elementRef.value!,
-  })
+  initChemDrawDirect({ element: elementRef.value! })
     .then((cdd) => {
       cdd.fitToContainer()
       cdd.setContentChangedHandler((event) => {
@@ -44,5 +41,6 @@ defineExpose({
 </script>
 
 <template>
+  <!-- Currently minWidth is 300px (by configuration) -->
   <div ref="element"></div>
 </template>

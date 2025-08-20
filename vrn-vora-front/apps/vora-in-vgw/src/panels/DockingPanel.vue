@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 import MoleculeStructure from '../rdkit/MoleculeStructure.vue'
 import ChemDraw from '../chemdraw/ChemDraw.vue'
+
+const smiles = ref('')
 </script>
 
 <template>
@@ -12,9 +15,10 @@ import ChemDraw from '../chemdraw/ChemDraw.vue'
     >
       <div>
         <ChemDraw
-          class="w-[900px] h-[300px]"
-          @smiles="console.log($event)"
+          class="w-[300px] h-[300px]"
+          @smiles="smiles = $event"
         />
+        <output>{{ smiles }}</output>
         <MoleculeStructure
           :id="'docking-molecule'"
           :structure="'FC1=CC(NC(C2=C(C=CN=C2)OC)=O)=CC(F)=C1OC3=CC=NC4=CC(OC)=C(C=C43)O[C@H](CO)C'"
