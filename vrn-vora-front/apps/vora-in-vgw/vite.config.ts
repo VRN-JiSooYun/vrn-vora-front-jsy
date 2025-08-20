@@ -27,6 +27,11 @@ export default defineConfig({
         target: 'https://voronoi.app',
         changeOrigin: true,
       },
+      // for vgw_vora django APIs
+      '^/vora/api/.*': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
       // for ChemDrawJS v20
       '^/vora/static/chemdrawweb/.*': {
         target: 'https://voronoi.app',

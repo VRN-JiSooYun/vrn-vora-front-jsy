@@ -17,6 +17,7 @@
     "@vueuse/core": "catalog:",
     "date-fns": "^4.1.0",
     "fuse.js": "^7.1.0",
+    "mande": "^2.0.9",
     "molstar": "catalog:",
     "pinia": "^3.0.3",
     "rxjs": "catalog:",
@@ -25,13 +26,13 @@
     "vue-router": "^4.5.1"
   },
   "devDependencies": {
+    "@rdkit/rdkit": "2025.3.4-1.0.0",
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "@vitest/ui": "^3.2.4",
     "@vrn-vora-front/components-base": "workspace:*",
     "@vrn-vora-front/components-molstar": "workspace:*",
     "@vue/tsconfig": "catalog:",
-    "@rdkit/rdkit": "2025.3.4-1.0.0",
     "typescript": "catalog:",
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
