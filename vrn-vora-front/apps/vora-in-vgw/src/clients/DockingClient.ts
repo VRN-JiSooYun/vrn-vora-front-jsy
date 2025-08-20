@@ -32,6 +32,8 @@ type JobResult = {
       run_id: number
       cluster: string
       /**
+       * normal result file for each result (ligand x pose)
+       *
        * @example - http://172.16.1.203:8000/download/{job_id}/{ligand_name}/i001_rank01_pose17.sdf
        */
       docked_sdf: FileUrl
@@ -41,6 +43,8 @@ type JobResult = {
       internal_ligand_energy: number
     }[]
     /**
+     * all results are combined into a single file (legacy for VORA v1)
+     *
      * @example - http://172.16.1.203:8000/download/{job_id}/{ligand_name}/6LUB_A_i001.pdb
      */
     complex_pdb: FileUrl
@@ -64,7 +68,13 @@ class DockingClient {
     return await this.base.post<Response>('smiles/validate', { smiles })
   }
 
-  // TODO: used nowhere?
+  /**
+   * Make 2D smiles to 3D (sdf, pdb, cif ...)
+   *
+   * will be used for docking and ESP Surface (ligand interaction)
+   *
+   * currently, not used in VORA v1
+   */
   async generate3DConformer(
     smiles: string,
     // generation_methods: string[],
@@ -87,34 +97,46 @@ class DockingClient {
     })
   }
 
-  // TODO PARAMS
-  async makeJob(file: File) {
+  async makeJob(
+    jobname: string,
+    user_id: string,
+    /**
+     * A for Autodock GPU,
+     *
+     * G for Glide
+     */
+    program: 'autodock_gpu' | 'glide',
+    /**
+     * file should have a proper name, e.g. '6LUB_A.pdb'
+     *
+     * text-based cif, pdb are supported.
+     */
+    protein: { file: File; chain_ids: string[] },
+    ligands: { name: string; smiles: string }[],
+    pka: { auto: boolean; ph: number },
+    gridbox: {
+      center_x: number
+      center_y: number
+      center_z: number
+      size_x: number
+      size_y: number
+      size_z: number
+    },
+    nrun: number, // POSE number
+  ) {
     const formData = new FormData()
-    formData.append('file', file, '6lub.pdb')
+    formData.append('file', protein.file, protein.file.name)
     formData.append(
       'request',
       JSON.stringify({
-        jobname: '6lub_A',
-        program: 'autodock_gpu',
-        user_id: 'dohyeonkim',
-        protein: { filename: '6lub.pdb', chain_ids: ['A'] },
-        ligands: [
-          {
-            name: 'i001',
-            smiles:
-              'CC(C)n1c2cc(cc(c2c3c1cc(nc3)Nc4ccnc(n4)c5cnn(c5)S(=O)(=O)C6CC6)OCC(F)(F)F)N7CCN(CC7)C',
-          },
-        ],
-        gridbox: {
-          center_x: -50.868,
-          center_y: -0.348,
-          center_z: -19.762,
-          size_x: 23,
-          size_y: 23,
-          size_z: 23,
-        },
-        nrun: 20,
-        pka: { auto: true, ph: 7.4 },
+        jobname,
+        user_id,
+        program,
+        protein: { filename: protein.file.name, chain_ids: protein.chain_ids },
+        ligands,
+        pka,
+        gridbox,
+        nrun,
       }),
     )
 
