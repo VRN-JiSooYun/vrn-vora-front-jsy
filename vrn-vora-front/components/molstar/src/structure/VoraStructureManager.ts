@@ -64,7 +64,11 @@ export class VoraStructureManager {
     }
   }
 
-  async #createEntry(url: string, label: string, format: 'mmcif' | 'pdb') {
+  async #createEntry(
+    url: string,
+    label: string,
+    format: ReturnType<typeof convertToChemicalExtension>,
+  ) {
     const data = (await this.#plugin.builders.data.download(
       { url, label },
       { state: { isGhost: true }, tags: [] },
@@ -90,6 +94,8 @@ function convertToChemicalExtension(ext: string) {
       return 'mmcif'
     case 'pdb':
       return 'pdb'
+    case 'sdf':
+      return 'sdf'
     default:
       throw null
   }

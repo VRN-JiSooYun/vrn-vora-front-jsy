@@ -12,7 +12,7 @@ import { VoraIonEntity } from './entities/Ion'
 import { VoraWaterEntity } from './entities/Water'
 import type { Color } from 'molstar/lib/mol-util/color'
 
-type SupportedStructureChemicalFormat = 'mmcif' | 'pdb'
+type SupportedStructureChemicalFormat = 'mmcif' | 'pdb' | 'sdf'
 
 export class VoraStructureEntry {
   static async create(
