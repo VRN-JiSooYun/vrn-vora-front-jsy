@@ -28,7 +28,6 @@ const usage = computed(() => {
   <footer
     role="status"
     class="h-[22px] w-full flex flex-col text-sm bg-[#ff6500] z-[500] relative"
-    style="--vscode-icon-foreground: rgba(255, 255, 255, 0.8)"
   >
     <div
       v-if="usage"

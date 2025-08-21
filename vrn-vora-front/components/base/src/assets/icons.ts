@@ -6,6 +6,7 @@ import Codicon_Coffee from '~icons/codicon/coffee'
 import Codicon_ChromeMaximize from '~icons/codicon/chrome-maximize'
 import Codicon_ChromeRestore from '~icons/codicon/chrome-restore'
 import Codicon_Close from '~icons/codicon/close'
+import Codicon_ClearAll from '~icons/codicon/clear-all'
 import Codicon_DesktopDownload from '~icons/codicon/desktop-download'
 import Codicon_DeviceCamera from '~icons/codicon/device-camera'
 import Codicon_Discard from '~icons/codicon/discard'
@@ -45,6 +46,7 @@ import Codicon_CircleLargeFilled from '~icons/codicon/circle-large-filled'
  */
 export const Codicon = {
   'bracket-dot': Codicon_BracketDot,
+  'clear-all': Codicon_ClearAll,
   'chevron-down': Codicon_ChevronDown,
   'chevron-left': Codicon_ChevronLeft,
   'chevron-right': Codicon_ChevronRight,

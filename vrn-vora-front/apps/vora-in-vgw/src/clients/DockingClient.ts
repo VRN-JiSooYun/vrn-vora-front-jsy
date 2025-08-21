@@ -18,12 +18,19 @@ type JobInfo = {
     spacing: number
   }
   nrun: number
-  pka: { auto: number; ph: number }
+  pka: { auto: true; ph: number } | { auto: false }
 }
 
 type JobStatus = 'running' | 'completed' | 'failed'
 
 type JobResult = {
+  /**
+   * 수소가 추가된 단백질 체인이 들어있음 이거도 결과로 제공됨 (input protein + hydrogen)
+   *
+   * @example - http://172.16.1.203:8000/download/{job_id}/6LUB_A.pdb
+   */
+  protein: FileUrl
+
   ligands: {
     name: string
     smiles: string
@@ -49,10 +56,6 @@ type JobResult = {
      */
     complex_pdb: FileUrl
   }[]
-  /**
-   * @example - http://172.16.1.203:8000/download/{job_id}/6LUB_A.pdb
-   */
-  protein: FileUrl
 }
 
 class DockingClient {
@@ -113,7 +116,7 @@ class DockingClient {
      */
     protein: { file: File; chain_ids: string[] },
     ligands: { name: string; smiles: string }[],
-    pka: { auto: boolean; ph: number },
+    pka: { auto: false } | { auto: true; ph: number },
     gridbox: {
       center_x: number
       center_y: number

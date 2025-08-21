@@ -523,18 +523,4 @@ function openPDBSummary() {
   </div>
 </template>
 
-<style scoped>
-vscode-button-group.toolbar-button-group {
-  --vscode-button-background: rgba(0, 0, 0, 0.2);
-  --vscode-button-border: unset;
-  --vscode-button-foreground: white;
-  --vscode-button-hoverBackground: rgba(0, 0, 0, 0.5);
-  --vscode-button-secondaryBackground: unset;
-  --vscode-button-secondaryForeground: unset;
-  --vscode-button-secondaryHoverBackground: unset;
-  --vscode-focusBorder: rgba(0, 0, 0, 0.5);
-  --vscode-font-family: unset;
-  --vscode-font-size: unset;
-  --vscode-font-weight: unset;
-}
-</style>
+<style></style>

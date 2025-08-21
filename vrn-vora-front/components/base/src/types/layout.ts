@@ -61,7 +61,7 @@ export const DefaultLayout: Layout = {
     open: false,
   },
   rightPanel: {
-    width: 300,
+    width: 320,
     open: false,
     active: null, // No active view by default
   },

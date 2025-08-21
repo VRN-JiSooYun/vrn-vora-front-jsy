@@ -21,6 +21,7 @@
     "molstar": "catalog:",
     "pinia": "^3.0.3",
     "rxjs": "catalog:",
+    "simplebar-vue": "catalog:",
     "tailwindcss": "catalog:",
     "vue": "catalog:",
     "vue-router": "^4.5.1"

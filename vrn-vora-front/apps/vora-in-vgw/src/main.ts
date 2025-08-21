@@ -9,6 +9,7 @@ import { PiniaColada } from '@pinia/colada'
 // import monorepo components styles (if generated, uncomment below)
 // import '@vrn-vora-front/components-molstar/style.css'
 
+import './styles/cursor'
 import './styles/index.css'
 import App from './App.vue'
 
@@ -20,7 +21,5 @@ app.use(PiniaColada, {})
 app.use(router)
 
 app.mount('#app')
-
-import './chemdraw/init'
 
 useRCSBEntryIdsQuery().refresh()

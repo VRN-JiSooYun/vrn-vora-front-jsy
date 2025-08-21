@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { inject, useId } from 'vue'
+import SimpleBar from 'simplebar-vue'
 import IconifyIcon from '../IconifyIcon.vue'
 import ResizeHandle from '../Resize/ResizeHandle.vue'
 import type { Upstream } from './PanelBase.vue'
@@ -58,15 +59,15 @@ function handleResizeEnd() {
     </div>
 
     <!-- SECTION BODY -->
-    <div
-      class="overflow-auto transition-all duration-200 ease-in-out [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-gray-500/10 [&::-webkit-scrollbar-thumb]:bg-gray-500/55 [&:hover::-webkit-scrollbar]:w-3 [&:hover::-webkit-scrollbar-track]:bg-gray-500/30 [&:hover::-webkit-scrollbar-thumb]:bg-gray-500/70"
+    <SimpleBar
+      class="overflow-auto overflow-x-clip transition-all duration-200 ease-in-out"
       :class="{
         'transition-none': props.isResizing,
       }"
       :style="{ height: props.isOpen ? `${props.bodyHeight}px` : '0px' }"
     >
       <slot />
-    </div>
+    </SimpleBar>
   </div>
 
   <!-- resize -->
