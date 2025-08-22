@@ -1,0 +1,446 @@
+<script setup lang="ts">
+import { computed, ref, watch, watchEffect } from 'vue'
+import { watchDebounced } from '@vueuse/core'
+import { IconButton, PanelSection } from '@vrn-vora-front/components-base'
+import { dockingClient } from '../../clients/DockingClient'
+import DockingLigandFieldset from './DockingLigandFieldset.vue'
+import type { LigandForDocking } from './types'
+
+const program = ref<'autodock_gpu' | 'glide'>('autodock_gpu')
+
+// TODO
+const proteinChains = ref<string[]>(['6LUB - A', '6LUB - BC', '6LUB - C'])
+function addProteinChain(chain: string) {
+  // TODO: cond A if different model, ignore addition request and show error
+  // TODO: cond B if already added chain, ignore addition request
+  // TODO: cond C then add chain
+
+  proteinChains.value.push(chain)
+}
+
+const ligands = ref<LigandForDocking[]>([
+  {
+    name: 'i001',
+    smiles:
+      'COC1=CC2=C(OC3=CC=C(NC(C4(C(NC5=CC=C(F)C=C5)=O)CC4)=O)C=C3)C=CN=C2C=C1OC',
+    pkaAdjust: 6.8,
+  },
+  {
+    name: 'i002',
+    smiles:
+      'NC1=NC=CC=C1C2=NC(C=CC(C3=NC=C(F)C=C3)=N4)=C4N2C5=CC=C(CN6CCC(NC7=CC=NC(C#N)=N7)CC6)C=C5',
+    pkaAdjust: false,
+  },
+])
+const smiles = ref('')
+const smilesValid = ref<boolean | 'empty' | 'checking'>('empty')
+
+watch(smiles, (newSmiles) => {
+  if (newSmiles === '') {
+    smilesValid.value = 'empty'
+  } else {
+    smilesValid.value = 'checking'
+  }
+})
+watchDebounced(
+  smiles,
+  () => {
+    if (smiles.value === '') {
+      smilesValid.value = 'empty'
+    } else {
+      smilesValid.value = 'checking'
+      dockingClient
+        .validateSMILES(smiles.value)
+        .then(() => {
+          smilesValid.value = true
+        })
+        .catch(() => {
+          smilesValid.value = false
+        })
+    }
+  },
+  { debounce: 500 },
+)
+
+const dockingBoxCubeLock = ref<boolean>(false)
+watchEffect(() => {
+  if (program.value === 'glide') dockingBoxCubeLock.value = true
+})
+
+const dockingBoxX = ref<number>(NaN)
+const dockingBoxWidth = ref<number>(NaN) // size_x
+const dockingBoxY = ref<number>(NaN)
+const dockingBoxHeight = ref<number>(NaN) // size_y
+const dockingBoxZ = ref<number>(NaN)
+const dockingBoxDepth = ref<number>(NaN) // size_z
+
+const dockingBoxLimitation = computed(() =>
+  program.value === 'autodock_gpu' ? 23 : 30,
+)
+
+const dockingBoxNotReady = computed(() => {
+  return (
+    isNaN(dockingBoxX.value) ||
+    isNaN(dockingBoxY.value) ||
+    isNaN(dockingBoxZ.value) ||
+    isNaN(dockingBoxWidth.value) ||
+    isNaN(dockingBoxHeight.value) ||
+    isNaN(dockingBoxDepth.value)
+  )
+})
+
+watch(dockingBoxLimitation, (limitation) => {
+  if (dockingBoxNotReady.value) return
+
+  if (dockingBoxWidth.value > limitation) dockingBoxWidth.value = limitation
+  if (dockingBoxHeight.value > limitation) dockingBoxHeight.value = limitation
+  if (dockingBoxDepth.value > limitation) dockingBoxDepth.value = limitation
+
+  if (program.value === 'glide') {
+    const max = Math.max(
+      dockingBoxWidth.value,
+      dockingBoxHeight.value,
+      dockingBoxDepth.value,
+    )
+
+    dockingBoxWidth.value = max
+    dockingBoxHeight.value = max
+    dockingBoxDepth.value = max
+
+    dockingBoxCubeLock.value = true
+  }
+})
+
+watch(
+  [dockingBoxWidth, dockingBoxHeight, dockingBoxDepth],
+  (newWHD, oldPos) => {
+    if (dockingBoxNotReady.value) return
+
+    if (dockingBoxCubeLock.value === false) return
+
+    const size = newWHD.filter((v, i) => v !== oldPos[i]).at(0)
+    if (size == undefined) return
+
+    dockingBoxWidth.value = size
+    dockingBoxHeight.value = size
+    dockingBoxDepth.value = size
+  },
+)
+
+const pose = ref<number>(10) // number of poses
+const jobName = ref<string>('') // job name
+
+function tryMakeDockingJob() {
+  // TODO validate all inputs
+
+  // @ts-expect-error injected by django template
+  const userId = globalThis['_TRK_USERID'] ?? 'called_without_userid'
+
+  const protein = {
+    file: new File([], 'protein.pdb'), // TODO
+    chain_ids: proteinChains.value, // TODO
+  }
+
+  dockingClient.makeJob(
+    jobName.value,
+    userId,
+    program.value,
+    protein,
+    ligands.value.map((ligand) => ({
+      name: ligand.name,
+      smiles: ligand.smiles,
+    })),
+    { auto: false },
+    {
+      center_x: dockingBoxX.value,
+      center_y: dockingBoxY.value,
+      center_z: dockingBoxZ.value,
+
+      size_x: dockingBoxWidth.value,
+      size_y: dockingBoxHeight.value,
+      size_z: dockingBoxDepth.value,
+    },
+    pose.value,
+  )
+}
+</script>
+
+<template>
+  <PanelSection
+    title="MAKE DOCKING"
+    :initial="{ open: true, height: 1000 }"
+  >
+    <form
+      class="flex flex-col gap-2 p-2 w-full"
+      @submit.prevent
+    >
+      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+        <div class="mb-[6px] flex flex-row justify-between items-center">
+          <span class="font-bold flex flex-row items-center gap-2">
+            <span> Protein Chain </span>
+            <span class="font-bold text-[12px] px-1 rounded-xl bg-white/50">{{
+              proteinChains.length
+            }}</span>
+          </span>
+
+          <IconButton
+            category="codicon"
+            name="clear-all"
+            preset="default"
+            title="Clear Protein Chain"
+            @click="proteinChains = []"
+          />
+        </div>
+
+        <button
+          type="button"
+          class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] mb-2 cursor-pointer"
+        >
+          Add from Selection
+        </button>
+
+        <ul
+          v-if="proteinChains.length > 0"
+          class="text-sm"
+        >
+          <li
+            v-for="selected of proteinChains"
+            :key="selected"
+            class="group/row hover:bg-white/10 flex flex-row items-center justify-between"
+          >
+            <span>
+              {{ selected }}
+            </span>
+
+            <IconButton
+              category="codicon"
+              name="trash"
+              preset="default"
+              class="invisible group-hover/row:visible"
+              @click="
+                proteinChains = proteinChains.filter((v) => v !== selected)
+              "
+            />
+          </li>
+        </ul>
+
+        <p
+          v-else
+          class="text-sm text-center italic"
+        >
+          Nothing selected.
+        </p>
+      </fieldset>
+
+      <div class="h-0 w-full border-b-[1px] border-white/40"></div>
+
+      <DockingLigandFieldset
+        :ligands="ligands"
+        @addligand="(ligand) => ligands.push(ligand)"
+        @removeligand="ligands = ligands.filter((v) => v.smiles !== $event)"
+        @clear="ligands = []"
+      />
+
+      <div class="h-0 w-full border-b-[1px] border-white/40"></div>
+
+      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+        <div class="font-bold mb-[6px]">Program</div>
+        <!-- TODO information for each program -->
+        <!-- TODO A: fast but not accurate -->
+        <!-- TODO G: slow but accurate -->
+
+        <label class="mr-2">
+          <input
+            v-model="program"
+            required
+            type="radio"
+            name="program"
+            value="autodock_gpu"
+          />
+          A Dock
+        </label>
+        <label>
+          <input
+            v-model="program"
+            required
+            type="radio"
+            name="program"
+            value="glide"
+          />
+          G Dock
+        </label>
+
+        <p class="text-xs mt-2">
+          <template v-if="program === 'autodock_gpu'">
+            A Dock performs calculations at a high speed. Each edge of the
+            docking box must be <strong>23Å or less</strong>, and
+            <strong> the edges can vary in size</strong>.
+          </template>
+
+          <template v-else-if="program === 'glide'">
+            G Dock is slower but conducts more accurate calculations. Each edge
+            of the docking box must be <strong> 30Å or less </strong>, and
+            <strong> all edges must be of equal size</strong>.
+          </template>
+        </p>
+      </fieldset>
+
+      <div class="h-0 w-full border-b-[1px] border-white/40"></div>
+
+      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+        <div class="mb-[6px] flex flex-row justify-between items-center">
+          <span class="font-bold"> Docking Box </span>
+
+          <div class="flex flex-row gap-1">
+            <IconButton
+              category="codicon"
+              :name="dockingBoxCubeLock ? 'lock' : 'unlock'"
+              preset="default"
+              title="Lock Docking Box Edge Sizes"
+              :disabled="program === 'glide'"
+              @click="dockingBoxCubeLock = !dockingBoxCubeLock"
+            />
+            <IconButton
+              category="codicon"
+              name="clear-all"
+              preset="default"
+              title="Clear Docking Box"
+              @click="console.log('clear')"
+            />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] mb-2 cursor-pointer"
+        >
+          Extract from Selection
+        </button>
+
+        <div class="grid grid-cols-2 gap-x-4 gap-y-2 mb-1">
+          <label class="flex items-center justify-between">
+            <span class="mr-1">X</span>
+            <input
+              v-model="dockingBoxX"
+              type="number"
+              required
+              class="bg-white/30 rounded-sm w-[6em] text-right disabled:cursor-not-allowed"
+              step="0.001"
+              :disabled="dockingBoxNotReady"
+            />
+          </label>
+          <label class="flex items-center justify-between">
+            <span class="mr-1"
+              >Width<span class="text-[10px] ml-[2px]">(Å)</span>
+            </span>
+            <input
+              v-model="dockingBoxWidth"
+              type="number"
+              required
+              class="bg-white/30 rounded-sm w-[4em] text-right disabled:cursor-not-allowed"
+              min="1"
+              step="1"
+              :max="dockingBoxLimitation"
+              :disabled="dockingBoxNotReady"
+            />
+          </label>
+          <label class="flex items-center justify-between">
+            <span class="mr-1">Y</span>
+            <input
+              v-model="dockingBoxY"
+              type="number"
+              required
+              class="bg-white/30 rounded-sm w-[6em] text-right disabled:cursor-not-allowed"
+              step="0.001"
+              :disabled="dockingBoxNotReady"
+            />
+          </label>
+          <label class="flex items-center justify-between">
+            <span class="mr-1"
+              >Height<span class="text-[10px] ml-[2px]">(Å)</span></span
+            >
+            <input
+              v-model="dockingBoxHeight"
+              type="number"
+              required
+              class="bg-white/30 rounded-sm w-[4em] text-right disabled:cursor-not-allowed"
+              min="1"
+              step="1"
+              :max="dockingBoxLimitation"
+              :disabled="dockingBoxNotReady"
+            />
+          </label>
+          <label class="flex items-center justify-between">
+            <span class="mr-1">Z</span>
+            <input
+              v-model="dockingBoxZ"
+              type="number"
+              required
+              class="bg-white/30 rounded-sm w-[6em] text-right disabled:cursor-not-allowed"
+              step="0.001"
+              :disabled="dockingBoxNotReady"
+            />
+          </label>
+          <label class="flex items-center justify-between">
+            <span class="mr-1"
+              >Depth<span class="text-[10px] ml-[2px]">(Å)</span></span
+            >
+            <input
+              v-model="dockingBoxDepth"
+              type="number"
+              required
+              class="bg-white/30 rounded-sm w-[4em] text-right disabled:cursor-not-allowed"
+              min="1"
+              step="1"
+              :max="dockingBoxLimitation"
+              :disabled="dockingBoxNotReady"
+            />
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="h-0 w-full border-b-[1px] border-white/40"></div>
+
+      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+        <div class="font-bold mb-[6px]">Pose</div>
+
+        <label class="flex flex-row items-center justify-between">
+          <span> Number </span>
+          <input
+            v-model.number="pose"
+            type="number"
+            required
+            class="bg-white/30 rounded-sm w-[200px] text-right"
+            min="1"
+            step="1"
+          />
+        </label>
+      </fieldset>
+
+      <div class="h-0 w-full border-b-[1px] border-white/40"></div>
+
+      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+        <div class="font-bold mb-[6px]">Job</div>
+
+        <label class="flex flex-row items-center justify-between">
+          <span> Name </span>
+          <input
+            v-model.trim="jobName"
+            type="text"
+            class="bg-white/30 rounded-sm w-[200px] text-left"
+            required
+            minlength="1"
+          />
+        </label>
+      </fieldset>
+
+      <button
+        type="button"
+        class="w-full bg-purple-800 hover:bg-purple-900 text-base text-white font-bold py-[6px] mt-1 cursor-pointer"
+        @click="tryMakeDockingJob()"
+      >
+        Start Docking 💨
+      </button>
+    </form>
+  </PanelSection>
+</template>

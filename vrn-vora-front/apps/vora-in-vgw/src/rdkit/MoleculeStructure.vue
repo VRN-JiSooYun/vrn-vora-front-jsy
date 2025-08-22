@@ -1,11 +1,18 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUpdated, reactive, ref, watch } from 'vue'
+import {
+  nextTick,
+  onMounted,
+  onUpdated,
+  reactive,
+  ref,
+  useId,
+  watch,
+} from 'vue'
 import { rdkit } from './rdkit'
 import type { JSMol } from '@rdkit/rdkit'
 
 const props = withDefaults(
   defineProps<{
-    id: string
     structure: string // required
     className?: string // default: '',
     svgMode?: boolean // default: false
@@ -26,6 +33,8 @@ const props = withDefaults(
     drawingDelay: undefined,
   },
 )
+const canvasId = useId()
+
 // RDKit state reporting values
 const rdkitLoaded = ref(false)
 const rdkitError = ref(false)
@@ -38,7 +47,7 @@ const molDetails = reactive({
   height: props.height,
   bondLineWidth: 1,
   addStereoAnnotation: true,
-  minFontSize: 13,
+  minFontSize: 8,
   annotationFontScale: 1.2,
   ...props.extraDetails,
 })
@@ -112,7 +121,7 @@ async function drawSVGorCanvas() {
     svg.value = svgGenerated
   } else if (isValidMol) {
     await nextTick() // function needs to wait until canvas is rendered
-    const canvas = document.getElementById(props.id) as HTMLCanvasElement
+    const canvas = document.getElementById(canvasId) as HTMLCanvasElement
     ;(mol as JSMol).draw_to_canvas_with_highlights(
       canvas,
       getMolDetails(mol, qmol),
@@ -201,6 +210,7 @@ watch(props, () => draw())
   <div
     v-else-if="svgMode"
     :class="`molecule-structure-svg ${className}`"
+    class="transition-all duration-200 ease-in-out"
     :style="{ width: props.width, height: props.height }"
     v-html="svg"
   ></div>
@@ -210,10 +220,11 @@ watch(props, () => draw())
     :class="`molecule-canvas-container ${className}`"
   >
     <canvas
-      :id="id"
+      :id="canvasId"
       :title="structure"
       :width="width"
       :height="height"
+      class="transition-all duration-200 ease-in-out"
     ></canvas>
   </div>
 </template>

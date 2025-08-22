@@ -41,12 +41,15 @@ import Codicon_TriangleRight from '~icons/codicon/triangle-right'
 import Codicon_TriangleDown from '~icons/codicon/triangle-down'
 import Codicon_CircleLarge from '~icons/codicon/circle-large'
 import Codicon_CircleLargeFilled from '~icons/codicon/circle-large-filled'
+import Codicon_Lock from '~icons/codicon/lock'
+import Codicon_Unlock from '~icons/codicon/unlock'
+import Codicon_Check from '~icons/codicon/check'
+import Codicon_Edit from '~icons/codicon/edit'
 /**
  * https://icones.js.org/collection/codicon
  */
 export const Codicon = {
   'bracket-dot': Codicon_BracketDot,
-  'clear-all': Codicon_ClearAll,
   'chevron-down': Codicon_ChevronDown,
   'chevron-left': Codicon_ChevronLeft,
   'chevron-right': Codicon_ChevronRight,
@@ -55,6 +58,7 @@ export const Codicon = {
   'chrome-restore': Codicon_ChromeRestore,
   'circle-large-filled': Codicon_CircleLargeFilled,
   'circle-large': Codicon_CircleLarge,
+  'clear-all': Codicon_ClearAll,
   'desktop-download': Codicon_DesktopDownload,
   'device-camera': Codicon_DeviceCamera,
   'eye-closed': Codicon_EyeClosed,
@@ -84,10 +88,14 @@ export const Codicon = {
   eye: Codicon_Eye,
   layout: Codicon_Layout,
   lightbulb: Codicon_Lightbulb,
+  lock: Codicon_Lock,
   question: Codicon_Question,
   redo: Codicon_Redo,
   search: Codicon_Search,
   trash: Codicon_Trash,
+  unlock: Codicon_Unlock,
+  check: Codicon_Check,
+  edit: Codicon_Edit,
 } as const
 
 import MDI_CameraFocus from '~icons/mdi/camera-focus'

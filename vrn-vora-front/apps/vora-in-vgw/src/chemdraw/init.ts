@@ -33,4 +33,8 @@ function initChemDrawDirect(
   })
 }
 
-export { perkinelmer, initChemDrawDirect }
+const virtualCDD = await initChemDrawDirect({
+  element: document.createElement('div'),
+})
+
+export { perkinelmer, initChemDrawDirect, virtualCDD }
