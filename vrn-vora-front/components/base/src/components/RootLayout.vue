@@ -8,7 +8,6 @@ import ActivityBar from './ActivityBar/ActivityBar.vue'
 import StatusBar from './StatusBar.vue'
 import LeftPanel from './Panel/LeftPanel.vue'
 import RightPanel from './Panel/RightPanel.vue'
-import EdtiorArea from './Editor/EditorArea.vue'
 import BottomPanel from './BottomPanel.vue'
 
 const state = defineModel<Layout>({
@@ -91,14 +90,12 @@ onMounted(() => {
       <!-- overflow-x-hidden for left right panel resize -->
       <!-- overflow-y-hidden for bottomPanel size:0 & open: true -->
       <div class="flex-1 flex flex-col overflow-hidden">
-        <EdtiorArea
-          class="overflow-hidden"
-          :style="{
-            height: editorAreaHeight,
-          }"
+        <main
+          class="overflow-hidden z-[100] relative"
+          :style="{ height: editorAreaHeight }"
         >
           <slot name="editorarea" />
-        </EdtiorArea>
+        </main>
         <BottomPanel ref="bottomPanel">
           <slot name="bottompanel" />
         </BottomPanel>

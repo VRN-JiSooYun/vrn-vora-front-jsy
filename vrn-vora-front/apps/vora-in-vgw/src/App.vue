@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted, useTemplateRef } from 'vue'
 // import { RouterView } from 'vue-router'
 import { useDropZone, useEventListener, useFullscreen } from '@vueuse/core'
 
@@ -26,6 +26,18 @@ import SettingsPanel from './panels/SettingsPanel.vue'
 import { useVoraMolstar } from './stores/VoraMolstar'
 
 const vm$ = useVoraMolstar()
+const vmRef = useTemplateRef('voramolstar')
+const vmContainer = computed(() => vmRef.value?.container)
+const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
+  async onDrop(files, event) {
+    for (const file of files ?? []) {
+      await vm$.addData(file)
+    }
+    // CLEAR THE DROP ZONE AFTER DROP
+    dzFiles.value = []
+  },
+})
+
 const { layout, setCommander } = useLayoutStore()
 
 if (import.meta.env.PROD) {
@@ -92,16 +104,6 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
     default:
       break
   }
-})
-
-const { files: dzFiles, isOverDropZone } = useDropZone(globalThis.document, {
-  async onDrop(files, event) {
-    for (const file of files ?? []) {
-      await vm$.addData(file)
-    }
-    // CLEAR THE DROP ZONE AFTER DROP
-    dzFiles.value = []
-  },
 })
 
 // Interfaces to load files from PDB Summary and Structure vgw window
@@ -412,9 +414,22 @@ function openPDBSummary() {
     <template #editorarea>
       <!-- <WelcomeEditor v-if="true" /> -->
       <VoraMolstarComponent
-        ref="vmol"
+        ref="voramolstar"
         @init="(event) => vm$.setVM(event)"
       />
+
+      <div
+        v-if="isOverDropZone"
+        class="absolute z-[999999] top-0 left-0 w-full h-full border-2 border-dashed border-gray-300 bg-gray-800/80 content-center text-center text-white text-2xl pointer-events-none"
+      >
+        <h1 class="text-4xl mb-4">Drop files here</h1>
+        <p>
+          <code class="text-green-400">.pdb</code>,
+          <code class="text-green-400">.cif</code>,
+          <code class="text-green-400">.sdf</code>
+          files are supported.
+        </p>
+      </div>
     </template>
     <!-- >>>>EDITOR AREA<<<< -->
 
@@ -510,17 +525,6 @@ function openPDBSummary() {
     <template #statusbar> </template>
     <!-- >>>>STATUS BAR<<<< -->
   </RootLayout>
-
-  <div
-    v-if="isOverDropZone"
-    class="fixed z-[999999] top-0 left-0 w-full h-full border-2 border-dashed border-gray-300 bg-gray-800/80 content-center text-center text-white text-2xl"
-  >
-    <h1 class="text-4xl mb-4">Drop files here</h1>
-    <p>
-      <code class="text-green-400">.pdb</code> and
-      <code class="text-green-400">.cif</code> files are supported.
-    </p>
-  </div>
 </template>
 
 <style></style>

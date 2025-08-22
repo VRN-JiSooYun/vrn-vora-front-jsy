@@ -28,6 +28,10 @@ onMounted(() => {
       console.error('Error initializing VoraMolstar:', error)
     })
 })
+
+defineExpose({
+  container: containerRef,
+})
 </script>
 
 <template>

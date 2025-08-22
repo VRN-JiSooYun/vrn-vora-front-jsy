@@ -182,36 +182,6 @@ function tryMakeDockingJob() {
         @submit.prevent
       >
         <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
-          <div class="font-bold mb-[6px]">Program</div>
-          <!-- TODO information for each program -->
-          <!-- TODO A: fast but not accurate -->
-          <!-- TODO G: slow but accurate -->
-
-          <label class="mr-2">
-            <input
-              v-model="program"
-              required
-              type="radio"
-              name="program"
-              value="autodock_gpu"
-            />
-            A Dock
-          </label>
-          <label>
-            <input
-              v-model="program"
-              required
-              type="radio"
-              name="program"
-              value="glide"
-            />
-            G Dock
-          </label>
-        </fieldset>
-
-        <div class="h-0 w-full border-b-[1px] border-white/40"></div>
-
-        <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
           <div class="mb-[6px] flex flex-row justify-between items-center">
             <span class="font-bold"> Protein Chain </span>
 
@@ -393,6 +363,36 @@ function tryMakeDockingJob() {
           >
             No Ligands
           </p>
+        </fieldset>
+
+        <div class="h-0 w-full border-b-[1px] border-white/40"></div>
+
+        <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+          <div class="font-bold mb-[6px]">Program</div>
+          <!-- TODO information for each program -->
+          <!-- TODO A: fast but not accurate -->
+          <!-- TODO G: slow but accurate -->
+
+          <label class="mr-2">
+            <input
+              v-model="program"
+              required
+              type="radio"
+              name="program"
+              value="autodock_gpu"
+            />
+            A Dock
+          </label>
+          <label>
+            <input
+              v-model="program"
+              required
+              type="radio"
+              name="program"
+              value="glide"
+            />
+            G Dock
+          </label>
         </fieldset>
 
         <div class="h-0 w-full border-b-[1px] border-white/40"></div>
