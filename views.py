@@ -9,17 +9,17 @@ from django.shortcuts import render, HttpResponse
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
 
-from VDE.models import vdeSettings
+# from .models import VoraUserSettings
 
 @login_required(login_url='/security/login/')
-def vora_molstar_home(request):
-    user_name = request.user
-    try:
-        vdeSettings.objects.get(user = user_name)
-    except ObjectDoesNotExist as error: # 처음 접속하는 유저는
-        data = {'user': user_name}  
-        vdeSettings.objects.create(**data) # vdeSetting 기본 값을 만들어준다
-    return render(request, 'vde/vora_base_molstar.html') # vde_home_3.html을 vde_home.html로 변경 시 같이 vde_home.html로 변경
+def vora_molstar_home(request: HttpRequest):
+    # user_name = request.user
+    # try:
+    #     VoraUserSettings.objects.get(user = user_name)
+    # except ObjectDoesNotExist as error: # 처음 접속하는 유저는
+    #     data = {'user': user_name}  
+    #     VoraUserSettings.objects.create(**data) # VoraUserSettings 기본 값을 만들어준다
+    return render(request, 'vora/vora_base_molstar.html') 
 
 
 docking_server_origin = "http://172.16.1.203:8000"

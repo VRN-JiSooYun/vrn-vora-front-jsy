@@ -72,7 +72,7 @@ export default defineConfig({
     },
   ],
   build: {
-    outDir: path.resolve(__dirname + '../../../static/vde'),
+    outDir: path.resolve(__dirname + '../../../static/vora'),
     emptyOutDir: true,
 
     // // Maximizing the size of assets that will be inlined as base64 strings
