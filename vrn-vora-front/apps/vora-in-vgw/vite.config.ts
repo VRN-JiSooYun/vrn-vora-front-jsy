@@ -27,19 +27,26 @@ export default defineConfig({
         target: 'https://voronoi.app',
         changeOrigin: true,
       },
-      // for vgw_vora django APIs
+      // for vgw_vora django APIs (dev)
       '^/vora/api/.*': {
         target: 'http://localhost:8000',
         changeOrigin: true,
       },
-      // for ChemDrawJS v20
-      '^/vora/static/chemdrawweb/.*': {
+      // for ChemDrawJS v20 (dev + preview)
+      '^/(?:vora/)?static/chemdrawweb/.*': {
         target: 'https://voronoi.app',
         changeOrigin: true,
         rewrite: (path) => path.replace('/vora', ''),
       },
     },
   },
+  // [Preview Options](https://vite.dev/config/preview-options.html)
+  // Below is default values
+  // preview: {
+  //   port: 4173,
+  //   host: server.host,
+  //   proxy: server.proxy,
+  // },
   plugins: [
     vue(),
     tailwindcss(),
