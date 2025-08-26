@@ -2,7 +2,7 @@ import { PluginContext } from 'molstar/lib/mol-plugin/context'
 import { VoraStructureManager } from './structure/VoraStructureManager'
 import { VoraSettingManager } from './setting/VoraSettingManager'
 import { VoraCameraManager } from './camera/VoraCameraManager'
-import { VoraInteractivityManager } from './interactivity/VoraInteractivityManager'
+import { VoraInteractionManager } from './interactivity/VoraInteractionManager'
 import { VoraMolstarSpec } from './VoraMolstarSpec'
 import { setSubtreeVisibility } from 'molstar/lib/mol-plugin/behavior/static/state'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
@@ -21,7 +21,7 @@ export class VoraMolstar {
     structure: VoraStructureManager
     setting: VoraSettingManager
     camera: VoraCameraManager
-    interactivity: VoraInteractivityManager
+    interaction: VoraInteractionManager
   }>
 
   private constructor(canvas: HTMLCanvasElement, container: HTMLDivElement) {
@@ -33,7 +33,7 @@ export class VoraMolstar {
       structure: new VoraStructureManager(this),
       setting: new VoraSettingManager(this),
       camera: new VoraCameraManager(this),
-      interactivity: new VoraInteractivityManager(this),
+      interaction: new VoraInteractionManager(this),
     }
   }
 
@@ -43,7 +43,9 @@ export class VoraMolstar {
     this.plugin.initViewer(this.#canvas, this.#container)
     this.plugin.handleResize()
 
-    this.managers.interactivity.initialize()
+    this.managers.interaction.initialize()
+    this.managers.interaction.setSelectionMode(true)
+    this.managers.interaction.setGranularity('residue')
   }
 
   cmd = {
