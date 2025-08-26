@@ -7,9 +7,8 @@ import DockingLigandFieldset from './DockingLigandFieldset.vue'
 import type { LigandForDocking } from './types'
 
 const program = ref<'autodock_gpu' | 'glide'>('autodock_gpu')
-
 // TODO
-const proteinChains = ref<string[]>(['6LUB - A', '6LUB - BC', '6LUB - C'])
+const proteinChains = ref<string[]>([])
 function addProteinChain(chain: string) {
   // TODO: cond A if different model, ignore addition request and show error
   // TODO: cond B if already added chain, ignore addition request
@@ -19,18 +18,20 @@ function addProteinChain(chain: string) {
 }
 
 const ligands = ref<LigandForDocking[]>([
-  {
-    name: 'i001',
-    smiles:
-      'COC1=CC2=C(OC3=CC=C(NC(C4(C(NC5=CC=C(F)C=C5)=O)CC4)=O)C=C3)C=CN=C2C=C1OC',
-    pkaAdjust: 6.8,
-  },
-  {
-    name: 'i002',
-    smiles:
-      'NC1=NC=CC=C1C2=NC(C=CC(C3=NC=C(F)C=C3)=N4)=C4N2C5=CC=C(CN6CCC(NC7=CC=NC(C#N)=N7)CC6)C=C5',
-    pkaAdjust: false,
-  },
+  // {
+  //   name: 'i001',
+  //   smiles:
+  //     'COC1=CC2=C(OC3=CC=C(NC(C4(C(NC5=CC=C(F)C=C5)=O)CC4)=O)C=C3)C=CN=C2C=C1OC',
+  //   ph: 6.8,
+  //   pkaAdjust: true,
+  // },
+  // {
+  //   name: 'i002',
+  //   smiles:
+  //     'NC1=NC=CC=C1C2=NC(C=CC(C3=NC=C(F)C=C3)=N4)=C4N2C5=CC=C(CN6CCC(NC7=CC=NC(C#N)=N7)CC6)C=C5',
+  //   ph: 7,
+  //   pkaAdjust: false,
+  // },
 ])
 const smiles = ref('')
 const smilesValid = ref<boolean | 'empty' | 'checking'>('empty')
@@ -132,6 +133,8 @@ const jobName = ref<string>('') // job name
 
 function tryMakeDockingJob() {
   // TODO validate all inputs
+
+  // check name duplicated
 
   // @ts-expect-error injected by django template
   const userId = globalThis['_TRK_USERID'] ?? 'called_without_userid'
@@ -237,6 +240,12 @@ function tryMakeDockingJob() {
       <DockingLigandFieldset
         :ligands="ligands"
         @addligand="(ligand) => ligands.push(ligand)"
+        @updateligand="
+          (originalSmiles, ligand) => {
+            const index = ligands.findIndex((v) => v.smiles === originalSmiles)
+            if (index !== -1) ligands[index] = ligand
+          }
+        "
         @removeligand="ligands = ligands.filter((v) => v.smiles !== $event)"
         @clear="ligands = []"
       />
@@ -437,7 +446,7 @@ function tryMakeDockingJob() {
       <button
         type="button"
         class="w-full bg-purple-800 hover:bg-purple-900 text-base text-white font-bold py-[6px] mt-1 cursor-pointer"
-        @click="tryMakeDockingJob()"
+        @click="tryMakeDockingJob"
       >
         Start Docking 💨
       </button>

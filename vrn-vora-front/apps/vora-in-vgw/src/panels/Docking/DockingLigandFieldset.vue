@@ -1,20 +1,158 @@
 <script setup lang="ts">
+import { reactive, ref, watchEffect } from 'vue'
 import Simplebar from 'simplebar-vue'
 import MoleculeStructure from '../../rdkit/MoleculeStructure.vue'
 import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
 import { virtualCDD } from '../../chemdraw/init'
 import { dockingClient } from '../../clients/DockingClient'
 import type { LigandForDocking } from './types'
+import ChemDraw from '../../chemdraw/ChemDraw.vue'
 
 const props = defineProps<{
   ligands: LigandForDocking[] // required
 }>()
 
 const emit = defineEmits<{
-  addligand: [LigandForDocking]
+  addligand: [ligand: LigandForDocking]
+  updateligand: [originalSmiles: string, updated: LigandForDocking]
   removeligand: [smiles: string]
   clear: []
 }>()
+
+const NeutralPH = 7.4
+
+const editingDetails = reactive({
+  isOpen: false,
+
+  originalName: null as string | null,
+  originalSmiles: null as string | null,
+  originalPh: NeutralPH as number,
+  originalPkaAdjust: false,
+
+  workingName: '' as string,
+  workingSmiles: '' as string,
+  workingSmilesValid: 'checking' as 'checking' | 'valid' | 'invalid',
+  workingPh: NeutralPH as number,
+  workingPkaAdjust: false,
+})
+const inAdjustingPka = ref(false)
+
+function openEditorWithNothing() {
+  editingDetails.isOpen = true
+
+  editingDetails.originalName = null
+  editingDetails.originalSmiles = null
+  editingDetails.originalPh = NeutralPH
+  editingDetails.originalPkaAdjust = false
+
+  editingDetails.workingName = `i${(props.ligands.length + 1).toString().padStart(3, '0')}`
+  editingDetails.workingSmiles = ''
+  editingDetails.workingSmilesValid = 'checking'
+  editingDetails.workingPh = NeutralPH
+  editingDetails.workingPkaAdjust = false
+}
+
+function openEditorWithExisted(ligand: LigandForDocking) {
+  editingDetails.isOpen = true
+
+  editingDetails.originalName = ligand.name
+  editingDetails.originalSmiles = ligand.smiles
+  editingDetails.originalPh = ligand.ph
+  editingDetails.originalPkaAdjust = ligand.pkaAdjust
+
+  editingDetails.workingName = ligand.name
+  editingDetails.workingSmiles = ligand.smiles
+  editingDetails.workingSmilesValid = 'valid'
+  editingDetails.workingPh = ligand.ph
+  editingDetails.workingPkaAdjust = ligand.pkaAdjust
+}
+
+function handleSmilesChanged(smiles: string) {
+  if (smiles === editingDetails.workingSmiles) return
+
+  editingDetails.workingSmiles = smiles
+  editingDetails.workingPkaAdjust = false
+}
+function handlePhChanged(ph: number | string) {
+  editingDetails.workingPh = typeof ph === 'string' ? parseFloat(ph) : ph
+  editingDetails.workingPkaAdjust = false
+}
+
+watchEffect(() => {
+  editingDetails.workingSmilesValid = 'checking'
+  dockingClient
+    .validateSMILES(editingDetails.workingSmiles)
+    .then(() => {
+      editingDetails.workingSmilesValid = 'valid'
+    })
+    .catch(() => {
+      editingDetails.workingSmilesValid = 'invalid'
+    })
+})
+
+function requestPkaAdjusting() {
+  if (
+    !editingDetails.workingSmilesValid ||
+    editingDetails.workingSmiles.length === 0
+  )
+    return
+
+  inAdjustingPka.value = true
+  dockingClient
+    .adjustSMILES(editingDetails.workingSmiles, editingDetails.workingPh)
+    .then((adjusted) => {
+      editingDetails.workingSmiles = adjusted.smiles
+      editingDetails.workingPkaAdjust = true
+    })
+    .catch((error) => {
+      console.error('pKa adjustment failed:', error)
+      alert('pKa adjustment failed. Please try again later.')
+    })
+    .finally(() => {
+      inAdjustingPka.value = false
+    })
+}
+
+function completeEdit() {
+  if (editingDetails.originalSmiles == null) {
+    if (
+      props.ligands.some(
+        (ligand) => ligand.smiles === editingDetails.workingSmiles,
+      )
+      // smile is duplicated
+    ) {
+      // TODO alert system
+      alert('This ligand already exists.')
+      return
+    }
+
+    emit('addligand', {
+      name: editingDetails.workingName.trim().replaceAll(' ', '_'),
+      smiles: editingDetails.workingSmiles,
+      ph: editingDetails.workingPh,
+      pkaAdjust: editingDetails.workingPkaAdjust,
+    })
+  } else {
+    if (
+      props.ligands
+        .filter((ligand) => ligand.smiles !== editingDetails.originalSmiles)
+        .some((ligand) => ligand.smiles === editingDetails.workingSmiles)
+      // smile is duplicated
+    ) {
+      // TODO alert system
+      alert('This ligand already exists.')
+      return
+    }
+
+    emit('updateligand', editingDetails.originalSmiles, {
+      name: editingDetails.workingName.trim().replaceAll(' ', '_'),
+      smiles: editingDetails.workingSmiles,
+      ph: editingDetails.workingPh,
+      pkaAdjust: editingDetails.workingPkaAdjust,
+    })
+  }
+  editingDetails.isOpen = false
+}
 
 function handlePaste(event: ClipboardEvent) {
   const cdxmlOrSMILES = (event.clipboardData?.getData('text') ?? '').trim()
@@ -33,6 +171,7 @@ function handlePaste(event: ClipboardEvent) {
         emit('addligand', {
           name: `i${(props.ligands.length + 1).toString().padStart(3, '0')}`,
           smiles,
+          ph: NeutralPH,
           pkaAdjust: false,
         })
       })
@@ -46,9 +185,7 @@ function handlePaste(event: ClipboardEvent) {
   if (isXML) {
     virtualCDD.clear()
     virtualCDD.loadCDXML(cdxmlOrSMILES)
-    virtualCDD.getSMILES((smiles) => {
-      validateAndAddLigand(smiles)
-    })
+    virtualCDD.getSMILES((smiles) => validateAndAddLigand(smiles))
   } else {
     validateAndAddLigand(cdxmlOrSMILES)
   }
@@ -70,87 +207,215 @@ function handlePaste(event: ClipboardEvent) {
 
       <div class="flex flex-row gap-1">
         <IconButton
+          v-if="editingDetails.isOpen"
+          category="codicon"
+          name="close"
+          preset="default"
+          title="Close Editor"
+          @click="editingDetails.isOpen = false"
+        />
+        <IconButton
+          v-else
           category="codicon"
           name="add"
           preset="default"
           title="Add Ligand"
-          @click="emit('clear')"
+          @click="openEditorWithNothing"
         />
+
         <IconButton
           category="codicon"
           name="clear-all"
           preset="default"
           title="Clear Ligand"
+          :disabled="editingDetails.isOpen"
           @click="emit('clear')"
         />
       </div>
     </div>
 
     <!-- Horizontal List -->
-    <Simplebar
-      class="mb-1 relative h-[170px] bg-black/20 rounded-sm overflow-x-auto select-auto"
-      @paste="handlePaste"
-    >
-      <div class="py-[20px] px-[10px] flex flex-row flex-nowrap gap-2">
-        <div
-          v-for="ligand of ligands"
-          :key="ligand.smiles"
-          class="group/element relative"
-        >
-          <MoleculeStructure
-            :structure="ligand.smiles"
-            :width="200"
-            :height="130"
-            className="rounded-lg"
+    <div class="relative">
+      <Simplebar
+        v-show="!editingDetails.isOpen"
+        class="mb-1 relative h-[170px] bg-black/20 rounded-sm overflow-x-auto select-auto"
+        @paste="handlePaste"
+      >
+        <div class="py-[20px] px-[10px] flex flex-row flex-nowrap gap-2">
+          <div
+            v-for="ligand of ligands"
+            :key="ligand.smiles"
+            class="group/element relative"
+          >
+            <MoleculeStructure
+              :structure="ligand.smiles"
+              :width="200"
+              :height="130"
+              className="rounded-lg"
+            />
+
+            <div
+              class="absolute top-1 right-1 invisible group-hover/element:visible flex flex-row items-center gap-1"
+            >
+              <template v-if="ligand.pkaAdjust">
+                <IconifyIcon
+                  collection="codicon"
+                  name="check"
+                  class="text-green-500"
+                />
+                <span>
+                  {{ ligand.ph }}
+                </span>
+              </template>
+
+              <IconButton
+                category="codicon"
+                name="edit"
+                preset="toolbar"
+                class="text-black"
+                title="Edit Ligand"
+                @click="openEditorWithExisted(ligand)"
+              />
+
+              <IconButton
+                category="codicon"
+                name="trash"
+                preset="toolbar"
+                class="text-black"
+                title="Remove Ligand"
+                @click="emit('removeligand', ligand.smiles)"
+              />
+            </div>
+
+            <p
+              class="absolute bottom-1 left-0 w-full min-w-full max-w-full text-xs text-white overflow-hidden bg-black/50 px-1"
+              :title="ligand.smiles"
+            >
+              <span class="font-semibold block truncate">
+                {{ ligand.name }}
+              </span>
+              <span class="block truncate">
+                {{ ligand.smiles }}
+              </span>
+            </p>
+          </div>
+
+          <p
+            v-if="ligands.length === 0"
+            class="w-full mt-12 text-center align-middle text-md text-black/80"
+          >
+            Paste from ChemDraw or SMILES
+          </p>
+        </div>
+      </Simplebar>
+
+      <div
+        v-if="editingDetails.isOpen"
+        class="flex flex-col gap-1"
+      >
+        <ChemDraw
+          class="w-full h-[300px]"
+          :smiles="editingDetails.workingSmiles"
+          @smiles="handleSmilesChanged"
+        />
+        <label class="flex flex-row gap-2 justify-between">
+          <span> SMILES </span>
+          <input
+            type="text"
+            class="w-full max-w-[200px] bg-white/30 rounded-sm outline-0 focus:border-2 text-left text-sm pl-2 disabled:cursor-not-allowed"
+            :class="{
+              'border border-red-500':
+                editingDetails.workingSmilesValid === 'invalid',
+              'border border-green-500':
+                editingDetails.workingSmilesValid === 'valid',
+              'border border-yellow-500':
+                editingDetails.workingSmilesValid === 'checking',
+            }"
+            placeholder="O=C(C(N(C)C=N1)=C1N2C)N(C)C2=O"
+            :value="editingDetails.workingSmiles"
+            @input="
+              handleSmilesChanged(
+                ($event.target as HTMLInputElement).value ?? '',
+              )
+            "
           />
-
-          <div
-            class="absolute top-1 right-1 invisible group-hover/element:visible flex flex-row items-center gap-1"
-          >
-            <IconifyIcon
-              v-if="ligand.pkaAdjust !== false"
-              collection="codicon"
-              name="check"
-              class="text-green-500"
-              :title="`Pka Adjusted (${ligand.pkaAdjust})`"
-            />
-            <span v-if="ligand.pkaAdjust !== false">
-              {{ ligand.pkaAdjust }}
-            </span>
-
-            <IconButton
-              category="codicon"
-              name="edit"
-              preset="toolbar"
-              class="text-black"
-              title="Edit Ligand"
-            />
-
-            <IconButton
-              category="codicon"
-              name="trash"
-              preset="toolbar"
-              class="text-black"
-              title="Remove Ligand"
-              @click="emit('removeligand', ligand.smiles)"
-            />
-          </div>
-
-          <div
-            class="absolute bottom-1 left-0 w-full min-w-full max-w-full text-xs text-white overflow-hidden text-ellipsis bg-black/50 px-1"
-            :title="ligand.smiles"
-          >
-            {{ ligand.smiles }}
-          </div>
+        </label>
+        <div class="flex flex-row items-center gap-2">
+          <input
+            type="range"
+            class="w-full"
+            min="0"
+            max="14"
+            step="0.1"
+            :title="`pH: ${editingDetails.workingPh}`"
+            :value="editingDetails.workingPh"
+            @input="
+              handlePhChanged(
+                ($event.target as HTMLInputElement).value ?? NeutralPH,
+              )
+            "
+          />
+          <datalist> </datalist>
+          <input
+            type="number"
+            class="bg-white/30 rounded-sm w-[4em] text-right disabled:cursor-not-allowed"
+            :value="editingDetails.workingPh"
+            @input="
+              handlePhChanged(
+                ($event.target as HTMLInputElement).value ?? NeutralPH,
+              )
+            "
+          />
         </div>
 
-        <p
-          v-if="ligands.length === 0"
-          class="w-full mt-12 text-center align-middle text-md text-black/80"
+        <button
+          type="button"
+          class="w-full bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-[3px] cursor-pointer disabled:bg-gray-700 disabled:cursor-not-allowed"
+          :disabled="
+            editingDetails.workingSmilesValid !== 'valid' ||
+            editingDetails.workingSmiles.length === 0 ||
+            inAdjustingPka
+          "
+          @click="requestPkaAdjusting"
         >
-          Paste from ChemDraw or SMILES
-        </p>
+          {{
+            editingDetails.workingPkaAdjust ? 'pKa adjusted ✅' : 'Adjust pKa'
+          }}
+        </button>
+
+        <label class="flex flex-row gap-2 justify-between">
+          <span> Name </span>
+          <input
+            type="text"
+            class="w-full max-w-[200px] bg-white/30 rounded-sm outline-0 focus:border-2 text-left text-sm pl-2"
+            placeholder="caffeine"
+            :value="editingDetails.workingName"
+            @input="
+              editingDetails.workingName =
+                ($event.target as HTMLInputElement).value ?? ''
+            "
+          />
+        </label>
+        <button
+          type="button"
+          class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] cursor-pointer disabled:bg-gray-700 disabled:cursor-not-allowed"
+          :disabled="
+            editingDetails.workingSmilesValid !== 'valid' ||
+            editingDetails.workingSmiles.length === 0 ||
+            editingDetails.workingName.trim().length === 0
+          "
+          @click="completeEdit"
+        >
+          {{
+            (editingDetails.originalSmiles === null
+              ? 'Add Ligand'
+              : 'Update Ligand') +
+            (editingDetails.workingPkaAdjust ? ' with pKa Adjusted ✅' : '')
+          }}
+        </button>
       </div>
-    </Simplebar>
+    </div>
+
+    <!-- Editor -->
   </fieldset>
 </template>

@@ -1,8 +1,18 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
+import {
+  onMounted,
+  onUnmounted,
+  shallowRef,
+  useTemplateRef,
+  watchEffect,
+} from 'vue'
 import { initChemDrawDirect } from './init'
 import type { ChemDrawDirect } from './types/ChemDrawDirect'
 import { useResizeObserver } from '@vueuse/core'
+
+const props = defineProps<{
+  smiles?: string | null | undefined // optional
+}>()
 
 const emit = defineEmits<{
   smiles: [string]
@@ -16,10 +26,14 @@ useResizeObserver(elementRef, () => {
 })
 
 onMounted(() => {
-  initChemDrawDirect({ element: elementRef.value! })
+  initChemDrawDirect({
+    element: elementRef.value!,
+    dataFormat: 'SMILES',
+    data: props.smiles ? props.smiles : undefined,
+  })
     .then((cdd) => {
       cdd.fitToContainer()
-      cdd.setContentChangedHandler((event) => {
+      cdd.setContentChangedHandler(() => {
         cdd.getSMILES((content) => {
           emit('smiles', content)
         })
@@ -35,8 +49,9 @@ onMounted(() => {
   })
 })
 
-defineExpose({
-  cddRef,
+watchEffect(() => {
+  if (props.smiles != null && cddRef.value)
+    cddRef.value.loadSMILES(props.smiles, () => {})
 })
 </script>
 
