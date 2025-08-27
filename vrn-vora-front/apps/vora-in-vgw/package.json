@@ -10,11 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@floating-ui/vue": "^1.1.8",
-    "@pinia/colada": "^0.17.1",
+    "@floating-ui/vue": "^1.1.9",
+    "@pinia/colada": "^0.17.2",
     "@tailwindcss/vite": "catalog:",
     "@vitejs/plugin-basic-ssl": "^2.1.0",
     "@vueuse/core": "catalog:",
+    "@vueuse/rxjs": "^13.7.0",
     "date-fns": "^4.1.0",
     "fuse.js": "^7.1.0",
     "mande": "^2.0.9",
@@ -37,7 +38,7 @@
     "typescript": "catalog:",
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
-    "vite-plugin-vue-devtools": "^8.0.0",
+    "vite-plugin-vue-devtools": "^8.0.1",
     "vitest": "^3.2.4",
     "vue-tsc": "catalog:"
   },

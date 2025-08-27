@@ -54,7 +54,7 @@ function showFromLastClickedTo(entry: VoraStructureEntry) {
     },
     (_, i) => start + i,
   ).forEach((index) => {
-    props.entries[index].setDataVisiblity(true)
+    props.entries[index]!.setDataVisiblity(true)
   })
 }
 

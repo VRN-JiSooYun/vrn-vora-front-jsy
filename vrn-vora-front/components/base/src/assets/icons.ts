@@ -180,7 +180,7 @@ export const VoraCustom = {
 
 function getObjectURLFromBase64PNG(base64PNG: string) {
   // Base64에서 실제 데이터 부분만 추출
-  const base64Data = base64PNG.split(',')[1]
+  const base64Data = base64PNG.split(',')[1]!
 
   // Base64를 바이너리 데이터로 변환
   const binaryString = atob(base64Data)

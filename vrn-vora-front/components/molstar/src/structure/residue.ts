@@ -9,7 +9,7 @@ export function getResidues(component: Component, chain: string): Residue[] {
 
   const residues: Residue[] = Map.groupBy(
     elements.values().map((eIdx) => ({
-      rIdx: unit.residueIndex[eIdx],
+      rIdx: unit.residueIndex[eIdx]!,
       eIdx,
       lAtomId: model.atomicHierarchy.atoms.label_atom_id.value(eIdx),
     })),
@@ -19,7 +19,7 @@ export function getResidues(component: Component, chain: string): Residue[] {
     .map(([rIdx, elems]) => {
       const authSeqId = model.atomicHierarchy.residues.auth_seq_id.value(rIdx)
       const labelCompId = model.atomicHierarchy.atoms.label_comp_id.value(
-        elems[0].eIdx,
+        elems[0]!.eIdx,
       )
 
       const elements: Element[] = elems

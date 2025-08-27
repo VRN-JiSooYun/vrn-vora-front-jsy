@@ -31,6 +31,7 @@ onClickOutside(floating, () => {
 const { floatingStyles } = useFloating(reference, floating, {
   placement: 'right-start',
   whileElementsMounted: autoUpdate,
+  strategy: 'fixed', // use 'fixed' to avoid overflow hidden issue (by bar)
 })
 
 const isFloatingOpened = ref(false)

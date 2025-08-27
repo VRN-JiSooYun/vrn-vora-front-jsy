@@ -111,7 +111,7 @@ watch(() => props.commander, resetInputNOptions)
       @keydown.up.prevent="moveFocus('up')"
       @keydown.down.prevent="moveFocus('down')"
       @keydown.enter.prevent="
-        props.commander?.onSelect(options[focusedOptionIndex])
+        props.commander?.onSelect(options[focusedOptionIndex]!)
       "
     />
 

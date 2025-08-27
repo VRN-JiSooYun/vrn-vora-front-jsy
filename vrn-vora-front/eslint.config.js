@@ -24,16 +24,14 @@ export default typescriptEslint.config(
         parser: typescriptEslint.parser,
       },
     },
+    // your rules
     rules: {
-      // your rules
-      'vue/attribute-hyphenation': [
-        'error',
-        'never',
-        {
-          ignore: [],
-          ignoreTags: ['/^vscode-.*/'],
-        },
-      ],
+      // https://typescript-eslint.io/
+      '@typescript-eslint/no-unused-vars': ['warn'],
+
+      // https://eslint.vuejs.org/
+      // https://eslint.vuejs.org/rules/attribute-hyphenation.html
+      'vue/attribute-hyphenation': ['off'],
     },
   },
   eslintConfigPrettier,

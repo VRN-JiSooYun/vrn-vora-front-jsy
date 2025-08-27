@@ -3,21 +3,21 @@ packages:
   - components/*
 
 catalog:
-  '@tailwindcss/vite': ^4.1.11
-  '@types/node': ^24.2.1
+  '@tailwindcss/vite': ^4.1.12
+  '@types/node': ^24.3.0
   '@vitejs/plugin-vue': ^6.0.1
-  '@vue/tsconfig': ^0.7.0
-  '@vueuse/core': ^13.6.0
+  '@vue/tsconfig': ^0.8.1
+  '@vueuse/core': ^13.7.0
   molstar: 4.18.0
   rxjs: ^7.8.2
   simplebar-vue: ^2.4.2
-  tailwindcss: ^4.1.11
+  tailwindcss: ^4.1.12
   typescript: ~5.9.2
   unplugin-turbo-console: ^2.2.0
   vite-plugin-dts: ^4.5.4
-  vite: npm:rolldown-vite@^7.1.2
-  vue-tsc: ^3.0.5
-  vue: ^3.5.18
+  vite: npm:rolldown-vite@^7.1.5
+  vue-tsc: ^3.0.6
+  vue: ^3.5.20
 
 onlyBuiltDependencies:
   - '@tailwindcss/oxide'
