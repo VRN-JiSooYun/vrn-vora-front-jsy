@@ -113,6 +113,7 @@ import MDI_EraserVariant from '~icons/mdi/eraser-variant'
 import MDI_Help from '~icons/mdi/help'
 import MDI_Vote from '~icons/mdi/vote'
 import MDI_LinkVariant from '~icons/mdi/link-variant'
+import MDI_LinkVariantOff from '~icons/mdi/link-variant-off'
 import MDI_DotsVertical from '~icons/mdi/dots-vertical'
 import MDI_Atom from '~icons/mdi/atom'
 import MDI_Dna from '~icons/mdi/dna'
@@ -136,6 +137,7 @@ export const MDI = {
   'image-filter-center-focus-strong': MDI_ImageFilterCenterFocusStrong,
   'image-filter-center-focus-weak': MDI_ImageFilterCenterFocusWeak,
   'link-variant': MDI_LinkVariant,
+  'link-variant-off': MDI_LinkVariantOff,
   'map-marker-distance': MDI_MapMarkerDistance,
   'triangle-wave': MDI_TriangleWave,
   'vector-link': MDI_VectorLink,
