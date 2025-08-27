@@ -263,7 +263,8 @@ function handlePaste(event: ClipboardEvent) {
                   name="check"
                   class="text-green-500"
                 />
-                <span>
+                <span class="text-sm">
+                  pH
                   {{ ligand.ph }}
                 </span>
               </template>
@@ -341,12 +342,14 @@ function handlePaste(event: ClipboardEvent) {
           />
         </label>
         <div class="flex flex-row items-center gap-2">
+          <span>pH</span>
           <input
             type="range"
             class="w-full"
             min="0"
             max="14"
             step="0.1"
+            list="ph-ticks-for-docking-panel-ligand-editor"
             :title="`pH: ${editingDetails.workingPh}`"
             :value="editingDetails.workingPh"
             @input="
@@ -355,10 +358,20 @@ function handlePaste(event: ClipboardEvent) {
               )
             "
           />
-          <datalist> </datalist>
+          <datalist id="ph-ticks-for-docking-panel-ligand-editor">
+            <option value="0"></option>
+            <option
+              v-for="i in 14"
+              :key="i"
+              :value="i"
+            ></option>
+          </datalist>
           <input
             type="number"
             class="bg-white/30 rounded-sm w-[4em] text-right disabled:cursor-not-allowed"
+            min="0"
+            max="14"
+            step="0.1"
             :value="editingDetails.workingPh"
             @input="
               handlePhChanged(

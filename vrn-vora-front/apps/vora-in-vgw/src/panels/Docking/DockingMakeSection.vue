@@ -252,7 +252,9 @@ function tryMakeDockingJob() {
 
       <div class="h-0 w-full border-b-[1px] border-white/40"></div>
 
-      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+      <fieldset
+        class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10 text-sm"
+      >
         <div class="font-bold mb-[6px]">Program</div>
         <!-- TODO information for each program -->
         <!-- TODO A: fast but not accurate -->
@@ -282,13 +284,14 @@ function tryMakeDockingJob() {
         <p class="text-xs mt-2">
           <template v-if="program === 'autodock_gpu'">
             A Dock performs calculations at a high speed. Each edge of the
-            docking box must be <strong>23Å or less</strong>, and
-            <strong> the edges can vary in size</strong>.
+            docking box is recommended to be <strong>23Å or less</strong>,
+            and<strong> the edges can vary in size</strong>.
           </template>
 
           <template v-else-if="program === 'glide'">
             G Dock is slower but conducts more accurate calculations. Each edge
-            of the docking box must be <strong> 30Å or less </strong>, and
+            of the docking box is recommended to be
+            <strong> 30Å or less </strong>, and
             <strong> all edges must be of equal size</strong>.
           </template>
         </p>
@@ -299,24 +302,13 @@ function tryMakeDockingJob() {
       <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
         <div class="mb-[6px] flex flex-row justify-between items-center">
           <span class="font-bold"> Docking Box </span>
-
-          <div class="flex flex-row gap-1">
-            <IconButton
-              category="codicon"
-              :name="dockingBoxCubeLock ? 'lock' : 'unlock'"
-              preset="default"
-              title="Lock Docking Box Edge Sizes"
-              :disabled="program === 'glide'"
-              @click="dockingBoxCubeLock = !dockingBoxCubeLock"
-            />
-            <IconButton
-              category="codicon"
-              name="clear-all"
-              preset="default"
-              title="Clear Docking Box"
-              @click="console.log('clear')"
-            />
-          </div>
+          <IconButton
+            category="codicon"
+            name="clear-all"
+            preset="default"
+            title="Clear Docking Box"
+            @click="console.log('TODO clear')"
+          />
         </div>
 
         <button
@@ -326,30 +318,19 @@ function tryMakeDockingJob() {
           Extract from Selection
         </button>
 
-        <div class="grid grid-cols-2 gap-x-4 gap-y-2 mb-1">
+        <div class="text-sm text-gray-900 mb-1">Position</div>
+        <div
+          class="flex flex-row justify-between flex-nowrap gap-1 mb-2.5 text-sm"
+        >
           <label class="flex items-center justify-between">
             <span class="mr-1">X</span>
             <input
               v-model="dockingBoxX"
+              class="bg-white/30 rounded-sm w-full text-right user-invalid:bg-orange-400 disabled:cursor-not-allowed"
               type="number"
               required
-              class="bg-white/30 rounded-sm w-[6em] text-right disabled:cursor-not-allowed"
-              step="0.001"
-              :disabled="dockingBoxNotReady"
-            />
-          </label>
-          <label class="flex items-center justify-between">
-            <span class="mr-1"
-              >Width<span class="text-[10px] ml-[2px]">(Å)</span>
-            </span>
-            <input
-              v-model="dockingBoxWidth"
-              type="number"
-              required
-              class="bg-white/30 rounded-sm w-[4em] text-right disabled:cursor-not-allowed"
-              min="1"
-              step="1"
-              :max="dockingBoxLimitation"
+              pattern="^-?\d+(\.\d{1,3})?$"
+              step="0.01"
               :disabled="dockingBoxNotReady"
             />
           </label>
@@ -357,25 +338,11 @@ function tryMakeDockingJob() {
             <span class="mr-1">Y</span>
             <input
               v-model="dockingBoxY"
+              class="bg-white/30 rounded-sm w-full text-right user-invalid:bg-orange-400 disabled:cursor-not-allowed"
               type="number"
               required
-              class="bg-white/30 rounded-sm w-[6em] text-right disabled:cursor-not-allowed"
-              step="0.001"
-              :disabled="dockingBoxNotReady"
-            />
-          </label>
-          <label class="flex items-center justify-between">
-            <span class="mr-1"
-              >Height<span class="text-[10px] ml-[2px]">(Å)</span></span
-            >
-            <input
-              v-model="dockingBoxHeight"
-              type="number"
-              required
-              class="bg-white/30 rounded-sm w-[4em] text-right disabled:cursor-not-allowed"
-              min="1"
-              step="1"
-              :max="dockingBoxLimitation"
+              pattern="^-?\d+(\.\d{1,3})?$"
+              step="0.01"
               :disabled="dockingBoxNotReady"
             />
           </label>
@@ -383,25 +350,75 @@ function tryMakeDockingJob() {
             <span class="mr-1">Z</span>
             <input
               v-model="dockingBoxZ"
+              class="bg-white/30 rounded-sm w-full text-right user-invalid:bg-orange-400 disabled:cursor-not-allowed"
               type="number"
               required
-              class="bg-white/30 rounded-sm w-[6em] text-right disabled:cursor-not-allowed"
-              step="0.001"
+              pattern="^-?\d+(\.\d{1,3})?$"
+              step="0.01"
+              :disabled="dockingBoxNotReady"
+            />
+          </label>
+        </div>
+
+        <div class="flex flex-row justify-between">
+          <span class="text-sm text-gray-900 mb-1"> Size </span>
+          <IconButton
+            category="mdi"
+            :name="dockingBoxCubeLock ? 'link-variant' : 'link-variant-off'"
+            preset="default"
+            title="Lock Docking Box Edge Sizes"
+            :disabled="program === 'glide'"
+            @click="dockingBoxCubeLock = !dockingBoxCubeLock"
+          />
+        </div>
+        <div
+          class="flex flex-row justify-between flex-nowrap gap-1 mb-1 text-sm"
+        >
+          <label class="flex items-center justify-between">
+            <span
+              class="mr-1"
+              title="Width (Å)"
+              >W
+            </span>
+            <input
+              v-model="dockingBoxWidth"
+              type="number"
+              required
+              class="bg-white/30 rounded-sm w-full text-right disabled:cursor-not-allowed"
+              min="1"
+              step="1"
               :disabled="dockingBoxNotReady"
             />
           </label>
           <label class="flex items-center justify-between">
-            <span class="mr-1"
-              >Depth<span class="text-[10px] ml-[2px]">(Å)</span></span
+            <span
+              class="mr-1"
+              title="Height (Å)"
+              >H</span
+            >
+            <input
+              v-model="dockingBoxHeight"
+              type="number"
+              required
+              class="bg-white/30 rounded-sm w-full text-right disabled:cursor-not-allowed"
+              min="1"
+              step="1"
+              :disabled="dockingBoxNotReady"
+            />
+          </label>
+          <label class="flex items-center justify-between">
+            <span
+              class="mr-1"
+              title="Depth (Å)"
+              >D</span
             >
             <input
               v-model="dockingBoxDepth"
               type="number"
               required
-              class="bg-white/30 rounded-sm w-[4em] text-right disabled:cursor-not-allowed"
+              class="bg-white/30 rounded-sm w-full text-right disabled:cursor-not-allowed"
               min="1"
               step="1"
-              :max="dockingBoxLimitation"
               :disabled="dockingBoxNotReady"
             />
           </label>
@@ -410,7 +427,9 @@ function tryMakeDockingJob() {
 
       <div class="h-0 w-full border-b-[1px] border-white/40"></div>
 
-      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+      <fieldset
+        class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10 text-sm"
+      >
         <div class="font-bold mb-[6px]">Pose</div>
 
         <label class="flex flex-row items-center justify-between">
@@ -428,7 +447,9 @@ function tryMakeDockingJob() {
 
       <div class="h-0 w-full border-b-[1px] border-white/40"></div>
 
-      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+      <fieldset
+        class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10 text-sm"
+      >
         <div class="font-bold mb-[6px]">Job</div>
 
         <label class="flex flex-row items-center justify-between">

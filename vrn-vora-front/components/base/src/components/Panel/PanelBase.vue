@@ -286,7 +286,7 @@ onMounted(function resizeAllSections() {
         collection="codicon"
         name="blank"
       />
-      <span class="font-light text-xs text-white uppercase">
+      <span class="font-bold text-xs text-white uppercase">
         {{ title }}
       </span>
     </div>
