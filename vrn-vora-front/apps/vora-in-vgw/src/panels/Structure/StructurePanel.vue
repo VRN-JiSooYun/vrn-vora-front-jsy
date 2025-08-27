@@ -1,26 +1,18 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../../stores/VoraMolstar'
-import { shallowRef, onBeforeUnmount, computed } from 'vue'
-import type { VoraStructureEntry } from '@vrn-vora-front/components-molstar'
 import { getRows } from './StructureListItemMaker'
 import StructureTreeSectionRow from './StructureTreeSectionRow.vue'
 import StructureListSection from './StructureListSection.vue'
+import { computedObservable } from '../../utils/rxjs'
 
 const vm$ = useVoraMolstar()
 
-const entries = shallowRef<VoraStructureEntry[]>(
-  vm$.vm!.managers.structure.entries,
+const entries = computedObservable(vm$.vm!.managers.structure.changed, () =>
+  vm$.vm!.managers.structure.entries.slice(),
 )
 const rows = computed(() => getRows(entries.value))
-
-const changed$ = vm$.vm!.managers.structure.changed.subscribe(() => {
-  entries.value = vm$.vm!.managers.structure.entries.slice()
-})
-
-onBeforeUnmount(() => {
-  changed$.unsubscribe()
-})
 </script>
 
 <template>

@@ -303,7 +303,7 @@ function handlePaste(event: ClipboardEvent) {
 
           <p
             v-if="ligands.length === 0"
-            class="w-full mt-12 text-center align-middle text-md text-black/80"
+            class="w-full mt-12 text-center align-middle text-sm text-black/80"
           >
             Paste from ChemDraw or SMILES
           </p>

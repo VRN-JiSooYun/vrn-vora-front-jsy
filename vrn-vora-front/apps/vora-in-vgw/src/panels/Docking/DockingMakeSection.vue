@@ -1,20 +1,70 @@
 <script setup lang="ts">
 import { computed, ref, watch, watchEffect } from 'vue'
 import { watchDebounced } from '@vueuse/core'
+import { useSubscription } from '@vueuse/rxjs'
 import { IconButton, PanelSection } from '@vrn-vora-front/components-base'
 import { dockingClient } from '../../clients/DockingClient'
 import DockingLigandFieldset from './DockingLigandFieldset.vue'
 import type { LigandForDocking } from './types'
+import { useVoraMolstar } from '../../stores/VoraMolstar'
+import { computedObservable } from '../../utils/rxjs'
 
-const program = ref<'autodock_gpu' | 'glide'>('autodock_gpu')
-// TODO
-const proteinChains = ref<string[]>([])
-function addProteinChain(chain: string) {
-  // TODO: cond A if different model, ignore addition request and show error
-  // TODO: cond B if already added chain, ignore addition request
-  // TODO: cond C then add chain
+const vm$ = useVoraMolstar()
 
-  proteinChains.value.push(chain)
+const proteinChainOptions = computedObservable(
+  vm$.vm!.managers.structure.changed,
+  () =>
+    vm$.vm!.managers.structure.entries.flatMap((entry) =>
+      entry.chains.map((chain) => ({
+        id: entry.data.ref + '____' + chain,
+        label: `${entry.data.cell?.obj?.label ?? ''} - Chain ${chain}`,
+        entry: entry,
+        chain: chain,
+      })),
+    ),
+)
+
+const proteinChains = ref<{ id: string; entryRef: string; chain: string }[]>([])
+useSubscription(
+  vm$.vm!.managers.structure.changed.subscribe(() => {
+    proteinChains.value = proteinChains.value.filter((pc) =>
+      vm$.vm!.managers.structure.entries.some(
+        (e) => e.data.ref === pc.entryRef && e.chains.includes(pc.chain),
+      ),
+    )
+  }),
+)
+
+function onInputProteinChainBySelector(event: Event) {
+  console.log('onInputProteinChainBySelector', event)
+  const select = event.target as HTMLSelectElement
+  const optionValue = select.value
+
+  select.value = 'placeholder'
+
+  if (optionValue.includes('____')) {
+    const [entryRef, chain] = optionValue.split('____')
+    if (entryRef === undefined || chain === undefined) return
+
+    const entry = vm$.vm!.managers.structure.entries.find(
+      (e) => e.data.ref === entryRef,
+    )
+    if (entry === undefined) return
+
+    if (proteinChains.value.some((pc) => pc.entryRef !== entryRef)) {
+      // TODO alert system
+      alert('Chains from different entry cannot be added together.')
+      return
+    }
+
+    if (proteinChains.value.some((pc) => pc.chain === chain)) {
+      // TODO alert system
+      alert('Chain already added.')
+      return
+    }
+
+    proteinChains.value.push({ id: optionValue, entryRef, chain })
+  }
 }
 
 const ligands = ref<LigandForDocking[]>([
@@ -63,6 +113,7 @@ watchDebounced(
   { debounce: 500 },
 )
 
+const program = ref<'autodock_gpu' | 'glide'>('autodock_gpu')
 const dockingBoxCubeLock = ref<boolean>(false)
 watchEffect(() => {
   if (program.value === 'glide') dockingBoxCubeLock.value = true
@@ -141,7 +192,7 @@ function tryMakeDockingJob() {
 
   const protein = {
     file: new File([], 'protein.pdb'), // TODO
-    chain_ids: proteinChains.value, // TODO
+    chain_ids: proteinChains.value.map((pc) => pc.chain),
   }
 
   dockingClient.makeJob(
@@ -195,6 +246,26 @@ function tryMakeDockingJob() {
           />
         </div>
 
+        <select
+          class="bg-white/30 rounded-sm w-full text-left text-sm"
+          @input="onInputProteinChainBySelector"
+        >
+          <option
+            value="placeholder"
+            selected
+            disabled
+          >
+            Select chain to add
+          </option>
+          <option
+            v-for="option of proteinChainOptions"
+            :key="option.label"
+            :value="option.id"
+          >
+            {{ option.label }}
+          </option>
+        </select>
+
         <button
           type="button"
           class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] mb-2 cursor-pointer"
@@ -207,12 +278,14 @@ function tryMakeDockingJob() {
           class="text-sm"
         >
           <li
-            v-for="selected of proteinChains"
-            :key="selected"
+            v-for="proteinChain of proteinChains
+              .map((pc) => proteinChainOptions.find((pco) => pco.id === pc.id))
+              .filter(Boolean)"
+            :key="proteinChain!.id"
             class="group/row hover:bg-white/10 flex flex-row items-center justify-between"
           >
             <span>
-              {{ selected }}
+              {{ proteinChain!.label }}
             </span>
 
             <IconButton
@@ -221,7 +294,9 @@ function tryMakeDockingJob() {
               preset="default"
               class="invisible group-hover/row:visible"
               @click="
-                proteinChains = proteinChains.filter((v) => v !== selected)
+                proteinChains = proteinChains.filter(
+                  (pc) => pc.id !== proteinChain!.id,
+                )
               "
             />
           </li>
