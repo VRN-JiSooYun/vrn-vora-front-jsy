@@ -19,11 +19,13 @@ import type {
   VoraWaterEntity,
   VoraWaterResidue,
 } from '@vrn-vora-front/components-molstar'
+import type { StateObjectSelector } from 'molstar/lib/mol-state'
 
 export type Row = EntryRow | EntityRow | ChainRow | ResidueRow | AtomRow
 
 type RowCommon = {
   id: string
+  target?: StateObjectSelector
   entryLast?: true
 }
 
@@ -98,6 +100,7 @@ function getRowsFromEntry(entry: VoraStructureEntry): Row[] {
   const entryRow: EntryRow = {
     type: 'entry',
     id: entry.structure.cell!.transform.ref,
+    target: entry.structure,
     isCollapsed: !!entry.structure.cell?.state.isCollapsed,
     entry,
   }
@@ -134,6 +137,7 @@ function getRowsFromEntity(
   const entityRow: EntityRow = {
     type: 'entity',
     id: entity.component.cell!.transform.ref,
+    target: entity.component,
     isCollapsed: !!entity.component.cell?.state.isCollapsed,
     entity,
   }
@@ -168,6 +172,7 @@ function getRowsFromChain(
   const chainRow: ChainRow = {
     type: 'chain',
     id: chain.component.cell!.transform.ref,
+    target: chain.component,
     isCollapsed: !!chain.component.cell?.state.isCollapsed,
     chain,
   }
@@ -197,6 +202,7 @@ function getRowsFromResidue(
   const residueRow: ResidueRow = {
     type: 'residue',
     id: residue.component.cell!.transform.ref,
+    target: residue.component,
     isCollapsed: !!residue.component.cell?.state.isCollapsed,
     residue,
   }

@@ -1,13 +1,34 @@
 import type { InteractivityManager } from 'molstar/lib/mol-plugin-state/manager/interactivity'
 import type { VoraMolstar } from '../VoraMolstar'
 import type { KeyInput } from 'molstar/lib/mol-util/input/input-observer'
-// import { MarkerAction } from 'molstar/lib/mol-util/marker-action'
+import type { Loci } from 'molstar/lib/mol-model/structure/structure/element/loci'
+import type { Representation } from 'molstar/lib/mol-repr/representation'
+import type { MarkerAction } from 'molstar/lib/mol-util/marker-action'
+import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
+import { type StateObjectSelector } from 'molstar/lib/mol-state'
+import { StructureElement } from 'molstar/lib/mol-model/structure'
 
 export class VoraInteractionManager {
   readonly vm: VoraMolstar
 
   get #plugin() {
     return this.vm.plugin
+  }
+
+  #highlightLociMarkProvider = (
+    interactionLoci: Representation.Loci,
+    action: MarkerAction,
+  ) => {
+    if (!this.#plugin.canvas3d) return
+    this.#plugin.canvas3d.mark(interactionLoci, action)
+  }
+
+  #selectLociMarkProvider = (
+    reprLoci: Representation.Loci,
+    action: MarkerAction,
+  ) => {
+    if (!this.#plugin.canvas3d) return
+    this.#plugin.canvas3d.mark({ loci: reprLoci.loci }, action)
   }
 
   constructor(vm: VoraMolstar) {
@@ -22,42 +43,32 @@ export class VoraInteractionManager {
    * so this method is called in #initialize by VoraMolstar instance
    */
   initialize() {
-    const p = this.#plugin
-    const sse = p.managers.structure.selection.events
-
-    sse.additionsHistoryUpdated.subscribe(() => {
-      console.log(
-        'additionsHistoryUpdated',
-        p.managers.structure.selection.additionsHistory,
-      )
-    })
-
-    sse.loci.add.subscribe((loci) => {
-      console.log('selection add', loci, p.managers.structure.selection.entries)
-    })
-    sse.loci.remove.subscribe((loci) => {
-      console.log(
-        'selection remove',
-        loci,
-        p.managers.structure.selection.entries,
-      )
-    })
-
-    sse.loci.clear.subscribe(() => {
-      console.log('selection clear', p.managers.structure.selection.entries)
-    })
-
-    sse.changed.subscribe(() => {
-      console.log('selection changed', p.managers.structure.selection.entries)
-    })
-
-    const bi = p.behaviors.interaction
+    const bi = this.#plugin.behaviors.interaction
     bi.click.subscribe(this.#handleClick)
-    bi.hover.subscribe(this.#handleHover)
-    bi.drag.subscribe(this.#handleDrag)
-    bi.key.subscribe(this.#handleKey)
+    // bi.hover.subscribe(this.#handleHover)
+    // bi.drag.subscribe(this.#handleDrag)
+    // bi.key.subscribe(this.#handleKey)
     bi.keyReleased.subscribe(this.#handleKeyReleased)
     bi.selectionMode.subscribe(this.#handleSelectionMode)
+
+    const sse = this.#plugin.managers.structure.selection.events
+    sse.loci.add.subscribe(this.#onLociAdded)
+    sse.loci.remove.subscribe(this.#onLociRemoved)
+    sse.loci.clear.subscribe(this.#onLociCleared)
+    sse.changed.subscribe(this.#onChanged)
+    sse.additionsHistoryUpdated.subscribe(this.#onAdditionsHistoryUpdated)
+
+    // src/mol-plugin/behavior/dynamic/representation.ts
+    // export const HighlightLoci = PluginBehavior.create({
+    this.#plugin.managers.interactivity.lociHighlights.addProvider(
+      this.#highlightLociMarkProvider,
+    )
+
+    // src/mol-plugin/behavior/dynamic/representation.ts >
+    // export const SelectLoci = PluginBehavior.create({
+    this.#plugin.managers.interactivity.lociSelects.addProvider(
+      this.#selectLociMarkProvider,
+    )
   }
 
   setSelectionMode(enabled: boolean) {
@@ -81,6 +92,27 @@ export class VoraInteractionManager {
       | 'chainInstances',
   ) {
     this.#plugin.managers.interactivity.setProps({ granularity })
+  }
+
+  /**
+   * Support Structure, Component
+   *
+   * Not Data, Trajectory, Model
+   */
+  highlightOnly(selector: StateObjectSelector) {
+    this.#plugin.commands.dispatch(
+      PluginCommands.Interactivity.Object.Highlight,
+      {
+        state: selector.cell!.parent!,
+        ref: selector.ref,
+      },
+    )
+  }
+  clearHighlights() {
+    this.#plugin.commands.dispatch(
+      PluginCommands.Interactivity.ClearHighlights,
+      {},
+    )
   }
 
   #handleClick = (e: InteractivityManager.ClickEvent) => {
@@ -127,6 +159,36 @@ export class VoraInteractionManager {
   }
   #handleSelectionMode = (mode: boolean) => {
     console.log('VIM - SelectionMode', mode)
+  }
+
+  #onAdditionsHistoryUpdated = () => {
+    console.log(
+      'addhis updated',
+      this.#plugin.managers.structure.selection.additionsHistory,
+    )
+  }
+  #onLociAdded = (loci: Loci) => {
+    console.log(
+      'loci add',
+      loci,
+      this.#plugin.managers.structure.selection.entries,
+    )
+  }
+  #onLociRemoved = (loci: Loci) => {
+    console.log(
+      'loci remove',
+      loci,
+      this.#plugin.managers.structure.selection.entries,
+    )
+  }
+  #onLociCleared = () => {
+    console.log('loci clear', this.#plugin.managers.structure.selection.entries)
+  }
+  #onChanged = () => {
+    console.log(
+      'selection changed',
+      this.#plugin.managers.structure.selection.entries,
+    )
   }
 
   #legacytestcode() {

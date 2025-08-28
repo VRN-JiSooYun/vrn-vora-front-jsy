@@ -10,8 +10,9 @@ import EntityContent from './StructureTreeSectionRowEntityContent.vue'
 import ChainContent from './StructureTreeSectionRowChainContent.vue'
 import ResidueContent from './StructureTreeSectionRowResidueContent.vue'
 import AtomContent from './StructureTreeSectionRowAtomContent.vue'
+import type { VoraMolstar } from '@vrn-vora-front/components-molstar'
 
-defineProps<{ row: Row }>()
+defineProps<{ vm: VoraMolstar; row: Row }>()
 
 const reference = useTemplateRef('row')
 const floating = useTemplateRef('contextmenu')
@@ -30,6 +31,10 @@ const isFloatingOpened = ref(false)
   <div
     ref="row"
     class="group/row text-xs px-2 flex items-center justify-between hover:bg-black/10 relative"
+    @mouseenter="
+      if (row.target) vm.managers.interaction.highlightOnly(row.target)
+    "
+    @mouseleave="vm.managers.interaction.clearHighlights()"
   >
     <EntryContent
       v-if="row.type === 'entry'"

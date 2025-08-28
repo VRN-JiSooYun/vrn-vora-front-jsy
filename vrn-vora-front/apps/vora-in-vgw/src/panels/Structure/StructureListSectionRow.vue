@@ -57,6 +57,7 @@ onMounted(() => {
   })
 })
 
+// TODO: refactor with @vueuse/rxjs or rxjs utils
 const label = ref(props.entry.data.obj!.label)
 const visible = ref(false)
 onMounted(() => {
@@ -82,7 +83,9 @@ function rename() {
   <div
     ref="row"
     class="group/row pl-[6px] py-[1px] flex items-center justify-between hover:bg-black/10"
-    @click.right.self="isFloatingOpened = true"
+    @click.right="isFloatingOpened = true"
+    @mouseenter="vm.managers.interaction.highlightOnly(entry.structure)"
+    @mouseleave="vm.managers.interaction.clearHighlights()"
   >
     <div class="flex items-center">
       <div class="relative mr-1">

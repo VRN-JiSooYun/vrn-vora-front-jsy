@@ -45,7 +45,7 @@ export class VoraMolstar {
 
     this.managers.interaction.initialize()
     this.managers.interaction.setSelectionMode(true)
-    this.managers.interaction.setGranularity('residue')
+    this.managers.interaction.setGranularity('element')
   }
 
   cmd = {

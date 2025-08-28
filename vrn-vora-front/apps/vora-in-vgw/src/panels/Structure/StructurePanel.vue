@@ -26,6 +26,7 @@ const rows = computed(() => getRows(entries.value))
       <StructureTreeSectionRow
         v-for="row in rows"
         :key="row.id"
+        :vm="vm$.vm!"
         :row="row"
       />
     </PanelSection>
