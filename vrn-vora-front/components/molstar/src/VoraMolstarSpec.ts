@@ -1,6 +1,7 @@
 import { PluginBehaviors } from 'molstar/lib/mol-plugin/behavior'
 import { PluginConfig } from 'molstar/lib/mol-plugin/config'
 import { DefaultPluginSpec, PluginSpec } from 'molstar/lib/mol-plugin/spec'
+import { Color } from 'molstar/lib/mol-util/color'
 import { ColorNames } from 'molstar/lib/mol-util/color/names'
 
 export const VoraMolstarSpec: PluginSpec = {
@@ -16,9 +17,16 @@ export const VoraMolstarSpec: PluginSpec = {
   ],
   animations: [],
   canvas3d: {
+    // src/mol-canvas3d/passes/marking.ts
+    marking: {
+      selectEdgeColor: Color.darken(ColorNames.purple2, 1.0),
+    },
     renderer: {
       backgroundColor: ColorNames.white,
     },
   },
-  config: [[PluginConfig.VolumeStreaming.Enabled, false]],
+  config: [
+    // src/mol-plugin/config.ts
+    [PluginConfig.VolumeStreaming.Enabled, false],
+  ],
 }
