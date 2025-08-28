@@ -32,7 +32,7 @@ const isFloatingOpened = ref(false)
     ref="row"
     class="group/row text-xs px-2 flex items-center justify-between hover:bg-black/10 relative"
     @mouseenter="
-      if (row.target) vm.managers.interaction.highlightOnly(row.target)
+      row.target && vm.managers.interaction.highlightOnly(row.target)
     "
     @mouseleave="vm.managers.interaction.clearHighlights()"
   >
