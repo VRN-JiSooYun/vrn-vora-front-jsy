@@ -7,6 +7,7 @@ import type { MarkerAction } from 'molstar/lib/mol-util/marker-action'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import { type StateObjectSelector } from 'molstar/lib/mol-state'
 import { StructureElement } from 'molstar/lib/mol-model/structure'
+import { isEmptyLoci } from 'molstar/lib/mol-model/loci'
 
 export class VoraInteractionManager {
   readonly vm: VoraMolstar
@@ -134,6 +135,11 @@ export class VoraInteractionManager {
   }
 
   #handleClick = (e: InteractivityManager.ClickEvent) => {
+    if (isEmptyLoci(e.current.loci)) {
+      this.#plugin.managers.interactivity.lociSelects.deselectAll()
+      return
+    }
+
     console.log('VIM - click', e.current)
 
     // // 이거 해야 select 추가됨
