@@ -69,6 +69,12 @@ export class VoraStructureManager {
     label: string,
     format: ReturnType<typeof convertToChemicalExtension>,
   ) {
+    // make data label unique
+    label = makeLabelOnDuplicate(
+      label,
+      this.entries.map((e) => e.data.obj?.label ?? ''),
+    )
+
     const data = (await this.#plugin.builders.data.download(
       { url, label },
       { state: { isGhost: true }, tags: [] },
@@ -99,4 +105,16 @@ function convertToChemicalExtension(ext: string) {
     default:
       throw null
   }
+}
+
+function makeLabelOnDuplicate(label: string, existingLabels: string[]) {
+  if (!existingLabels.includes(label)) return label
+
+  let counter = 1
+  let newLabel = `${label} (${counter})`
+  while (existingLabels.includes(newLabel)) {
+    counter++
+    newLabel = `${label} (${counter})`
+  }
+  return newLabel
 }

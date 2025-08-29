@@ -73,7 +73,22 @@ onMounted(() => {
 
 function rename() {
   const newLabel = (prompt('Enter new label:', label.value) ?? '').trim()
-  if (newLabel.length === 0) return
+  if (newLabel.length === 0) {
+    alert('Label cannot be empty.')
+    return
+  }
+  if (label.value === newLabel) {
+    alert('Label is the same as the current one.')
+    return
+  }
+  if (
+    props.vm.managers.structure.entries.some(
+      (e) => e.data.obj?.label === newLabel,
+    )
+  ) {
+    alert('Label already exists.')
+    return
+  }
 
   props.vm.cmd.updateLabel(props.entry.data, newLabel)
 }
