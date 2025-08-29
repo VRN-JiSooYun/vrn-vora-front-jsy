@@ -8,10 +8,6 @@ defineProps<{
   disabled?: boolean
   title?: string
 }>()
-
-defineEmits<{
-  click: []
-}>()
 </script>
 
 <template>
@@ -37,7 +33,6 @@ defineEmits<{
         $props.preset === 'default' && !$props.disabled,
       'text-white/30': $props.preset === 'default' && $props.disabled,
     }"
-    @click="$emit('click')"
   >
     <IconifyIcon
       :collection="$props.category"

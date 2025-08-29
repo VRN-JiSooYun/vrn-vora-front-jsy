@@ -100,14 +100,16 @@ export class VoraInteractionManager {
 
     this.#plugin.managers.interactivity.lociSelects.deselectAll()
 
-    // 1. Structure에 대한 Loci를 생성합니다 (전체 구조).
     const loci = StructureElement.Loci.all(structure)
-
     this.#plugin.managers.interactivity.lociSelects.selectOnly({ loci })
-    // this.#plugin.managers.structure.selection.getStructure(selector.data)
-    // this.#plugin.managers.structure.selection
+  }
 
-    // StructureElement.Loci <<< 이게 중요함
+  selectToggle(selector: StateObjectSelector) {
+    const structure = selector?.data
+    if (!structure) return
+
+    const loci = StructureElement.Loci.all(structure)
+    this.#plugin.managers.interactivity.lociSelects.toggle({ loci })
   }
 
   /**

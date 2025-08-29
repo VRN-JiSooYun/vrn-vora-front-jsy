@@ -26,14 +26,14 @@ function nextVisiblity() {
       type="checkbox"
       :checked="typeof visible === 'boolean' ? visible : undefined"
       :indeterminate="visible === 'indeterminate' ? true : undefined"
-      @click="nextVisiblity"
+      @click.stop="nextVisiblity"
     />
 
     <IconifyIcon
       collection="codicon"
       :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
       class="ml-[36px] text-gray-900 hover:cursor-pointer"
-      @click="row.chain.toggleCollapsed()"
+      @click.stop="row.chain.toggleCollapsed()"
     />
     <IconifyIcon
       collection="mdi"

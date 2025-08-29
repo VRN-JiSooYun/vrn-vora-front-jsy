@@ -22,6 +22,7 @@ onClickOutside(floating, () => {
 const { floatingStyles } = useFloating(reference, floating, {
   placement: 'right-start',
   whileElementsMounted: autoUpdate,
+  strategy: 'fixed',
 })
 
 const isFloatingOpened = ref(false)
@@ -35,6 +36,11 @@ const isFloatingOpened = ref(false)
       row.target && vm.managers.interaction.highlightOnly(row.target)
     "
     @mouseleave="vm.managers.interaction.clearHighlights()"
+    @click.exact="row.target && vm.managers.interaction.selectOnly(row.target)"
+    @click.ctrl.exact="
+      row.target && vm.managers.interaction.selectToggle(row.target)
+    "
+    @click.right.exact="isFloatingOpened = !isFloatingOpened"
   >
     <EntryContent
       v-if="row.type === 'entry'"
@@ -62,7 +68,7 @@ const isFloatingOpened = ref(false)
       name="dots-vertical"
       preset="default"
       class="text-gray-600 invisible group-hover/row:visible"
-      @click="isFloatingOpened = !isFloatingOpened"
+      @click.stop="isFloatingOpened = !isFloatingOpened"
     />
   </div>
   <div

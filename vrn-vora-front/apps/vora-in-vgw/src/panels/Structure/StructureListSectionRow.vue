@@ -83,7 +83,6 @@ function rename() {
   <div
     ref="row"
     class="group/row pl-[6px] py-[1px] flex items-center justify-between hover:bg-black/10"
-    @click.left="vm.managers.interaction.selectOnly(entry.structure)"
     @click.right="isFloatingOpened = true"
     @mouseenter="vm.managers.interaction.highlightOnly(entry.structure)"
     @mouseleave="vm.managers.interaction.clearHighlights()"

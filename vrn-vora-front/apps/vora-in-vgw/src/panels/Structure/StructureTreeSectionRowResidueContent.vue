@@ -10,14 +10,14 @@ defineProps<{ row: ResidueRow }>()
     <input
       type="checkbox"
       :checked="row.residue.visible"
-      @click="row.residue.toggleVisiblity()"
+      @click.stop="row.residue.toggleVisiblity()"
     />
 
     <IconifyIcon
       collection="codicon"
       :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
       class="ml-[52px] text-gray-900 hover:cursor-pointer"
-      @click="row.residue.toggleCollapsed()"
+      @click.stop="row.residue.toggleCollapsed()"
     />
     <CustomIcon
       name="residue"
