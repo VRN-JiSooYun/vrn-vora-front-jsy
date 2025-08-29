@@ -66,6 +66,49 @@ function onInputProteinChainBySelector(event: Event) {
   }
 }
 
+function extractProteinChainFromSelection() {
+  console.log()
+  const p = vm$.vm!.plugin
+
+  // p.managers.in
+  // const selection = vm$.vm!.managers.interactivity.lociSelects.getCurrent()
+  // if (selection.length === 0) {
+  //   alert('No selection found.')
+  //   return
+  // }
+
+  // const newChains: { id: string; entryRef: string; chain: string }[] = []
+
+  // for (const sel of selection) {
+  //   for (const loc of sel.loci.elements) {
+  //     if (!loc.unit.model.atomicHierarchy.chainAtomSegments.has(loc.chainId))
+  //       continue
+
+  //     const entry = vm$.vm!.managers.structure.getEntryFromModel(loc.unit.model)
+  //     if (entry === undefined) continue
+
+  //     const entryRef = entry.data.ref
+  //     const chain = loc.chainId
+  //     const id = entryRef + '____' + chain
+
+  //     if (proteinChains.value.some((pc) => pc.chain === chain)) continue
+  //     if (proteinChains.value.some((pc) => pc.entryRef !== entryRef)) {
+  //       alert('Chains from different entry cannot be added together.')
+  //       return
+  //     }
+
+  //     newChains.push({ id, entryRef, chain })
+  //   }
+  // }
+
+  // if (newChains.length === 0) {
+  //   alert('No valid chain found from selection.')
+  //   return
+  // }
+
+  // proteinChains.value.push(...newChains)
+}
+
 const ligands = ref<LigandForDocking[]>([
   // {
   //   name: 'i001',
@@ -268,6 +311,7 @@ function tryMakeDockingJob() {
         <button
           type="button"
           class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] mb-2 cursor-pointer"
+          @click="extractProteinChainFromSelection"
         >
           Add from Selection
         </button>

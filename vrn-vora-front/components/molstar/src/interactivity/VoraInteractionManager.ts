@@ -1,6 +1,9 @@
 import type { InteractivityManager } from 'molstar/lib/mol-plugin-state/manager/interactivity'
 import type { VoraMolstar } from '../VoraMolstar'
-import type { KeyInput } from 'molstar/lib/mol-util/input/input-observer'
+import {
+  ButtonsType,
+  type KeyInput,
+} from 'molstar/lib/mol-util/input/input-observer'
 import type { Loci } from 'molstar/lib/mol-model/structure/structure/element/loci'
 import type { Representation } from 'molstar/lib/mol-repr/representation'
 import type { MarkerAction } from 'molstar/lib/mol-util/marker-action'
@@ -46,9 +49,9 @@ export class VoraInteractionManager {
   initialize() {
     const bi = this.#plugin.behaviors.interaction
     bi.click.subscribe(this.#handleClick)
-    // bi.hover.subscribe(this.#handleHover)
-    // bi.drag.subscribe(this.#handleDrag)
-    // bi.key.subscribe(this.#handleKey)
+    bi.hover.subscribe(this.#handleHover)
+    bi.drag.subscribe(this.#handleDrag)
+    bi.key.subscribe(this.#handleKey)
     bi.keyReleased.subscribe(this.#handleKeyReleased)
     bi.selectionMode.subscribe(this.#handleSelectionMode)
 
@@ -136,19 +139,65 @@ export class VoraInteractionManager {
 
   #handleClick = (e: InteractivityManager.ClickEvent) => {
     if (isEmptyLoci(e.current.loci)) {
-      this.#plugin.managers.interactivity.lociSelects.deselectAll()
-      return
+      switch (e.button) {
+        case ButtonsType.Flag.Primary:
+          // MarkAction.Deselect not call with structure.selection.clear()
+          // deselectAll method call MarkAction.Deselect after structure.selection.clear()
+          this.#plugin.managers.interactivity.lociSelects.deselectAll()
+          break
+        case ButtonsType.Flag.Secondary:
+          // TODO rightclick empty space
+          break
+
+        default:
+          break
+      }
+
+      return // TERMINATED
     }
 
-    console.log('VIM - click', e.current)
+    // rightclick
+    if (e.button === ButtonsType.Flag.Secondary) {
+      return // TERMINATED
+    }
 
-    // // 이거 해야 select 추가됨
-    this.#plugin.managers.interactivity.lociSelects.select({
-      loci: e.current.loci,
-      repr: e.current.repr,
-    })
+    // leftclick
+    if (e.button === ButtonsType.Flag.Primary) {
+      switch (true) {
+        case e.modifiers.shift:
+          // TODO
+          break
+        case e.modifiers.control:
+          this.#plugin.managers.interactivity.lociSelects.toggle({
+            loci: e.current.loci,
+            // without representation.
+          })
+          break
 
-    // // p.managers.interactivity.lociSelects.
+        default:
+          this.#plugin.managers.interactivity.lociSelects.selectOnly({
+            loci: e.current.loci,
+            // without representation.
+          })
+          break
+      }
+      return // TERMINATED
+    }
+
+    // middleclick
+    if (e.button === ButtonsType.Flag.Auxilary) {
+      return // TERMINATED
+    }
+
+    // browser back
+    if (e.button === ButtonsType.Flag.Forth) {
+      return // TERMINATED
+    }
+
+    // browser forward
+    if (e.button === ButtonsType.Flag.Five) {
+      return // TERMINATED
+    }
 
     // // this.#plugin.managers.interactivity.lociHighlights.highlight(e.current)
     // // this.#plugin.canvas3d!.mark(e.current, MarkerAction.Highlight)
@@ -161,16 +210,14 @@ export class VoraInteractionManager {
     // // p.managers.structure.selection.fromSelections()
   }
   #handleHover = (e: InteractivityManager.HoverEvent) => {
-    console.log('VIM - Hover', e.current)
-
-    // this.#plugin.managers.interactivity.lociHighlights.highlight(e.current)
-    // this.#plugin.canvas3d!.mark(e.current, MarkerAction.Highlight)
-    // // const p = this.#plugin
-    // // const { current, buttons, modifiers } = e
-
-    // // if (!p.canvas3d == null || p.isBusy) return
-
-    // // const loci = {}
+    // console.log('VIM - Hover', e.current)
+    if (isEmptyLoci(e.current.loci)) {
+      this.#plugin.managers.interactivity.lociHighlights.clearHighlights()
+    } else {
+      this.#plugin.managers.interactivity.lociHighlights.highlightOnly(
+        e.current,
+      )
+    }
   }
   #handleDrag = (e: InteractivityManager.DragEvent) => {
     console.log('VIM - Drag', e)
@@ -218,8 +265,6 @@ export class VoraInteractionManager {
   #legacytestcode() {
     const p = this.#plugin
 
-    p.managers.interactivity.lociSelects.deselectAll()
-    p.managers.structure.selection.clear()
     // p.managers.interactivity.lociHighlights.clearHighlights()
 
     // if (!p.canvas3d) return
@@ -244,47 +289,12 @@ export class VoraInteractionManager {
       //   console.log('focus loci', this.plugin.managers.structure.focus)
       // }
 
-      // this.plugin.managers.structure.selection.entries.set
-      p.managers.interactivity.lociSelects.select({
-        loci: e.current.loci,
-        // repr: e.current.repr,
-      })
-
-      setTimeout(() => {
-        console.log(p.managers.structure.selection.entries)
-        console.log(p.managers.structure.selection.additionsHistory)
-      }, 1000)
-
       // if (e.current.loci.kind === 'empty-loci') {
       //   this.plugin.managers.camera.reset()
       // } else {
       //   this.plugin.managers.camera.focusLoci(e.current.loci) // loci: Loci
       // }
     })
-
-    p.behaviors.interaction.hover.subscribe((e) => {
-      if (e.current.loci.kind !== 'empty-loci') {
-        console.log('hover with loci', e.current, e.position)
-        p.managers.interactivity.lociHighlights.clearHighlights()
-        p.managers.interactivity.lociHighlights.highlightOnly(e.current)
-        p.managers.interactivity.lociHighlights.highlight(e.current)
-      }
-    })
-    // this.plugin.behaviors.interaction.key.subscribe((e) => {
-    //   console.log('key', e)
-    // })
-    // this.plugin.behaviors.interaction.keyReleased.subscribe((e) => {
-    //   console.log('keyReleased', e)
-    // })
-    // this.plugin.behaviors.interaction.selectionMode.subscribe((e) => {
-    //   console.log('selectionMode', e)
-    // })
-    // this.plugin.behaviors.interaction.drag.subscribe((e) => {
-    //   console.log('drag', e)
-    // })
-    // this.plugin.behaviors.labels.highlight.subscribe((e) => {
-    //   console.log('highlight', e)
-    // })
 
     // this.subscribe(this.plugin.behaviors.labels.highlight, e => this.setState({ labels: e.labels }));
   }
