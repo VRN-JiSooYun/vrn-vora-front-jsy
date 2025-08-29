@@ -36,7 +36,6 @@ useSubscription(
 )
 
 function onInputProteinChainBySelector(event: Event) {
-  console.log('onInputProteinChainBySelector', event)
   const select = event.target as HTMLSelectElement
   const optionValue = select.value
 
@@ -283,6 +282,13 @@ function tryMakeDockingJob() {
               .filter(Boolean)"
             :key="proteinChain!.id"
             class="group/row hover:bg-white/10 flex flex-row items-center justify-between"
+            @mouseenter="
+              vm$.vm?.managers.interaction.highlightOnly(
+                proteinChain!.entry.protein.chains.get(proteinChain!.chain)!
+                  .component,
+              )
+            "
+            @mouseleave="vm$.vm?.managers.interaction.clearHighlights()"
           >
             <span>
               {{ proteinChain!.label }}
