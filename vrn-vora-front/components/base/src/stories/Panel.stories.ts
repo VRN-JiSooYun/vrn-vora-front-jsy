@@ -4,7 +4,7 @@ import { fn } from 'storybook/test'
 
 // import PanelBBase from '../components/PanelB/PanelBBase.vue'
 // import PanelBSection from '../components/PanelB/PanelBSection.vue'
-import PanelBSection from './PanelBTest.vue'
+import PanelBSection from './PanelTest.vue'
 
 const meta = {
   title: 'VORA/PanelB',
