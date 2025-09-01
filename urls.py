@@ -11,6 +11,7 @@ urlpatterns = [
     path('api/docking/smiles/validate', views.docking_post_smiles_validate, name='docking_post_smiles_validate'),
     path('api/docking/3dconformer', views.docking_post_3dconformer, name='docking_post_3dconformer'),
     path('api/docking/dock', views.docking_post_dock, name='docking_post_dock'),
+    path('api/docking/query_db', views.docking_post_query_db, name='docking_post_query_db'),
     ## GET APIs
     path('api/docking/status/<str:job_id>', views.docking_get_status_job, name='docking_get_status_job'),
     path('api/docking/result/<str:job_id>', views.docking_get_result_job, name='docking_get_result_job'),

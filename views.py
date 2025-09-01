@@ -73,6 +73,17 @@ def docking_post_dock(request: HttpRequest):
 
 # @login_required(login_url='/security/login/')
 @csrf_exempt
+def docking_post_query_db(request: HttpRequest):
+    if(request.method != "POST"): return HttpResponse(status=400)
+
+    url = f'{docking_server_origin}/query_db'
+    body = request.body
+    docking_res = requests.post(url, body)
+
+    return __wrap_reponse_to_httpresponse(docking_res)
+
+# @login_required(login_url='/security/login/')
+@csrf_exempt
 def docking_get_status_job(request: HttpRequest, job_id: str):
     if(request.method != "GET"): return HttpResponse(status=400)
 

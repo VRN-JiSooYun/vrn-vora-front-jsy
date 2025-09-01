@@ -175,8 +175,35 @@ class DockingClient {
       .then((res) => res.blob())
       .then((blob) => new File([blob], filename, { type: blob.type }))
   }
+
+  /**
+   * param 사용할 때는 sql에 :paramName 형태로 사용
+   *
+   * params 없을때는 빈 obj === {}
+   *
+   * 결과 값은 SQL query에 따라 달라짐
+   *
+   * PostgreSQL 문법을 따름
+   */
+  async queryDB(
+    sql: string,
+    params: Record<string, string | number>,
+    limit: number,
+    offset: number,
+  ) {
+    type Response = { row_count: number; rows: unknown[] }
+    return await this.base.post<Response>('query_db', {
+      sql,
+      params,
+      limit,
+      offset,
+    })
+  }
 }
 
 const dockingClient = new DockingClient()
+
+// @ts-ignore
+window.dc = dockingClient
 
 export { dockingClient }
