@@ -19,10 +19,13 @@ export const VoraMolstarSpec: PluginSpec = {
   canvas3d: {
     // src/mol-canvas3d/passes/marking.ts
     marking: {
-      selectEdgeColor: Color.darken(ColorNames.purple2, 1.0),
+      selectEdgeColor: ColorNames.purple2,
     },
+    // src/mol-gl/renderer.ts
     renderer: {
-      backgroundColor: ColorNames.white,
+      backgroundColor: ColorNames.white, // default black
+      selectColor: ColorNames.purple2, // default green
+      selectStrength: 1, // default 0.3 max 1 min 0 step 0.1
     },
   },
   config: [
