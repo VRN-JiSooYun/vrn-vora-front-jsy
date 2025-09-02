@@ -11,6 +11,7 @@ import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import { type StateObjectSelector } from 'molstar/lib/mol-state'
 import { StructureElement } from 'molstar/lib/mol-model/structure'
 import { isEmptyLoci } from 'molstar/lib/mol-model/loci'
+import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 
 export class VoraInteractionManager {
   readonly vm: VoraMolstar
@@ -116,6 +117,36 @@ export class VoraInteractionManager {
     this.#plugin.managers.interactivity.lociSelects.toggle({ loci })
   }
 
+  clearSelections() {
+    this.#plugin.managers.interactivity.lociSelects.deselectAll()
+  }
+
+  hasSelection(
+    selector: StateObjectSelector<PluginStateObject.Molecule.Structure>,
+  ) {
+    const structure = selector.data
+    if (!structure) return false
+
+    const loci = StructureElement.Loci.all(structure)
+
+    const selectionEntry = this.#plugin.managers.structure.selection.entries
+      .values()
+      .toArray()
+
+    for (const sel of selectionEntry) {
+      if (structure.model == null || sel.structure == null) continue
+      if (structure.model.id !== sel.structure.model.id) continue
+
+      if (StructureElement.Loci.areIntersecting(loci, sel.selection)) {
+        return {
+          all: StructureElement.Loci.isSubset(sel.selection, loci),
+        }
+      }
+    }
+
+    return false
+  }
+
   /**
    * Support Structure, Component
    *
@@ -175,6 +206,7 @@ export class VoraInteractionManager {
           break
 
         default:
+          this.#plugin.managers.interactivity.lociSelects.deselectAll()
           this.#plugin.managers.interactivity.lociSelects.selectOnly({
             loci: e.current.loci,
             // without representation.
@@ -220,7 +252,7 @@ export class VoraInteractionManager {
     }
   }
   #handleDrag = (e: InteractivityManager.DragEvent) => {
-    console.log('VIM - Drag', e)
+    // console.log('VIM - Drag', e)
   }
   #handleKey = (e: KeyInput) => {
     console.log('VIM - Key', e)

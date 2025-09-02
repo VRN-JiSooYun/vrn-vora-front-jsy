@@ -67,46 +67,50 @@ function onInputProteinChainBySelector(event: Event) {
 }
 
 function extractProteinChainFromSelection() {
-  console.log()
-  const p = vm$.vm!.plugin
+  const vm = vm$.vm!
 
-  // p.managers.in
-  // const selection = vm$.vm!.managers.interactivity.lociSelects.getCurrent()
-  // if (selection.length === 0) {
-  //   alert('No selection found.')
-  //   return
-  // }
+  const result = vm!.managers.structure.entries
+    .flatMap((entry) =>
+      entry.protein.chains
+        .values()
+        .map((chain) => ({ entry, chain }))
+        .toArray(),
+    )
+    .filter(({ chain }) =>
+      vm.managers.interaction.hasSelection(chain.component),
+    )
 
-  // const newChains: { id: string; entryRef: string; chain: string }[] = []
+  // Cond1: if chains are from different entries, alert and return
+  if (Map.groupBy(result, (r) => r.entry.data.ref).size > 1) {
+    // TODO alert system
+    alert('Chains from different entry cannot be added together.')
+    return
+  }
 
-  // for (const sel of selection) {
-  //   for (const loc of sel.loci.elements) {
-  //     if (!loc.unit.model.atomicHierarchy.chainAtomSegments.has(loc.chainId))
-  //       continue
+  // Cond2: before + current chains has different entries, alert and return
+  if (
+    new Set([
+      ...proteinChains.value.map((pc) => pc.entryRef),
+      ...result.map((r) => r.entry.data.ref),
+    ]).size > 1
+  ) {
+    // TODO alert system
+    alert('Chains from different entry cannot be added together.')
+    return
+  }
 
-  //     const entry = vm$.vm!.managers.structure.getEntryFromModel(loc.unit.model)
-  //     if (entry === undefined) continue
+  result
+    .filter((r) =>
+      proteinChains.value.every((pc) => pc.chain !== r.chain.chain),
+    )
+    .map((r) => ({
+      id: r.entry.data.ref + '____' + r.chain.chain,
+      entryRef: r.entry.data.ref,
+      chain: r.chain.chain,
+    }))
+    .forEach((pc) => proteinChains.value.push(pc))
 
-  //     const entryRef = entry.data.ref
-  //     const chain = loc.chainId
-  //     const id = entryRef + '____' + chain
-
-  //     if (proteinChains.value.some((pc) => pc.chain === chain)) continue
-  //     if (proteinChains.value.some((pc) => pc.entryRef !== entryRef)) {
-  //       alert('Chains from different entry cannot be added together.')
-  //       return
-  //     }
-
-  //     newChains.push({ id, entryRef, chain })
-  //   }
-  // }
-
-  // if (newChains.length === 0) {
-  //   alert('No valid chain found from selection.')
-  //   return
-  // }
-
-  // proteinChains.value.push(...newChains)
+  vm.managers.interaction.clearSelections()
 }
 
 const ligands = ref<LigandForDocking[]>([
@@ -406,7 +410,7 @@ function tryMakeDockingJob() {
           G Dock
         </label>
 
-        <p class="text-xs mt-2">
+        <p class="text-xs mt-2 text-black/60">
           <template v-if="program === 'autodock_gpu'">
             A Dock performs calculations at a high speed. Each edge of the
             docking box is recommended to be <strong>23Å or less</strong>,
