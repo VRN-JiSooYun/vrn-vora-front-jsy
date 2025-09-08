@@ -1,7 +1,6 @@
 import { PluginBehaviors } from 'molstar/lib/mol-plugin/behavior'
 import { PluginConfig } from 'molstar/lib/mol-plugin/config'
 import { DefaultPluginSpec, PluginSpec } from 'molstar/lib/mol-plugin/spec'
-import { Color } from 'molstar/lib/mol-util/color'
 import { ColorNames } from 'molstar/lib/mol-util/color/names'
 
 export const VoraMolstarSpec: PluginSpec = {
@@ -18,14 +17,29 @@ export const VoraMolstarSpec: PluginSpec = {
   animations: [],
   canvas3d: {
     // src/mol-canvas3d/passes/marking.ts
+    // export const MarkingParams
     marking: {
-      selectEdgeColor: ColorNames.purple2,
+      highlightEdgeColor: ColorNames.black,
+      highlightEdgeStrength: 1,
+
+      selectEdgeStrength: 0, // NO selection outline
+
+      edgeScale: 1,
+      ghostEdgeStrength: 1,
+      innerEdgeFactor: 3,
     },
     // src/mol-gl/renderer.ts
+    // export const RendererParams
     renderer: {
       backgroundColor: ColorNames.white, // default black
-      selectColor: ColorNames.purple2, // default green
+
+      // PD.Select(1, [[1, 'Highlight'], [2, 'Select']])
+      // 1 for Highlight first,
+      // 2 for Select first
+      markerPriority: 2,
+      selectColor: ColorNames.orchid, // default green
       selectStrength: 1, // default 0.3 max 1 min 0 step 0.1
+      highlightStrength: 0,
     },
   },
   config: [

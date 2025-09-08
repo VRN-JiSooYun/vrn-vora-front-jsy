@@ -39,7 +39,7 @@ function nextVisiblity() {
 </script>
 
 <template>
-  <div class="flex items-center">
+  <div class="flex items-center w-full h-[22px]">
     <input
       type="checkbox"
       :checked="typeof visible === 'boolean' ? visible : undefined"
@@ -54,24 +54,32 @@ function nextVisiblity() {
       @click.stop="row.entity.toggleCollapsed()"
     />
 
-    <CustomIcon
-      v-if="icon[0] === 'custom'"
-      :name="icon[1]"
-      class="w-[14px] mx-1"
-    />
-
-    <IconifyIcon
-      v-else
-      :collection="icon[0]"
-      :name="icon[1]"
-      class="w-[14px] text-white mx-1"
-    />
-
-    <span
-      class="group-hover/row:underline font-bold"
-      :title="`Chain: ${row.entity.chains.keys().toArray().sort().join(', ')}`"
+    <div
+      class="pl-1 flex items-center w-full h-full gap-1"
+      :class="{
+        'bg-blue-500/60': row.entity.selection.state === 'all',
+        'bg-blue-500/25': row.entity.selection.state === 'partial',
+      }"
     >
-      {{ row.entity.component.cell?.obj?.label }}
-    </span>
+      <CustomIcon
+        v-if="icon[0] === 'custom'"
+        :name="icon[1]"
+        class="w-[14px]"
+      />
+
+      <IconifyIcon
+        v-else
+        :collection="icon[0]"
+        :name="icon[1]"
+        class="w-[14px] text-white"
+      />
+
+      <span
+        class="group-hover/row:underline font-bold"
+        :title="`Chain: ${row.entity.chains.keys().toArray().sort().join(', ')}`"
+      >
+        {{ row.entity.component.cell?.obj?.label }}
+      </span>
+    </div>
   </div>
 </template>

@@ -24,6 +24,12 @@ export class VoraStructureManager {
   constructor(vm: VoraMolstar) {
     this.vm = vm
     this.measurement = new VoraStructureMeasurementManager(this.vm)
+
+    this.vm.plugin.managers.structure.selection.events.changed.subscribe(() => {
+      for (const entry of this.entries) entry._refreshSelection()
+
+      this.changed.next(null)
+    })
   }
 
   async createEntryFromUrl(url: string) {

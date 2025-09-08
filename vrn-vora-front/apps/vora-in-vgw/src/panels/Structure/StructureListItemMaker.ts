@@ -19,6 +19,7 @@ import type {
   VoraWaterEntity,
   VoraWaterResidue,
 } from '@vrn-vora-front/components-molstar'
+import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { StateObjectSelector } from 'molstar/lib/mol-state'
 
 export type Row = EntryRow | EntityRow | ChainRow | ResidueRow | AtomRow
@@ -73,6 +74,14 @@ export type ResidueRow = {
 
 export type AtomRow = {
   type: 'atom'
+  residue:
+    | VoraProteinResidue
+    | VoraNucleicResidue
+    | VoraLigandResidue
+    | VoraLipidResidue
+    | VoraIonResidue
+    | VoraWaterResidue
+  eIdx: ElementIndex
   label: string
 } & RowCommon
 
@@ -216,6 +225,8 @@ function getRowsFromResidue(
           type: 'atom',
           id: residue.component.cell!.transform.ref + '-' + e.index,
           atom: e,
+          residue,
+          eIdx: e.index,
           label: e.labelAtomId,
         }) as AtomRow,
     ) as Row[]

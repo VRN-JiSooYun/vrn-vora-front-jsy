@@ -1,3 +1,4 @@
+import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import type { StateObjectSelector } from 'molstar/lib/mol-state'
 
@@ -37,7 +38,7 @@ export type Element = {
   /**
    * molstar elementIndex, 0-based index
    */
-  index: number
+  index: ElementIndex
   /**
    * @example 'N'
    */

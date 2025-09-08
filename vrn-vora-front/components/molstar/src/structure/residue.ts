@@ -1,4 +1,4 @@
-import type { Unit } from 'molstar/lib/mol-model/structure'
+import type { ElementIndex, Unit } from 'molstar/lib/mol-model/structure'
 import type { Component, Residue, Element } from '../types'
 
 export function getResidues(component: Component, chain: string): Residue[] {
@@ -10,7 +10,7 @@ export function getResidues(component: Component, chain: string): Residue[] {
   const residues: Residue[] = Map.groupBy(
     elements.values().map((eIdx) => ({
       rIdx: unit.residueIndex[eIdx]!,
-      eIdx,
+      eIdx: eIdx as ElementIndex,
       lAtomId: model.atomicHierarchy.atoms.label_atom_id.value(eIdx),
     })),
     (e) => e.rIdx,

@@ -21,7 +21,7 @@ function nextVisiblity() {
 </script>
 
 <template>
-  <div class="flex items-center">
+  <div class="flex items-center w-full h-[22px]">
     <input
       type="checkbox"
       :checked="typeof visible === 'boolean' ? visible : undefined"
@@ -36,13 +36,22 @@ function nextVisiblity() {
       @click.stop="row.entry.toggleCollapsed()"
     />
 
-    <IconifyIcon
-      collection="bi"
-      name="box"
-      class="text-white mx-1"
-    />
-    <span class="group-hover/row:underline font-bold">
-      {{ row.entry.data.obj!.label }}
-    </span>
+    <div
+      class="pl-1 flex items-center w-full h-full gap-1"
+      :class="{
+        'bg-blue-500/60': row.entry.selection.state === 'all',
+        'bg-blue-500/25': row.entry.selection.state === 'partial',
+      }"
+    >
+      <IconifyIcon
+        collection="bi"
+        name="box"
+        class="text-white"
+      />
+
+      <span class="group-hover/row:underline font-bold">
+        {{ row.entry.data.obj!.label }}
+      </span>
+    </div>
   </div>
 </template>

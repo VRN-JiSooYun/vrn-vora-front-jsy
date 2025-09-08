@@ -5,12 +5,17 @@ import { type VoraChain, type VoraChainCtorParams } from './VoraChain'
 import type { VoraResidue } from './VoraResidue'
 import { mapAndExistsAsync } from '../../utils/async'
 import type { VoraStructureEntry } from '../VoraStructureEntry'
+import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 
 abstract class VoraEntity<
   VoraChainWithType extends VoraChain<VoraResidueWithType>,
   VoraResidueWithType extends VoraResidue,
 > {
   readonly component!: Component
+
+  readonly selection = {
+    state: 'none' as 'none' | 'partial' | 'all',
+  }
 
   readonly chains = new Map<string, VoraChainWithType>()
   protected readonly vm: VoraMolstar
@@ -74,6 +79,31 @@ abstract class VoraEntity<
 
   toggleCollapsed() {
     this.vm.cmd.toggleCollapsed(this.component)
+  }
+
+  _refreshSelection(indices: Set<ElementIndex>) {
+    const effectiveIdxs = new Set(
+      this.component.data!.units.flatMap((u) => Array.from(u.elements)),
+    ).intersection(indices)
+
+    let state = 0 as number | 'partial'
+    for (const chain of this.chains.values()) {
+      chain._refreshSelection(effectiveIdxs)
+
+      if (state !== 'partial') {
+        switch (chain.selection.state) {
+          case 'all':
+            state++
+            break
+          case 'partial':
+            state = 'partial'
+            break
+        }
+      }
+    }
+
+    this.selection.state =
+      state === 0 ? 'none' : state === this.chains.size ? 'all' : 'partial'
   }
 
   abstract get type(): string

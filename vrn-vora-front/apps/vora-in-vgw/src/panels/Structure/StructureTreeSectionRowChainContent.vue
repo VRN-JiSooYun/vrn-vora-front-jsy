@@ -21,7 +21,7 @@ function nextVisiblity() {
 </script>
 
 <template>
-  <div class="flex items-center">
+  <div class="flex items-center w-full h-[22px]">
     <input
       type="checkbox"
       :checked="typeof visible === 'boolean' ? visible : undefined"
@@ -35,16 +35,25 @@ function nextVisiblity() {
       class="ml-[36px] text-gray-900 hover:cursor-pointer"
       @click.stop="row.chain.toggleCollapsed()"
     />
-    <IconifyIcon
-      collection="mdi"
-      name="link-variant"
-      class="text-white mx-1"
-    />
-    <span
-      class="group-hover/row:underline"
-      :title="`Residues ${row.chain.component.data?.atomicResidueCount} | Elements ${row.chain.component.data?.elementCount}`"
+
+    <div
+      class="pl-1 flex items-center w-full h-full gap-1"
+      :class="{
+        'bg-blue-500/60': row.chain.selection.state === 'all',
+        'bg-blue-500/25': row.chain.selection.state === 'partial',
+      }"
     >
-      {{ `Chain ${row.chain.chain}` }}
-    </span>
+      <IconifyIcon
+        collection="mdi"
+        name="link-variant"
+        class="text-white mx-1"
+      />
+      <span
+        class="group-hover/row:underline"
+        :title="`Residues ${row.chain.component.data?.atomicResidueCount} | Elements ${row.chain.component.data?.elementCount}`"
+      >
+        {{ `Chain ${row.chain.chain}` }}
+      </span>
+    </div>
   </div>
 </template>

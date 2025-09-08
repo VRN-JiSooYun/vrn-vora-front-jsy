@@ -1,3 +1,4 @@
+import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { Component, Structure } from '../../types'
 import { mapAsync } from '../../utils/async'
 import type { VoraMolstar } from '../../VoraMolstar'
@@ -10,6 +11,11 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
   readonly chain: string
   readonly residues!: VoraResidueWithType[]
   readonly component!: Component
+
+  readonly selection = {
+    state: 'none' as 'none' | 'partial' | 'all',
+  }
+
   protected readonly vm: VoraMolstar
   readonly entry: VoraStructureEntry
   protected readonly initialized: Promise<this | undefined>
@@ -80,6 +86,31 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
 
   toggleCollapsed() {
     this.vm.cmd.toggleCollapsed(this.component)
+  }
+
+  _refreshSelection(indices: Set<ElementIndex>) {
+    const effectiveIdxs = new Set(
+      this.component.data!.units.flatMap((u) => Array.from(u.elements)),
+    ).intersection(indices)
+
+    let state = 0 as number | 'partial'
+    for (const residue of this.residues) {
+      residue._refreshSelection(effectiveIdxs)
+
+      if (state !== 'partial') {
+        switch (residue.selection.state) {
+          case 'all':
+            state++
+            break
+          case 'partial':
+            state = 'partial'
+            break
+        }
+      }
+    }
+
+    this.selection.state =
+      state === 0 ? 'none' : state === this.residues.length ? 'all' : 'partial'
   }
 
   protected abstract createResidue(

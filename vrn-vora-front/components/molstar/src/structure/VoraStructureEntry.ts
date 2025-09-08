@@ -11,6 +11,7 @@ import { VoraLipidEntity } from './entities/Lipid'
 import { VoraIonEntity } from './entities/Ion'
 import { VoraWaterEntity } from './entities/Water'
 import type { Color } from 'molstar/lib/mol-util/color'
+import { OrderedSet } from 'molstar/lib/mol-data/int'
 
 type SupportedStructureChemicalFormat = 'mmcif' | 'pdb' | 'sdf'
 
@@ -42,6 +43,10 @@ export class VoraStructureEntry {
   readonly ion!: VoraIonEntity
   readonly water!: VoraWaterEntity
 
+  readonly selection = {
+    state: 'none' as 'none' | 'partial' | 'all',
+  }
+
   readonly changed = new Subject()
   private constructor(
     vm: VoraMolstar,
@@ -55,18 +60,22 @@ export class VoraStructureEntry {
     this.color = color
   }
 
-  get dataVisible() {
-    return !this.data.cell?.state.isHidden
-  }
-  get structureVisible(): boolean | 'indeterminate' {
-    const visibles = [
+  get #allEntities() {
+    return [
       this.protein,
       this.nucleic,
       this.ligand,
       this.lipid,
       this.ion,
       this.water,
-    ]
+    ] as const
+  }
+
+  get dataVisible() {
+    return !this.data.cell?.state.isHidden
+  }
+  get structureVisible(): boolean | 'indeterminate' {
+    const visibles = this.#allEntities
       .filter((e) => e.component)
       .map((e) => e.visible)
 
@@ -100,25 +109,20 @@ export class VoraStructureEntry {
 
     if (isHidden) {
       // become hidden, taking snapshot needed
-      this.#snapshotForDataVisiblityToggle = [
-        this.protein,
-        this.nucleic,
-        this.ligand,
-        this.lipid,
-        this.ion,
-        this.water,
-      ].flatMap((entity) => {
-        if (entity.component) {
-          return entity.chains
-            .values()
-            .flatMap((chain) => chain.residues)
-            .flatMap((residue) => residue.reprsentations.values())
-            .map((repr) => [repr.ref, !!repr.cell?.state.isHidden] as const)
-            .toArray()
-        } else {
-          return []
-        }
-      })
+      this.#snapshotForDataVisiblityToggle = this.#allEntities.flatMap(
+        (entity) => {
+          if (entity.component) {
+            return entity.chains
+              .values()
+              .flatMap((chain) => chain.residues)
+              .flatMap((residue) => residue.reprsentations.values())
+              .map((repr) => [repr.ref, !!repr.cell?.state.isHidden] as const)
+              .toArray()
+          } else {
+            return []
+          }
+        },
+      )
 
       for (const [ref] of this.#snapshotForDataVisiblityToggle)
         this.#vm.plugin.state.data.updateCellState(ref, { isHidden: true })
@@ -304,6 +308,36 @@ export class VoraStructureEntry {
     // this.#subscriptions.add(created$)
     this.#subscriptions.add(updated$)
     this.#subscriptions.add(removed$)
+  }
+
+  _refreshSelection() {
+    const indices = (() => {
+      const selectionEntry =
+        this.#vm.plugin.managers.structure.selection.entries.get(
+          this.structure.ref,
+        )
+
+      return selectionEntry == null
+        ? []
+        : selectionEntry.selection.elements
+            .flatMap((elementsPerUnit) => {
+              const { indices, unit } = elementsPerUnit
+              return OrderedSet.toArray(indices).map((i) => unit.elements[i])
+            })
+            .filter((v) => v != null)
+    })()
+
+    const entities = this.#allEntities.filter((e) => e.component != null)
+
+    for (const entity of entities) entity._refreshSelection(new Set(indices))
+
+    if (entities.every((e) => e.selection.state === 'all')) {
+      this.selection.state = 'all'
+    } else if (entities.every((e) => e.selection.state === 'none')) {
+      this.selection.state = 'none'
+    } else {
+      this.selection.state = 'partial'
+    }
   }
 
   [Symbol.dispose]() {
