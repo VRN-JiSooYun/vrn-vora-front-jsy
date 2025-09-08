@@ -48,6 +48,9 @@ class VoraLigandEntity extends VoraEntity<VoraLigandChain, VoraLigandResidue> {
   }
 }
 
+// src/mol-repr/structure/representation/ball-and-stick.ts
+// export const BallAndStickRepresentationProvider
+
 const LigandBallAndStickProps: StructureRepresentationBuiltInProps = {
   type: 'ball-and-stick',
   typeParams: {
@@ -56,8 +59,18 @@ const LigandBallAndStickProps: StructureRepresentationBuiltInProps = {
     ignoreLight: false,
     quality: 'highest', // TODO: use RenderingQuality type
   },
-  color: undefined,
-  colorParams: {},
+
+  // src/mol-theme/color/element-symbol.ts
+  // export const ElementSymbolColorThemeParams
+  color: 'element-symbol',
+  colorParams: {
+    carbonColor: {
+      name: 'uniform',
+      params: {
+        value: 0xaaaaaa,
+      },
+    },
+  },
 } as const
 
 const LigandStickOnlyProps: StructureRepresentationBuiltInProps = {

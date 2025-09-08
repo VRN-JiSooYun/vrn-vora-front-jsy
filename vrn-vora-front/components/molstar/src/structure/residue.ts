@@ -2,9 +2,9 @@ import type { Unit } from 'molstar/lib/mol-model/structure'
 import type { Component, Residue, Element } from '../types'
 
 export function getResidues(component: Component, chain: string): Residue[] {
-  const data = component.data!
-  const model = data.model
-  const unit = data.units[0]! as Unit.Atomic
+  const structure = component.data!
+  const model = structure.model
+  const unit = structure.units[0]! as Unit.Atomic
   const elements = unit.elements as unknown as Int32Array
 
   const residues: Residue[] = Map.groupBy(

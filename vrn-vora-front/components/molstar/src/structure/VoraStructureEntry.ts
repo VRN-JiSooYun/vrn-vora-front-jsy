@@ -197,7 +197,7 @@ export class VoraStructureEntry {
     )
     if (structureCell == null) throw new Error('Structure not found')
 
-    const chains = getChainEntries(structureCell)
+    const chains = getChainEntries(model)
     // @ts-expect-error Awaited initialized
     this.chains = chains
 

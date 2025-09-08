@@ -18,13 +18,16 @@ export function inChain(chain: string) {
   return StructureSelectionQuery(label, expression, props)
 }
 
+/**
+ * divide chain into residue by **auth_seq_id**
+ */
 export function inResidue(residue: Residue) {
   const label = `${residue.chain} ${residue.labelCompId} ${residue.authSeqId}`
 
   const expression = MS.struct.generator.atomGroups({
     'residue-test': MS.core.rel.eq([
       MS.struct.atomProperty.macromolecular.auth_seq_id(),
-      residue.authSeqId,
+      residue.authSeqId, // IMPORTANT
     ]),
   })
 

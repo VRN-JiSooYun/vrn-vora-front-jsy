@@ -1,23 +1,39 @@
-import type { StateObjectCell } from 'molstar/lib/mol-state'
-import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
-
 import { MolScriptBuilder as MS } from 'molstar/lib/mol-script/language/builder'
+import type { Model } from '../types'
 
-export function getChainEntries(
-  structure: StateObjectCell<PluginStateObject.Molecule.Structure>,
-) {
-  const chains =
-    structure.obj!.data.model.atomicHierarchy.chains.auth_asym_id.toArray()
+export function getChainEntries(model: Model) {
+  // const chains =
+  //   structure.obj!.data.model.atomicHierarchy.chains.auth_asym_id.toArray()
 
-  if (Array.isArray(chains) === false) {
-    console.error(
-      'Expected chains to be an array, but got: ' + typeof chains,
-      chains,
-    )
-    throw new Error('auth_asym_id.toArray() did not return an array')
-  }
+  // console.group('getChainEntries')
+  // console.log(
+  //   'auth_asym_id',
+  //   structure.obj!.data.model.atomicHierarchy.chains.auth_asym_id.toArray(),
+  // )
+  // console.log(
+  //   'label_asym_id',
+  //   structure.obj!.data.model.atomicHierarchy.chains.label_asym_id.toArray(),
+  // )
+  // console.log(
+  //   'label_entity_id',
+  //   structure.obj!.data.model.atomicHierarchy.chains.label_entity_id.toArray(),
+  // )
+  // console.groupEnd()
 
-  return new Set(chains as string[]).values().toArray().sort()
+  // if (Array.isArray(chains) === false) {
+  //   console.error(
+  //     'Expected chains to be an array, but got: ' + typeof chains,
+  //     chains,
+  //   )
+  //   throw new Error('auth_asym_id.toArray() did not return an array')
+  // }
+
+  const chains = model
+    .data!.properties.structAsymMap.values()
+    .map((v) => v.auth_id)
+    .toArray()
+
+  return new Set(chains).values().toArray().sort()
 
   /**
    * `structure.obj!.data.model.atomicHierarchy.chains.auth_asym_id`
