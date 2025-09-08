@@ -1,3 +1,4 @@
+import { CameraHelperParams } from 'molstar/lib/mol-canvas3d/helper/camera-helper'
 import { PluginBehaviors } from 'molstar/lib/mol-plugin/behavior'
 import { PluginConfig } from 'molstar/lib/mol-plugin/config'
 import { DefaultPluginSpec, PluginSpec } from 'molstar/lib/mol-plugin/spec'
@@ -16,6 +17,21 @@ export const VoraMolstarSpec: PluginSpec = {
   ],
   animations: [],
   canvas3d: {
+    camera: {
+      helper: {
+        // src/mol-canvas3d/helper/camera-helper.ts
+        // const AxesParams
+        axes: {
+          name: 'on',
+          params: {
+            ...CameraHelperParams.axes.defaultValue.params,
+            location: 'bottom-right',
+            locationOffsetX: 20,
+            locationOffsetY: 8,
+          },
+        },
+      },
+    },
     // src/mol-canvas3d/passes/marking.ts
     // export const MarkingParams
     marking: {
