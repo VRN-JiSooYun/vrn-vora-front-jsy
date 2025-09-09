@@ -270,7 +270,7 @@ export class VoraStructureEntry {
     // const created$ = events.cell.created.subscribe((e) => {
     //   if (e.cell.transform.parent === this.structure.cell!.transform.parent) {
     //     // Handle cell creation related to this structure entry
-    //     console.log('Cell created:', e.cell)
+    //     console.debug('Cell created:', e.cell)
     //   }
     // })
     // created event must be handled in the structure manager

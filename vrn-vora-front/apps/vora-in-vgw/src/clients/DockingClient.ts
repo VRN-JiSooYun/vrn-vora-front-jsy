@@ -203,7 +203,4 @@ class DockingClient {
 
 const dockingClient = new DockingClient()
 
-// @ts-ignore
-window.dc = dockingClient
-
 export { dockingClient }

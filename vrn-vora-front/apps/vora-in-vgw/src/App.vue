@@ -24,6 +24,7 @@ import RequestFeaturePanel from './panels/RequestFeaturePanel.vue'
 import DisplaySettingsPanel from './panels/DisplaySettingsPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
 import { useVoraMolstar } from './stores/VoraMolstar'
+import HighlightLabel from './overlays/HighlightLabel.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -416,6 +417,11 @@ function openPDBSummary() {
       <VoraMolstarComponent
         ref="voramolstar"
         @init="(event) => vm$.setVM(event)"
+      />
+
+      <HighlightLabel
+        v-if="vm$.vm"
+        :vm="vm$.vm"
       />
 
       <div

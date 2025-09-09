@@ -48,9 +48,6 @@ const Walkthroughs: {
 const containerRef = useTemplateRef('container')
 const { files: dzFiles, isOverDropZone } = useDropZone(containerRef, {
   onDrop(files, event) {
-    console.log('Files dropped:', files)
-    console.log('Drop event:', event)
-
     // CLEAR THE DROP ZONE AFTER DROP
     dzFiles.value = []
   },

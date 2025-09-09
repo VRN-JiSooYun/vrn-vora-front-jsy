@@ -436,7 +436,7 @@ function tryMakeDockingJob() {
             name="clear-all"
             preset="default"
             title="Clear Docking Box"
-            @click="console.log('TODO clear')"
+            @click="console.debug('TODO clear')"
           />
         </div>
 

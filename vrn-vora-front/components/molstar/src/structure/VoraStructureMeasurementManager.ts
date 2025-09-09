@@ -24,11 +24,11 @@ export class VoraStructureMeasurementManager {
     )
 
     // setTimeout(() => {
-    //   console.log(
+    //   console.debug(
     //     'after-entries',
     //     this.#plugin.managers.structure.selection.entries,
     //   )
-    //   console.log(
+    //   console.debug(
     //     'after-history',
     //     this.#plugin.managers.structure.selection.additionsHistory,
     //   )
