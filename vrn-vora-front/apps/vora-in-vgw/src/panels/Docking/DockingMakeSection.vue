@@ -8,6 +8,7 @@ import DockingLigandFieldset from './DockingLigandFieldset.vue'
 import type { LigandForDocking } from './types'
 import { useVoraMolstar } from '../../stores/VoraMolstar'
 import { computedObservable } from '../../utils/rxjs'
+import { OrderedSet } from 'molstar/lib/mol-data/int'
 
 const vm$ = useVoraMolstar()
 
@@ -133,11 +134,7 @@ const smiles = ref('')
 const smilesValid = ref<boolean | 'empty' | 'checking'>('empty')
 
 watch(smiles, (newSmiles) => {
-  if (newSmiles === '') {
-    smilesValid.value = 'empty'
-  } else {
-    smilesValid.value = 'checking'
-  }
+  smilesValid.value = newSmiles === '' ? 'empty' : 'checking'
 })
 watchDebounced(
   smiles,
@@ -165,12 +162,12 @@ watchEffect(() => {
   if (program.value === 'glide') dockingBoxCubeLock.value = true
 })
 
-const dockingBoxX = ref<number>(NaN)
-const dockingBoxWidth = ref<number>(NaN) // size_x
-const dockingBoxY = ref<number>(NaN)
-const dockingBoxHeight = ref<number>(NaN) // size_y
-const dockingBoxZ = ref<number>(NaN)
-const dockingBoxDepth = ref<number>(NaN) // size_z
+const dockingBoxX = ref<number>(0)
+const dockingBoxWidth = ref<number>(0) // size_x
+const dockingBoxY = ref<number>(0)
+const dockingBoxHeight = ref<number>(0) // size_y
+const dockingBoxZ = ref<number>(0)
+const dockingBoxDepth = ref<number>(0) // size_z
 
 const dockingBoxLimitation = computed(() =>
   program.value === 'autodock_gpu' ? 23 : 30,
@@ -178,18 +175,66 @@ const dockingBoxLimitation = computed(() =>
 
 const dockingBoxNotReady = computed(() => {
   return (
-    isNaN(dockingBoxX.value) ||
-    isNaN(dockingBoxY.value) ||
-    isNaN(dockingBoxZ.value) ||
-    isNaN(dockingBoxWidth.value) ||
-    isNaN(dockingBoxHeight.value) ||
-    isNaN(dockingBoxDepth.value)
+    dockingBoxWidth.value === 0 ||
+    dockingBoxHeight.value === 0 ||
+    dockingBoxDepth.value === 0
   )
 })
 
-watch(dockingBoxLimitation, (limitation) => {
-  if (dockingBoxNotReady.value) return
+function clearDockingBox() {
+  dockingBoxX.value = 0
+  dockingBoxY.value = 0
+  dockingBoxZ.value = 0
 
+  dockingBoxWidth.value = 0
+  dockingBoxHeight.value = 0
+  dockingBoxDepth.value = 0
+}
+
+function extractDockingBoxFromtSelection() {
+  const positions = vm$
+    .vm!.plugin.managers.structure.selection.entries.values()
+    .flatMap((entry) => {
+      const model = entry.structure?.model
+      if (model == null) return []
+
+      return entry.selection.elements.flatMap(({ unit, indices }) => {
+        return OrderedSet.toArray(indices)
+          .map((i) => unit.elements[i]!)
+          .map((eIdxs) => {
+            const { x, y, z } = model.atomicConformation
+            return { x: x[eIdxs]!, y: y[eIdxs]!, z: z[eIdxs]! }
+          })
+      })
+    })
+    .toArray()
+
+  const minX = Math.min(...positions.map((p) => p.x))
+  const maxX = Math.max(...positions.map((p) => p.x))
+  const width = maxX - minX // size_x
+
+  const minY = Math.min(...positions.map((p) => p.y))
+  const maxY = Math.max(...positions.map((p) => p.y))
+  const height = maxY - minY // size_y
+
+  const minZ = Math.min(...positions.map((p) => p.z))
+  const maxZ = Math.max(...positions.map((p) => p.z))
+  const depth = maxZ - minZ // size_z
+
+  console.log('abcabc', {
+    minX,
+    maxX,
+    width,
+    minY,
+    maxY,
+    height,
+    minZ,
+    maxZ,
+    depth,
+  })
+}
+
+watch(dockingBoxLimitation, (limitation) => {
   if (dockingBoxWidth.value > limitation) dockingBoxWidth.value = limitation
   if (dockingBoxHeight.value > limitation) dockingBoxHeight.value = limitation
   if (dockingBoxDepth.value > limitation) dockingBoxDepth.value = limitation
@@ -212,8 +257,6 @@ watch(dockingBoxLimitation, (limitation) => {
 watch(
   [dockingBoxWidth, dockingBoxHeight, dockingBoxDepth],
   (newWHD, oldPos) => {
-    if (dockingBoxNotReady.value) return
-
     if (dockingBoxCubeLock.value === false) return
 
     const size = newWHD.filter((v, i) => v !== oldPos[i]).at(0)
@@ -436,13 +479,14 @@ function tryMakeDockingJob() {
             name="clear-all"
             preset="default"
             title="Clear Docking Box"
-            @click="console.debug('TODO clear')"
+            @click="clearDockingBox"
           />
         </div>
 
         <button
           type="button"
           class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] mb-2 cursor-pointer"
+          @click="extractDockingBoxFromtSelection"
         >
           Extract from Selection
         </button>
@@ -460,7 +504,6 @@ function tryMakeDockingJob() {
               required
               pattern="^-?\d+(\.\d{1,3})?$"
               step="0.01"
-              :disabled="dockingBoxNotReady"
             />
           </label>
           <label class="flex items-center justify-between">
@@ -472,7 +515,6 @@ function tryMakeDockingJob() {
               required
               pattern="^-?\d+(\.\d{1,3})?$"
               step="0.01"
-              :disabled="dockingBoxNotReady"
             />
           </label>
           <label class="flex items-center justify-between">
@@ -484,7 +526,6 @@ function tryMakeDockingJob() {
               required
               pattern="^-?\d+(\.\d{1,3})?$"
               step="0.01"
-              :disabled="dockingBoxNotReady"
             />
           </label>
         </div>
@@ -516,7 +557,6 @@ function tryMakeDockingJob() {
               class="bg-white/30 rounded-sm w-full text-right disabled:cursor-not-allowed"
               min="1"
               step="1"
-              :disabled="dockingBoxNotReady"
             />
           </label>
           <label class="flex items-center justify-between">
@@ -532,7 +572,6 @@ function tryMakeDockingJob() {
               class="bg-white/30 rounded-sm w-full text-right disabled:cursor-not-allowed"
               min="1"
               step="1"
-              :disabled="dockingBoxNotReady"
             />
           </label>
           <label class="flex items-center justify-between">
@@ -548,7 +587,6 @@ function tryMakeDockingJob() {
               class="bg-white/30 rounded-sm w-full text-right disabled:cursor-not-allowed"
               min="1"
               step="1"
-              :disabled="dockingBoxNotReady"
             />
           </label>
         </div>

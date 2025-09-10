@@ -320,8 +320,7 @@ export class VoraStructureEntry {
       return selectionEntry == null
         ? []
         : selectionEntry.selection.elements
-            .flatMap((elementsPerUnit) => {
-              const { indices, unit } = elementsPerUnit
+            .flatMap(({ indices, unit }) => {
               return OrderedSet.toArray(indices).map((i) => unit.elements[i])
             })
             .filter((v) => v != null)

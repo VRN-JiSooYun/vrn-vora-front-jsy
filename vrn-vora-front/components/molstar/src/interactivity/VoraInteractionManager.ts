@@ -136,11 +136,7 @@ export class VoraInteractionManager {
 
     const loci = StructureElement.Loci.all(structure)
 
-    const selectionEntry = this.#plugin.managers.structure.selection.entries
-      .values()
-      .toArray()
-
-    for (const sel of selectionEntry) {
+    for (const sel of this.#plugin.managers.structure.selection.entries.values()) {
       if (structure.model == null || sel.structure == null) continue
       if (structure.model.id !== sel.structure.model.id) continue
 
