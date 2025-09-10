@@ -267,7 +267,7 @@ export class VoraInteractionManager {
         {
           const elements = loci.elements.flatMap((elementsPerUnit) => {
             const { indices, unit } = elementsPerUnit
-            return OrderedSet.toArray(indices).map((i) => unit.elements[i])
+            return OrderedSet.toArray(indices).map((i) => unit.elements[i]!)
           })
 
           const model = loci.structure.model
@@ -282,10 +282,19 @@ export class VoraInteractionManager {
             const rIdx = model.atomicHierarchy.residueAtomSegments.index[eIdx]!
             const cIdx = model.atomicHierarchy.chainAtomSegments.index[eIdx]!
 
+            const formalCharge = elements.reduce((acc, currEIdx) => {
+              const fc =
+                model.atomicHierarchy.atoms.pdbx_formal_charge.value(
+                  currEIdx,
+                ) ?? 0
+              return acc + fc
+            }, 0)
+
             this.highlightLabelChanged.next({
               kind: loci.kind,
               entryName: entry.data.cell?.obj?.label ?? '',
               chain: model.atomicHierarchy.chains.auth_asym_id.value(cIdx),
+              formalCharge,
               residue: {
                 labelCompId:
                   model.atomicHierarchy.atoms.label_comp_id.value(eIdx),
@@ -347,10 +356,14 @@ export class VoraInteractionManager {
               z: model.atomicConformation.z[eIdx]!,
             }
 
+            const formalCharge =
+              model.atomicHierarchy.atoms.pdbx_formal_charge.value(eIdx)
+
             return {
               entryName,
               chain,
               residue,
+              formalCharge,
               atom,
             }
           }
@@ -446,6 +459,7 @@ type HighlightLabelChangedEvent =
       entryName: string
       chain: string
       residue: HighlightResidue
+      formalCharge: number
       atom?: HighlightAtom
     }
   | {
@@ -455,12 +469,14 @@ type HighlightLabelChangedEvent =
           entryName: string
           chain: string
           residue: HighlightResidue
+          formalCharge: number
           atom: HighlightAtom
         },
         {
           entryName: string
           chain: string
           residue: HighlightResidue
+          formalCharge: number
           atom: HighlightAtom
         },
       ]
