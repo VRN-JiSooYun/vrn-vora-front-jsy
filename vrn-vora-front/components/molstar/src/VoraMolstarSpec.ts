@@ -16,7 +16,19 @@ export const VoraMolstarSpec: PluginSpec = {
     PluginSpec.Behavior(PluginBehaviors.Camera.CameraAxisHelper),
   ],
   animations: [],
+  // src/mol-canvas3d/canvas3d.ts
   canvas3d: {
+    /**
+     * @default 3
+     * @min 0
+     * @max 10
+     * @step 1
+     *
+     * Extra pixels to around target to check in case target is empty.
+     *
+     * This is a 'buffer' area that allows objects to be selected even if the click accuracy is low (even if it's only near the click point) when the user clicks on a very small object.
+     */
+    pickPadding: 10,
     camera: {
       helper: {
         // src/mol-canvas3d/helper/camera-helper.ts

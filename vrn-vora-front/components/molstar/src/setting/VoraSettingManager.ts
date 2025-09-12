@@ -254,6 +254,24 @@ export class VoraSettingManager {
   }
 
   /**
+   * @param pickScale The resolution scale of the render target (texture) used internally during picking rendering.
+   */
+  setPickScale(pickScale: number) {
+    this.#plugin.canvas3dContext!.setProps({
+      /**
+       * @min 0.1
+       * @max 1
+       * @step 0.05
+       * @default 0.25
+       */
+      // pixelScale,
+      pickScale,
+      // resolutionMode,
+      // transparency,
+    })
+  }
+
+  /**
    * @reference /molstar/src/mol-plugin-ui/structure/quick-styles.tsx line 130
    */
   async setQuickStyle(style: 'default' | 'illustrative') {
