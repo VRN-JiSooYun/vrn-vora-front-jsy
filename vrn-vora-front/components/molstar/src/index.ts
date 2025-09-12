@@ -1,7 +1,7 @@
 export { default as VoraMolstarComponent } from './components/VoraMolstar.vue'
 export { VoraMolstar } from './VoraMolstar'
-export type { VoraStructureEntry } from './structure/VoraStructureEntry'
 
+export type { VoraStructureEntry } from './structure/VoraStructureEntry'
 export type { VoraChain } from './structure/entities/VoraChain'
 export type { VoraResidue } from './structure/entities/VoraResidue'
 export type { VoraEntity } from './structure/entities/VoraEntity'

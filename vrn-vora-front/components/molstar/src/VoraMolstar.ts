@@ -7,6 +7,7 @@ import { VoraMolstarSpec } from './VoraMolstarSpec'
 import { setSubtreeVisibility } from 'molstar/lib/mol-plugin/behavior/static/state'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import type { StateObjectSelector } from 'molstar/lib/mol-state'
+import { VoraShapeManager } from './shape/VoraShapeManager'
 export class VoraMolstar {
   static async create(canvas: HTMLCanvasElement, container: HTMLDivElement) {
     const vm = new VoraMolstar(canvas, container)
@@ -19,6 +20,7 @@ export class VoraMolstar {
   readonly plugin: PluginContext
   readonly managers: Readonly<{
     structure: VoraStructureManager
+    shape: VoraShapeManager
     setting: VoraSettingManager
     camera: VoraCameraManager
     interaction: VoraInteractionManager
@@ -31,6 +33,7 @@ export class VoraMolstar {
     this.plugin = new PluginContext(VoraMolstarSpec)
     this.managers = {
       structure: new VoraStructureManager(this),
+      shape: new VoraShapeManager(this),
       setting: new VoraSettingManager(this),
       camera: new VoraCameraManager(this),
       interaction: new VoraInteractionManager(this),

@@ -54,7 +54,7 @@ export const VoraMolstarSpec: PluginSpec = {
       // 2 for Select first
       markerPriority: 2,
       selectColor: ColorNames.orchid, // default green
-      selectStrength: 1, // default 0.3 max 1 min 0 step 0.1
+      selectStrength: 0.85, // default 0.3 max 1 min 0 step 0.1
       highlightStrength: 0,
     },
   },

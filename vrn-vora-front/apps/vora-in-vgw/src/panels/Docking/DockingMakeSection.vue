@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch, watchEffect } from 'vue'
+import { ref, watch, watchEffect } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { useSubscription } from '@vueuse/rxjs'
 import { IconButton, PanelSection } from '@vrn-vora-front/components-base'
@@ -11,11 +11,12 @@ import { computedObservable } from '../../utils/rxjs'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
 
 const vm$ = useVoraMolstar()
+const vm = vm$.vm!
 
 const proteinChainOptions = computedObservable(
-  vm$.vm!.managers.structure.changed,
+  vm.managers.structure.changed,
   () =>
-    vm$.vm!.managers.structure.entries.flatMap((entry) =>
+    vm.managers.structure.entries.flatMap((entry) =>
       entry.chains.map((chain) => ({
         id: entry.data.ref + '____' + chain,
         label: `${entry.data.cell?.obj?.label ?? ''} - Chain ${chain}`,
@@ -27,9 +28,9 @@ const proteinChainOptions = computedObservable(
 
 const proteinChains = ref<{ id: string; entryRef: string; chain: string }[]>([])
 useSubscription(
-  vm$.vm!.managers.structure.changed.subscribe(() => {
+  vm.managers.structure.changed.subscribe(() => {
     proteinChains.value = proteinChains.value.filter((pc) =>
-      vm$.vm!.managers.structure.entries.some(
+      vm.managers.structure.entries.some(
         (e) => e.data.ref === pc.entryRef && e.chains.includes(pc.chain),
       ),
     )
@@ -46,7 +47,7 @@ function onInputProteinChainBySelector(event: Event) {
     const [entryRef, chain] = optionValue.split('____')
     if (entryRef === undefined || chain === undefined) return
 
-    const entry = vm$.vm!.managers.structure.entries.find(
+    const entry = vm.managers.structure.entries.find(
       (e) => e.data.ref === entryRef,
     )
     if (entry === undefined) return
@@ -68,8 +69,6 @@ function onInputProteinChainBySelector(event: Event) {
 }
 
 function extractProteinChainFromSelection() {
-  const vm = vm$.vm!
-
   const result = vm!.managers.structure.entries
     .flatMap((entry) =>
       entry.protein.chains
@@ -157,29 +156,29 @@ watchDebounced(
 )
 
 const program = ref<'autodock_gpu' | 'glide'>('autodock_gpu')
+let cageRepr: ReturnType<typeof vm.managers.shape.createDockingCage> | null =
+  null
 const dockingBoxCubeLock = ref<boolean>(false)
 watchEffect(() => {
   if (program.value === 'glide') dockingBoxCubeLock.value = true
 })
 
 const dockingBoxX = ref<number>(0)
-const dockingBoxWidth = ref<number>(0) // size_x
+/**
+ * size_x
+ */
+const dockingBoxWidth = ref<number>(0)
 const dockingBoxY = ref<number>(0)
-const dockingBoxHeight = ref<number>(0) // size_y
+/**
+ * size_y
+ */
+const dockingBoxHeight = ref<number>(0)
 const dockingBoxZ = ref<number>(0)
-const dockingBoxDepth = ref<number>(0) // size_z
 
-const dockingBoxLimitation = computed(() =>
-  program.value === 'autodock_gpu' ? 23 : 30,
-)
-
-const dockingBoxNotReady = computed(() => {
-  return (
-    dockingBoxWidth.value === 0 ||
-    dockingBoxHeight.value === 0 ||
-    dockingBoxDepth.value === 0
-  )
-})
+/**
+ * size_z
+ */
+const dockingBoxDepth = ref<number>(0)
 
 function clearDockingBox() {
   dockingBoxX.value = 0
@@ -192,6 +191,13 @@ function clearDockingBox() {
 }
 
 function extractDockingBoxFromtSelection() {
+  if (vm.plugin.managers.structure.selection.elementCount() === 0) {
+    alert('No selection found.')
+    return
+  }
+
+  vm.managers.shape.remove(cageRepr)
+
   const positions = vm$
     .vm!.plugin.managers.structure.selection.entries.values()
     .flatMap((entry) => {
@@ -209,62 +215,69 @@ function extractDockingBoxFromtSelection() {
     })
     .toArray()
 
-  const minX = Math.min(...positions.map((p) => p.x))
-  const maxX = Math.max(...positions.map((p) => p.x))
-  const width = maxX - minX // size_x
+  const meanX = positions.reduce((sum, p) => sum + p.x, 0) / positions.length
+  const meanY = positions.reduce((sum, p) => sum + p.y, 0) / positions.length
+  const meanZ = positions.reduce((sum, p) => sum + p.z, 0) / positions.length
 
-  const minY = Math.min(...positions.map((p) => p.y))
-  const maxY = Math.max(...positions.map((p) => p.y))
-  const height = maxY - minY // size_y
+  const size = program.value === 'autodock_gpu' ? 23 : 30
 
-  const minZ = Math.min(...positions.map((p) => p.z))
-  const maxZ = Math.max(...positions.map((p) => p.z))
-  const depth = maxZ - minZ // size_z
+  dockingBoxX.value = parseFloat((meanX - size / 2).toFixed(3))
+  dockingBoxY.value = parseFloat((meanY - size / 2).toFixed(3))
+  dockingBoxZ.value = parseFloat((meanZ - size / 2).toFixed(3))
 
-  console.log('abcabc', {
-    minX,
-    maxX,
-    width,
-    minY,
-    maxY,
-    height,
-    minZ,
-    maxZ,
-    depth,
-  })
+  dockingBoxWidth.value = size
+  dockingBoxHeight.value = size
+  dockingBoxDepth.value = size
+
+  vm.managers.interaction.clearSelections()
 }
 
-watch(dockingBoxLimitation, (limitation) => {
-  if (dockingBoxWidth.value > limitation) dockingBoxWidth.value = limitation
-  if (dockingBoxHeight.value > limitation) dockingBoxHeight.value = limitation
-  if (dockingBoxDepth.value > limitation) dockingBoxDepth.value = limitation
+watchDebounced(
+  [
+    dockingBoxX,
+    dockingBoxY,
+    dockingBoxZ,
+    dockingBoxWidth,
+    dockingBoxHeight,
+    dockingBoxDepth,
+  ],
+  () => {
+    const x = dockingBoxX.value,
+      y = dockingBoxY.value,
+      z = dockingBoxZ.value,
+      w = dockingBoxWidth.value,
+      h = dockingBoxHeight.value,
+      d = dockingBoxDepth.value
 
-  if (program.value === 'glide') {
-    const max = Math.max(
-      dockingBoxWidth.value,
-      dockingBoxHeight.value,
-      dockingBoxDepth.value,
-    )
+    vm.managers.shape.remove(cageRepr)
 
-    dockingBoxWidth.value = max
-    dockingBoxHeight.value = max
-    dockingBoxDepth.value = max
-
-    dockingBoxCubeLock.value = true
-  }
-})
+    if (w >= 1 && h >= 1 && d >= 1) {
+      cageRepr = vm.managers.shape.createDockingCage(
+        [x, y, z],
+        [x + w, y + h, z + d],
+      )
+    }
+  },
+  { debounce: 10 },
+)
 
 watch(
-  [dockingBoxWidth, dockingBoxHeight, dockingBoxDepth],
-  (newWHD, oldPos) => {
-    if (dockingBoxCubeLock.value === false) return
+  [dockingBoxCubeLock, dockingBoxWidth, dockingBoxHeight, dockingBoxDepth],
+  ([lock, ...newWHD], [beforeLock, ...oldWHD]) => {
+    if (lock === false) return
 
-    const size = newWHD.filter((v, i) => v !== oldPos[i]).at(0)
-    if (size == undefined) return
-
-    dockingBoxWidth.value = size
-    dockingBoxHeight.value = size
-    dockingBoxDepth.value = size
+    if (lock !== beforeLock) {
+      const small = Math.min(...newWHD)
+      dockingBoxWidth.value = small
+      dockingBoxHeight.value = small
+      dockingBoxDepth.value = small
+    } else {
+      const changed = newWHD.filter((v, i) => v !== oldWHD[i]).at(0)
+      if (changed == undefined) return
+      dockingBoxWidth.value = changed
+      dockingBoxHeight.value = changed
+      dockingBoxDepth.value = changed
+    }
   },
 )
 
@@ -500,10 +513,16 @@ function tryMakeDockingJob() {
             <input
               v-model="dockingBoxX"
               class="bg-white/30 rounded-sm w-full text-right user-invalid:bg-orange-400 disabled:cursor-not-allowed"
+              title="Wheel to change the value"
               type="number"
               required
               pattern="^-?\d+(\.\d{1,3})?$"
-              step="0.01"
+              step="0.001"
+              @wheel.prevent="
+                dockingBoxX = parseFloat(
+                  (dockingBoxX + ($event.deltaY > 0 ? -0.1 : 0.1)).toFixed(3),
+                )
+              "
             />
           </label>
           <label class="flex items-center justify-between">
@@ -511,10 +530,16 @@ function tryMakeDockingJob() {
             <input
               v-model="dockingBoxY"
               class="bg-white/30 rounded-sm w-full text-right user-invalid:bg-orange-400 disabled:cursor-not-allowed"
+              title="Wheel to change the value"
               type="number"
               required
               pattern="^-?\d+(\.\d{1,3})?$"
-              step="0.01"
+              step="0.001"
+              @wheel.prevent="
+                dockingBoxY = parseFloat(
+                  (dockingBoxY + ($event.deltaY > 0 ? -0.1 : 0.1)).toFixed(3),
+                )
+              "
             />
           </label>
           <label class="flex items-center justify-between">
@@ -522,10 +547,16 @@ function tryMakeDockingJob() {
             <input
               v-model="dockingBoxZ"
               class="bg-white/30 rounded-sm w-full text-right user-invalid:bg-orange-400 disabled:cursor-not-allowed"
+              title="Wheel to change the value"
               type="number"
               required
               pattern="^-?\d+(\.\d{1,3})?$"
-              step="0.01"
+              step="0.001"
+              @wheel.prevent="
+                dockingBoxZ = parseFloat(
+                  (dockingBoxZ + ($event.deltaY > 0 ? -0.1 : 0.1)).toFixed(3),
+                )
+              "
             />
           </label>
         </div>
