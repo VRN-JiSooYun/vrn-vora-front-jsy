@@ -402,7 +402,7 @@ export class VoraInteractionManager {
     }
   }
   #handleDrag = (e: InteractivityManager.DragEvent) => {
-    console.debug('VIM - Drag', e)
+    console.debug('VIM - Drag', e.current.loci, e.current.repr)
   }
   #handleKey = (e: KeyInput) => {
     console.debug('VIM - Key', e)
