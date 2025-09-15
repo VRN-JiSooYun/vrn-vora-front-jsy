@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@floating-ui/vue": "^1.1.9",
-    "@pinia/colada": "^0.17.4",
+    "@pinia/colada": "^0.17.5",
     "@tailwindcss/vite": "catalog:",
     "@vitejs/plugin-basic-ssl": "^2.1.0",
     "@vueuse/core": "catalog:",
@@ -38,7 +38,7 @@
     "typescript": "catalog:",
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
-    "vite-plugin-vue-devtools": "^8.0.1",
+    "vite-plugin-vue-devtools": "^8.0.2",
     "vitest": "^3.2.4",
     "vue-tsc": "catalog:"
   },

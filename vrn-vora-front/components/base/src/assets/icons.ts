@@ -45,6 +45,7 @@ import Codicon_Lock from '~icons/codicon/lock'
 import Codicon_Unlock from '~icons/codicon/unlock'
 import Codicon_Check from '~icons/codicon/check'
 import Codicon_Edit from '~icons/codicon/edit'
+import Codicon_Info from '~icons/codicon/info'
 /**
  * https://icones.js.org/collection/codicon
  */
@@ -96,6 +97,7 @@ export const Codicon = {
   unlock: Codicon_Unlock,
   check: Codicon_Check,
   edit: Codicon_Edit,
+  info: Codicon_Info,
 } as const
 
 import MDI_CameraFocus from '~icons/mdi/camera-focus'

@@ -16,10 +16,10 @@ export class VoraShapeManager {
   }
 
   createDockingCage(
-    minV: [number, number, number],
-    maxV: [number, number, number],
+    center: [x: number, y: number, z: number],
+    whd: [width: number, height: number, depth: number],
   ) {
-    const cage = createBoxCageWithMinMax(minV, maxV)
+    const cage = createBoxCage(center, whd)
     const linesBuilder = LinesBuilder.create()
     linesBuilder.addCage(Mat4.identity(), cage, 0)
     const lines = linesBuilder.getLines()
@@ -59,12 +59,25 @@ export class VoraShapeManager {
   }
 }
 
-function createBoxCageWithMinMax(
-  minV: [number, number, number],
-  maxV: [number, number, number],
+function createBoxCage(
+  center: [x: number, y: number, z: number],
+  whd: [width: number, height: number, depth: number],
 ) {
-  const [x1, y1, z1] = minV
-  const [x2, y2, z2] = maxV
+  const x = center[0]
+  const y = center[1]
+  const z = center[2]
+
+  const w = Math.abs(whd[0])
+  const h = Math.abs(whd[1])
+  const d = Math.abs(whd[2])
+
+  const x1 = x - w / 2
+  const y1 = y - h / 2
+  const z1 = z - d / 2
+
+  const x2 = x + w / 2
+  const y2 = y + h / 2
+  const z2 = z + d / 2
 
   return createCage(
     [

@@ -255,20 +255,23 @@ function handlePaste(event: ClipboardEvent) {
             />
 
             <div
+              v-if="ligand.pkaAdjust"
+              class="absolute top-1 left-2 flex flex-row items-center gap-1"
+            >
+              <IconifyIcon
+                collection="codicon"
+                name="check"
+                class="text-green-500"
+              />
+              <span class="text-sm">
+                pH
+                {{ ligand.ph }}
+              </span>
+            </div>
+
+            <div
               class="absolute top-1 right-1 invisible group-hover/element:visible flex flex-row items-center gap-1"
             >
-              <template v-if="ligand.pkaAdjust">
-                <IconifyIcon
-                  collection="codicon"
-                  name="check"
-                  class="text-green-500"
-                />
-                <span class="text-sm">
-                  pH
-                  {{ ligand.ph }}
-                </span>
-              </template>
-
               <IconButton
                 category="codicon"
                 name="edit"
@@ -320,10 +323,9 @@ function handlePaste(event: ClipboardEvent) {
           @smiles="handleSmilesChanged"
         />
         <label class="flex flex-row gap-2 justify-between">
-          <span> SMILES </span>
           <input
             type="text"
-            class="w-full max-w-[200px] bg-white/30 rounded-sm outline-0 focus:border-2 text-left text-sm pl-2 disabled:cursor-not-allowed"
+            class="w-full max-w-full bg-white/30 rounded-sm outline-0 focus:border-2 text-left text-xs pl-2 disabled:cursor-not-allowed"
             :class="{
               'border border-red-500':
                 editingDetails.workingSmilesValid === 'invalid',
@@ -368,7 +370,7 @@ function handlePaste(event: ClipboardEvent) {
           </datalist>
           <input
             type="number"
-            class="bg-white/30 rounded-sm w-[4em] text-right disabled:cursor-not-allowed"
+            class="bg-white/30 rounded-sm w-[4em] text-right gap-to-spin disabled:cursor-not-allowed"
             min="0"
             max="14"
             step="0.1"
@@ -383,6 +385,7 @@ function handlePaste(event: ClipboardEvent) {
 
         <button
           type="button"
+          title="Powered by the ChemAxon pKa module"
           class="w-full bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-[3px] cursor-pointer disabled:bg-gray-700 disabled:cursor-not-allowed"
           :disabled="
             editingDetails.workingSmilesValid !== 'valid' ||
@@ -432,3 +435,16 @@ function handlePaste(event: ClipboardEvent) {
     <!-- Editor -->
   </fieldset>
 </template>
+
+<style scoped>
+input[type='number'].gap-to-spin::-webkit-inner-spin-button {
+  margin-left: 8px;
+}
+
+@-moz-document url-prefix() {
+  input[type='number'].gap-to-spin {
+    -moz-appearance: textfield;
+    padding-right: 8px;
+  }
+}
+</style>

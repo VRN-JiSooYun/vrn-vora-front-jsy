@@ -280,7 +280,7 @@ onMounted(function resizeAllSections() {
   >
     <!-- PANEL BASE HEADER -->
     <!-- height: 24px -->
-    <div class="flex flex-row items-center gap-2 pl-1 py-1 bg-[#7b7b7bdd]">
+    <div class="flex flex-row items-center gap-2 pl-1 py-1 bg-[dimgrey]">
       <IconifyIcon
         class="inline"
         collection="codicon"

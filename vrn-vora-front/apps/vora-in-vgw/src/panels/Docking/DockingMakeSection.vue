@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, watchEffect } from 'vue'
+import { computed, ref, watch, watchEffect } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { useSubscription } from '@vueuse/rxjs'
 import { IconButton, PanelSection } from '@vrn-vora-front/components-base'
@@ -7,10 +7,13 @@ import { dockingClient } from '../../clients/DockingClient'
 import DockingLigandFieldset from './DockingLigandFieldset.vue'
 import type { LigandForDocking } from './types'
 import { useVoraMolstar } from '../../stores/VoraMolstar'
+import { useUser } from '../../stores/user'
 import { computedObservable } from '../../utils/rxjs'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
+import { format } from 'date-fns'
 
 const vm$ = useVoraMolstar()
+const user = useUser()
 const vm = vm$.vm!
 
 const proteinChainOptions = computedObservable(
@@ -163,18 +166,28 @@ watchEffect(() => {
   if (program.value === 'glide') dockingBoxCubeLock.value = true
 })
 
+/**
+ * center_x
+ */
 const dockingBoxX = ref<number>(0)
 /**
  * size_x
  */
 const dockingBoxWidth = ref<number>(0)
+
+/**
+ * center_y
+ */
 const dockingBoxY = ref<number>(0)
 /**
  * size_y
  */
 const dockingBoxHeight = ref<number>(0)
-const dockingBoxZ = ref<number>(0)
 
+/**
+ * center_z
+ */
+const dockingBoxZ = ref<number>(0)
 /**
  * size_z
  */
@@ -221,9 +234,9 @@ function extractDockingBoxFromtSelection() {
 
   const size = program.value === 'autodock_gpu' ? 23 : 30
 
-  dockingBoxX.value = parseFloat((meanX - size / 2).toFixed(3))
-  dockingBoxY.value = parseFloat((meanY - size / 2).toFixed(3))
-  dockingBoxZ.value = parseFloat((meanZ - size / 2).toFixed(3))
+  dockingBoxX.value = parseFloat(meanX.toFixed(3))
+  dockingBoxY.value = parseFloat(meanY.toFixed(3))
+  dockingBoxZ.value = parseFloat(meanZ.toFixed(3))
 
   dockingBoxWidth.value = size
   dockingBoxHeight.value = size
@@ -252,10 +265,7 @@ watchDebounced(
     vm.managers.shape.remove(cageRepr)
 
     if (w >= 1 && h >= 1 && d >= 1) {
-      cageRepr = vm.managers.shape.createDockingCage(
-        [x, y, z],
-        [x + w, y + h, z + d],
-      )
+      cageRepr = vm.managers.shape.createDockingCage([x, y, z], [w, h, d])
     }
   },
   { debounce: 10 },
@@ -283,14 +293,26 @@ watch(
 
 const pose = ref<number>(10) // number of poses
 const jobName = ref<string>('') // job name
+const jobNameAutoSuggest = computed(() => {
+  if (user.id == null || user.id === '') return ''
+  if (proteinChains.value.length === 0) return ''
+
+  const entryRef = proteinChains.value.at(0)!.entryRef
+  const entryLabel = vm.managers.structure.entries.find(
+    (e) => e.data.ref === entryRef,
+  )?.data.cell?.obj?.label
+
+  if (entryLabel == null || entryLabel === '') return ''
+
+  return `${format(new Date(), 'yyMMdd')}_${user.id}_${entryLabel}_${proteinChains.value.map((pc) => pc.chain).join('')}`
+})
 
 function tryMakeDockingJob() {
   // TODO validate all inputs
 
   // check name duplicated
 
-  // @ts-expect-error injected by django template
-  const userId = globalThis['_TRK_USERID'] ?? 'called_without_userid'
+  const userId = user.id!
 
   const protein = {
     file: new File([], 'protein.pdb'), // TODO
@@ -330,6 +352,52 @@ function tryMakeDockingJob() {
       class="flex flex-col gap-2 p-2 w-full"
       @submit.prevent
     >
+      <h2 class="font-bold text-2xl">Program</h2>
+
+      <fieldset
+        class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10 pt-[6px]"
+      >
+        <label class="mr-2 text-sm">
+          <input
+            v-model="program"
+            required
+            type="radio"
+            name="program"
+            value="autodock_gpu"
+          />
+          A Dock
+        </label>
+        <label class="text-sm">
+          <input
+            v-model="program"
+            required
+            type="radio"
+            name="program"
+            value="glide"
+          />
+          G Dock
+        </label>
+
+        <p class="text-xs mt-2 text-black/60">
+          <template v-if="program === 'autodock_gpu'">
+            A Dock performs calculations at a high speed. Each edge of the
+            docking box is recommended to be <strong>23Å or less</strong>,
+            and<strong> the edges can vary in size</strong>.
+          </template>
+
+          <template v-else-if="program === 'glide'">
+            G Dock is slower but conducts more accurate calculations. Each edge
+            of the docking box is recommended to be
+            <strong> 30Å or less </strong>, and
+            <strong> all edges must be of equal size</strong>.
+          </template>
+        </p>
+      </fieldset>
+
+      <!-- <div class="h-0 w-full border-b-[1px] border-white/40"></div> -->
+
+      <h2 class="font-bold text-2xl mt-5">Input</h2>
+
       <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
         <div class="mb-[6px] flex flex-row justify-between items-center">
           <span class="font-bold flex flex-row items-center gap-2">
@@ -435,54 +503,8 @@ function tryMakeDockingJob() {
         @clear="ligands = []"
       />
 
-      <div class="h-0 w-full border-b-[1px] border-white/40"></div>
-
-      <fieldset
-        class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10 text-sm"
-      >
-        <div class="font-bold mb-[6px]">Program</div>
-        <!-- TODO information for each program -->
-        <!-- TODO A: fast but not accurate -->
-        <!-- TODO G: slow but accurate -->
-
-        <label class="mr-2">
-          <input
-            v-model="program"
-            required
-            type="radio"
-            name="program"
-            value="autodock_gpu"
-          />
-          A Dock
-        </label>
-        <label>
-          <input
-            v-model="program"
-            required
-            type="radio"
-            name="program"
-            value="glide"
-          />
-          G Dock
-        </label>
-
-        <p class="text-xs mt-2 text-black/60">
-          <template v-if="program === 'autodock_gpu'">
-            A Dock performs calculations at a high speed. Each edge of the
-            docking box is recommended to be <strong>23Å or less</strong>,
-            and<strong> the edges can vary in size</strong>.
-          </template>
-
-          <template v-else-if="program === 'glide'">
-            G Dock is slower but conducts more accurate calculations. Each edge
-            of the docking box is recommended to be
-            <strong> 30Å or less </strong>, and
-            <strong> all edges must be of equal size</strong>.
-          </template>
-        </p>
-      </fieldset>
-
-      <div class="h-0 w-full border-b-[1px] border-white/40"></div>
+      <h2 class="font-bold text-2xl mt-5">Parameter</h2>
+      <!-- <div class="h-0 w-full border-b-[1px] border-white/40"></div> -->
 
       <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
         <div class="mb-[6px] flex flex-row justify-between items-center">
@@ -504,15 +526,24 @@ function tryMakeDockingJob() {
           Extract from Selection
         </button>
 
-        <div class="text-sm text-gray-900 mb-1">Position</div>
         <div
-          class="flex flex-row justify-between flex-nowrap gap-1 mb-2.5 text-sm"
+          class="text-sm text-gray-900 mb-1"
+          title="Center Position of Docking Box"
         >
-          <label class="flex items-center justify-between">
-            <span class="mr-1">X</span>
+          Position
+        </div>
+        <div
+          class="flex flex-row justify-between flex-nowrap gap-4 mb-2.5 text-sm"
+        >
+          <label class="flex items-center justify-between flex-1">
+            <span
+              class="mr-1"
+              title="Center X"
+              >X</span
+            >
             <input
               v-model="dockingBoxX"
-              class="bg-white/30 rounded-sm w-full text-right user-invalid:bg-orange-400 disabled:cursor-not-allowed"
+              class="bg-white/30 rounded-sm w-full text-right gap-to-spin user-invalid:bg-orange-400 disabled:cursor-not-allowed"
               title="Wheel to change the value"
               type="number"
               required
@@ -525,11 +556,15 @@ function tryMakeDockingJob() {
               "
             />
           </label>
-          <label class="flex items-center justify-between">
-            <span class="mr-1">Y</span>
+          <label class="flex items-center justify-between flex-1">
+            <span
+              class="mr-1"
+              title="Center Y"
+              >Y</span
+            >
             <input
               v-model="dockingBoxY"
-              class="bg-white/30 rounded-sm w-full text-right user-invalid:bg-orange-400 disabled:cursor-not-allowed"
+              class="bg-white/30 rounded-sm w-full text-right gap-to-spin user-invalid:bg-orange-400 disabled:cursor-not-allowed"
               title="Wheel to change the value"
               type="number"
               required
@@ -542,11 +577,15 @@ function tryMakeDockingJob() {
               "
             />
           </label>
-          <label class="flex items-center justify-between">
-            <span class="mr-1">Z</span>
+          <label class="flex items-center justify-between flex-1">
+            <span
+              class="mr-1"
+              title="Center Z"
+              >Z</span
+            >
             <input
               v-model="dockingBoxZ"
-              class="bg-white/30 rounded-sm w-full text-right user-invalid:bg-orange-400 disabled:cursor-not-allowed"
+              class="bg-white/30 rounded-sm w-full text-right gap-to-spin user-invalid:bg-orange-400 disabled:cursor-not-allowed"
               title="Wheel to change the value"
               type="number"
               required
@@ -573,9 +612,9 @@ function tryMakeDockingJob() {
           />
         </div>
         <div
-          class="flex flex-row justify-between flex-nowrap gap-1 mb-1 text-sm"
+          class="flex flex-row justify-between flex-nowrap gap-4 mb-1 text-sm"
         >
-          <label class="flex items-center justify-between">
+          <label class="flex items-center justify-between flex-1">
             <span
               class="mr-1"
               title="Width (Å)"
@@ -585,12 +624,12 @@ function tryMakeDockingJob() {
               v-model="dockingBoxWidth"
               type="number"
               required
-              class="bg-white/30 rounded-sm w-full text-right disabled:cursor-not-allowed"
+              class="bg-white/30 rounded-sm w-full text-right gap-to-spin disabled:cursor-not-allowed"
               min="1"
               step="1"
             />
           </label>
-          <label class="flex items-center justify-between">
+          <label class="flex items-center justify-between flex-1">
             <span
               class="mr-1"
               title="Height (Å)"
@@ -600,12 +639,12 @@ function tryMakeDockingJob() {
               v-model="dockingBoxHeight"
               type="number"
               required
-              class="bg-white/30 rounded-sm w-full text-right disabled:cursor-not-allowed"
+              class="bg-white/30 rounded-sm w-full text-right gap-to-spin disabled:cursor-not-allowed"
               min="1"
               step="1"
             />
           </label>
-          <label class="flex items-center justify-between">
+          <label class="flex items-center justify-between flex-1">
             <span
               class="mr-1"
               title="Depth (Å)"
@@ -615,7 +654,7 @@ function tryMakeDockingJob() {
               v-model="dockingBoxDepth"
               type="number"
               required
-              class="bg-white/30 rounded-sm w-full text-right disabled:cursor-not-allowed"
+              class="bg-white/30 rounded-sm w-full text-right gap-to-spin disabled:cursor-not-allowed"
               min="1"
               step="1"
             />
@@ -625,38 +664,38 @@ function tryMakeDockingJob() {
 
       <div class="h-0 w-full border-b-[1px] border-white/40"></div>
 
-      <fieldset
-        class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10 text-sm"
-      >
+      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
         <div class="font-bold mb-[6px]">Pose</div>
 
-        <label class="flex flex-row items-center justify-between">
-          <span> Number </span>
+        <label class="flex flex-row items-center justify-between text-sm">
+          <span class="mr-3"> Number </span>
           <input
             v-model.number="pose"
             type="number"
             required
-            class="bg-white/30 rounded-sm w-[200px] text-right"
+            class="bg-white/30 rounded-sm w-full text-right gap-to-spin"
             min="1"
             step="1"
           />
         </label>
       </fieldset>
 
-      <div class="h-0 w-full border-b-[1px] border-white/40"></div>
+      <h2 class="font-bold text-2xl mt-5">Job</h2>
+      <!-- <div class="h-0 w-full border-b-[1px] border-white/40"></div> -->
 
-      <fieldset
-        class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10 text-sm"
-      >
-        <div class="font-bold mb-[6px]">Job</div>
+      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+        <!-- <div class="font-bold mb-[6px]">Job</div> -->
 
-        <label class="flex flex-row items-center justify-between">
-          <span> Name </span>
+        <label
+          class="flex flex-row items-center justify-between text-sm pt-[6px]"
+        >
+          <span class="mr-3"> Name </span>
           <input
             v-model.trim="jobName"
             type="text"
-            class="bg-white/30 rounded-sm w-[200px] text-left"
+            class="bg-white/30 rounded-sm w-full text-left pl-2"
             required
+            :placeholder="jobNameAutoSuggest"
             minlength="1"
           />
         </label>
@@ -672,3 +711,16 @@ function tryMakeDockingJob() {
     </form>
   </PanelSection>
 </template>
+
+<style scoped>
+input[type='number'].gap-to-spin::-webkit-inner-spin-button {
+  margin-left: 8px;
+}
+
+@-moz-document url-prefix() {
+  input[type='number'].gap-to-spin {
+    -moz-appearance: textfield;
+    padding-right: 8px;
+  }
+}
+</style>
