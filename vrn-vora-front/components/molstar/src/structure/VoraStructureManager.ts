@@ -8,6 +8,8 @@ import { Subject } from 'rxjs'
 import { VoraStructureMeasurementManager } from './VoraStructureMeasurementManager'
 import { EntryColors } from './Color'
 import { Color } from 'molstar/lib/mol-util/color'
+import type { Structure } from '../types'
+import { to_mmCIF } from 'molstar/lib/mol-model/structure'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
@@ -68,6 +70,31 @@ export class VoraStructureManager {
       // Clean up the object URL after use
       URL.revokeObjectURL(url)
     }
+  }
+
+  exportToCif(filename: string, structures: Structure[]) {
+    const str = to_mmCIF(
+      filename,
+      // TODO remove any casting when molstar v5 released
+      structures.map((s) => s.data!) as any,
+      false,
+      {
+        // copyAllCategories: true,
+        doNotReindexAtomSiteId: true,
+        skipCategoryNames: new Set(
+          // TODO
+          ['struct_conf', 'struct_conn', 'struct_sheet_range'],
+        ),
+        copyAllCategories: false,
+      },
+    ) as string
+
+    // https://en.wikipedia.org/wiki/Macromolecular_Crystallographic_Information_File
+    const file = new File([str], `${filename}.cif`, {
+      type: 'chemical/x-mmcif',
+    })
+
+    return file
   }
 
   async #createEntry(

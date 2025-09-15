@@ -176,6 +176,56 @@ class DockingClient {
       .then((blob) => new File([blob], filename, { type: blob.type }))
   }
 
+  async listJobs(userId: string, limit: number, offset: number) {
+    const sql =
+      'SELECT id, name, created_at, ended_at, status FROM docking_jobs WHERE user_id = :uid ORDER BY created_at DESC'
+    const params = { uid: userId }
+
+    return this.#queryDB<{
+      id: string
+      name: string
+      created_at: string
+      ended_at?: string | null
+      status: JobStatus
+    }>(sql, params, limit, offset)
+  }
+  async getJob(jobId: string, userId: string) {
+    const sql = 'SELECT * FROM docking_jobs WHERE user_id = :uid and id = :jid'
+    const params = {
+      uid: userId,
+      jid: jobId,
+    }
+
+    type Response = {
+      id: string
+      name: string
+      program: string
+      params: {
+        pka: { auto: number }
+        nrun: number
+        gridbox: {
+          center_x: number
+          center_y: number
+          center_z: number
+          size_x: number
+          size_y: number
+          size_z: number
+          spacing: number
+        }
+        jobname: string
+        ligands: { name: string; smiles: string }[]
+        program: string
+        protein: { filename: string; chain_ids: string[] }
+        user_id: string
+      }
+      user_id: string
+      status: JobStatus | null
+      result: JobResult
+      created_at: string
+      ended_at?: string | null
+    }
+    return this.#queryDB<Response>(sql, params, 1, 0).then((res) => res.rows[0])
+  }
   /**
    * param 사용할 때는 sql에 :paramName 형태로 사용
    *
@@ -185,13 +235,13 @@ class DockingClient {
    *
    * PostgreSQL 문법을 따름
    */
-  async queryDB(
+  async #queryDB<T = unknown>(
     sql: string,
     params: Record<string, string | number>,
     limit: number,
     offset: number,
   ) {
-    type Response = { row_count: number; rows: unknown[] }
+    type Response = { row_count: number; rows: T[] }
     return await this.base.post<Response>('query_db', {
       sql,
       params,

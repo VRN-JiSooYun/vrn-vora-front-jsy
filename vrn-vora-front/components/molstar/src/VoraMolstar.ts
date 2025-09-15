@@ -9,6 +9,7 @@ import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import type { StateObjectSelector } from 'molstar/lib/mol-state'
 import { VoraShapeManager } from './shape/VoraShapeManager'
 import { to_mmCIF } from 'molstar/lib/mol-model/structure'
+import type { Structure } from './types'
 export class VoraMolstar {
   static async create(canvas: HTMLCanvasElement, container: HTMLDivElement) {
     const vm = new VoraMolstar(canvas, container)
@@ -102,50 +103,6 @@ export class VoraMolstar {
         if (e.ref === selector.ref && e.state === selector.cell?.parent)
           callback()
       })
-    },
-
-    exportData: () => {
-      // TODO refactor
-      const str = to_mmCIF(
-        'file',
-        [
-          this.managers.structure.entries[0]!.protein.chains.get('A')!.component
-            .data!,
-          this.managers.structure.entries[0]!.protein.chains.get('B')!.component
-            .data!,
-          // this.managers.structure.entries[0]!.protein.chains.get('C')!.component
-          //   .data!,
-          // this.managers.structure.entries[0]!.protein.chains.get('D')!.component
-          //   .data!,
-          // this.managers.structure.entries[0]!.protein.chains.get('E')!.component
-          //   .data!,
-          // this.managers.structure.entries[0]!.protein.chains.get('F')!.component
-          //   .data!,
-          // this.managers.structure.entries[0]!.protein.component.data!,
-          // this.managers.structure.entries[0]!.water.component.data!,
-        ] as any,
-        false,
-        {
-          // copyAllCategories: true,
-          doNotReindexAtomSiteId: true,
-          skipCategoryNames: new Set(
-            // names,
-            ['struct_conf', 'struct_conn', 'struct_sheet_range'],
-          ),
-          copyAllCategories: false,
-        },
-      ) as string
-
-      const file = new File([str], 'export-3g6z-chains.cif', {
-        type: 'text/plain',
-      })
-
-      const url = URL.createObjectURL(file)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = 'export-3g6z-chains.cif'
-      a.click()
-      URL.revokeObjectURL(url)
     },
   }
 }

@@ -16,6 +16,9 @@ const vm$ = useVoraMolstar()
 const user = useUser()
 const vm = vm$.vm!
 
+// @ts-expect-error asfes
+window.dc = dockingClient
+
 const proteinChainOptions = computedObservable(
   vm.managers.structure.changed,
   () =>
@@ -307,39 +310,116 @@ const jobNameAutoSuggest = computed(() => {
   return `${format(new Date(), 'yyMMdd')}_${user.id}_${entryLabel}_${proteinChains.value.map((pc) => pc.chain).join('')}`
 })
 
-function tryMakeDockingJob() {
-  // TODO validate all inputs
-
-  // check name duplicated
-
-  const userId = user.id!
-
-  const protein = {
-    file: new File([], 'protein.pdb'), // TODO
-    chain_ids: proteinChains.value.map((pc) => pc.chain),
+const isReadyToMakeDockingJob = computed<string | true>(() => {
+  if (proteinChains.value.length === 0) {
+    return 'At least one protein chain is required.'
   }
 
-  dockingClient.makeJob(
-    jobName.value,
-    userId,
-    program.value,
-    protein,
-    ligands.value.map((ligand) => ({
-      name: ligand.name,
-      smiles: ligand.smiles,
-    })),
-    { auto: false },
-    {
-      center_x: dockingBoxX.value,
-      center_y: dockingBoxY.value,
-      center_z: dockingBoxZ.value,
+  if (ligands.value.length === 0) {
+    return 'At least one ligand is required.'
+  }
 
-      size_x: dockingBoxWidth.value,
-      size_y: dockingBoxHeight.value,
-      size_z: dockingBoxDepth.value,
-    },
-    pose.value,
+  if (ligands.value.some((ligand) => ligand.name.trim() === '')) {
+    return 'All ligands must have a name.'
+  }
+
+  if (
+    new Set(ligands.value.map((ligand) => ligand.name.trim())).size !==
+    ligands.value.length
+  ) {
+    return 'Ligand names must be unique.'
+  }
+
+  if (
+    dockingBoxWidth.value < 1 ||
+    dockingBoxHeight.value < 1 ||
+    dockingBoxDepth.value < 1
+  ) {
+    return 'Docking box size must be at least 1Å for each edge.'
+  }
+
+  if (
+    program.value === 'glide' &&
+    !(
+      dockingBoxWidth.value === dockingBoxHeight.value &&
+      dockingBoxHeight.value === dockingBoxDepth.value
+    )
+  ) {
+    return 'For G Dock, all edges of the docking box must be of equal size.'
+  }
+
+  if (jobName.value.trim() === '' && jobNameAutoSuggest.value.trim() === '') {
+    return 'Job name is required.'
+  }
+
+  return true
+})
+
+async function tryMakeDockingJob() {
+  if (typeof isReadyToMakeDockingJob.value === 'string') {
+    alert(isReadyToMakeDockingJob.value)
+    return
+  }
+
+  const entry = vm.managers.structure.entries.find(
+    (e) => e.data.ref === proteinChains.value.at(0)!.entryRef,
   )
+  const chains = proteinChains.value.map((pc) => pc.chain).sort()
+  const structures = proteinChains.value.map(
+    (pc) => entry!.protein.chains.get(pc.chain)!.component,
+  )
+
+  const file = vm.managers.structure.exportToCif(
+    `${entry!.data.obj!.label}_${chains.join('')}`,
+    structures,
+  )
+
+  const protein = {
+    file,
+    chain_ids: chains,
+  }
+
+  const jobNameFinal =
+    jobName.value.trim() === ''
+      ? jobNameAutoSuggest.value
+      : jobName.value.trim()
+  const userId = user.id!
+
+  dockingClient
+    .makeJob(
+      jobNameFinal,
+      userId,
+      program.value,
+      protein,
+      ligands.value.map((ligand) => ({
+        name: ligand.name,
+        smiles: ligand.smiles,
+      })),
+      { auto: false },
+      {
+        center_x: dockingBoxX.value,
+        center_y: dockingBoxY.value,
+        center_z: dockingBoxZ.value,
+
+        size_x: dockingBoxWidth.value,
+        size_y: dockingBoxHeight.value,
+        size_z: dockingBoxDepth.value,
+      },
+      pose.value,
+    )
+    .then((result) => {
+      alert('Docking job created successfully. Job ID: ' + result.job_id)
+      // reset form
+      program.value = 'autodock_gpu'
+      proteinChains.value = []
+      ligands.value = []
+      clearDockingBox()
+      pose.value = 10
+      jobName.value = ''
+    })
+    .catch((err) => {
+      alert('Failed to create docking job. ' + (err?.message ?? ''))
+    })
 }
 </script>
 
@@ -349,7 +429,7 @@ function tryMakeDockingJob() {
     :initial="{ open: true, height: 1000 }"
   >
     <form
-      class="flex flex-col gap-2 p-2 w-full"
+      class="flex flex-col gap-2 p-2 pb-8 w-full"
       @submit.prevent
     >
       <h2 class="font-bold text-2xl">Program</h2>
@@ -703,7 +783,13 @@ function tryMakeDockingJob() {
 
       <button
         type="button"
-        class="w-full bg-purple-800 hover:bg-purple-900 text-base text-white font-bold py-[6px] mt-1 cursor-pointer"
+        class="w-full bg-purple-800 hover:bg-purple-900 text-base text-white font-bold py-[6px] mt-1 cursor-pointer disabled:cursor-not-allowed disabled:bg-black/50"
+        :disabled="isReadyToMakeDockingJob !== true"
+        :title="
+          typeof isReadyToMakeDockingJob === 'string'
+            ? isReadyToMakeDockingJob
+            : undefined
+        "
         @click="tryMakeDockingJob"
       >
         Start Docking 💨
