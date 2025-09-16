@@ -142,7 +142,6 @@ function createBoxCage(
 // )
 // const state = Spheres.Utils.createRenderableState(props)
 // const renderObject = createRenderObject('spheres', values, state, -1)
-// console.log(renderObject)
 // const repr = Representation.fromRenderObject('spheres', renderObject)
 // // return repr
 

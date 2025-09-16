@@ -97,7 +97,13 @@ onMounted(() => {
           <slot name="editorarea" />
         </main>
         <BottomPanel ref="bottomPanel">
-          <slot name="bottompanel" />
+          <template #menu>
+            <slot name="bottompanel-menu" />
+          </template>
+
+          <template #detail>
+            <slot name="bottompanel-detail" />
+          </template>
         </BottomPanel>
       </div>
 

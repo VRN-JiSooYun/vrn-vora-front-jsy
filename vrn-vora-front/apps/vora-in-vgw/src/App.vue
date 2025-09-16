@@ -25,6 +25,9 @@ import DisplaySettingsPanel from './panels/DisplaySettingsPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
 import { useVoraMolstar } from './stores/VoraMolstar'
 import HighlightLabel from './overlays/HighlightLabel.vue'
+import DockingJobDetail from './panels/Docking/DockingJobDetail.vue'
+import NotificationArea from './overlays/NotificationArea.vue'
+import { useNotificationStore } from './stores/notification'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -40,6 +43,7 @@ const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
 })
 
 const { layout, setCommander } = useLayoutStore()
+const noti$ = useNotificationStore()
 
 if (import.meta.env.PROD) {
   onMounted(function set_double_checking_on_leaving_window() {
@@ -67,6 +71,34 @@ if (import.meta.env.PROD) {
     })
   })
 }
+
+onMounted(() => {
+  if (Notification.permission === 'default') {
+    const id = noti$.push({
+      service: 'system',
+      type: 'info',
+      title: 'Requesting notification permission',
+      detail:
+        'Please allow notifications to receive updates about VORA on your system.',
+      duration: 30000,
+      action: async () => {
+        noti$.remove(id)
+        const permission = await Notification.requestPermission()
+        if (permission === 'granted') {
+          new Notification('Thank you for enabling notifications!', {
+            body: 'You can now receive updates from VORA.',
+          })
+          noti$.push({
+            service: 'system',
+            type: 'success',
+            title: 'Notification permission granted',
+            detail: 'You can now receive updates from VORA.',
+          })
+        }
+      },
+    })
+  }
+})
 
 useEventListener(window, 'contextmenu', (event) => {
   // Prevent right-click context menu in the whole app.
@@ -440,7 +472,38 @@ function openPDBSummary() {
     <!-- >>>>EDITOR AREA<<<< -->
 
     <!-- >>>>BOTTOM PANEL<<<< -->
-    <template #bottompanel> </template>
+    <template #bottompanel-menu>
+      <div
+        class="flex flex-row items-start gap-2 text-sm uppercase text-black/60"
+      >
+        <button
+          v-if="layout.bottomPanel.active === 'dockingjob'"
+          type="button"
+          class="text-white/60 hover:text-white/80 cursor-pointer"
+          :class="{
+            'font-semibold text-white/90 underline underline-offset-5': true,
+          }"
+        >
+          DOCKING JOB
+        </button>
+        <button
+          type="button"
+          class="text-white/60 hover:text-white/80 cursor-pointer"
+        >
+          LOGS
+        </button>
+      </div>
+    </template>
+    <template #bottompanel-detail>
+      <KeepAlive v-if="vm$.vm">
+        <component
+          :is="
+            layout.bottomPanel.active === 'dockingjob' ? DockingJobDetail : null
+          "
+          class=""
+        />
+      </KeepAlive>
+    </template>
     <!-- >>>>BOTTOM PANEL<<<< -->
 
     <!-- >>>>RIGHT PANEL<<<< -->
@@ -531,6 +594,8 @@ function openPDBSummary() {
     <template #statusbar> </template>
     <!-- >>>>STATUS BAR<<<< -->
   </RootLayout>
+
+  <NotificationArea />
 </template>
 
 <style></style>

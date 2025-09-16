@@ -37,6 +37,7 @@ import Codicon_EyeClosed from '~icons/codicon/eye-closed'
 import Codicon_Question from '~icons/codicon/question'
 import Codicon_Trash from '~icons/codicon/trash'
 import Codicon_BracketDot from '~icons/codicon/bracket-dot'
+import Codicon_TriangleLeft from '~icons/codicon/triangle-left'
 import Codicon_TriangleRight from '~icons/codicon/triangle-right'
 import Codicon_TriangleDown from '~icons/codicon/triangle-down'
 import Codicon_CircleLarge from '~icons/codicon/circle-large'
@@ -77,6 +78,7 @@ export const Codicon = {
   'symbol-class': Codicon_SymbolClass,
   'symbol-key': Codicon_SymbolKey,
   'symbol-method-arrow': Codicon_SymbolMethodArrow,
+  'triangle-left': Codicon_TriangleLeft,
   'triangle-down': Codicon_TriangleDown,
   'triangle-right': Codicon_TriangleRight,
   add: Codicon_Add,

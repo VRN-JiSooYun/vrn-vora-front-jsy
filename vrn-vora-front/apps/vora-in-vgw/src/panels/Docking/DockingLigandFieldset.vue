@@ -7,6 +7,7 @@ import { virtualCDD } from '../../chemdraw/init'
 import { dockingClient } from '../../clients/DockingClient'
 import type { LigandForDocking } from './types'
 import ChemDraw from '../../chemdraw/ChemDraw.vue'
+import { useNotificationStore } from '../../stores/notification'
 
 const props = defineProps<{
   ligands: LigandForDocking[] // required
@@ -18,6 +19,8 @@ const emit = defineEmits<{
   removeligand: [smiles: string]
   clear: []
 }>()
+
+const noti$ = useNotificationStore()
 
 const NeutralPH = 7.4
 
@@ -121,8 +124,12 @@ function completeEdit() {
       )
       // smile is duplicated
     ) {
-      // TODO alert system
-      alert('This ligand already exists.')
+      noti$.push({
+        service: 'docking',
+        type: 'error',
+        title: 'Failed to add ligand',
+        detail: 'This ligand already exists.',
+      })
       return
     }
 
@@ -139,8 +146,12 @@ function completeEdit() {
         .some((ligand) => ligand.smiles === editingDetails.workingSmiles)
       // smile is duplicated
     ) {
-      // TODO alert system
-      alert('This ligand already exists.')
+      noti$.push({
+        service: 'docking',
+        type: 'error',
+        title: 'Failed to add ligand',
+        detail: 'This ligand already exists.',
+      })
       return
     }
 
@@ -163,8 +174,12 @@ function handlePaste(event: ClipboardEvent) {
       .validateSMILES(smiles)
       .then(() => {
         if (props.ligands.some((ligand) => ligand.smiles === smiles)) {
-          // TODO alert system
-          alert('This ligand already exists.')
+          noti$.push({
+            service: 'docking',
+            type: 'error',
+            title: 'Failed to add ligand',
+            detail: 'This ligand already exists.',
+          })
           return
         }
 
@@ -176,9 +191,12 @@ function handlePaste(event: ClipboardEvent) {
         })
       })
       .catch((error) => {
-        // TODO alert system
-        console.error('SMILES validation failed:', error)
-        alert('Invalid SMILES format. Please check the input.')
+        noti$.push({
+          service: 'docking',
+          type: 'error',
+          title: 'Failed to add ligand',
+          detail: 'Invalid SMILES format. Please check the input.',
+        })
       })
   }
 

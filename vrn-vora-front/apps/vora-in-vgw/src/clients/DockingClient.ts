@@ -1,3 +1,4 @@
+import { addDays, startOfDay } from 'date-fns'
 import { mande } from 'mande'
 
 type FileUrl = string
@@ -176,19 +177,42 @@ class DockingClient {
       .then((blob) => new File([blob], filename, { type: blob.type }))
   }
 
-  async listJobs(userId: string, limit: number, offset: number) {
+  async getRunningJobCount(userId: string) {
     const sql =
-      'SELECT id, name, created_at, ended_at, status FROM docking_jobs WHERE user_id = :uid ORDER BY created_at DESC'
+      "SELECT id, name, created_at, status FROM docking_jobs WHERE user_id = :uid AND status = 'running'"
     const params = { uid: userId }
 
-    return this.#queryDB<{
+    type Response = {
+      id: string
+      name: string
+      created_at: string
+      staus: JobStatus
+    }
+    return this.#queryDB<Response>(sql, params, 10000, 0)
+  }
+
+  'sql': "SELECT * FROM docking_jobs where user_id = 'kimVORA' and created_at >= '2025-09-14T15:00:00Z' and created_at < '2025-09-15T15:00:00Z' "
+
+  async listJobsOnDay(userId: string, day: Date) {
+    const sql =
+      'SELECT id, name, created_at, ended_at, status FROM docking_jobs WHERE user_id = :uid AND created_at >= :sd AND created_at < :ed ORDER BY created_at DESC'
+
+    const params = {
+      uid: userId,
+      sd: startOfDay(day).toISOString(),
+      ed: startOfDay(addDays(day, 1)).toISOString(),
+    }
+
+    type Row = {
       id: string
       name: string
       created_at: string
       ended_at?: string | null
       status: JobStatus
-    }>(sql, params, limit, offset)
+    }
+    return this.#queryDB<Row>(sql, params)
   }
+
   async getJob(jobId: string, userId: string) {
     const sql = 'SELECT * FROM docking_jobs WHERE user_id = :uid and id = :jid'
     const params = {
@@ -196,7 +220,7 @@ class DockingClient {
       jid: jobId,
     }
 
-    type Response = {
+    type Row = {
       id: string
       name: string
       program: string
@@ -224,7 +248,7 @@ class DockingClient {
       created_at: string
       ended_at?: string | null
     }
-    return this.#queryDB<Response>(sql, params, 1, 0).then((res) => res.rows[0])
+    return this.#queryDB<Row>(sql, params, 1, 0).then((res) => res.rows[0])
   }
   /**
    * param 사용할 때는 sql에 :paramName 형태로 사용
@@ -235,13 +259,13 @@ class DockingClient {
    *
    * PostgreSQL 문법을 따름
    */
-  async #queryDB<T = unknown>(
+  async #queryDB<Row = unknown>(
     sql: string,
     params: Record<string, string | number>,
-    limit: number,
-    offset: number,
+    limit?: number,
+    offset?: number,
   ) {
-    type Response = { row_count: number; rows: T[] }
+    type Response = { row_count: number; rows: Row[] }
     return await this.base.post<Response>('query_db', {
       sql,
       params,

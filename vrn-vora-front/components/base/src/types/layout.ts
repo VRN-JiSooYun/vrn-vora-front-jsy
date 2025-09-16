@@ -25,6 +25,8 @@ export type Layout = {
   bottomPanel: {
     height: number
     open: boolean
+    active: string | null
+    activeDetail: unknown // diffent type for each panel
   }
   rightPanel: {
     width: number
@@ -54,11 +56,13 @@ export const DefaultLayout: Layout = {
   leftPanel: {
     width: 240,
     open: true,
-    active: 'navigator', // No active view by default
+    active: 'navigator',
   },
   bottomPanel: {
     height: 160,
     open: false,
+    active: null, // No active view by default
+    activeDetail: null,
   },
   rightPanel: {
     width: 320,
