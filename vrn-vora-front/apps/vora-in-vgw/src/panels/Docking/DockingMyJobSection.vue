@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { PanelSection } from '@vrn-vora-front/components-base'
+import { useQuery } from '@pinia/colada'
+import { IconButton, PanelSection } from '@vrn-vora-front/components-base'
+
+// const query = useQuery({
+
+// })
 </script>
 
 <template>
@@ -8,6 +13,15 @@ import { PanelSection } from '@vrn-vora-front/components-base'
     :minHeight="100"
     :initial="{ open: false }"
   >
+    <template #buttons>
+      <IconButton
+        preset="section-header"
+        category="codicon"
+        name="refresh"
+        title="Refresh"
+      />
+    </template>
+
     Server1: busy (10 tasks in queue)
     <br />
     Server2: idle (0 tasks in queue)

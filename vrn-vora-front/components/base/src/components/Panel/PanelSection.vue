@@ -45,17 +45,23 @@ function handleResizeEnd() {
     <!-- SECTION HEADER -->
     <!-- height: 16px -->
     <div
-      class="flex flex-row items-center gap-2 pl-1 py-[1px] focus:outline-1 bg-[#7b7b7bdd] cursor-pointer"
+      class="flex flex-row items-center justify-between pl-1 pr-2 py-[1px] focus:outline-1 bg-[#7b7b7bdd] cursor-pointer text-xs text-white/80"
       @click="props.isOpen ? upstream.close(id) : upstream.open(id)"
     >
-      <IconifyIcon
-        collection="codicon"
-        class="text-white"
-        :name="props.isOpen ? 'chevron-down' : 'chevron-right'"
-      />
-      <span class="uppercase text-xs font-semibold text-white/80">
-        {{ title }}
-      </span>
+      <div class="flex flex-row items-center gap-2">
+        <IconifyIcon
+          collection="codicon"
+          class="text-white"
+          :name="props.isOpen ? 'chevron-down' : 'chevron-right'"
+        />
+        <span class="uppercase font-semibold">
+          {{ title }}
+        </span>
+      </div>
+
+      <div @click.stop>
+        <slot name="buttons" />
+      </div>
     </div>
 
     <!-- SECTION BODY -->
