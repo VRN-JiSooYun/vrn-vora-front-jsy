@@ -30,7 +30,7 @@ const TextColor = {
   <TransitionGroup
     name="list"
     tag="div"
-    class="pointer-events-none select-none fixed w-dvw h-dvh top-0 left-0 z-[2000] flex flex-col items-center justify-start gap-3"
+    class="pointer-events-none select-none fixed w-dvw h-dvh top-0 left-0 flex flex-col items-center justify-start gap-3"
     :style="{ marginTop: `${topMargin}px` }"
   >
     <div

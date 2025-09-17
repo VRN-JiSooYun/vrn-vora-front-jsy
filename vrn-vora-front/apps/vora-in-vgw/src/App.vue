@@ -28,6 +28,8 @@ import HighlightLabel from './overlays/HighlightLabel.vue'
 import DockingJobDetail from './panels/Docking/DockingJobDetail.vue'
 import NotificationArea from './overlays/NotificationArea.vue'
 import { useNotificationStore } from './stores/notification'
+import DialogArea from './overlays/DialogArea.vue'
+import ContextMenuArea from './overlays/ContextMenuArea.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -462,7 +464,7 @@ function openPDBSummary() {
 
       <div
         v-if="isOverDropZone"
-        class="absolute z-[999999] top-0 left-0 w-full h-full border-2 border-dashed border-gray-300 bg-gray-800/80 content-center text-center text-white text-2xl pointer-events-none"
+        class="absolute z-[190] top-0 left-0 w-full h-full border-2 border-dashed border-gray-300 bg-gray-800/80 content-center text-center text-white text-2xl pointer-events-none"
       >
         <h1 class="text-4xl mb-4">Drop files here</h1>
         <p>
@@ -599,7 +601,7 @@ function openPDBSummary() {
     <!-- >>>>STATUS BAR<<<< -->
   </RootLayout>
 
-  <NotificationArea />
+  <DialogArea class="z-[2100]" />
+  <ContextMenuArea class="z-[2200]" />
+  <NotificationArea class="z-[2300]" />
 </template>
-
-<style></style>

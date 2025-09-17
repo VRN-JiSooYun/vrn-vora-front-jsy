@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
-import { autoUpdate, useFloating } from '@floating-ui/vue'
 import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
 import type {
   VoraMolstar,
   VoraStructureEntry,
 } from '@vrn-vora-front/components-molstar'
-import { onClickOutside } from '@vueuse/core'
 import { delay, mergeMap, of, Subject, takeUntil } from 'rxjs'
 import { Color } from 'molstar/lib/mol-util/color'
+import ContextMenu from '../../overlays/ContextMenu.vue'
 
 const props = defineProps<{
   vm: VoraMolstar
@@ -24,16 +23,6 @@ const emit = defineEmits<{
 }>()
 
 const reference = useTemplateRef('row')
-const floating = useTemplateRef('contextmenu')
-onClickOutside(floating, () => {
-  isFloatingOpened.value = false
-})
-const { floatingStyles } = useFloating(reference, floating, {
-  placement: 'right-start',
-  whileElementsMounted: autoUpdate,
-  strategy: 'fixed', // use 'fixed' to avoid overflow hidden issue (by bar)
-})
-
 const isFloatingOpened = ref(false)
 
 const dblclick$ = new Subject<MouseEvent>()
@@ -98,7 +87,7 @@ function rename() {
   <div
     ref="row"
     class="group/row pl-[6px] py-[1px] flex items-center justify-between hover:bg-black/10"
-    @click.right="isFloatingOpened = true"
+    @contextmenu="isFloatingOpened = true"
     @mouseenter="vm.managers.interaction.highlightOnly(entry.structure)"
     @mouseleave="vm.managers.interaction.clearHighlights()"
   >
@@ -137,15 +126,15 @@ function rename() {
       name="dots-vertical"
       preset="default"
       class="text-gray-600 invisible group-hover/row:visible"
-      @click="isFloatingOpened = !isFloatingOpened"
+      @click="isFloatingOpened = true"
     />
   </div>
 
-  <div
+  <ContextMenu
     v-if="isFloatingOpened"
-    ref="contextmenu"
+    :reference="reference"
+    :closeFn="() => (isFloatingOpened = false)"
     class="bg-white border border-gray-300 rounded shadow-lg p-1 text-xs"
-    :style="floatingStyles"
   >
     <button
       type="button"
@@ -184,5 +173,5 @@ function rename() {
       />
       Download (Origin)
     </button>
-  </div>
+  </ContextMenu>
 </template>
