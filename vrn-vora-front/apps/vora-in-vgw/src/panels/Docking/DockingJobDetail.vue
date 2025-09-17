@@ -2,6 +2,13 @@
 import { computed } from 'vue'
 import { useLayoutStore } from '../../stores/layout'
 
+/**
+ * Type for layout$.layout.bottomPanel.activeDetail when active is 'dockingjob'
+ */
+export type DockingJobDetailActiveDetail = {
+  queue: any[]
+}
+
 const layout$ = useLayoutStore()
 
 const jobId = computed(() => {

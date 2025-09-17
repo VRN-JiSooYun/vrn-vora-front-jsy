@@ -72,39 +72,43 @@ if (import.meta.env.PROD) {
   })
 }
 
-onMounted(() => {
-  if (Notification.permission === 'default') {
-    const id = noti$.push({
-      service: 'system',
-      type: 'info',
-      title: 'Requesting notification permission',
-      detail:
-        'Please allow notifications to receive updates about VORA on your system.',
-      duration: 30000,
-      action: async () => {
-        noti$.remove(id)
-        const permission = await Notification.requestPermission()
-        if (permission === 'granted') {
-          new Notification('Thank you for enabling notifications!', {
-            body: 'You can now receive updates from VORA.',
-          })
-          noti$.push({
-            service: 'system',
-            type: 'success',
-            title: 'Notification permission granted',
-            detail: 'You can now receive updates from VORA.',
-          })
-        }
-      },
-    })
-  }
-})
+onMounted(() => noti$.checkAndRequestNotificationPermission())
 
 useEventListener(window, 'contextmenu', (event) => {
   // Prevent right-click context menu in the whole app.
   // This is to prevent accidental opening of the context menu.
   // Note: This will not prevent the context menu in the editor area.
   event.preventDefault()
+})
+
+let offlineNotiId: string | null = null
+useEventListener(window, 'online', () => {
+  if (offlineNotiId) {
+    noti$.remove(offlineNotiId)
+    offlineNotiId = null
+  }
+
+  noti$.push({
+    type: 'success',
+    service: 'network',
+    title: 'You are back online',
+    detail: 'Internet connection is restored.',
+    duration: 3000,
+  })
+})
+useEventListener(window, 'offline', () => {
+  if (offlineNotiId) {
+    noti$.remove(offlineNotiId)
+    offlineNotiId = null
+  }
+
+  offlineNotiId = noti$.push({
+    type: 'error',
+    service: 'network',
+    title: 'You are offline',
+    detail: 'Internet connection is lost.',
+    duration: 10000,
+  })
 })
 
 useGlobalShortcut(({ ctrl, shift, alt, code }) => {

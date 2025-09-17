@@ -83,6 +83,49 @@ export const useNotificationStore = defineStore('notification', () => {
     notifications.value = notifications.value.filter((n) => n.id !== id)
   }
 
+  function checkAndRequestNotificationPermission() {
+    function warnWhenPermissionDenied() {
+      push({
+        type: 'warning',
+        service: 'system',
+        title: 'Notification permission denied',
+        detail:
+          'You have denied notification permission. You will not receive updates from VORA. You can change this in your browser settings.',
+        duration: 10000,
+      })
+    }
+
+    if (Notification.permission === 'default') {
+      const id = push({
+        service: 'system',
+        type: 'info',
+        title: 'Click here to enable notifications',
+        detail:
+          'Please allow notifications to receive updates about VORA on your system.',
+        duration: 30000,
+        action: async () => {
+          remove(id)
+          const permission = await Notification.requestPermission()
+          if (permission === 'granted') {
+            new Notification('Thank you for enabling notifications!', {
+              body: 'You can now receive updates from VORA.',
+            })
+            push({
+              service: 'system',
+              type: 'success',
+              title: 'Notification permission granted',
+              detail: 'You can now receive updates from VORA.',
+            })
+          } else if (permission === 'denied') {
+            warnWhenPermissionDenied()
+          }
+        },
+      })
+    } else if (Notification.permission === 'denied') {
+      warnWhenPermissionDenied()
+    }
+  }
+
   let animationFrameId: ReturnType<typeof requestAnimationFrame> | undefined =
     undefined
 
@@ -118,5 +161,6 @@ export const useNotificationStore = defineStore('notification', () => {
     notifications: notisForRead,
     push,
     remove,
+    checkAndRequestNotificationPermission,
   }
 })
