@@ -8,7 +8,7 @@ import { useUser } from '../../stores/user'
 import { useLayoutStore } from '../../stores/layout'
 
 const date = ref(new Date())
-const dateInputValue = computed(() => format(date.value, 'yyyy-MM-dd'))
+const dateInputValue = computed(() => format(date.value, 'yyyy-MM'))
 
 const user = useUser()
 const layout$ = useLayoutStore()
@@ -22,7 +22,7 @@ const query = useQuery({
   ],
   query: () => {
     if (user.id == null) return Promise.reject('no user id')
-    return dockingClient.listJobsOnDay(user.id, date.value)
+    return dockingClient.listJobsOnMonth(user.id, date.value)
   },
 })
 
@@ -68,11 +68,11 @@ onMounted(() => {
         preset="default"
         category="codicon"
         name="triangle-left"
-        title="Previous day"
-        @click="date = new Date(date.getTime() - 24 * 60 * 60 * 1000)"
+        title="Previous Month"
+        @click="date = new Date(date.getFullYear(), date.getMonth() - 1, 1)"
       />
       <input
-        type="date"
+        type="month"
         class="px-2 rounded-xl bg-black/20"
         :value="dateInputValue"
         @input="
@@ -92,8 +92,8 @@ onMounted(() => {
         preset="default"
         category="codicon"
         name="triangle-right"
-        title="Next day"
-        @click="date = new Date(date.getTime() + 24 * 60 * 60 * 1000)"
+        title="Next Month"
+        @click="date = new Date(date.getFullYear(), date.getMonth() + 1, 1)"
       />
     </div>
 

@@ -1,4 +1,4 @@
-import { addDays, startOfDay } from 'date-fns'
+import { addMonths, startOfMonth } from 'date-fns'
 import { mande } from 'mande'
 
 type FileUrl = string
@@ -193,14 +193,14 @@ class DockingClient {
 
   'sql': "SELECT * FROM docking_jobs where user_id = 'kimVORA' and created_at >= '2025-09-14T15:00:00Z' and created_at < '2025-09-15T15:00:00Z' "
 
-  async listJobsOnDay(userId: string, day: Date) {
+  async listJobsOnMonth(userId: string, month: Date) {
     const sql =
       'SELECT id, name, created_at, ended_at, status FROM docking_jobs WHERE user_id = :uid AND created_at >= :sd AND created_at < :ed ORDER BY created_at DESC'
 
     const params = {
       uid: userId,
-      sd: startOfDay(day).toISOString(),
-      ed: startOfDay(addDays(day, 1)).toISOString(),
+      sd: startOfMonth(month).toISOString(),
+      ed: startOfMonth(addMonths(month, 1)).toISOString(),
     }
 
     type Row = {
