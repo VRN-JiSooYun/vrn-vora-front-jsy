@@ -4,7 +4,7 @@ import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
 import { loadFromRCSB } from '../logics/resource'
 import type { VoraMolstar } from '@vrn-vora-front/components-molstar'
-import { useRCSBEntryIdsQuery } from '../queries/rcsbEntryIds'
+import { useNotificationStore } from './notification'
 
 type Recent =
   | [type: 'minkyspick', category: string, detail: string]
@@ -44,16 +44,17 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
           : []
     ).map((p) => p.trim().toUpperCase())
 
-    console.info(`Start with RCSB PDB entry: ${pdbs.join(', ')}`)
-    for (const id of pdbs) {
-      await addData(loadFromRCSB(id), ['rcsb', id])
-        .then(() => {
-          console.info(`Loaded RCSB PDB entry ${id} successfully.`)
-        })
-        .catch((error) => {
-          console.error(`Failed to load RCSB PDB entry ${id}:`, error)
-        })
-    }
+    const notiId = useNotificationStore().push({
+      type: 'progress',
+      service: 'voramolstar',
+      title: `Start with RCSB PDB entry`,
+      detail: pdbs.join(', '),
+      progress: Number.POSITIVE_INFINITY,
+    })
+
+    for (const id of pdbs) await addData(loadFromRCSB(id), ['rcsb', id])
+
+    useNotificationStore().remove(notiId)
   }
 
   function addRecent(recent: Recent) {
@@ -82,10 +83,52 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       return
     }
 
+    const noti$ = useNotificationStore()
+
     if (resource instanceof File) {
-      await vm.managers.structure.createEntryFromFile(resource)
+      const notiId = noti$.push({
+        type: 'progress',
+        service: 'voramolstar',
+        title: `Loading file`,
+        detail: `${resource.name}`,
+        progress: Number.POSITIVE_INFINITY,
+      })
+
+      await vm.managers.structure
+        .createEntryFromFile(resource)
+        .catch((error) => {
+          noti$.push({
+            type: 'error',
+            service: 'voramolstar',
+            title: `Failed to load file: ${resource.name}`,
+            detail: error.message,
+          })
+        })
+        .finally(() => {
+          noti$.remove(notiId)
+        })
     } else {
-      await vm.managers.structure.createEntryFromUrl(resource)
+      const resourceName = resource.split('/').pop() ?? resource
+      const notiId = noti$.push({
+        type: 'progress',
+        service: 'voramolstar',
+        title: `Loading from asset`,
+        detail: `${resourceName}`,
+        progress: Number.POSITIVE_INFINITY,
+      })
+      await vm.managers.structure
+        .createEntryFromUrl(resource)
+        .catch((error) => {
+          noti$.push({
+            type: 'error',
+            service: 'voramolstar',
+            title: `Failed to load asset`,
+            detail: error.message,
+          })
+        })
+        .finally(() => {
+          noti$.remove(notiId)
+        })
     }
 
     if (recent) addRecent(recent)

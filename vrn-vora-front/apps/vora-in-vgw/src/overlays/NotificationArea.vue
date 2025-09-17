@@ -3,17 +3,9 @@ import { computed } from 'vue'
 import { useLayoutStore } from '../stores/layout'
 import { useNotificationStore } from '../stores/notification'
 import { IconButton } from '@vrn-vora-front/components-base'
-import { useAutoAnimate } from '@formkit/auto-animate/vue'
 
 const layout$ = useLayoutStore()
 const noti$ = useNotificationStore()
-
-const [parent] = useAutoAnimate({
-  duration: 200,
-  // https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function#cubic-bezier-easing-function
-  easing: 'ease-in',
-})
-
 /**
  * This style value depends on magic hard-coded values
  */
@@ -26,6 +18,7 @@ const topMargin = computed(() => {
 })
 
 const TextColor = {
+  progress: '!text-gray-800',
   info: '!text-blue-800',
   warning: '!text-yellow-800',
   error: '!text-red-800',
@@ -34,20 +27,22 @@ const TextColor = {
 </script>
 
 <template>
-  <div
-    ref="parent"
-    class="pointer-events-none select-none fixed w-dvw h-dvh top-0 left-0 z-[2000] flex flex-col items-center justify-start gap-2"
+  <TransitionGroup
+    name="list"
+    tag="div"
+    class="pointer-events-none select-none fixed w-dvw h-dvh top-0 left-0 z-[2000] flex flex-col items-center justify-start gap-3"
     :style="{ marginTop: `${topMargin}px` }"
   >
     <div
       v-for="n of noti$.notifications"
       :key="n.id"
-      class="pointer-events-auto shadow-md rounded-md border w-[300px] relative text-sm"
+      class="pointer-events-auto shadow-md rounded-md border w-[350px] relative text-sm overflow-clip"
       :class="{
-        'bg-blue-50  border-blue-300 ': n.type === 'info',
-        'bg-yellow-50 border-yellow-300 ': n.type === 'warning',
-        'bg-red-50 border-red-300 ': n.type === 'error',
-        'bg-green-50 border-green-300 ': n.type === 'success',
+        'bg-gray-50 border-gray-300': n.type === 'progress',
+        'bg-blue-50  border-blue-300': n.type === 'info',
+        'bg-yellow-50 border-yellow-300': n.type === 'warning',
+        'bg-red-50 border-red-300': n.type === 'error',
+        'bg-green-50 border-green-300': n.type === 'success',
         'cursor-pointer': !!n.action,
         [TextColor[n.type]]: true,
       }"
@@ -74,6 +69,11 @@ const TextColor = {
       </div>
 
       <div
+        v-if="n.type === 'progress'"
+        class="h-[5px] bg-gray-500 animate-pulse"
+      />
+      <div
+        v-else
         class="h-[3px]"
         :class="[
           n.type === 'info' ? 'bg-blue-300' : '',
@@ -87,7 +87,28 @@ const TextColor = {
             100
           }%`,
         }"
-      ></div>
+      />
     </div>
-  </div>
+  </TransitionGroup>
 </template>
+
+<style scoped>
+.list-move,
+/* apply transition to moving elements */
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.3s ease;
+}
+
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateY(-30px);
+}
+
+/* ensure leaving items are taken out of layout flow so that moving
+   animations can be calculated correctly. */
+.list-leave-active {
+  position: absolute;
+}
+</style>
