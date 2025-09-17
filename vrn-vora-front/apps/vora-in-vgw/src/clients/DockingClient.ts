@@ -206,7 +206,13 @@ class DockingClient {
     type Row = {
       id: string
       name: string
+      /**
+       * Etc/UTC based local time string
+       */
       created_at: string
+      /**
+       * Etc/UTC based local time string
+       */
       ended_at?: string | null
       status: JobStatus
     }
@@ -245,7 +251,13 @@ class DockingClient {
       user_id: string
       status: JobStatus | null
       result: JobResult
+      /**
+       * Etc/UTC based local time string
+       */
       created_at: string
+      /**
+       * Etc/UTC based local time string
+       */
       ended_at?: string | null
     }
     return this.#queryDB<Row>(sql, params, 1, 0).then((res) => res.rows[0])

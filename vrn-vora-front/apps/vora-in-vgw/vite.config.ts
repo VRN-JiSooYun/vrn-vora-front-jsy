@@ -34,7 +34,7 @@ export default defineConfig({
       },
       // for ChemDrawJS v20 (dev + preview)
       '^/(?:vora/)?static/chemdrawweb/.*': {
-        target: 'https://voronoi.app',
+        target: 'http://localhost:8000',
         changeOrigin: true,
         rewrite: (path) => path.replace('/vora', ''),
       },

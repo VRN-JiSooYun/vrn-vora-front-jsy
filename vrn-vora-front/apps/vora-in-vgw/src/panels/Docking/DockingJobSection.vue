@@ -128,7 +128,9 @@ onMounted(() => {
             </div>
             <div class="text-xs">
               <span :title="new Date(job.created_at).toISOString()">
-                {{ format(new Date(job.created_at), 'hh:mm:ss') }}
+                {{
+                  format(new Date(job.created_at + 'Z'), 'yyyy-MM-dd HH:mm:ss')
+                }}
                 {{
                   job.ended_at
                     ? `(${differenceInSeconds(
