@@ -8,6 +8,7 @@ import type {
 import { delay, mergeMap, of, Subject, takeUntil } from 'rxjs'
 import { Color } from 'molstar/lib/mol-util/color'
 import ContextMenu from '../../overlays/ContextMenu.vue'
+import { useNotificationStore } from '../../stores/notification'
 
 const props = defineProps<{
   vm: VoraMolstar
@@ -61,13 +62,22 @@ onMounted(() => {
 })
 
 function rename() {
+  const noti$ = useNotificationStore()
   const newLabel = (prompt('Enter new label:', label.value) ?? '').trim()
   if (newLabel.length === 0) {
-    alert('Label cannot be empty.')
+    noti$.push({
+      type: 'error',
+      service: 'structure',
+      title: 'Label cannot be empty.',
+    })
     return
   }
   if (label.value === newLabel) {
-    alert('Label is the same as the current one.')
+    noti$.push({
+      type: 'error',
+      service: 'structure',
+      title: 'Label is the same as the current one.',
+    })
     return
   }
   if (
@@ -75,7 +85,11 @@ function rename() {
       (e) => e.data.obj?.label === newLabel,
     )
   ) {
-    alert('Label already exists.')
+    noti$.push({
+      type: 'error',
+      service: 'structure',
+      title: 'Label already exists.',
+    })
     return
   }
 

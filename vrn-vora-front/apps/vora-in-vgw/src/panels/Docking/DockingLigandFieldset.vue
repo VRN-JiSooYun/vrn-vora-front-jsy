@@ -108,8 +108,11 @@ function requestPkaAdjusting() {
       editingDetails.workingPkaAdjust = true
     })
     .catch((error) => {
-      console.error('pKa adjustment failed:', error)
-      alert('pKa adjustment failed. Please try again later.')
+      useNotificationStore().push({
+        service: 'docking',
+        type: 'error',
+        title: 'pKa Adjustment Failed',
+      })
     })
     .finally(() => {
       inAdjustingPka.value = false

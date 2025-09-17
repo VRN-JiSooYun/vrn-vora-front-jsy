@@ -11,10 +11,13 @@ import { useUser } from '../../stores/user'
 import { computedObservable } from '../../utils/rxjs'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { format } from 'date-fns'
+import { useNotificationStore } from '../../stores/notification'
 
 const vm$ = useVoraMolstar()
-const user = useUser()
 const vm = vm$.vm!
+
+const user = useUser()
+const noti$ = useNotificationStore()
 
 // @ts-expect-error asfes
 window.dc = dockingClient
@@ -59,14 +62,20 @@ function onInputProteinChainBySelector(event: Event) {
     if (entry === undefined) return
 
     if (proteinChains.value.some((pc) => pc.entryRef !== entryRef)) {
-      // TODO alert system
-      alert('Chains from different entry cannot be added together.')
+      noti$.push({
+        type: 'error',
+        service: 'docking',
+        title: 'Chains from different entry cannot be added together.',
+      })
       return
     }
 
     if (proteinChains.value.some((pc) => pc.chain === chain)) {
-      // TODO alert system
-      alert('Chain already added.')
+      noti$.push({
+        type: 'error',
+        service: 'docking',
+        title: 'Chain already added.',
+      })
       return
     }
 
@@ -88,8 +97,11 @@ function extractProteinChainFromSelection() {
 
   // Cond1: if chains are from different entries, alert and return
   if (Map.groupBy(result, (r) => r.entry.data.ref).size > 1) {
-    // TODO alert system
-    alert('Chains from different entry cannot be added together.')
+    noti$.push({
+      type: 'error',
+      service: 'docking',
+      title: 'Chains from different entry cannot be added together.',
+    })
     return
   }
 
@@ -100,8 +112,11 @@ function extractProteinChainFromSelection() {
       ...result.map((r) => r.entry.data.ref),
     ]).size > 1
   ) {
-    // TODO alert system
-    alert('Chains from different entry cannot be added together.')
+    noti$.push({
+      type: 'error',
+      service: 'docking',
+      title: 'Chains from different entry cannot be added together.',
+    })
     return
   }
 
@@ -208,7 +223,11 @@ function clearDockingBox() {
 
 function extractDockingBoxFromtSelection() {
   if (vm.plugin.managers.structure.selection.elementCount() === 0) {
-    alert('No selection found.')
+    noti$.push({
+      type: 'warning',
+      service: 'docking',
+      title: 'No selection found.',
+    })
     return
   }
 
@@ -357,7 +376,11 @@ const isReadyToMakeDockingJob = computed<string | true>(() => {
 
 async function tryMakeDockingJob() {
   if (typeof isReadyToMakeDockingJob.value === 'string') {
-    alert(isReadyToMakeDockingJob.value)
+    noti$.push({
+      type: 'error',
+      service: 'docking',
+      title: isReadyToMakeDockingJob.value,
+    })
     return
   }
 
@@ -408,7 +431,12 @@ async function tryMakeDockingJob() {
       pose.value,
     )
     .then((result) => {
-      alert('Docking job created successfully. Job ID: ' + result.job_id)
+      noti$.push({
+        type: 'success',
+        service: 'docking',
+        title: 'Docking job created successfully. Job ID: ' + result.job_id,
+      })
+
       // reset form
       program.value = 'autodock_gpu'
       proteinChains.value = []
@@ -418,7 +446,11 @@ async function tryMakeDockingJob() {
       jobName.value = ''
     })
     .catch((err) => {
-      alert('Failed to create docking job. ' + (err?.message ?? ''))
+      noti$.push({
+        type: 'error',
+        service: 'docking',
+        title: 'Failed to create docking job. ' + (err?.message ?? ''),
+      })
     })
 }
 </script>
