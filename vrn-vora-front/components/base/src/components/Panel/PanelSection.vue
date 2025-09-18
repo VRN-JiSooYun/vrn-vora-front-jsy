@@ -45,7 +45,8 @@ function handleResizeEnd() {
     <!-- SECTION HEADER -->
     <!-- height: 16px -->
     <div
-      class="flex flex-row items-center justify-between pl-1 pr-2 py-[1px] focus:outline-1 bg-[#7b7b7bdd] cursor-pointer text-xs text-white/80"
+      class="flex flex-row items-center justify-between pl-1 pr-2 py-[1px] bg-[#7b7b7bdd] cursor-pointer text-xs text-white/80 focus:outline-1 focus:outline-gray-300 focus:-outline-offset-1"
+      tabindex="0"
       @click="props.isOpen ? upstream.close(id) : upstream.open(id)"
     >
       <div class="flex flex-row items-center gap-2">

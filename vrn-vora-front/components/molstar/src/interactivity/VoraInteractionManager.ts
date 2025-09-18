@@ -415,36 +415,36 @@ export class VoraInteractionManager {
   }
 
   #onAdditionsHistoryUpdated = () => {
-    console.debug(
-      'addhis updated',
-      this.#plugin.managers.structure.selection.additionsHistory,
-    )
+    // console.debug(
+    //   'addhis updated',
+    //   this.#plugin.managers.structure.selection.additionsHistory,
+    // )
   }
   #onLociAdded = (loci: Loci) => {
-    console.debug(
-      'loci add',
-      loci,
-      this.#plugin.managers.structure.selection.entries,
-    )
+    // console.debug(
+    //   'loci add',
+    //   loci,
+    //   this.#plugin.managers.structure.selection.entries,
+    // )
   }
   #onLociRemoved = (loci: Loci) => {
-    console.debug(
-      'loci remove',
-      loci,
-      this.#plugin.managers.structure.selection.entries,
-    )
+    // console.debug(
+    //   'loci remove',
+    //   loci,
+    //   this.#plugin.managers.structure.selection.entries,
+    // )
   }
   #onLociCleared = () => {
-    console.debug(
-      'loci clear',
-      this.#plugin.managers.structure.selection.entries,
-    )
+    // console.debug(
+    //   'loci clear',
+    //   this.#plugin.managers.structure.selection.entries,
+    // )
   }
   #onChanged = () => {
-    console.debug(
-      'selection changed',
-      this.#plugin.managers.structure.selection.entries,
-    )
+    // console.debug(
+    //   'selection changed',
+    //   this.#plugin.managers.structure.selection.entries,
+    // )
   }
 }
 
