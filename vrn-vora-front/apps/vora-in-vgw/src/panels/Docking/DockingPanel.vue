@@ -1,12 +1,16 @@
 <script setup lang="ts">
+import { useTemplateRef } from 'vue'
 import { PanelBase } from '@vrn-vora-front/components-base'
+
 import DockingMakeSection from './DockingMakeSection.vue'
 import DockingJobSection from './DockingJobSection.vue'
+
+const jobSection = useTemplateRef('jobsection')
 </script>
 
 <template>
   <PanelBase title="Docking">
-    <DockingMakeSection />
-    <DockingJobSection />
+    <DockingMakeSection @jobcreated="jobSection?.refetch()" />
+    <DockingJobSection ref="jobsection" />
   </PanelBase>
 </template>

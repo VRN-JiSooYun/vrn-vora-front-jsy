@@ -44,6 +44,10 @@ onMounted(() => {
 
   onUnmounted(() => clearInterval(intervalId))
 })
+
+defineExpose({
+  refetch: query.refetch,
+})
 </script>
 
 <template>
@@ -80,9 +84,7 @@ onMounted(() => {
             const value = (e.target as HTMLInputElement)?.value
             if (typeof value === 'string') {
               const d = Date.parse(value)
-              if (!isNaN(d)) {
-                date = new Date(d)
-              }
+              if (!isNaN(d)) date = new Date(d)
             }
           }
         "
@@ -102,7 +104,7 @@ onMounted(() => {
         Error: {{ query.error.value?.message }}
       </div>
       <div v-else-if="query.data.value">
-        <div class="ml-1 mb-1 text-sm text-gray-700">
+        <div class="mx-2 mb-1 text-sm text-gray-200">
           Total {{ query.data.value.row_count }} Job{{
             query.data.value.row_count > 1 ? 's' : undefined
           }}
@@ -126,33 +128,39 @@ onMounted(() => {
             <div class="text-sm font-semibold">
               {{ job.name }}
             </div>
-            <div class="text-xs">
-              <span :title="new Date(job.created_at).toISOString()">
+            <p class="text-[12px]">
+              <time>
                 {{
-                  format(new Date(job.created_at + 'Z'), 'yyyy-MM-dd HH:mm:ss')
+                  format(
+                    new Date(job.created_at + 'Z'),
+                    'yyyy-MM-dd (EEE) HH:mm:ss',
+                  )
                 }}
-                {{
-                  job.ended_at
-                    ? `(${differenceInSeconds(
-                        new Date(job.ended_at),
-                        new Date(job.created_at),
-                      )}s)`
-                    : ''
-                }}
+              </time>
+
+              <span class="ml-1 capitalize inline-block">
+                {{ job.status }}
               </span>
+
               <span
-                v-if="job.status === 'failed'"
-                class="ml-1"
+                v-if="job.ended_at"
+                :title="new Date(job.ended_at + 'Z').toISOString()"
               >
-                Failed
+                after
+                {{
+                  differenceInSeconds(
+                    new Date(job.ended_at + 'Z'),
+                    new Date(job.created_at + 'Z'),
+                  )
+                }}s
               </span>
-            </div>
+            </p>
           </button>
         </div>
 
         <div
           v-else
-          class="pt-2 text-sm text-center text-white/80"
+          class="pt-4 text-sm text-center text-white/80"
         >
           No Jobs
         </div>

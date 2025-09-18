@@ -13,6 +13,10 @@ import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { format } from 'date-fns'
 import { useNotificationStore } from '../../stores/notification'
 
+const emit = defineEmits<{
+  jobcreated: []
+}>()
+
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
 
@@ -444,6 +448,8 @@ async function tryMakeDockingJob() {
       clearDockingBox()
       pose.value = 10
       jobName.value = ''
+
+      emit('jobcreated')
     })
     .catch((err) => {
       noti$.push({
