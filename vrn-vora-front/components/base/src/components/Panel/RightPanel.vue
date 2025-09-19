@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { inject, type Ref } from 'vue'
-import type { Layout } from '../../types/layout'
+import { inject, watchEffect, type Ref } from 'vue'
+import { DefaultLayout, type Layout } from '../../types/layout'
 
 import { ResizeHandle, useResize } from '../../components/Resize'
 
-const state = inject<Ref<Layout>>('layoutDetail')!
+const layoutDetails = inject<Ref<Layout>>('layoutDetail')!
 
-const { size, handleResize, handleResizeEnd } = useResize(
+const { size, handleResize, handleResizeEnd, forceUpdate } = useResize(
   {
     get value() {
-      return state.value.rightPanel.width
+      return layoutDetails.value.rightPanel.width
     },
     set value(value: number) {
-      state.value.rightPanel.width = value
+      layoutDetails.value.rightPanel.width = value
     },
   },
   {
@@ -20,12 +20,21 @@ const { size, handleResize, handleResizeEnd } = useResize(
     max: 800,
   },
 )
+
+watchEffect(() => {
+  if (layoutDetails.value.rightPanel.width === 0) {
+    layoutDetails.value.rightPanel.open = false
+    layoutDetails.value.rightPanel.width = DefaultLayout.rightPanel.width
+
+    forceUpdate()
+  }
+})
 </script>
 
 <template>
   <div class="h-full flex flex-row z-[300] shadow-sm/10">
     <ResizeHandle
-      v-show="state.rightPanel.open"
+      v-show="layoutDetails.rightPanel.open"
       direction="row"
       position="forward"
       @resize="handleResize"
@@ -33,7 +42,7 @@ const { size, handleResize, handleResizeEnd } = useResize(
     />
 
     <section
-      v-show="state.rightPanel.open"
+      v-show="layoutDetails.rightPanel.open"
       class="flex-1 overflow-hidden bg-linear-to-r from-[#9a9a9abb] to-[#9a9a9aee]"
       :style="{ width: `${size}px` }"
     >

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { inject, type Ref } from 'vue'
-import type { Layout } from '../types/layout'
+import { inject, watchEffect, type Ref } from 'vue'
+import { DefaultLayout, type Layout } from '../types/layout'
 
 import { ResizeHandle, useResize } from '../components/Resize'
 import IconButton from './Button/IconButton.vue'
 
 const layoutDetails = inject<Ref<Layout>>('layoutDetail')!
 
-const { size, handleResize, handleResizeEnd } = useResize(
+const { size, handleResize, handleResizeEnd, forceUpdate } = useResize(
   {
     get value() {
       return layoutDetails.value.bottomPanel.height
@@ -21,6 +21,15 @@ const { size, handleResize, handleResizeEnd } = useResize(
     max: 400,
   },
 )
+
+watchEffect(() => {
+  if (layoutDetails.value.bottomPanel.height === 0) {
+    layoutDetails.value.bottomPanel.open = false
+    layoutDetails.value.bottomPanel.height = DefaultLayout.bottomPanel.height
+
+    forceUpdate()
+  }
+})
 </script>
 
 <template>
@@ -39,7 +48,7 @@ const { size, handleResize, handleResizeEnd } = useResize(
 
     <div
       v-show="layoutDetails.bottomPanel.open"
-      class="flex-1 overflow-hidden"
+      class="flex-1 overflow-hidden flex flex-col"
     >
       <div
         class="w-full p-1.5 pl-2.5 flex flex-row justify-between items-center"
@@ -61,7 +70,7 @@ const { size, handleResize, handleResizeEnd } = useResize(
         </div>
       </div>
 
-      <div>
+      <div class="flex-1">
         <slot name="detail"></slot>
       </div>
     </div>

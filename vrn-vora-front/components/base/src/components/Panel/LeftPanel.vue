@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { inject, type Ref } from 'vue'
-import type { Layout } from '../../types/layout'
+import { inject, watchEffect, type Ref } from 'vue'
+import { DefaultLayout, type Layout } from '../../types/layout'
 
 import { ResizeHandle, useResize } from '../Resize'
 
 const layoutDetails = inject<Ref<Layout>>('layoutDetail')!
 
-const { size, handleResize, handleResizeEnd } = useResize(
+const { size, handleResize, handleResizeEnd, forceUpdate } = useResize(
   {
     get value() {
       return layoutDetails.value.leftPanel.width
@@ -20,6 +20,15 @@ const { size, handleResize, handleResizeEnd } = useResize(
     max: 400,
   },
 )
+
+watchEffect(() => {
+  if (layoutDetails.value.leftPanel.width === 0) {
+    layoutDetails.value.leftPanel.open = false
+    layoutDetails.value.leftPanel.width = DefaultLayout.leftPanel.width
+
+    forceUpdate()
+  }
+})
 </script>
 
 <template>

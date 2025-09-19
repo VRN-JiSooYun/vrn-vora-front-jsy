@@ -32,9 +32,14 @@ export function useResize(
     target.value = size.value
   }
 
+  function forceUpdate() {
+    size.value = target.value
+  }
+
   return {
     size,
     handleResize,
     handleResizeEnd,
+    forceUpdate,
   }
 }
