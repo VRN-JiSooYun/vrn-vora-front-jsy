@@ -44,7 +44,7 @@ function handleResizeEnd() {
 <template>
   <div>
     <!-- SECTION HEADER -->
-    <!-- height: 16px -->
+    <!-- height: 18px -->
     <div
       class="flex flex-row items-center justify-between pl-1 pr-2 py-[1px] bg-[#7b7b7bdd] cursor-pointer text-xs text-white/80 focus:outline-1 focus:outline-gray-300 focus:-outline-offset-1"
       tabindex="0"

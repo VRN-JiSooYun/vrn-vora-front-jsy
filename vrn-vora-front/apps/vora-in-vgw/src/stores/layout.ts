@@ -23,8 +23,5 @@ export const useLayoutStore = defineStore('layout', () => {
 
 function initLayout() {
   const cloned = structuredClone(DefaultLayout)
-
-  cloned.activityBar.banner.visible = true
-
   return cloned
 }

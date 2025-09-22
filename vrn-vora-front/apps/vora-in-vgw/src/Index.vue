@@ -19,8 +19,6 @@ import { LoadRCSBCommander } from './commanders/LoadRCSBCommander'
 import NavigatorPanel from './panels/Structure/StructurePanel.vue'
 import DockingPanel from './panels/Docking/DockingPanel.vue'
 import HelpPanel from './panels/HelpPanel.vue'
-import RequestFeaturePanel from './panels/RequestFeaturePanel.vue'
-import DisplaySettingsPanel from './panels/DisplaySettingsPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
 import { useVoraMolstar } from './stores/VoraMolstar'
 import HighlightLabel from './overlays/HighlightLabel.vue'
@@ -29,6 +27,11 @@ import NotificationArea from './overlays/NotificationArea.vue'
 import { useNotificationStore } from './stores/notification'
 import DialogArea from './overlays/DialogArea.vue'
 import ContextMenuArea from './overlays/ContextMenuArea.vue'
+import NetworkStatus from './status/NetworkStatus.vue'
+import MemoryStatus from './status/MemoryStatus.vue'
+import JobStatus from './status/JobStatus.vue'
+import FpsStatus from './status/FpsStatus.vue'
+import HistoryPanel from './panels/HistoryPanel.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -80,36 +83,6 @@ useEventListener(window, 'contextmenu', (event) => {
   // This is to prevent accidental opening of the context menu.
   // Note: This will not prevent the context menu in the editor area.
   event.preventDefault()
-})
-
-let offlineNotiId: string | null = null
-useEventListener(window, 'online', () => {
-  if (offlineNotiId) {
-    noti$.remove(offlineNotiId)
-    offlineNotiId = null
-  }
-
-  noti$.push({
-    type: 'success',
-    service: 'network',
-    title: 'You are back online',
-    detail: 'Internet connection is restored.',
-    duration: 3000,
-  })
-})
-useEventListener(window, 'offline', () => {
-  if (offlineNotiId) {
-    noti$.remove(offlineNotiId)
-    offlineNotiId = null
-  }
-
-  offlineNotiId = noti$.push({
-    type: 'error',
-    service: 'network',
-    title: 'You are offline',
-    detail: 'Internet connection is lost.',
-    duration: 10000,
-  })
 })
 
 useGlobalShortcut(({ ctrl, shift, alt, code }) => {
@@ -381,36 +354,7 @@ function openPDBSummary() {
     </template>
 
     <template #activitybar-favorite>
-      <div class="inline-flex flex-row gap-[4px]">
-        <template
-          v-for="recent of vm$.recents"
-          :key="recent.join('.')"
-        >
-          <button
-            v-if="recent[0] === 'minkyspick'"
-            class="text-[13px] px-[8px] py-[1px] cursor-pointer text-white bg-black/20 hover:bg-black/35 hover:active:bg-black/50 hover:active:font-bold"
-            type="button"
-            :title="`Minky's Pick | ${recent[1].toLocaleUpperCase()} - ${recent[2]}`"
-            @click="
-              vm$.addData(loadFromMinkysPick(recent[1], recent[2]), recent)
-            "
-          >
-            {{ `${recent[1].toLocaleUpperCase()} - ${recent[2].slice(0, 4)}` }}
-          </button>
-          <button
-            v-else-if="recent[0] === 'rcsb'"
-            class="text-[13px] px-[8px] py-[1px] cursor-pointer text-white bg-black/20 hover:bg-black/35 hover:active:bg-black/50 hover:active:font-bold"
-            type="button"
-            :title="`RCSB | ${recent[1]}`"
-            @click="vm$.addData(loadFromRCSB(recent[1]), recent)"
-          >
-            {{ recent[1] }}
-          </button>
-        </template>
-        <template v-if="vm$.recents.length === 0">
-          <span class="text-[13px] text-white">No recent files</span>
-        </template>
-      </div>
+      <!-- EMPTY -->
     </template>
 
     <!-- >>>>LEFT PANEL<<<< -->
@@ -524,13 +468,11 @@ function openPDBSummary() {
               ? DockingPanel
               : layout.rightPanel.active === 'help'
                 ? HelpPanel
-                : layout.rightPanel.active === 'requestfeature'
-                  ? RequestFeaturePanel
-                  : layout.rightPanel.active === 'displaysettings'
-                    ? DisplaySettingsPanel
-                    : layout.rightPanel.active === 'settings'
-                      ? SettingsPanel
-                      : null
+                : layout.rightPanel.active === 'history'
+                  ? HistoryPanel
+                  : layout.rightPanel.active === 'settings'
+                    ? SettingsPanel
+                    : null
           "
           class=""
         />
@@ -554,6 +496,17 @@ function openPDBSummary() {
         preset="panel"
         :class="{
           'text-white!':
+            layout.rightPanel.open && layout.rightPanel.active === 'history',
+        }"
+        category="codicon"
+        name="history"
+        title="History"
+        @click="openPanelMenu('right', 'history')"
+      />
+      <IconButton
+        preset="panel"
+        :class="{
+          'text-white!':
             layout.rightPanel.open && layout.rightPanel.active === 'help',
         }"
         category="mdi"
@@ -561,30 +514,7 @@ function openPDBSummary() {
         title="Help"
         @click="openPanelMenu('right', 'help')"
       />
-      <IconButton
-        preset="panel"
-        :class="{
-          'text-white!':
-            layout.rightPanel.open &&
-            layout.rightPanel.active === 'requestfeature',
-        }"
-        category="mdi"
-        name="vote"
-        title="Request Feature"
-        @click="openPanelMenu('right', 'requestfeature')"
-      />
-      <IconButton
-        preset="panel"
-        :class="{
-          'text-white!':
-            layout.rightPanel.open &&
-            layout.rightPanel.active === 'displaysettings',
-        }"
-        category="mdi"
-        name="eye-settings"
-        title="Display Settings"
-        @click="openPanelMenu('right', 'displaysettings')"
-      />
+
       <IconButton
         preset="panel"
         :class="{
@@ -600,7 +530,14 @@ function openPDBSummary() {
     <!-- >>>>RIGHT PANEL<<<< -->
 
     <!-- >>>>STATUS BAR<<<< -->
-    <template #statusbar> </template>
+    <template #statusbar-left>
+      <NetworkStatus />
+      <FpsStatus />
+      <MemoryStatus />
+    </template>
+    <template #statusbar-right>
+      <JobStatus />
+    </template>
     <!-- >>>>STATUS BAR<<<< -->
   </RootLayout>
 

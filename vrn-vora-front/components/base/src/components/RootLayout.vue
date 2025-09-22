@@ -126,7 +126,12 @@ onMounted(() => {
     </div>
 
     <StatusBar ref="statusBar">
-      <slot name="statusbar" />
+      <template #left>
+        <slot name="statusbar-left" />
+      </template>
+      <template #right>
+        <slot name="statusbar-right" />
+      </template>
     </StatusBar>
   </div>
 </template>

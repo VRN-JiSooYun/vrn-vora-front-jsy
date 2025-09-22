@@ -7,6 +7,7 @@ import FavoriteBar from './FavoriteBar.vue'
 import MainBar from './MainBar.vue'
 import BannerBar from './BannerBar.vue'
 import { useEventListener } from '@vueuse/core'
+import { hasSlotContent } from '../../utils/vue-slot'
 
 defineEmits<{
   openCommandCenter: []
@@ -41,7 +42,9 @@ useEventListener(containerRef, 'contextmenu', (event) => {
       <slot name="toolbar" />
     </ToolBar>
     <FavoriteBar v-show="state.activityBar.favorite.visible">
-      <slot name="favorite" />
+      <slot name="favorite">
+        <span class="text-sm text-white">No favorite items yet. </span>
+      </slot>
     </FavoriteBar>
   </header>
 </template>

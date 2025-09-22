@@ -50,7 +50,7 @@ export const DefaultLayout: Layout = {
       visible: true,
     },
     favorite: {
-      visible: true,
+      visible: false,
     },
   },
   leftPanel: {

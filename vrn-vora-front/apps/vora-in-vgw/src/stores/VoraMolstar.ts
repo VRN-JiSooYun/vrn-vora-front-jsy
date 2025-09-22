@@ -10,6 +10,8 @@ type Recent =
   | [type: 'minkyspick', category: string, detail: string]
   | [type: 'rcsb', code: string]
 
+const MAX_RECENTS = 20
+
 export const useVoraMolstar = defineStore('voramolstar', () => {
   const vmRef = shallowRef<VoraMolstar>()
 
@@ -67,8 +69,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     // 맨 앞에 추가한다
     recents.value.unshift(recent)
 
-    // 최근 5개만 유지한다
-    if (recents.value.length > 5) recents.value.pop()
+    if (recents.value.length > MAX_RECENTS) recents.value.pop()
   }
 
   async function addData(file: File, recent?: Recent): Promise<void>
