@@ -15,8 +15,8 @@ import './styles/cursor'
 import './styles/index.css'
 import App from './App.vue'
 
-import { useRCSBEntryIdsQuery } from './queries/rcsbEntryIds'
-import { useDockingRunning } from './queries/docking'
+import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community'
+ModuleRegistry.registerModules([AllCommunityModule])
 
 const app = createApp(App)
 app.use(createPinia())
@@ -24,6 +24,3 @@ app.use(PiniaColada, {})
 app.use(router)
 
 app.mount('#app')
-
-useRCSBEntryIdsQuery().refresh()
-useDockingRunning().refresh()

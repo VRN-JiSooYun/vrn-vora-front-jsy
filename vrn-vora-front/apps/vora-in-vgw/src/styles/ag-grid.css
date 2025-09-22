@@ -1,0 +1,49 @@
+@property --vora-ag-grid-scrollbar-size {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 6px;
+}
+
+.ag-body-vertical-scroll,
+.ag-body-vertical-scroll-viewport,
+.ag-body-vertical-scroll-container {
+  width: var(--vora-ag-grid-scrollbar-size) !important;
+  min-width: var(--vora-ag-grid-scrollbar-size) !important;
+  max-width: var(--vora-ag-grid-scrollbar-size) !important;
+
+  &::-webkit-scrollbar {
+    background-color: transparent;
+    width: var(--vora-ag-grid-scrollbar-size);
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: calc(var(--vora-ag-grid-scrollbar-size) / 2);
+  }
+}
+
+.ag-body-horizontal-scroll,
+.ag-body-horizontal-scroll-viewport,
+.ag-body-horizontal-scroll-container {
+  height: var(--vora-ag-grid-scrollbar-size) !important;
+  min-height: var(--vora-ag-grid-scrollbar-size) !important;
+  max-height: var(--vora-ag-grid-scrollbar-size) !important;
+
+  &::-webkit-scrollbar {
+    background-color: transparent;
+    height: var(--vora-ag-grid-scrollbar-size);
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: calc(var(--vora-ag-grid-scrollbar-size) / 2);
+  }
+}
+
+.ag-body-horizontal-scroll .ag-scroller-corner {
+  width: var(--vora-ag-grid-scrollbar-size) !important;
+  min-width: var(--vora-ag-grid-scrollbar-size) !important;
+  max-width: var(--vora-ag-grid-scrollbar-size) !important;
+
+  height: var(--vora-ag-grid-scrollbar-size) !important;
+  min-height: var(--vora-ag-grid-scrollbar-size) !important;
+  max-height: var(--vora-ag-grid-scrollbar-size) !important;
+}

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { inject, watchEffect, type Ref } from 'vue'
+import { inject, useTemplateRef, watchEffect, type Ref } from 'vue'
+import SimpleBar from 'simplebar-vue'
 import { DefaultLayout, type Layout } from '../types/layout'
 
 import { ResizeHandle, useResize } from '../components/Resize'
 import IconButton from './Button/IconButton.vue'
 import { hasSlotContent } from '../utils/vue-slot'
+import { useElementBounding } from '@vueuse/core'
 
 const layoutDetails = inject<Ref<Layout>>('layoutDetail')!
 
@@ -31,6 +33,8 @@ watchEffect(() => {
     forceUpdate()
   }
 })
+
+const headerHeight = useElementBounding(useTemplateRef('header')).height
 </script>
 
 <template>
@@ -49,9 +53,10 @@ watchEffect(() => {
 
     <div
       v-show="layoutDetails.bottomPanel.open && size > 0"
-      class="flex-1 overflow-hidden flex flex-col"
+      class="flex-1"
     >
       <div
+        ref="header"
         class="w-full p-1.5 pl-2.5 flex flex-row justify-between items-center"
       >
         <div>
@@ -79,9 +84,12 @@ watchEffect(() => {
         </div>
       </div>
 
-      <div class="flex-1">
+      <SimpleBar
+        class="flex-1"
+        :style="{ height: `${size - headerHeight}px` }"
+      >
         <slot name="detail"></slot>
-      </div>
+      </SimpleBar>
     </div>
   </div>
 </template>
