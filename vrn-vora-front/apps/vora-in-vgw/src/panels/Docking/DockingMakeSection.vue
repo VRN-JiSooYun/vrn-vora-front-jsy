@@ -12,6 +12,7 @@ import { computedObservable } from '../../utils/rxjs'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { format } from 'date-fns'
 import { useNotificationStore } from '../../stores/notification'
+import { useDockingRunning } from '../../queries/docking'
 
 const emit = defineEmits<{
   jobcreated: []
@@ -435,10 +436,12 @@ async function tryMakeDockingJob() {
       pose.value,
     )
     .then((result) => {
+      useDockingRunning().refetch()
       noti$.push({
         type: 'success',
         service: 'docking',
-        title: 'Docking job created successfully. Job ID: ' + result.job_id,
+        title: 'Docking job created successfully.',
+        detail: result.job_info.jobname,
       })
 
       // reset form

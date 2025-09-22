@@ -177,7 +177,7 @@ class DockingClient {
       .then((blob) => new File([blob], filename, { type: blob.type }))
   }
 
-  async getRunningJobCount(userId: string) {
+  async getRunningJobs(userId: string) {
     const sql =
       "SELECT id, name, created_at, status FROM docking_jobs WHERE user_id = :uid AND status = 'running'"
     const params = { uid: userId }
@@ -186,7 +186,7 @@ class DockingClient {
       id: string
       name: string
       created_at: string
-      staus: JobStatus
+      status: JobStatus
     }
     return this.#queryDB<Response>(sql, params, 10000, 0)
   }
