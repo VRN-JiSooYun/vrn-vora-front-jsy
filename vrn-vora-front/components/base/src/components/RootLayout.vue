@@ -101,6 +101,10 @@ onMounted(() => {
             <slot name="bottompanel-menu" />
           </template>
 
+          <template #detail-buttons>
+            <slot name="bottompanel-detail-buttons" />
+          </template>
+
           <template #detail>
             <slot name="bottompanel-detail" />
           </template>

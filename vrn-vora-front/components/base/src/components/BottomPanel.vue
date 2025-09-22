@@ -4,6 +4,7 @@ import { DefaultLayout, type Layout } from '../types/layout'
 
 import { ResizeHandle, useResize } from '../components/Resize'
 import IconButton from './Button/IconButton.vue'
+import { hasSlotContent } from '../utils/vue-slot'
 
 const layoutDetails = inject<Ref<Layout>>('layoutDetail')!
 
@@ -47,7 +48,7 @@ watchEffect(() => {
     />
 
     <div
-      v-show="layoutDetails.bottomPanel.open"
+      v-show="layoutDetails.bottomPanel.open && size > 0"
       class="flex-1 overflow-hidden flex flex-col"
     >
       <div
@@ -58,8 +59,16 @@ watchEffect(() => {
           <slot name="menu"></slot>
         </div>
 
-        <div>
+        <div class="flex flex-row items-center">
           <!-- right side -->
+
+          <slot name="detail-buttons"></slot>
+
+          <div
+            v-if="hasSlotContent($slots['detail-buttons'])"
+            class="mx-1 w-0 border-l border-white/30 inline-block h-4 align-middle"
+          ></div>
+
           <IconButton
             preset="default"
             category="codicon"
