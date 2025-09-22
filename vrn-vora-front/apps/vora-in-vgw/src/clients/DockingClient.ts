@@ -179,7 +179,7 @@ class DockingClient {
 
   async getRunningJobs(userId: string) {
     const sql =
-      "SELECT id, name, created_at, status FROM docking_jobs WHERE user_id = :uid AND status = 'running'"
+      "SELECT id, name, created_at, status FROM docking_jobs WHERE user_id = :uid AND status NOT IN ('failed', 'completed') AND created_at >= now() - interval '7 days'"
     const params = { uid: userId }
 
     type Response = {
@@ -188,10 +188,8 @@ class DockingClient {
       created_at: string
       status: JobStatus
     }
-    return this.#queryDB<Response>(sql, params, 10000, 0)
+    return this.#queryDB<Response>(sql, params)
   }
-
-  'sql': "SELECT * FROM docking_jobs where user_id = 'kimVORA' and created_at >= '2025-09-14T15:00:00Z' and created_at < '2025-09-15T15:00:00Z' "
 
   async listJobsOnMonth(userId: string, month: Date) {
     const sql =

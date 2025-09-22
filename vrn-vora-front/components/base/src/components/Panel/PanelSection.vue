@@ -7,6 +7,7 @@ import type { Upstream } from './PanelBase.vue'
 
 const propsFromCode = defineProps<{
   title: string
+  titleBadge?: string | number
   minHeight?: number
   initial?: {
     open?: boolean
@@ -57,6 +58,14 @@ function handleResizeEnd() {
         />
         <span class="uppercase font-semibold">
           {{ title }}
+        </span>
+        <span
+          v-if="
+            typeof titleBadge === 'string' || typeof titleBadge === 'number'
+          "
+          class="bg-white/40 text-[10px] text-white font-bold rounded-2xl px-1"
+        >
+          {{ titleBadge }}
         </span>
       </div>
 

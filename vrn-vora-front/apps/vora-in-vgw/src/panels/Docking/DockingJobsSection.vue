@@ -6,11 +6,13 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { dockingClient } from '../../clients/DockingClient'
 import { useUser } from '../../stores/user'
 import { useLayoutStore } from '../../stores/layout'
+import { useDockingRunning } from '../../queries/docking'
 
 const date = ref(new Date())
 const dateInputValue = computed(() => format(date.value, 'yyyy-MM'))
 
 const user = useUser()
+const running = useDockingRunning()
 const layout$ = useLayoutStore()
 
 const query = useQuery({
@@ -53,6 +55,7 @@ defineExpose({
 <template>
   <PanelSection
     title="jobs"
+    :titleBadge="running.data.value?.rows.length ?? 0"
     :minHeight="100"
     :initial="{ open: false }"
   >
