@@ -17,10 +17,10 @@ const rows = computed(() => getRows(entries.value))
 
 <template>
   <PanelBase title="Structure">
-    <StructureListSection
+    <!-- <StructureListSection
       :vm="vm$.vm!"
       :entries="entries"
-    />
+    /> -->
 
     <PanelSection title="tree">
       <StructureTreeSectionRow

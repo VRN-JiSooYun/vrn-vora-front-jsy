@@ -16,7 +16,7 @@ import { useLayoutStore } from './stores/layout'
 import { DefaultCommander, EmptyCommander } from './commanders/DefaultCommander'
 import { LoadMinkysPickCommander } from './commanders/LoadMinkysPickCommander'
 import { LoadRCSBCommander } from './commanders/LoadRCSBCommander'
-import NavigatorPanel from './panels/Structure/StructurePanel.vue'
+import StructurePanel from './panels/Structure/StructurePanel.vue'
 import DockingPanel from './panels/Docking/DockingPanel.vue'
 import HelpPanel from './panels/HelpPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
@@ -388,7 +388,7 @@ function openPDBSummary() {
       #leftpanel-detail
     >
       <!-- Restore when Multimodel structure is ready -->
-      <!-- <NavigatorPanel /> -->
+      <StructurePanel />
     </template>
     <!-- >>>>LEFT PANEL<<<< -->
 

@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import type { EntryRow } from './StructureListItemMaker'
+import type { ModelRow } from './StructureListItemMaker'
 import { computed } from 'vue'
 import { IconifyIcon } from '@vrn-vora-front/components-base'
 
-const props = defineProps<{ row: EntryRow }>()
+const props = defineProps<{ row: ModelRow }>()
 
-const visible = computed(() => props.row.entry.structureVisible)
+const visible = computed(() => props.row.model.structureVisible)
 function nextVisiblity() {
   switch (visible.value) {
     case 'indeterminate':
     case true:
-      props.row.entry.setSubtreeVisibility(false)
+      props.row.model.setSubtreeVisibility(false)
       break
 
     default:
-      props.row.entry.setSubtreeVisibility(true)
+      props.row.model.setSubtreeVisibility(true)
       break
   }
 }
@@ -33,14 +33,14 @@ function nextVisiblity() {
       collection="codicon"
       :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
       class="ml-[4px] text-gray-900 hover:cursor-pointer"
-      @click.stop="row.entry.toggleCollapsed()"
+      @click.stop="row.model.toggleCollapsed()"
     />
 
     <div
       class="pl-1 flex items-center w-full h-full gap-1"
       :class="{
-        'bg-blue-500/60': row.entry.selection.state === 'all',
-        'bg-blue-500/25': row.entry.selection.state === 'partial',
+        'bg-blue-500/60': row.model.selection.state === 'all',
+        'bg-blue-500/25': row.model.selection.state === 'partial',
       }"
     >
       <IconifyIcon
@@ -50,7 +50,7 @@ function nextVisiblity() {
       />
 
       <span class="group-hover/row:underline font-bold">
-        {{ row.entry.data.obj!.label }}
+        {{ row.model.model.obj?.label }}
       </span>
     </div>
   </div>

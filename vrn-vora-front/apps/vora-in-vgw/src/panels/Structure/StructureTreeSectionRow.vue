@@ -4,7 +4,7 @@ import { IconButton } from '@vrn-vora-front/components-base'
 import type { VoraMolstar } from '@vrn-vora-front/components-molstar'
 
 import type { Row } from './StructureListItemMaker'
-import EntryContent from './StructureTreeSectionRowEntryContent.vue'
+import ModelContent from './StructureTreeSectionRowModelContent.vue'
 import EntityContent from './StructureTreeSectionRowEntityContent.vue'
 import ChainContent from './StructureTreeSectionRowChainContent.vue'
 import ResidueContent from './StructureTreeSectionRowResidueContent.vue'
@@ -31,8 +31,8 @@ const isFloatingOpened = ref(false)
     "
     @contextmenu="isFloatingOpened = true"
   >
-    <EntryContent
-      v-if="row.type === 'entry'"
+    <ModelContent
+      v-if="row.type === 'model'"
       :row="row"
     />
     <EntityContent

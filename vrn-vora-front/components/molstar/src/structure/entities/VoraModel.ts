@@ -150,6 +150,9 @@ export class VoraModel {
       modelIndex: this.modelIndex,
     })
 
+    // CAUTION: is it OK?
+    model.obj!.label = model.data!.entryId
+
     // @ts-expect-error Awaited initialized
     this.model = model
 

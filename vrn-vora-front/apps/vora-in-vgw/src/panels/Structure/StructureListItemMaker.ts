@@ -1,4 +1,5 @@
 import type {
+  VoraModel,
   VoraIonChain,
   VoraIonEntity,
   VoraIonResidue,
@@ -22,18 +23,17 @@ import type {
 import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { StateObjectSelector } from 'molstar/lib/mol-state'
 
-export type Row = EntryRow | EntityRow | ChainRow | ResidueRow | AtomRow
+export type Row = ModelRow | EntityRow | ChainRow | ResidueRow | AtomRow
 
 type RowCommon = {
   id: string
   target?: StateObjectSelector
   entryLast?: true
 }
-
-export type EntryRow = {
-  type: 'entry'
+export type ModelRow = {
+  type: 'model'
   isCollapsed: boolean
-  entry: VoraStructureEntry
+  model: VoraModel
 } & RowCommon
 
 export type EntityRow = {
@@ -86,46 +86,47 @@ export type AtomRow = {
 } & RowCommon
 
 export function getRows(entries: VoraStructureEntry[]): Row[] {
-  return entries.map(getRowsFromEntry).flatMap((rows, i, arr) => {
-    const lastRow = rows.at(-1)
-    if (
-      lastRow && // cond 1) is last row of the entry
-      i < arr.length - 1 && // cond 2) is not the last entry
-      arr.slice(i + 1).some((r) => r.length > 0) // cond 3) there is a next entry with rows
-    ) {
-      lastRow.entryLast = true
-    }
+  return entries
+    .flatMap((entry) => entry.models)
+    .map(getRowsFromModel)
+    .flatMap((rows, i, arr) => {
+      const lastRow = rows.at(-1)
+      if (
+        lastRow && // cond 1) is last row of the entry
+        i < arr.length - 1 && // cond 2) is not the last entry
+        arr.slice(i + 1).some((r) => r.length > 0) // cond 3) there is a next entry with rows
+      ) {
+        lastRow.entryLast = true
+      }
 
-    return rows
-  })
-
-  // return entries.flatMap(getRowsFromEntry)
+      return rows
+    })
 }
 
-function getRowsFromEntry(entry: VoraStructureEntry): Row[] {
-  const entryVisible = !entry.data.cell?.state.isHidden
-  if (entryVisible === false) return []
+function getRowsFromModel(model: VoraModel): Row[] {
+  const modelVisible = model.modelVisible
+  if (modelVisible === false) return []
 
-  const entryRow: EntryRow = {
-    type: 'entry',
-    id: entry.structure.cell!.transform.ref,
-    target: entry.structure,
-    isCollapsed: !!entry.structure.cell?.state.isCollapsed,
-    entry,
+  const modelRow: ModelRow = {
+    type: 'model',
+    id: model.structure.cell!.transform.ref,
+    target: model.structure,
+    isCollapsed: !!model.structure.cell?.state.isCollapsed,
+    model: model,
   }
-  if (entryRow.isCollapsed) {
-    return [entryRow]
+  if (modelRow.isCollapsed) {
+    return [modelRow]
   } else {
     const rowsFromEntity = [
-      ...getRowsFromEntity(entry.protein),
-      ...getRowsFromEntity(entry.nucleic),
-      ...getRowsFromEntity(entry.ligand),
-      ...getRowsFromEntity(entry.lipid),
-      ...getRowsFromEntity(entry.ion),
-      ...getRowsFromEntity(entry.water),
+      ...getRowsFromEntity(model.protein),
+      ...getRowsFromEntity(model.nucleic),
+      ...getRowsFromEntity(model.ligand),
+      ...getRowsFromEntity(model.lipid),
+      ...getRowsFromEntity(model.ion),
+      ...getRowsFromEntity(model.water),
     ]
 
-    rowsFromEntity.unshift(entryRow)
+    rowsFromEntity.unshift(modelRow)
     return rowsFromEntity
   }
 }
