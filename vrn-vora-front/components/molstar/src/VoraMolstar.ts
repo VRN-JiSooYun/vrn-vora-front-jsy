@@ -43,8 +43,8 @@ export class VoraMolstar {
 
   async #initialize() {
     await this.plugin.init()
+    await this.plugin.initViewerAsync(this.#canvas, this.#container)
 
-    this.plugin.initViewer(this.#canvas, this.#container)
     this.plugin.handleResize()
 
     this.managers.interaction.initialize()

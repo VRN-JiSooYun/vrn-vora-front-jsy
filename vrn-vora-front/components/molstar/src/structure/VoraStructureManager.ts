@@ -75,8 +75,7 @@ export class VoraStructureManager {
   exportToCif(filename: string, structures: Structure[]) {
     const str = to_mmCIF(
       filename,
-      // TODO remove any casting when molstar v5 released
-      structures.map((s) => s.data!) as any,
+      structures.map((s) => s.data!),
       false,
       {
         // copyAllCategories: true,
