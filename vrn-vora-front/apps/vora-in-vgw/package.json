@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@floating-ui/vue": "^1.1.9",
-    "@pinia/colada": "^0.17.5",
+    "@pinia/colada": "^0.17.6",
     "@tailwindcss/vite": "catalog:",
     "@vitejs/plugin-basic-ssl": "^2.1.0",
     "@vueuse/core": "catalog:",
@@ -45,10 +45,10 @@
     "vue-tsc": "catalog:"
   },
   "volta": {
-    "node": "24.5.0"
+    "node": "24.9.0"
   },
   "engines": {
-    "node": ">=24.5.0",
-    "pnpm": ">=10.14.0"
+    "node": ">=24.9.0",
+    "pnpm": ">=10.17.1"
   }
 }
