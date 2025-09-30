@@ -267,8 +267,9 @@ export class VoraInteractionManager {
           })
 
           const model = loci.structure.model
-          const entry = this.vm.managers.structure.entries.find(
-            (entry) => entry.model.data?.id === model.id,
+
+          const entry = this.vm.managers.structure.entries.find((entry) =>
+            entry.models.some((m) => m.model.data?.id === model.id),
           )
           if (entry == null) break
 
@@ -327,8 +328,8 @@ export class VoraInteractionManager {
             unit: Unit,
           ) => {
             const model = structure.model
-            const entry = this.vm.managers.structure.entries.find(
-              (entry) => entry.model.data?.id === model.id,
+            const entry = this.vm.managers.structure.entries.find((entry) =>
+              entry.models.some((m) => m.model.data?.id === model.id),
             )
             if (entry == null) return null
 

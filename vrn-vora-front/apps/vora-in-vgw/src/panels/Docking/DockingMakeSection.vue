@@ -31,7 +31,7 @@ const proteinChainOptions = computedObservable(
   vm.managers.structure.changed,
   () =>
     vm.managers.structure.entries.flatMap((entry) =>
-      entry.chains.map((chain) => ({
+      entry.firstModel.chains.map((chain) => ({
         id: entry.data.ref + '____' + chain,
         label: `${entry.data.cell?.obj?.label ?? ''} - Chain ${chain}`,
         entry: entry,
@@ -45,7 +45,8 @@ useSubscription(
   vm.managers.structure.changed.subscribe(() => {
     proteinChains.value = proteinChains.value.filter((pc) =>
       vm.managers.structure.entries.some(
-        (e) => e.data.ref === pc.entryRef && e.chains.includes(pc.chain),
+        (e) =>
+          e.data.ref === pc.entryRef && e.firstModel.chains.includes(pc.chain),
       ),
     )
   }),
@@ -91,7 +92,7 @@ function onInputProteinChainBySelector(event: Event) {
 function extractProteinChainFromSelection() {
   const result = vm!.managers.structure.entries
     .flatMap((entry) =>
-      entry.protein.chains
+      entry.firstModel.protein.chains
         .values()
         .map((chain) => ({ entry, chain }))
         .toArray(),
@@ -394,7 +395,7 @@ async function tryMakeDockingJob() {
   )
   const chains = proteinChains.value.map((pc) => pc.chain).sort()
   const structures = proteinChains.value.map(
-    (pc) => entry!.protein.chains.get(pc.chain)!.component,
+    (pc) => entry!.firstModel.protein.chains.get(pc.chain)!.component,
   )
 
   const file = vm.managers.structure.exportToCif(
@@ -577,8 +578,9 @@ async function tryMakeDockingJob() {
             class="group/row hover:bg-white/10 flex flex-row items-center justify-between"
             @mouseenter="
               vm$.vm?.managers.interaction.highlightOnly(
-                proteinChain!.entry.protein.chains.get(proteinChain!.chain)!
-                  .component,
+                proteinChain!.entry.firstModel.protein.chains.get(
+                  proteinChain!.chain,
+                )!.component,
               )
             "
             @mouseleave="vm$.vm?.managers.interaction.clearHighlights()"

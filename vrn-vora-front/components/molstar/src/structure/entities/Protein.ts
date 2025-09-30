@@ -19,7 +19,7 @@ class VoraProteinResidue extends VoraResidue {
   get defaultReprProps() {
     const props = structuredClone(ProteinCartoonProps)
     props.colorParams = {
-      value: this.entry.color,
+      value: this.model.entry.color,
     }
     return props
   }

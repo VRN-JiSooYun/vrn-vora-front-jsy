@@ -387,7 +387,8 @@ function openPDBSummary() {
       v-if="vm$.vm"
       #leftpanel-detail
     >
-      <NavigatorPanel />
+      <!-- Restore when Multimodel structure is ready -->
+      <!-- <NavigatorPanel /> -->
     </template>
     <!-- >>>>LEFT PANEL<<<< -->
 

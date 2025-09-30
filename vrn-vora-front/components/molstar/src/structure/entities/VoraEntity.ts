@@ -4,8 +4,8 @@ import type { VoraMolstar } from '../../VoraMolstar'
 import { type VoraChain, type VoraChainCtorParams } from './VoraChain'
 import type { VoraResidue } from './VoraResidue'
 import { mapAndExistsAsync } from '../../utils/async'
-import type { VoraStructureEntry } from '../VoraStructureEntry'
 import type { ElementIndex } from 'molstar/lib/mol-model/structure'
+import type { VoraModel } from './VoraModel'
 
 abstract class VoraEntity<
   VoraChainWithType extends VoraChain<VoraResidueWithType>,
@@ -19,17 +19,17 @@ abstract class VoraEntity<
 
   readonly chains = new Map<string, VoraChainWithType>()
   protected readonly vm: VoraMolstar
-  protected readonly entry: VoraStructureEntry
+  protected readonly model: VoraModel
   protected readonly initialized: Promise<this>
 
-  constructor(vm: VoraMolstar, entry: VoraStructureEntry) {
+  constructor(vm: VoraMolstar, entry: VoraModel) {
     this.vm = vm
-    this.entry = entry
+    this.model = entry
     this.initialized = this.#initialize()
   }
 
   async #initialize() {
-    const { structure, chains } = this.entry
+    const { structure, chains } = this.model
 
     const component =
       await this.vm.plugin.builders.structure.tryCreateComponentFromSelection(
@@ -43,7 +43,7 @@ abstract class VoraEntity<
     this.component = component
 
     await mapAndExistsAsync(chains, (chain) =>
-      this.createChain(this.vm, this.entry, this.component, chain),
+      this.createChain(this.vm, this.model, this.component, chain),
     ).then((comps) => comps.forEach((c) => this.chains.set(c.chain, c)))
 
     return this
