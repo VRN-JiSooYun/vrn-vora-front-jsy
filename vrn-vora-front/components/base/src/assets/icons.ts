@@ -40,6 +40,8 @@ import Codicon_Redo from '~icons/codicon/redo'
 import Codicon_Refresh from '~icons/codicon/refresh'
 import Codicon_Search from '~icons/codicon/search'
 import Codicon_SettingsGear from '~icons/codicon/settings-gear'
+import Codicon_StarEmpty from '~icons/codicon/star-empty'
+import Codicon_StarHalf from '~icons/codicon/star-half'
 import Codicon_StarFull from '~icons/codicon/star-full'
 import Codicon_SymbolClass from '~icons/codicon/symbol-class'
 import Codicon_SymbolKey from '~icons/codicon/symbol-key'
@@ -49,6 +51,7 @@ import Codicon_TriangleDown from '~icons/codicon/triangle-down'
 import Codicon_TriangleLeft from '~icons/codicon/triangle-left'
 import Codicon_TriangleRight from '~icons/codicon/triangle-right'
 import Codicon_Unlock from '~icons/codicon/unlock'
+
 /**
  * https://icones.js.org/collection/codicon
  */
@@ -75,6 +78,8 @@ export const Codicon = {
   'layout-sidebar-right-off': Codicon_LayoutSidebarRightOff,
   'layout-sidebar-right': Codicon_LayoutSidebarRight,
   'settings-gear': Codicon_SettingsGear,
+  'star-empty': Codicon_StarEmpty,
+  'star-half': Codicon_StarHalf,
   'star-full': Codicon_StarFull,
   'symbol-class': Codicon_SymbolClass,
   'symbol-key': Codicon_SymbolKey,
