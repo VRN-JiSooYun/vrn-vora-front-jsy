@@ -31,6 +31,12 @@
     <!-- EXTERNAL LIBRARIES -->
     <!-- <script src="https://unpkg.com/@rdkit/rdkit/dist/RDKit_minimal.js"></script> -->
     <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit/dist/RDKit_minimal.js"></script>
+
+    <script>
+      const originUserAgent = window.navigator.userAgent
+      Object.defineProperty(navigator, 'userAgent', { value: originUserAgent + " Firefox/143.0 (FOR_ENABLE_CHEMDRAWWEBV20_WASM)", })
+      Object.defineProperty(navigator, 'originUserAgent', { value: originUserAgent, })
+    </script>
     <script src="{% static '/chemdrawweb/chemdrawweb.js' %}"></script>
 
     <script type="module" src="{% static 'vora/index.js' %}"></script>
