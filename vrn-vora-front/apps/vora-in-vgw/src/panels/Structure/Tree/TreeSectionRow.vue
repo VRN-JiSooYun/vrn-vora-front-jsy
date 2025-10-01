@@ -3,13 +3,12 @@ import { ref, useTemplateRef } from 'vue'
 import { IconButton } from '@vrn-vora-front/components-base'
 import type { VoraMolstar } from '@vrn-vora-front/components-molstar'
 
-import type { Row } from './StructureTreeItemMaker'
-import ModelContent from './StructureTreeSectionRowModelContent.vue'
-import EntityContent from './StructureTreeSectionRowEntityContent.vue'
-import ChainContent from './StructureTreeSectionRowChainContent.vue'
-import ResidueContent from './StructureTreeSectionRowResidueContent.vue'
-import AtomContent from './StructureTreeSectionRowAtomContent.vue'
-import ContextMenu from '../../overlays/ContextMenu.vue'
+import type { Row } from './TreeRowMaker'
+import ModelContent from './TreeSectionRowModelContent.vue'
+import EntityContent from './TreeSectionRowEntityContent.vue'
+import ChainContent from './TreeSectionRowChainContent.vue'
+import ResidueContent from './TreeSectionRowResidueContent.vue'
+import ContextMenu from '../../../overlays/ContextMenu.vue'
 
 defineProps<{ vm: VoraMolstar; row: Row }>()
 
@@ -45,10 +44,6 @@ const isFloatingOpened = ref(false)
     />
     <ResidueContent
       v-else-if="row.type === 'residue'"
-      :row="row"
-    />
-    <AtomContent
-      v-else-if="row.type === 'atom'"
       :row="row"
     />
 

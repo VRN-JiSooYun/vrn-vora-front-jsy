@@ -20,10 +20,9 @@ import type {
   VoraWaterEntity,
   VoraWaterResidue,
 } from '@vrn-vora-front/components-molstar'
-import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { StateObjectSelector } from 'molstar/lib/mol-state'
 
-export type Row = ModelRow | EntityRow | ChainRow | ResidueRow | AtomRow
+export type Row = ModelRow | EntityRow | ChainRow | ResidueRow
 
 type RowCommon = {
   id: string
@@ -72,20 +71,7 @@ export type ResidueRow = {
     | VoraWaterResidue
 } & RowCommon
 
-export type AtomRow = {
-  type: 'atom'
-  residue:
-    | VoraProteinResidue
-    | VoraNucleicResidue
-    | VoraLigandResidue
-    | VoraLipidResidue
-    | VoraIonResidue
-    | VoraWaterResidue
-  eIdx: ElementIndex
-  label: string
-} & RowCommon
-
-export function getRows(entries: VoraStructureEntry[]): Row[] {
+export function getTreeRows(entries: VoraStructureEntry[]): Row[] {
   return entries
     .flatMap((entry) => entry.models)
     .map(getRowsFromModel)
@@ -217,22 +203,5 @@ function getRowsFromResidue(
     residue,
   }
 
-  if (residueRow.isCollapsed) {
-    return [residueRow]
-  } else {
-    const atomRows = residue.residue.elements.map(
-      (e) =>
-        ({
-          type: 'atom',
-          id: residue.component.cell!.transform.ref + '-' + e.index,
-          atom: e,
-          residue,
-          eIdx: e.index,
-          label: e.labelAtomId,
-        }) as AtomRow,
-    ) as Row[]
-
-    atomRows.unshift(residueRow)
-    return atomRows
-  }
+  return [residueRow]
 }

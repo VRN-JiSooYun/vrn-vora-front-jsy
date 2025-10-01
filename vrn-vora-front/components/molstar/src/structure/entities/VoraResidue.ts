@@ -15,7 +15,7 @@ abstract class VoraResidue {
     elements: new Set<ElementIndex>(),
   }
 
-  readonly reprsentations = new Map<string, Representation>()
+  readonly representations = new Map<string, Representation>()
 
   protected readonly vm: VoraMolstar
   protected readonly model: VoraModel
@@ -59,7 +59,7 @@ abstract class VoraResidue {
   setSubtreeVisibility(visible: boolean) {
     this.vm.cmd.setSubtreeVisibility(this.component, visible)
   }
-  toggleVisiblity() {
+  toggleVisibility() {
     this.vm.cmd.toggleVisibility(this.component)
   }
 
@@ -85,7 +85,7 @@ abstract class VoraResidue {
         { tag: this.tag }, // options
       )
 
-    this.reprsentations.set(this.defaultReprProps.type!, repr)
+    this.representations.set(this.defaultReprProps.type!, repr)
   }
 
   protected abstract get tag(): string

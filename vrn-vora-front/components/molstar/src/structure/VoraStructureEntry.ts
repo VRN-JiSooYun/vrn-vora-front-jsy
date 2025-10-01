@@ -51,9 +51,9 @@ export class VoraStructureEntry {
     this.color = color
   }
 
-  // get dataVisible() {
-  //   return !this.data.cell?.state.isHidden
-  // }
+  get dataVisible() {
+    return !this.data.cell?.state.isHidden
+  }
 
   // #snapshotForDataVisiblityToggle:
   //   | (readonly [ref: string, isHidden: boolean])[]

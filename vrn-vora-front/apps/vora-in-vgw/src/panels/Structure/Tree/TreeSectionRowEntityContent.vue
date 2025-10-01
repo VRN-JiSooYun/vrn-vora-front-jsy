@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EntityRow } from './StructureTreeItemMaker'
+import type { EntityRow } from './TreeRowMaker'
 import { computed } from 'vue'
 import { CustomIcon, IconifyIcon } from '@vrn-vora-front/components-base'
 
@@ -24,7 +24,7 @@ const icon = computed(() => {
 })
 
 const visible = computed(() => props.row.entity.visible)
-function nextVisiblity() {
+function nextVisibility() {
   switch (visible.value) {
     case 'indeterminate':
     case true:
@@ -44,7 +44,7 @@ function nextVisiblity() {
       type="checkbox"
       :checked="typeof visible === 'boolean' ? visible : undefined"
       :indeterminate="visible === 'indeterminate' ? true : undefined"
-      @click.stop="nextVisiblity"
+      @click.stop="nextVisibility"
     />
 
     <IconifyIcon

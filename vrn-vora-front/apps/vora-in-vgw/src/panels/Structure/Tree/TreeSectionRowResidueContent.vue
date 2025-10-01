@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { ResidueRow } from './StructureTreeItemMaker'
-import { CustomIcon, IconifyIcon } from '@vrn-vora-front/components-base'
+import type { ResidueRow } from './TreeRowMaker'
+import { CustomIcon } from '@vrn-vora-front/components-base'
 
 defineProps<{ row: ResidueRow }>()
 </script>
@@ -10,18 +10,11 @@ defineProps<{ row: ResidueRow }>()
     <input
       type="checkbox"
       :checked="row.residue.visible"
-      @click.stop="row.residue.toggleVisiblity()"
-    />
-
-    <IconifyIcon
-      collection="codicon"
-      :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
-      class="ml-[52px] text-gray-900 hover:cursor-pointer"
-      @click.stop="row.residue.toggleCollapsed()"
+      @click.stop="row.residue.toggleVisibility()"
     />
 
     <div
-      class="pl-1 flex items-center w-full h-full gap-1"
+      class="ml-[68px] pl-1 flex items-center w-full h-full gap-1"
       :class="{
         'bg-blue-500/60': row.residue.selection.state === 'all',
         'bg-blue-500/25': row.residue.selection.state === 'partial',

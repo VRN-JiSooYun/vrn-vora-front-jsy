@@ -40,6 +40,11 @@ export class VoraModel {
     state: 'none' as 'none' | 'partial' | 'all',
   }
 
+  metadata = {
+    stars: 0 as 0 | 1 | 2 | 3,
+    memo: '',
+  }
+
   readonly changed = new Subject()
   private constructor(
     vm: VoraMolstar,
@@ -86,10 +91,10 @@ export class VoraModel {
     return visibleCount > 0
   }
 
-  #snapshotForModelVisiblityToggle:
+  #snapshotForModelVisibilityToggle:
     | (readonly [ref: string, isHidden: boolean])[]
     | undefined = []
-  setModelVisiblity(visible: boolean) {
+  setModelVisibility(visible: boolean) {
     if (this.modelVisible === visible) {
       // IGNORE CALL
       return
@@ -98,13 +103,13 @@ export class VoraModel {
     const isHidden = !visible
     if (isHidden) {
       // become hidden, taking snapshot needed
-      this.#snapshotForModelVisiblityToggle = this.#allEntities.flatMap(
+      this.#snapshotForModelVisibilityToggle = this.#allEntities.flatMap(
         (entity) => {
           if (entity.component) {
             return entity.chains
               .values()
               .flatMap((chain) => chain.residues)
-              .flatMap((residue) => residue.reprsentations.values())
+              .flatMap((residue) => residue.representations.values())
               .map((repr) => [repr.ref, !!repr.cell?.state.isHidden] as const)
               .toArray()
           } else {
@@ -113,12 +118,12 @@ export class VoraModel {
         },
       )
 
-      for (const [ref] of this.#snapshotForModelVisiblityToggle)
+      for (const [ref] of this.#snapshotForModelVisibilityToggle)
         this.#vm.plugin.state.data.updateCellState(ref, { isHidden: true })
     } else {
       // become visible, restoring snapshot needed
-      if (this.#snapshotForModelVisiblityToggle)
-        for (const [ref, isHidden] of this.#snapshotForModelVisiblityToggle)
+      if (this.#snapshotForModelVisibilityToggle)
+        for (const [ref, isHidden] of this.#snapshotForModelVisibilityToggle)
           this.#vm.plugin.state.data.updateCellState(ref, { isHidden })
     }
 
