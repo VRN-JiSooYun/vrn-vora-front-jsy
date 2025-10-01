@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ChainRow } from './StructureListItemMaker'
+import type { ChainRow } from './StructureTreeItemMaker'
 import { computed } from 'vue'
 import { IconifyIcon } from '@vrn-vora-front/components-base'
 

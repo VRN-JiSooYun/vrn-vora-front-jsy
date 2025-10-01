@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AtomRow } from './StructureListItemMaker'
+import type { AtomRow } from './StructureTreeItemMaker'
 import { IconifyIcon } from '@vrn-vora-front/components-base'
 
 defineProps<{

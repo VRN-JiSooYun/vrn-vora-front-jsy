@@ -2,9 +2,8 @@
 import { computed } from 'vue'
 import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../../stores/VoraMolstar'
-import { getRows } from './StructureListItemMaker'
+import { getRows } from './StructureTreeItemMaker'
 import StructureTreeSectionRow from './StructureTreeSectionRow.vue'
-import StructureListSection from './StructureListSection.vue'
 import { computedObservable } from '../../utils/rxjs'
 
 const vm$ = useVoraMolstar()

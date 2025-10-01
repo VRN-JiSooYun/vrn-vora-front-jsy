@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EntityRow } from './StructureListItemMaker'
+import type { EntityRow } from './StructureTreeItemMaker'
 import { computed } from 'vue'
 import { CustomIcon, IconifyIcon } from '@vrn-vora-front/components-base'
 

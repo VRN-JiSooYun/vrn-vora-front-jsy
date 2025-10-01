@@ -3,7 +3,7 @@ import { ref, useTemplateRef } from 'vue'
 import { IconButton } from '@vrn-vora-front/components-base'
 import type { VoraMolstar } from '@vrn-vora-front/components-molstar'
 
-import type { Row } from './StructureListItemMaker'
+import type { Row } from './StructureTreeItemMaker'
 import ModelContent from './StructureTreeSectionRowModelContent.vue'
 import EntityContent from './StructureTreeSectionRowEntityContent.vue'
 import ChainContent from './StructureTreeSectionRowChainContent.vue'

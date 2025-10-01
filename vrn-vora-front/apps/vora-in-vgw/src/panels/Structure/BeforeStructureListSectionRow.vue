@@ -51,14 +51,13 @@ onMounted(() => {
 const label = ref(props.entry.data.obj!.label)
 const visible = ref(false)
 onMounted(() => {
-  const update = () => {
-    label.value = props.entry.data.obj!.label
-    visible.value = props.entry.dataVisible
-  }
-  update()
-
-  const stateUpdated$ = props.vm.cmd.watchStateUpdated(props.entry.data, update)
-  onBeforeUnmount(() => stateUpdated$.unsubscribe())
+  // const update = () => {
+  //   label.value = props.entry.data.obj!.label
+  //   visible.value = props.entry.dataVisible
+  // }
+  // update()
+  // const stateUpdated$ = props.vm.cmd.watchStateUpdated(props.entry.data, update)
+  // onBeforeUnmount(() => stateUpdated$.unsubscribe())
 })
 
 function rename() {
@@ -102,9 +101,9 @@ function rename() {
     ref="row"
     class="group/row pl-[6px] py-[1px] flex items-center justify-between hover:bg-black/10"
     @contextmenu="isFloatingOpened = true"
-    @mouseenter="vm.managers.interaction.highlightOnly(entry.structure)"
     @mouseleave="vm.managers.interaction.clearHighlights()"
   >
+    <!-- @mouseenter="vm.managers.interaction.highlightOnly(entry.structure)" -->
     <div class="flex items-center">
       <div class="relative mr-1">
         <IconifyIcon

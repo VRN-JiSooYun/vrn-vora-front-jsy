@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ResidueRow } from './StructureListItemMaker'
+import type { ResidueRow } from './StructureTreeItemMaker'
 import { CustomIcon, IconifyIcon } from '@vrn-vora-front/components-base'
 
 defineProps<{ row: ResidueRow }>()
