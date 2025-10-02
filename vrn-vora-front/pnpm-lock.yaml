@@ -18,6 +18,9 @@ catalogs:
     '@vue/tsconfig':
       specifier: ^0.8.1
       version: 0.8.1
+    '@vueuse/components':
+      specifier: ^13.9.0
+      version: 13.9.0
     '@vueuse/core':
       specifier: ^13.9.0
       version: 13.9.0
@@ -104,6 +107,9 @@ importers:
       '@vitejs/plugin-basic-ssl':
         specifier: ^2.1.0
         version: 2.1.0(rolldown-vite@7.1.14(@types/node@24.6.0)(esbuild@0.25.9)(jiti@2.5.1)(terser@5.42.0)(yaml@2.8.1))
+      '@vueuse/components':
+        specifier: 'catalog:'
+        version: 13.9.0(vue@3.5.22(typescript@5.9.2))
       '@vueuse/core':
         specifier: 'catalog:'
         version: 13.9.0(vue@3.5.22(typescript@5.9.2))
@@ -192,6 +198,9 @@ importers:
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.1.13(rolldown-vite@7.1.14(@types/node@24.6.0)(esbuild@0.25.9)(jiti@2.5.1)(terser@5.42.0)(yaml@2.8.1))
+      '@vueuse/components':
+        specifier: 'catalog:'
+        version: 13.9.0(vue@3.5.22(typescript@5.9.2))
       '@vueuse/core':
         specifier: 'catalog:'
         version: 13.9.0(vue@3.5.22(typescript@5.9.2))
@@ -1566,6 +1575,11 @@ packages:
         optional: true
       vue:
         optional: true
+
+  '@vueuse/components@13.9.0':
+    resolution: {integrity: sha512-0DDFpjG3hEEK+3YgSzE/OzOGqpo/KmxcXWzW2YdmgahZvaoUdegn68GmbdcHRJE7CH55dDj13Cz47iN8QoI3jQ==}
+    peerDependencies:
+      vue: ^3.5.0
 
   '@vueuse/core@13.9.0':
     resolution: {integrity: sha512-ts3regBQyURfCE2BcytLqzm8+MmLlo5Ln/KLoxDVcsZ2gzIwVNnQpQOL/UKV8alUqjSZOlpFZcRNsLRqj+OzyA==}
@@ -5884,6 +5898,12 @@ snapshots:
   '@vue/tsconfig@0.8.1(typescript@5.9.2)(vue@3.5.22(typescript@5.9.2))':
     optionalDependencies:
       typescript: 5.9.2
+      vue: 3.5.22(typescript@5.9.2)
+
+  '@vueuse/components@13.9.0(vue@3.5.22(typescript@5.9.2))':
+    dependencies:
+      '@vueuse/core': 13.9.0(vue@3.5.22(typescript@5.9.2))
+      '@vueuse/shared': 13.9.0(vue@3.5.22(typescript@5.9.2))
       vue: 3.5.22(typescript@5.9.2)
 
   '@vueuse/core@13.9.0(vue@3.5.22(typescript@5.9.2))':

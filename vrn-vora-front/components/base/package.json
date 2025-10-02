@@ -22,6 +22,7 @@
   "peerDependencies": {
     "@tailwindcss/vite": "catalog:",
     "@vueuse/core": "catalog:",
+    "@vueuse/components": "catalog:",
     "simplebar-vue": "catalog:",
     "tailwindcss": "catalog:",
     "vue": "catalog:"

@@ -8,6 +8,7 @@ catalog:
   '@vitejs/plugin-vue': ^6.0.1
   '@vue/tsconfig': ^0.8.1
   '@vueuse/core': ^13.9.0
+  '@vueuse/components': ^13.9.0
   molstar: 5.0.0
   rxjs: ^7.8.2
   simplebar-vue: ^2.4.2

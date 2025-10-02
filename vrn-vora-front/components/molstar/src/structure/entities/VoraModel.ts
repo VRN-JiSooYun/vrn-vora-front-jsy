@@ -148,6 +148,11 @@ export class VoraModel {
     this.#vm.cmd.toggleCollapsed(this.structure)
   }
 
+  setStars(stars: 0 | 1 | 2 | 3) {
+    this.metadata.stars = stars
+    this.#vm.managers.structure.changed.next(null)
+  }
+
   async #initializeEntities() {
     const builder = this.#vm.plugin.builders.structure
 

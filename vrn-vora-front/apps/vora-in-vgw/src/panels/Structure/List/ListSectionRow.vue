@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { vOnClickOutside } from '@vueuse/components'
 import { IconifyIcon } from '@vrn-vora-front/components-base'
 import type { Row } from './ListRowMaker'
 import { ref, shallowRef } from 'vue'
 import ContextMenu from '../../../overlays/ContextMenu.vue'
 import { useNotificationStore } from '../../../stores/notification'
 import { vClickOrDblclick } from '../../../utils/clickOrDblclick'
+import { is } from 'date-fns/locale'
 
 const props = defineProps<{
   row: Row
@@ -18,7 +20,6 @@ const emit = defineEmits<{
   includectrlclick: []
   includeshiftclick: []
   includedblclick: []
-
   // row
   rowclick: []
   rowctrlclick: []
@@ -36,12 +37,27 @@ function closeContextMenu() {
   isFloatingOpened.value = false
 }
 
-function rename() {
-  if (props.row.type !== 'entry-singlemodel') return
+const isRenaming = ref(false)
+const isRenamingTemp = ref('')
 
-  const [result, detail] = props.row.entry.rename(
-    prompt('Enter new name', '') ?? '',
-  )
+function enterRename() {
+  isRenamingTemp.value = props.row.title
+  isRenaming.value = true
+}
+function exitRename() {
+  isRenaming.value = false
+  isRenamingTemp.value = ''
+}
+
+const prompt = window.prompt
+
+function rename(name = '') {
+  if (props.row.type !== 'entry-singlemodel') return
+  // TODO prepare all case row types
+
+  const [result, detail] = props.row.entry.rename(name)
+
+  if (result === true && isRenaming.value) exitRename()
 
   if (result === false)
     useNotificationStore().push({
@@ -52,6 +68,20 @@ function rename() {
     })
 
   closeContextMenu()
+}
+
+function setStars(n: 1 | 2 | 3) {
+  if (props.row.type === 'entry-multimodel') return
+
+  const current = props.row.model.metadata.stars
+
+  if (current === 1 && n === 1) {
+    props.row.model.setStars(0)
+  } else if (current === n) {
+    // ignore
+  } else {
+    props.row.model.setStars(n)
+  }
 }
 </script>
 
@@ -126,6 +156,7 @@ function rename() {
           selected === 1 &&
           'bg-blue-500/40 text-white',
       ]"
+      :title="row.title"
     >
       <IconifyIcon
         v-if="row.type === 'entry-multimodel'"
@@ -134,9 +165,23 @@ function rename() {
         class="cursor-pointer"
         @click="row.entry.toggleCollapsed()"
       />
-      <span class="w-full inline-block truncate">
+      <span
+        v-if="isRenaming === false"
+        class="w-full inline-block truncate"
+        @dblclick="enterRename"
+      >
         {{ row.title }}
       </span>
+
+      <input
+        v-else
+        v-model="isRenamingTemp"
+        v-on-click-outside="exitRename"
+        type="text"
+        class="w-full bg-white text-black rounded px-1"
+        @keydown.esc="exitRename"
+        @keydown.enter="rename(isRenamingTemp)"
+      />
     </td>
     <td
       class="w-16 text-center"
@@ -152,6 +197,7 @@ function rename() {
           collection="codicon"
           :name="row.stars >= n ? 'star-full' : 'star-empty'"
           class="text-yellow-600 hover:text-amber-900"
+          @click="setStars(n as 1 | 2 | 3)"
         />
       </div>
     </td>
@@ -177,7 +223,7 @@ function rename() {
       <button
         type="button"
         class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
-        @click="rename"
+        @click="rename(prompt('Enter new name', '') ?? '')"
       >
         <IconifyIcon
           collection="mdi"
