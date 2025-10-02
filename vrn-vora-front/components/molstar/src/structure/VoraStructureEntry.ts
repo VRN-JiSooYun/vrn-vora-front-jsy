@@ -39,6 +39,13 @@ export class VoraStructureEntry {
     return this.models[0]!
   }
 
+  get label() {
+    return this.data.obj?.label ?? 'ERROR'
+  }
+  get dataVisible() {
+    return !this.data.cell?.state.isHidden
+  }
+
   private constructor(
     vm: VoraMolstar,
     data: Data,
@@ -49,10 +56,6 @@ export class VoraStructureEntry {
     this.data = data
     this.format = format
     this.color = color
-  }
-
-  get dataVisible() {
-    return !this.data.cell?.state.isHidden
   }
 
   // #snapshotForDataVisiblityToggle:
@@ -116,6 +119,26 @@ export class VoraStructureEntry {
       ref: this.data.ref,
       removeParentGhosts: true,
     })
+  }
+
+  rename(name: string) {
+    switch (true) {
+      case name == null:
+      case name.length === 0:
+        return [false, 'Name cannot be empty'] as const
+
+      case name === this.label:
+        return [true, 'Same as current name'] as const
+
+      case this.#vm.managers.structure.entries.some(
+        (entry) => entry.label === name,
+      ):
+        return [false, 'Name already exists'] as const
+
+      default:
+        this.#vm.cmd.updateLabel(this.data, name)
+        return [true, 'Rename'] as const
+    }
   }
 
   async #initializeModels() {

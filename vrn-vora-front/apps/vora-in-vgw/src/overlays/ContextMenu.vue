@@ -2,10 +2,14 @@
 import { onClickOutside, whenever } from '@vueuse/core'
 import { useContextMenuStore } from '../stores/contextmenu'
 import { toRef, useTemplateRef } from 'vue'
-import { autoUpdate, useFloating } from '@floating-ui/vue'
+import {
+  autoUpdate,
+  useFloating,
+  type ReferenceElement,
+} from '@floating-ui/vue'
 
 const props = defineProps<{
-  reference: HTMLDivElement | null
+  reference: ReferenceElement | null | undefined
   closeFn: () => void
 }>()
 
