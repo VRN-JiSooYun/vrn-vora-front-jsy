@@ -58,67 +58,16 @@ export class VoraStructureEntry {
     this.color = color
   }
 
-  // #snapshotForDataVisiblityToggle:
-  //   | (readonly [ref: string, isHidden: boolean])[]
-  //   | undefined = []
-  // setDataVisiblity(visible: boolean) {
-  //   const isHidden = !visible
-
-  //   if (!!this.data.cell?.state.isHidden === isHidden) {
-  //     // IGNORE CALL
-  //     return
-  //   }
-
-  //   if (isHidden) {
-  //     // become hidden, taking snapshot needed
-  //     this.#snapshotForDataVisiblityToggle = this.#allEntities.flatMap(
-  //       (entity) => {
-  //         if (entity.component) {
-  //           return entity.chains
-  //             .values()
-  //             .flatMap((chain) => chain.residues)
-  //             .flatMap((residue) => residue.reprsentations.values())
-  //             .map((repr) => [repr.ref, !!repr.cell?.state.isHidden] as const)
-  //             .toArray()
-  //         } else {
-  //           return []
-  //         }
-  //       },
-  //     )
-
-  //     for (const [ref] of this.#snapshotForDataVisiblityToggle)
-  //       this.#vm.plugin.state.data.updateCellState(ref, { isHidden: true })
-  //   } else {
-  //     // become visible, restoring snapshot needed
-  //     if (this.#snapshotForDataVisiblityToggle)
-  //       for (const [ref, isHidden] of this.#snapshotForDataVisiblityToggle)
-  //         this.#vm.plugin.state.data.updateCellState(ref, { isHidden })
-  //   }
-
-  //   this.#vm.plugin.state.data.updateCellState(this.data!.cell!.transform.ref, {
-  //     isHidden,
-  //   })
-  //   this.#vm.managers.structure.changed.next(null)
-  // }
-
-  // setSubtreeVisibility(visible: boolean) {
-  //   this.#vm.cmd.setSubtreeVisibility(this.structure, visible)
-  // }
-
-  // toggleVisiblity() {
-  //   this.#vm.cmd.toggleVisibility(this.data)
-  // }
-
-  // toggleCollapsed() {
-  //   this.#vm.cmd.toggleCollapsed(this.structure)
-  // }
-
   delete() {
     this.#vm.plugin.commands.dispatch(PluginCommands.State.RemoveObject, {
       state: this.#vm.plugin.state.data,
       ref: this.data.ref,
       removeParentGhosts: true,
     })
+  }
+
+  toggleCollapsed() {
+    this.#vm.cmd.toggleCollapsed(this.data)
   }
 
   rename(name: string) {
@@ -142,6 +91,8 @@ export class VoraStructureEntry {
   }
 
   async #initializeModels() {
+    const hasSchduler = 'scheduler' in window
+
     const builder = this.#vm.plugin.builders.structure
 
     const trajectory = await builder.parseTrajectory(this.data, this.format)
@@ -153,6 +104,11 @@ export class VoraStructureEntry {
     for (let modelIndex = 0; modelIndex < frameCount; modelIndex++) {
       const model = await VoraModel.create(this.#vm, this, modelIndex)
       this.models.push(model)
+
+      if (hasSchduler) {
+        // @ts-expect-error ts has no type about scheduler
+        await window.scheduler.yield()
+      }
     }
 
     // You must build representations after all models are created

@@ -7,6 +7,9 @@ export type Row = MultiModelEntryRow | ModelRow | SingleModelEntryRow
 
 type MultiModelEntryRow = {
   type: 'entry-multimodel'
+  /**
+   * data.ref
+   */
   id: string
   rowNum: null
   /**
@@ -25,6 +28,9 @@ type MultiModelEntryRow = {
 
 type ModelRow = {
   type: 'model'
+  /**
+   * model.ref
+   */
   id: string
   /** 1-based index */
   rowNum: number
@@ -37,6 +43,9 @@ type ModelRow = {
 
 type SingleModelEntryRow = {
   type: 'entry-singlemodel'
+  /**
+   * model.ref
+   */
   id: string
   /** 1-based index */
   rowNum: number
@@ -48,15 +57,11 @@ type SingleModelEntryRow = {
   model: VoraModel
 }
 
-type ListContext = {
-  pinneds: Set<string>
-}
-
 export function getRows(
   entries: VoraStructureEntry[],
-  listContext: ListContext,
+  pinneds: Set<string>,
 ): Row[] {
-  const rows = entries.flatMap((entry) => getRowsFromEntry(entry, listContext))
+  const rows = entries.flatMap((entry) => getRowsFromEntry(entry, pinneds))
 
   let rowNum = 1
   for (const r of rows)
@@ -68,25 +73,25 @@ export function getRows(
 
 function getRowsFromEntry(
   entry: VoraStructureEntry,
-  listContext: ListContext,
+  pinneds: Set<string>,
 ): Row[] {
   return entry.models.length > 1
-    ? getRowsFromMultiModelEntry(entry, listContext)
-    : [getRowFromSingleModelEntry(entry, listContext)]
+    ? getRowsFromMultiModelEntry(entry, pinneds)
+    : [getRowFromSingleModelEntry(entry, pinneds)]
 }
 
 function getRowFromSingleModelEntry(
   entry: VoraStructureEntry,
-  listContext: ListContext,
+  pinneds: Set<string>,
 ): SingleModelEntryRow {
   const model = entry.firstModel
 
   return {
     type: 'entry-singlemodel',
-    id: entry.data.ref,
+    id: model.model.ref,
     rowNum: -1,
     include:
-      model.modelVisible && listContext.pinneds.has(model.model.ref)
+      model.modelVisible && pinneds.has(model.model.ref)
         ? 'pinned'
         : model.modelVisible,
     title: entry.data.obj?.label ?? '--ERROR--', // single model entry shows data label
@@ -99,33 +104,31 @@ function getRowFromSingleModelEntry(
 
 function getRowsFromMultiModelEntry(
   entry: VoraStructureEntry,
-  listContext: ListContext,
+  pinneds: Set<string>,
 ): (MultiModelEntryRow | ModelRow)[] {
-  const modelRows: ModelRow[] = entry.models.map((model) => {
-    return {
-      type: 'model',
-      id: model.model.ref,
-      rowNum: -1,
-      include:
-        entry.dataVisible && listContext.pinneds.has(model.model.ref)
-          ? 'pinned'
-          : entry.dataVisible,
-      title: model.model.obj?.label ?? '--ERROR--',
-      stars: model.metadata.stars,
+  const modelRows: ModelRow[] = entry.data.cell?.state.isCollapsed
+    ? []
+    : entry.models.map((model) => {
+        return {
+          type: 'model',
+          id: model.model.ref,
+          rowNum: -1,
+          include:
+            model.modelVisible && pinneds.has(model.model.ref)
+              ? 'pinned'
+              : model.modelVisible,
+          title: model.model.obj?.label ?? '--ERROR--',
+          stars: model.metadata.stars,
 
-      model,
-    }
-  })
+          model,
+        }
+      })
 
   const entryRow: MultiModelEntryRow = {
     type: 'entry-multimodel',
     id: entry.data.ref,
     rowNum: null,
-    include: modelRows.reduce(
-      (acc, cur) =>
-        acc + (cur.include === true || cur.include === 'pinned' ? 1 : 0),
-      0,
-    ),
+    include: entry.models.filter((m) => m.modelVisible).length,
     title: entry.data.obj?.label ?? '--ERROR--',
     isCollapsed: entry.data.cell?.state.isCollapsed ?? false,
 

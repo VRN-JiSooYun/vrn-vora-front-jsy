@@ -14,10 +14,7 @@ const entries = computedObservable(vm$.vm!.managers.structure.changed, () =>
 
 <template>
   <PanelBase title="Structure">
-    <ListSection
-      :vm="vm$.vm!"
-      :entries="entries"
-    />
+    <ListSection :entries="entries" />
     <TreeSection
       :vm="vm$.vm!"
       :entries="entries"

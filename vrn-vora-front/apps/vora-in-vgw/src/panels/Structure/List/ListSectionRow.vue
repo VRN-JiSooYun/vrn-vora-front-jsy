@@ -2,33 +2,34 @@
 import { IconifyIcon } from '@vrn-vora-front/components-base'
 import type { Row } from './ListRowMaker'
 import { ref, shallowRef } from 'vue'
-import type { ReferenceElement } from '@floating-ui/vue'
 import ContextMenu from '../../../overlays/ContextMenu.vue'
 import { useNotificationStore } from '../../../stores/notification'
+import { vClickOrDblclick } from '../../../utils/clickOrDblclick'
 
 const props = defineProps<{
   row: Row
+  pinned: boolean
+  selected: number
+}>()
+
+const emit = defineEmits<{
+  // include
+  includeclick: []
+  includectrlclick: []
+  includeshiftclick: []
+  includedblclick: []
+
+  // row
+  rowclick: []
+  rowctrlclick: []
+  rowshiftclick: []
 }>()
 
 const isFloatingOpened = ref(false)
-const reference = shallowRef<ReferenceElement>()
+const reference = shallowRef<{ clientX: number; clientY: number }>()
 function openContextMenu(event: PointerEvent) {
   const { clientX, clientY } = event
-
-  reference.value = {
-    getBoundingClientRect() {
-      return {
-        width: 0,
-        height: 0,
-        x: clientX,
-        y: clientY,
-        left: clientX,
-        right: clientX,
-        top: clientY,
-        bottom: clientY,
-      }
-    },
-  }
+  reference.value = { clientX, clientY }
   isFloatingOpened.value = true
 }
 function closeContextMenu() {
@@ -56,25 +57,91 @@ function rename() {
 
 <template>
   <tr
-    class="divide-x divide-white odd:bg-white/10 even:bg-white/30 hover:bg-white/50"
-    draggable="true"
-    @dragend="console.log($event)"
+    class="divide-x divide-white hover:bg-white/50"
+    :class="[
+      row.type === 'entry-multimodel' &&
+        selected === 1 &&
+        'bg-green-800/40 text-white',
+      row.type === 'entry-multimodel' &&
+        selected < 1 &&
+        selected > 0 &&
+        'bg-green-500/20 text-white',
+
+      ((row.type === 'entry-multimodel' && selected === 0) ||
+        row.type !== 'entry-multimodel') &&
+        'odd:bg-white/10 even:bg-white/30',
+    ]"
+    @click.ctrl.exact="emit('rowctrlclick')"
+    @click.shift.exact="emit('rowshiftclick')"
+    @click.exact="emit('rowclick')"
     @contextmenu="openContextMenu($event)"
   >
+    <!-- draggable="true"
+    @dragend="console.log($event)" -->
     <td class="w-10 text-right pr-1">{{ row.rowNum }}</td>
-    <td class="w-8 text-center">{{ row.include }}</td>
-    <td class="px-1 py-0.5 flex flex-row gap-1">
+    <td
+      v-click-or-dblclick.stop="{
+        click: (event) => {
+          switch (true) {
+            case event.ctrlKey && event.shiftKey:
+              return
+            case event.ctrlKey:
+              return emit('includectrlclick')
+            case event.shiftKey:
+              return emit('includeshiftclick')
+            default:
+              return emit('includeclick')
+          }
+        },
+        dblclick: () => emit('includedblclick'),
+      }"
+      class="w-8"
+    >
+      <div class="w-full h-full flex justify-center items-center">
+        <template v-if="row.type === 'entry-multimodel'">
+          {{ row.include }}
+        </template>
+        <span
+          v-else
+          class="inline-block relative text-base"
+        >
+          <IconifyIcon
+            class="text-blue-600"
+            collection="codicon"
+            :name="row.include ? 'circle-large-filled' : 'circle-large'"
+          />
+          <IconifyIcon
+            v-if="pinned"
+            class="absolute left-1/2 top-1/2 -translate-1/2 text-white text-[10px] pointer-events-none"
+            collection="bi"
+            name="pin-fill"
+          />
+        </span>
+      </div>
+    </td>
+    <td
+      class="px-1 py-0.5 flex flex-row gap-1"
+      :class="[
+        row.type !== 'entry-multimodel' &&
+          selected === 1 &&
+          'bg-blue-500/40 text-white',
+      ]"
+    >
       <IconifyIcon
         v-if="row.type === 'entry-multimodel'"
         collection="codicon"
         :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
         class="cursor-pointer"
+        @click="row.entry.toggleCollapsed()"
       />
       <span class="w-full inline-block truncate">
         {{ row.title }}
       </span>
     </td>
-    <td class="w-16 text-center">
+    <td
+      class="w-16 text-center"
+      @click.stop
+    >
       <div
         v-if="row.type !== 'entry-multimodel'"
         class="flex flex-row justify-center gap-1"
