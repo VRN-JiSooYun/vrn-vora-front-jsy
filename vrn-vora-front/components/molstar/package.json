@@ -26,20 +26,20 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@types/webxr": "^0.5.24",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/tsconfig": "catalog:",
     "typescript": "catalog:",
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "catalog:",
-    "vue-tsc": "catalog:",
-    "@types/webxr": "^0.5.24"
+    "vue-tsc": "catalog:"
   },
   "volta": {
-    "node": "24.9.0"
+    "node": "24.10.0"
   },
   "engines": {
-    "node": ">=24.9.0",
-    "pnpm": ">=10.17.1"
+    "node": ">=24.10.0",
+    "pnpm": ">=10.18.2"
   }
 }
