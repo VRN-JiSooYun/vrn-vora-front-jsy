@@ -7,6 +7,7 @@ import ContextMenu from '../../../overlays/ContextMenu.vue'
 import { useNotificationStore } from '../../../stores/notification'
 import { vClickOrDblclick } from '../../../utils/clickOrDblclick'
 import { vFocus } from '../../../utils/focus'
+import type { VoraStructureEntry } from '@vrn-vora-front/components-molstar'
 
 const props = defineProps<{
   row: Row
@@ -28,7 +29,9 @@ const emit = defineEmits<{
 
 const isFloatingOpened = ref(false)
 const reference = shallowRef<{ clientX: number; clientY: number }>()
-function openContextMenu(event: PointerEvent) {
+function openContextMenu(event: PointerEvent, row: Row) {
+  if (row.type === 'model') return
+
   const { clientX, clientY } = event
   reference.value = { clientX, clientY }
   isFloatingOpened.value = true
@@ -127,6 +130,23 @@ function setStars(n: 1 | 2 | 3) {
     props.row.model.setStars(n)
   }
 }
+
+function download(entry: VoraStructureEntry) {
+  if (typeof entry.data.data === 'string') {
+    const fileFormat = entry.format === 'mmcif' ? 'cif' : entry.format
+    const file = new File([entry.data.data], entry.label + '.' + fileFormat)
+
+    const tempUrl = URL.createObjectURL(file)
+    try {
+      const a = document.createElement('a')
+      a.href = tempUrl
+      a.download = file.name
+      a.click()
+    } finally {
+      URL.revokeObjectURL(tempUrl)
+    }
+  }
+}
 </script>
 
 <template>
@@ -148,7 +168,7 @@ function setStars(n: 1 | 2 | 3) {
     @click.ctrl.exact="emit('rowctrlclick')"
     @click.shift.exact="emit('rowshiftclick')"
     @click.exact="emit('rowclick')"
-    @contextmenu="openContextMenu($event)"
+    @contextmenu="openContextMenu($event, row)"
   >
     <!-- draggable="true"
     @dragend="console.log($event)" -->
@@ -194,7 +214,7 @@ function setStars(n: 1 | 2 | 3) {
       </div>
     </td>
     <td
-      class="px-1 py-0.5 flex flex-row gap-1"
+      class="px-1 py-0.5 flex flex-row gap-1 items-center"
       :class="[
         row.type !== 'entry-multimodel' &&
           selected === 1 &&
@@ -206,8 +226,14 @@ function setStars(n: 1 | 2 | 3) {
         v-if="row.type === 'entry-multimodel'"
         collection="codicon"
         :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
-        class="cursor-pointer"
+        class="mx-0.5 text-gray-900 cursor-pointer"
         @click="row.entry.toggleCollapsed()"
+      />
+      <IconifyIcon
+        v-else-if="row.type === 'model'"
+        collection="mdi"
+        name="arrow-right-bottom"
+        class="mx-0.5 text-gray-900"
       />
       <span
         v-if="isRenaming === false"
@@ -221,8 +247,8 @@ function setStars(n: 1 | 2 | 3) {
         v-else
         v-model="isRenamingTemp"
         v-on-click-outside="exitRename"
-        type="text"
         v-focus
+        type="text"
         class="w-full bg-white text-black rounded px-1"
         @keydown.esc="exitRename"
         @keydown.enter="rename(isRenamingTemp)"
@@ -248,12 +274,15 @@ function setStars(n: 1 | 2 | 3) {
     </td>
 
     <ContextMenu
-      v-if="isFloatingOpened && row.type === 'entry-singlemodel'"
+      v-if="isFloatingOpened"
       :reference="reference"
       :closeFn="closeContextMenu"
       class="bg-white border border-gray-300 rounded shadow-lg p-1 text-xs"
     >
       <button
+        v-if="
+          row.type === 'entry-singlemodel' || row.type === 'entry-multimodel'
+        "
         type="button"
         class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
         @click="row.entry.delete()"
@@ -265,7 +294,11 @@ function setStars(n: 1 | 2 | 3) {
         />
         Delete
       </button>
+
       <button
+        v-if="
+          row.type === 'entry-singlemodel' || row.type === 'entry-multimodel'
+        "
         type="button"
         class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
         @click="(enterRename(), closeContextMenu())"
@@ -278,10 +311,12 @@ function setStars(n: 1 | 2 | 3) {
         Rename
       </button>
       <button
+        v-if="
+          row.type === 'entry-singlemodel' || row.type === 'entry-multimodel'
+        "
         type="button"
         class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
-        :disabled="true"
-        @click="row.entry.delete()"
+        @click="(download(row.entry), closeContextMenu())"
       >
         <IconifyIcon
           collection="codicon"

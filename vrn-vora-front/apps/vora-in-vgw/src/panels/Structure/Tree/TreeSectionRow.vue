@@ -48,8 +48,8 @@ const isFloatingOpened = ref(false)
     />
 
     <IconButton
-      category="mdi"
-      name="dots-vertical"
+      category="codicon"
+      name="kebab-vertical"
       preset="default"
       class="text-gray-600 invisible group-hover/row:visible"
       @click.stop="isFloatingOpened = true"

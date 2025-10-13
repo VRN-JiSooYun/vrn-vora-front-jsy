@@ -26,6 +26,7 @@ import Codicon_FileCode from '~icons/codicon/file-code'
 import Codicon_GoToFile from '~icons/codicon/go-to-file'
 import Codicon_History from '~icons/codicon/history'
 import Codicon_Info from '~icons/codicon/info'
+import Codicon_KebabVertical from '~icons/codicon/kebab-vertical'
 import Codicon_Layout from '~icons/codicon/layout'
 import Codicon_LayoutPanel from '~icons/codicon/layout-panel'
 import Codicon_LayoutPanelOff from '~icons/codicon/layout-panel-off'
@@ -41,8 +42,8 @@ import Codicon_Refresh from '~icons/codicon/refresh'
 import Codicon_Search from '~icons/codicon/search'
 import Codicon_SettingsGear from '~icons/codicon/settings-gear'
 import Codicon_StarEmpty from '~icons/codicon/star-empty'
-import Codicon_StarHalf from '~icons/codicon/star-half'
 import Codicon_StarFull from '~icons/codicon/star-full'
+import Codicon_StarHalf from '~icons/codicon/star-half'
 import Codicon_SymbolClass from '~icons/codicon/symbol-class'
 import Codicon_SymbolKey from '~icons/codicon/symbol-key'
 import Codicon_SymbolMethodArrow from '~icons/codicon/symbol-method-arrow'
@@ -71,6 +72,7 @@ export const Codicon = {
   'eye-closed': Codicon_EyeClosed,
   'file-code': Codicon_FileCode,
   'go-to-file': Codicon_GoToFile,
+  'kebab-vertical': Codicon_KebabVertical,
   'layout-panel-off': Codicon_LayoutPanelOff,
   'layout-panel': Codicon_LayoutPanel,
   'layout-sidebar-left-off': Codicon_LayoutSidebarLeftOff,
@@ -79,8 +81,8 @@ export const Codicon = {
   'layout-sidebar-right': Codicon_LayoutSidebarRight,
   'settings-gear': Codicon_SettingsGear,
   'star-empty': Codicon_StarEmpty,
-  'star-half': Codicon_StarHalf,
   'star-full': Codicon_StarFull,
+  'star-half': Codicon_StarHalf,
   'symbol-class': Codicon_SymbolClass,
   'symbol-key': Codicon_SymbolKey,
   'symbol-method-arrow': Codicon_SymbolMethodArrow,
@@ -112,6 +114,7 @@ export const Codicon = {
 } as const
 
 import MDI_AngleAcute from '~icons/mdi/angle-acute'
+import MDI_ArrowRightBottom from '~icons/mdi/arrow-right-bottom'
 import MDI_Atom from '~icons/mdi/atom'
 import MDI_AtomVariant from '~icons/mdi/atom-variant'
 import MDI_CameraFocus from '~icons/mdi/camera-focus'
@@ -140,6 +143,7 @@ import MDI_Vote from '~icons/mdi/vote'
  */
 export const MDI = {
   'angle-acute': MDI_AngleAcute,
+  'arrow-right-bottom': MDI_ArrowRightBottom,
   'atom-variant': MDI_AtomVariant,
   'camera-focus': MDI_CameraFocus,
   'camera-lock-open': MDI_CameraLockOpen,
