@@ -85,7 +85,9 @@ export class VoraStructureEntry {
         return [false, 'Name already exists'] as const
 
       default:
-        this.#vm.cmd.updateLabel(this.data, name)
+        // change data label only, without specific Standard API
+        this.data.obj!.label = name
+        this.#vm.managers.structure.changed.next(null)
         return [true, 'Rename'] as const
     }
   }

@@ -50,7 +50,7 @@ function nextVisibility() {
       />
 
       <span class="group-hover/row:underline font-bold">
-        {{ row.model.model.obj?.label }}
+        {{ row.model.label }}
       </span>
     </div>
   </div>

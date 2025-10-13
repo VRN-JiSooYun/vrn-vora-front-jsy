@@ -18,7 +18,7 @@ const layout$ = useLayoutStore()
 const query = useQuery({
   key: () => [
     'docking',
-    'jobsonday',
+    'jobsonmonth',
     user.id ?? '__undefined_user_id__',
     dateInputValue.value,
   ],

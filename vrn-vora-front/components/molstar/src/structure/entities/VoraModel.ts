@@ -56,6 +56,10 @@ export class VoraModel {
     this.modelIndex = modelIndex
   }
 
+  get label() {
+    return this.model.obj?.label ?? 'ERROR'
+  }
+
   get #allEntities() {
     return [
       this.protein,
@@ -148,6 +152,26 @@ export class VoraModel {
     this.#vm.cmd.toggleCollapsed(this.structure)
   }
 
+  rename(name: string) {
+    switch (true) {
+      case name == null:
+      case name.length === 0:
+        return [false, 'Name cannot be empty'] as const
+
+      case name === this.label:
+        return [true, 'Same as current name'] as const
+
+      case this.entry.models.some((model) => model.label === name):
+        return [false, 'Name already exists'] as const
+
+      default:
+        // change model label only, without specific Standard API
+        this.model.obj!.label = name
+        this.#vm.managers.structure.changed.next(null)
+        return [true, 'Rename'] as const
+    }
+  }
+
   setStars(stars: 0 | 1 | 2 | 3) {
     this.metadata.stars = stars
     this.#vm.managers.structure.changed.next(null)
@@ -160,7 +184,7 @@ export class VoraModel {
       modelIndex: this.modelIndex,
     })
 
-    // CAUTION: is it OK?
+    // CAUTION: is it OK? YES, it is OK
     model.obj!.label = model.data!.entryId
 
     // @ts-expect-error Awaited initialized

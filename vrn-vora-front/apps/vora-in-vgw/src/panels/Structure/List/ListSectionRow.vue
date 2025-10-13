@@ -6,7 +6,7 @@ import { ref, shallowRef } from 'vue'
 import ContextMenu from '../../../overlays/ContextMenu.vue'
 import { useNotificationStore } from '../../../stores/notification'
 import { vClickOrDblclick } from '../../../utils/clickOrDblclick'
-import { is } from 'date-fns/locale'
+import { vFocus } from '../../../utils/focus'
 
 const props = defineProps<{
   row: Row
@@ -49,25 +49,69 @@ function exitRename() {
   isRenamingTemp.value = ''
 }
 
-const prompt = window.prompt
-
 function rename(name = '') {
-  if (props.row.type !== 'entry-singlemodel') return
-  // TODO prepare all case row types
+  switch (props.row.type) {
+    case 'entry-multimodel':
+      {
+        const [result, reason] = props.row.entry.rename(name)
+        if (result) exitRename()
+        else {
+          useNotificationStore().push({
+            service: 'list',
+            type: 'error',
+            title: `Rename Entry failed`,
+            detail: reason,
+          })
+        }
+      }
+      return
 
-  const [result, detail] = props.row.entry.rename(name)
+    case 'model':
+      {
+        const [result, reason] = props.row.model.rename(name)
+        if (result) exitRename()
+        else {
+          useNotificationStore().push({
+            service: 'list',
+            type: 'error',
+            title: `Rename Model failed`,
+            detail: reason,
+          })
+        }
+      }
+      return
 
-  if (result === true && isRenaming.value) exitRename()
-
-  if (result === false)
-    useNotificationStore().push({
-      service: 'list',
-      type: 'error',
-      title: `Rename failed`,
-      detail,
-    })
-
-  closeContextMenu()
+    case 'entry-singlemodel':
+      {
+        // change entry first
+        {
+          const [result, reason] = props.row.entry.rename(name)
+          if (result) exitRename()
+          else {
+            useNotificationStore().push({
+              service: 'list',
+              type: 'error',
+              title: `Rename Entry failed`,
+              detail: reason,
+            })
+          }
+        }
+        // then change model
+        {
+          const [result, reason] = props.row.model.rename(name)
+          if (result) exitRename()
+          else {
+            useNotificationStore().push({
+              service: 'list',
+              type: 'error',
+              title: `Rename Model failed`,
+              detail: reason,
+            })
+          }
+        }
+      }
+      return
+  }
 }
 
 function setStars(n: 1 | 2 | 3) {
@@ -178,6 +222,7 @@ function setStars(n: 1 | 2 | 3) {
         v-model="isRenamingTemp"
         v-on-click-outside="exitRename"
         type="text"
+        v-focus
         class="w-full bg-white text-black rounded px-1"
         @keydown.esc="exitRename"
         @keydown.enter="rename(isRenamingTemp)"
@@ -223,7 +268,7 @@ function setStars(n: 1 | 2 | 3) {
       <button
         type="button"
         class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
-        @click="rename(prompt('Enter new name', '') ?? '')"
+        @click="(enterRename(), closeContextMenu())"
       >
         <IconifyIcon
           collection="mdi"

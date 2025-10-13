@@ -80,19 +80,21 @@ export class VoraMolstar {
         })
     },
 
-    updateLabel: (selector: StateObjectSelector, label: string) => {
-      if (selector.cell == null) return
-
-      this.plugin
-        .build()
-        .to(selector.ref)
-        .update(selector.cell.transform.transformer!, (old) => {
-          old.label = label
-        })
-        .commit({
-          canUndo: true,
-        })
-    },
+    // there is no 1 Standard way to update label, so commented out for now
+    // Check src/mol-plugin-state/manager/structure/component.ts > updateLabel method
+    // updateLabel: (selector: StateObjectSelector, label: string) => {
+    //   if (selector.cell == null) return
+    //
+    //   this.plugin
+    //     .build()
+    //     .to(selector.ref)
+    //     .update(selector.cell.transform.transformer!, (old) => {
+    //       old.label = label
+    //     })
+    //     .commit({
+    //       canUndo: true,
+    //     })
+    // },
 
     watchStateUpdated: (
       selector: StateObjectSelector,
