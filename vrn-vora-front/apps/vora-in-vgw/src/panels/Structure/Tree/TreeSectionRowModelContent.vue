@@ -36,8 +36,9 @@ function nextVisibility() {
       @click.stop="row.model.toggleCollapsed()"
     />
 
+    <!-- 29px = input 13px + margin 4px + chevronicon 12px  -->
     <div
-      class="pl-1 flex items-center w-full h-full gap-1"
+      class="pl-1 flex items-center w-[calc(100%-29px)] h-full gap-1"
       :class="{
         'bg-blue-500/60': row.model.selection.state === 'all',
         'bg-blue-500/25': row.model.selection.state === 'partial',
@@ -49,9 +50,9 @@ function nextVisibility() {
         class="text-white"
       />
 
-      <span class="group-hover/row:underline font-bold">
+      <div class="group-hover/row:underline font-bold truncate">
         {{ row.model.label }}
-      </span>
+      </div>
     </div>
   </div>
 </template>

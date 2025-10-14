@@ -54,8 +54,9 @@ function nextVisibility() {
       @click.stop="row.entity.toggleCollapsed()"
     />
 
+    <!-- 29px = input 13px + margin 20px + chevronicon 12px  -->
     <div
-      class="pl-1 flex items-center w-full h-full gap-1"
+      class="pl-1 flex items-center w-[calc(100%-45px)] h-full gap-1"
       :class="{
         'bg-blue-500/60': row.entity.selection.state === 'all',
         'bg-blue-500/25': row.entity.selection.state === 'partial',
@@ -75,7 +76,7 @@ function nextVisibility() {
       />
 
       <span
-        class="group-hover/row:underline font-bold"
+        class="group-hover/row:underline font-bold truncate"
         :title="`Chain: ${row.entity.chains.keys().toArray().sort().join(', ')}`"
       >
         {{ row.entity.component.cell?.obj?.label }}

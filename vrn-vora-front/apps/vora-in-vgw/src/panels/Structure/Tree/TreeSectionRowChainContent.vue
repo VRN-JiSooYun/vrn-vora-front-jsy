@@ -36,8 +36,9 @@ function nextVisibility() {
       @click.stop="row.chain.toggleCollapsed()"
     />
 
+    <!-- 29px = input 13px + margin 36px + chevronicon 12px  -->
     <div
-      class="pl-1 flex items-center w-full h-full gap-1"
+      class="pl-1 flex items-center w-[calc(100%-61px)] h-full gap-1"
       :class="{
         'bg-blue-500/60': row.chain.selection.state === 'all',
         'bg-blue-500/25': row.chain.selection.state === 'partial',
@@ -49,7 +50,7 @@ function nextVisibility() {
         class="text-white mx-1"
       />
       <span
-        class="group-hover/row:underline"
+        class="group-hover/row:underline truncate"
         :title="`Residues ${row.chain.component.data?.atomicResidueCount} | Elements ${row.chain.component.data?.elementCount}`"
       >
         {{ `Chain ${row.chain.chain}` }}

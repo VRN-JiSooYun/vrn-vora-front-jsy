@@ -13,8 +13,9 @@ defineProps<{ row: ResidueRow }>()
       @click.stop="row.residue.toggleVisibility()"
     />
 
+    <!-- 29px = input 13px + margin 68px  -->
     <div
-      class="ml-[68px] pl-1 flex items-center w-full h-full gap-1"
+      class="ml-[68px] pl-1 flex items-center w-[calc(100%-81px)] h-full gap-1"
       :class="{
         'bg-blue-500/60': row.residue.selection.state === 'all',
         'bg-blue-500/25': row.residue.selection.state === 'partial',
@@ -25,7 +26,7 @@ defineProps<{ row: ResidueRow }>()
         width="16px"
       />
       <span
-        class="group-hover/row:underline"
+        class="group-hover/row:underline truncate"
         :title="`Elements ${row.residue.component.data?.elementCount}`"
       >
         {{

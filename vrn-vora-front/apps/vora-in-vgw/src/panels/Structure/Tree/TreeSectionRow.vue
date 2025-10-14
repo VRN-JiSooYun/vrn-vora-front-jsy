@@ -69,7 +69,7 @@ const isFloatingOpened = ref(false)
       category="codicon"
       name="kebab-vertical"
       preset="default"
-      class="text-gray-600 invisible group-hover/row:visible"
+      class="text-gray-600 invisible group-hover/row:visible absolute top-0 right-2"
       @click.stop="isFloatingOpened = true"
     />
   </div>
