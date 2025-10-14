@@ -18,6 +18,24 @@ export const VoraMolstarSpec: PluginSpec = {
   animations: [],
   // src/mol-canvas3d/canvas3d.ts
   canvas3d: {
+    cameraClipping: {
+      far: false,
+      minNear: 0.1,
+      radius: 0,
+    },
+    cameraFog: {
+      name: 'off',
+      params: {},
+      // params: {
+      //   /**
+      //    * @default 15
+      //    * @min 1
+      //    * @max 100
+      //    * @step 1
+      //    */
+      //   intensity: 15,
+      // },
+    },
     /**
      * @default 3
      * @min 0

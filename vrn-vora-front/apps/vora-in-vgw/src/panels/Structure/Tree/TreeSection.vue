@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { getTreeRows } from './TreeRowMaker'
+import { getTreeRows, type Row } from './TreeRowMaker'
 import { PanelSection } from '@vrn-vora-front/components-base'
 import TreeSectionRow from './TreeSectionRow.vue'
 import type {
@@ -14,6 +14,147 @@ const props = defineProps<{
 }>()
 
 const rows = computed(() => getTreeRows(props.entries))
+
+let lastClickedSelected = null as Row | null
+
+function handleSelectionCtrlClick(row: Row) {
+  if (row.target == null) return
+
+  props.vm.managers.interaction.selectToggle(row.target)
+
+  lastClickedSelected = row
+}
+
+function handleSelectionShiftClick(row: Row) {
+  if (row.target == null) return
+
+  if (lastClickedSelected == null) {
+    handleSelectionClick(row)
+    return
+  }
+
+  const lastIndex = rows.value.findIndex(
+    (r) => r.id === lastClickedSelected?.id,
+  )
+  const currentIndex = rows.value.findIndex((r) => r.id === row.id)
+  if (lastIndex === -1 || currentIndex === -1) {
+    handleSelectionClick(row)
+    return
+  }
+
+  const [start, end] = [lastIndex, currentIndex].sort((a, b) => a - b) as [
+    number,
+    number,
+  ]
+
+  const sliced = rows.value.slice(start, end + 1)
+  const TypeLevel = {
+    model: 0,
+    entity: 1,
+    chain: 2,
+    residue: 3,
+  } as const
+
+  const chunks = [] as Row[][]
+  const workingArr = [] as Row[]
+
+  for (const r of sliced) {
+    if (workingArr.length === 0) {
+      workingArr.push(r)
+      continue
+    }
+
+    const first = workingArr.at(0)!
+    const firstLevel = TypeLevel[first.type]
+
+    const last = workingArr.at(-1)!
+    const lastLevel = TypeLevel[last.type]
+
+    const currentLevel = TypeLevel[r.type]
+
+    if (currentLevel >= lastLevel) {
+      // go deeper or same level
+      workingArr.push(r)
+    } else if (currentLevel > firstLevel) {
+      // go lower but not out of range
+      const lastIndex = workingArr.findIndex(
+        (wr) => TypeLevel[wr.type] > currentLevel,
+      )
+      workingArr.splice(lastIndex)
+      workingArr.push(r)
+    } else {
+      // out of range
+      const isMultiFirstLevel =
+        workingArr.filter((wr) => TypeLevel[wr.type] === firstLevel).length > 1
+
+      if (isMultiFirstLevel) {
+        chunks.push(
+          workingArr.filter((wr) => TypeLevel[wr.type] === firstLevel),
+        )
+      } else {
+        chunks.push([workingArr.at(0)!])
+      }
+
+      workingArr.splice(0)
+      workingArr.push(r)
+    }
+  }
+
+  while (workingArr.length > 0) {
+    const firstLevel = TypeLevel[workingArr.at(0)!.type]
+
+    const isMultiFirstLevel =
+      workingArr.filter((wr) => TypeLevel[wr.type] === firstLevel).length > 1
+
+    if (isMultiFirstLevel) {
+      const lastIndex = workingArr.findLastIndex(
+        (wr) => TypeLevel[wr.type] === firstLevel,
+      )
+      const chunk = workingArr.slice(0, lastIndex)
+      chunks.push(chunk)
+
+      workingArr.splice(0, chunk.length)
+    } else if (workingArr.length !== 1) {
+      workingArr.shift()
+    } else {
+      const row = workingArr.shift()!
+      chunks.push([row])
+    }
+  }
+
+  // GOLDEN RULE: current row whenever
+  chunks.push([row])
+
+  for (const row of chunks.flat())
+    props.vm.managers.interaction.select(row.target)
+
+  lastClickedSelected = row
+}
+
+function handleSelectionDblClick(row: Row) {
+  props.vm.managers.camera.focusObject({
+    targets: [
+      {
+        targetRef: row.target.ref,
+      },
+    ],
+    // default value for focusObject
+    durationMs: 250,
+  })
+  setTimeout(() => {
+    props.vm.managers.setting.setClipping()
+  }, 260)
+
+  lastClickedSelected = row
+}
+
+function handleSelectionClick(row: Row) {
+  if (row.target == null) return
+
+  props.vm.managers.interaction.selectOnly(row.target)
+
+  lastClickedSelected = row
+}
 </script>
 
 <template>
@@ -23,6 +164,10 @@ const rows = computed(() => getTreeRows(props.entries))
       :key="row.id"
       :vm="vm"
       :row="row"
+      @selectionctrlclick="handleSelectionCtrlClick(row)"
+      @selectionshiftclick="handleSelectionShiftClick(row)"
+      @selectiondblclick="handleSelectionDblClick(row)"
+      @selectionclick="handleSelectionClick(row)"
     />
   </PanelSection>
 </template>

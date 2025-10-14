@@ -9,8 +9,15 @@ import EntityContent from './TreeSectionRowEntityContent.vue'
 import ChainContent from './TreeSectionRowChainContent.vue'
 import ResidueContent from './TreeSectionRowResidueContent.vue'
 import ContextMenu from '../../../overlays/ContextMenu.vue'
+import { vClickOrDblclick } from '../../../utils/clickOrDblclick'
 
 defineProps<{ vm: VoraMolstar; row: Row }>()
+const emit = defineEmits<{
+  selectionctrlclick: []
+  selectionshiftclick: []
+  selectiondblclick: []
+  selectionclick: []
+}>()
 
 const reference = useTemplateRef('row')
 const isFloatingOpened = ref(false)
@@ -19,15 +26,26 @@ const isFloatingOpened = ref(false)
 <template>
   <div
     ref="row"
+    v-click-or-dblclick="{
+      click: (event) => {
+        switch (true) {
+          case event.ctrlKey && event.shiftKey:
+            return
+          case event.ctrlKey:
+            return emit('selectionctrlclick')
+          case event.shiftKey:
+            return emit('selectionshiftclick')
+          default:
+            return emit('selectionclick')
+        }
+      },
+      dblclick: () => emit('selectiondblclick'),
+    }"
     class="group/row text-xs px-2 flex items-center justify-between hover:bg-black/10 relative"
     @mouseenter="
       row.target && vm.managers.interaction.highlightOnly(row.target)
     "
     @mouseleave="vm.managers.interaction.clearHighlights()"
-    @click.exact="row.target && vm.managers.interaction.selectOnly(row.target)"
-    @click.ctrl.exact="
-      row.target && vm.managers.interaction.selectToggle(row.target)
-    "
     @contextmenu="isFloatingOpened = true"
   >
     <ModelContent

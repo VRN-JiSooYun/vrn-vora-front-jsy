@@ -26,7 +26,7 @@ export type Row = ModelRow | EntityRow | ChainRow | ResidueRow
 
 type RowCommon = {
   id: string
-  target?: StateObjectSelector
+  target: StateObjectSelector
   entryLast?: true
 }
 export type ModelRow = {

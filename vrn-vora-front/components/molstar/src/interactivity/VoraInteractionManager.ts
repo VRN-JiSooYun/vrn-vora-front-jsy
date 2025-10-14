@@ -106,6 +106,14 @@ export class VoraInteractionManager {
     this.#plugin.managers.interactivity.setProps({ granularity })
   }
 
+  select(selector: StateObjectSelector) {
+    const structure = selector?.data
+    if (!structure) return
+
+    const loci = StructureElement.Loci.all(structure)
+    this.#plugin.managers.interactivity.lociSelects.select({ loci })
+  }
+
   selectOnly(selector: StateObjectSelector) {
     const structure = selector?.data
     if (!structure) return
