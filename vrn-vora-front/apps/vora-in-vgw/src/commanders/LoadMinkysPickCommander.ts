@@ -4,9 +4,9 @@ import type {
   ICommander,
   ICommanderOption,
 } from '@vrn-vora-front/components-base'
-import { loadFromMinkysPick } from '../logics/resource'
-import { useLayoutStore } from '../stores/layout'
-import { useVoraMolstar } from '../stores/VoraMolstar'
+import { useLayoutStore } from '../layout/store'
+import { useVoraMolstar } from '../voramolstar/store'
+import { vgwClient } from '../clients/VGWClient'
 
 class MinkysPickOption implements ICommanderOption {
   public readonly minkysPick: {
@@ -73,7 +73,7 @@ class Commander implements ICommander {
   }
   public readonly onSelect = (option: ICommanderOption) => {
     if (option instanceof MinkysPickOption) {
-      const url = loadFromMinkysPick(
+      const url = vgwClient.getMinkysPickUrl(
         option.minkysPick.category,
         option.minkysPick.detail,
       )

@@ -2,7 +2,7 @@ async function loadFile(): Promise<File[]> {
   const fileInput = document.createElement('input')
   fileInput.type = 'file'
   fileInput.multiple = true // Allow multiple file selection
-  fileInput.accept = '.cif,.pdb' // Accept CIF, PDB
+  fileInput.accept = '.cif,.pdb,.sdf' // Accept CIF, PDB, and SDF files
 
   return new Promise<File[]>((resolve) => {
     fileInput.onchange = () => {
@@ -24,13 +24,4 @@ async function loadFile(): Promise<File[]> {
   })
 }
 
-function loadFromRCSB(id: string, format = 'cif'): string {
-  // https://files.rcsb.org/download/6LUB.cif
-  return `https://files.rcsb.org/download/${id}.${format}`
-}
-
-function loadFromMinkysPick(category: string, detail: string): string {
-  return `/media/VDE/minky/${category}/${detail}.pdb`
-}
-
-export { loadFile, loadFromRCSB, loadFromMinkysPick }
+export { loadFile }

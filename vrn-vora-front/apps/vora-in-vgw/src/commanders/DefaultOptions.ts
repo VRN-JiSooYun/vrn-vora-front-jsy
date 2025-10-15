@@ -1,9 +1,9 @@
 import type { ICommanderOption } from '@vrn-vora-front/components-base'
-import { loadFile } from '../logics/resource'
-import { useLayoutStore } from '../stores/layout'
+import { loadFile } from '../utils/functions/file'
+import { useLayoutStore } from '../layout/store'
 import { LoadMinkysPickCommander } from './LoadMinkysPickCommander'
 import { LoadRCSBCommander } from './LoadRCSBCommander'
-import { useVoraMolstar } from '../stores/VoraMolstar'
+import { useVoraMolstar } from '../voramolstar/store'
 
 const OpenSessionOption: ICommanderOption = {
   title: 'Open Session',

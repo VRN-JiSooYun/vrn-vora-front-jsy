@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
 import { onClickOutside, whenever } from '@vueuse/core'
-import { useContextMenuStore } from '../stores/contextmenu'
+import { useContextMenuStore } from './store'
 import {
   autoUpdate,
   useFloating,

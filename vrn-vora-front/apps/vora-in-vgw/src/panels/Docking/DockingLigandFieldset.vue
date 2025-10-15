@@ -7,7 +7,7 @@ import { virtualCDD } from '../../chemdraw/init'
 import { dockingClient } from '../../clients/DockingClient'
 import type { LigandForDocking } from './types'
 import ChemDraw from '../../chemdraw/ChemDraw.vue'
-import { useNotificationStore } from '../../stores/notification'
+import { useNotificationStore } from '../../notification/store'
 
 const props = defineProps<{
   ligands: LigandForDocking[] // required

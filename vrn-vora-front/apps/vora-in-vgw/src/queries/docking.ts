@@ -1,8 +1,8 @@
 import { defineQuery, useQuery } from '@pinia/colada'
 import { watch, watchEffect } from 'vue'
 import { dockingClient } from '../clients/DockingClient'
-import { useUser } from '../stores/user'
-import { useNotificationStore } from '../stores/notification'
+import { useUser } from '../user/store'
+import { useNotificationStore } from '../notification/store'
 
 export const useDockingRunning = defineQuery(() => {
   const user = useUser()

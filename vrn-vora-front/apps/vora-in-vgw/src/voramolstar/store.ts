@@ -2,9 +2,9 @@ import { shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
-import { loadFromRCSB } from '../logics/resource'
 import type { VoraMolstar } from '@vrn-vora-front/components-molstar'
-import { useNotificationStore } from './notification'
+import { useNotificationStore } from '../notification/store'
+import { rcsbClient } from '../clients/RCSBClient'
 
 type Recent =
   | [type: 'minkyspick', category: string, detail: string]
@@ -54,7 +54,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       progress: Number.POSITIVE_INFINITY,
     })
 
-    for (const id of pdbs) await addData(loadFromRCSB(id), ['rcsb', id])
+    for (const id of pdbs) await addData(rcsbClient.getPDBUrl(id), ['rcsb', id])
 
     useNotificationStore().remove(notiId)
   }

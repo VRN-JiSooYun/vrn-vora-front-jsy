@@ -52,7 +52,7 @@ export default defineConfig({
     tailwindcss(),
     // CAUTION vueDevtools (v8.0.0) conflicts with storybook (v9.1.2)
     // https://github.com/vuejs/devtools/issues/703#issuecomment-3183386820
-    vueDevtools(),
+    // vueDevtools(),
     TurboConsole(),
     {
       ...basicSsl({

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onActivated, ref } from 'vue'
 import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
-import { useVoraMolstar } from '../stores/VoraMolstar'
+import { useVoraMolstar } from '../voramolstar/store'
 
 const vm$ = useVoraMolstar()
 const backgroundColor = ref('')

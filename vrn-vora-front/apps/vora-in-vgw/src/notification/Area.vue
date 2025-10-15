@@ -1,7 +1,8 @@
+<!-- eslint-disable vue/multi-word-component-names -->
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useLayoutStore } from '../stores/layout'
-import { useNotificationStore } from '../stores/notification'
+import { useLayoutStore } from '../layout/store'
+import { useNotificationStore } from './store'
 import { IconButton } from '@vrn-vora-front/components-base'
 
 const layout$ = useLayoutStore()

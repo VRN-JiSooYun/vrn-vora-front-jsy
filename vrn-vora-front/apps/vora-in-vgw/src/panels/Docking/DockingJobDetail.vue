@@ -6,7 +6,7 @@ import {
   themeBalham,
   type CellValueChangedEvent,
 } from 'ag-grid-community'
-import { useLayoutStore } from '../../stores/layout'
+import { useLayoutStore } from '../../layout/store'
 
 /**
  * Type for layout$.layout.bottomPanel.activeDetail when active is 'dockingjob'

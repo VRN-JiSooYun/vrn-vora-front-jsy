@@ -8,8 +8,8 @@ import ModelContent from './TreeSectionRowModelContent.vue'
 import EntityContent from './TreeSectionRowEntityContent.vue'
 import ChainContent from './TreeSectionRowChainContent.vue'
 import ResidueContent from './TreeSectionRowResidueContent.vue'
-import ContextMenu from '../../../overlays/ContextMenu.vue'
-import { vClickOrDblclick } from '../../../utils/clickOrDblclick'
+import ContextMenu from '../../../contextmenu/ContextMenu.vue'
+import { vClickOrDblclick } from '../../../utils/directives/clickOrDblclick'
 
 defineProps<{ vm: VoraMolstar; row: Row }>()
 const emit = defineEmits<{

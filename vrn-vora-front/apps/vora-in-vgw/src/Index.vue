@@ -11,8 +11,8 @@ import {
 import { VoraMolstarComponent } from '@vrn-vora-front/components-molstar'
 
 import { useGlobalShortcut } from './shortcuts'
-import { loadFile, loadFromMinkysPick, loadFromRCSB } from './logics/resource'
-import { useLayoutStore } from './stores/layout'
+import { loadFile } from './utils/functions/file'
+import { useLayoutStore } from './layout/store'
 import { DefaultCommander, EmptyCommander } from './commanders/DefaultCommander'
 import { LoadMinkysPickCommander } from './commanders/LoadMinkysPickCommander'
 import { LoadRCSBCommander } from './commanders/LoadRCSBCommander'
@@ -20,18 +20,18 @@ import StructurePanel from './panels/Structure/StructurePanel.vue'
 import DockingPanel from './panels/Docking/DockingPanel.vue'
 import HelpPanel from './panels/HelpPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
-import { useVoraMolstar } from './stores/VoraMolstar'
-import HighlightLabel from './overlays/HighlightLabel.vue'
+import { useVoraMolstar } from './voramolstar/store'
+import HighlightLabel from './voramolstar/HighlightLabel.vue'
 import DockingJobDetail from './panels/Docking/DockingJobDetail.vue'
-import NotificationArea from './overlays/NotificationArea.vue'
-import { useNotificationStore } from './stores/notification'
-import DialogArea from './overlays/DialogArea.vue'
-import ContextMenuArea from './overlays/ContextMenuArea.vue'
+import NotificationArea from './notification/Area.vue'
+import { useNotificationStore } from './notification/store'
+import ContextMenuArea from './contextmenu/Area.vue'
 import NetworkStatus from './status/NetworkStatus.vue'
 import MemoryStatus from './status/MemoryStatus.vue'
 import JobStatus from './status/JobStatus.vue'
 import FpsStatus from './status/FpsStatus.vue'
 import HistoryPanel from './panels/HistoryPanel.vue'
+import { rcsbClient } from './clients/RCSBClient'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -137,7 +137,7 @@ onMounted(() => {
   // Urls are PDB IDs can be loaded from RCSB
   window.fileDownloadByPdbID = async (ids: string[]) => {
     for (const id of Array.from(new Set(ids))) {
-      const url = loadFromRCSB(id)
+      const url = rcsbClient.getPDBUrl(id)
       await vm$.addData(url, ['rcsb', id.toUpperCase()]).catch((error) => {
         console.error(
           'Error loading file from RCSB requested by other window: ',
@@ -542,7 +542,6 @@ function openPDBSummary() {
     <!-- >>>>STATUS BAR<<<< -->
   </RootLayout>
 
-  <DialogArea class="z-[2100]" />
   <ContextMenuArea class="z-[2200]" />
   <NotificationArea class="z-[2300]" />
 </template>

@@ -1,12 +1,10 @@
 import { defineQuery, useQuery } from '@pinia/colada'
+import { rcsbClient } from '../clients/RCSBClient'
 
 export const useRCSBEntryIdsQuery = defineQuery(() => {
   const query = useQuery({
     key: () => ['rcsb', 'entry_ids'],
-    query: () =>
-      fetch('https://data.rcsb.org/rest/v1/holdings/current/entry_ids').then(
-        (res) => res.json(),
-      ) as Promise<string[]>,
+    query: () => rcsbClient.getEntryIds(),
     staleTime: 1000 * 60 * 60 * 24, // 1 day
   })
 

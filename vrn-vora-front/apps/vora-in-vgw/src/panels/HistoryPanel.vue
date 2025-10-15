@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
-import { useVoraMolstar } from '../stores/VoraMolstar'
-import { loadFromMinkysPick, loadFromRCSB } from '../logics/resource'
+import { useVoraMolstar } from '../voramolstar/store'
+import { rcsbClient } from '../clients/RCSBClient'
+import { vgwClient } from '../clients/VGWClient'
 
 const vm$ = useVoraMolstar()
 
 function loadRecent(recent: (typeof vm$)['recents'][number]) {
   switch (recent[0]) {
     case 'minkyspick':
-      vm$.addData(loadFromMinkysPick(recent[1], recent[2]), recent)
+      vm$.addData(vgwClient.getMinkysPickUrl(recent[1], recent[2]), recent)
       break
     case 'rcsb':
-      vm$.addData(loadFromRCSB(recent[1]), recent)
+      vm$.addData(rcsbClient.getPDBUrl(recent[1]), recent)
 
       break
     default:

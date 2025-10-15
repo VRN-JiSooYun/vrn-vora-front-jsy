@@ -3,9 +3,9 @@ import type {
   ICommanderOption,
 } from '@vrn-vora-front/components-base'
 import { useRCSBEntryIdsQuery } from '../queries/rcsbEntryIds'
-import { loadFromRCSB } from '../logics/resource'
-import { useLayoutStore } from '../stores/layout'
-import { useVoraMolstar } from '../stores/VoraMolstar'
+import { useLayoutStore } from '../layout/store'
+import { useVoraMolstar } from '../voramolstar/store'
+import { rcsbClient } from '../clients/RCSBClient'
 
 class LoadRCSBOption implements ICommanderOption {
   public readonly rcsb: {
@@ -52,7 +52,7 @@ class Commander implements ICommander {
 
   public onSelect(option: ICommanderOption) {
     if (option instanceof LoadRCSBOption) {
-      const url = loadFromRCSB(option.rcsb.id)
+      const url = rcsbClient.getPDBUrl(option.rcsb.id)
       useVoraMolstar().addData(url, ['rcsb', option.rcsb.id.toUpperCase()])
     }
 

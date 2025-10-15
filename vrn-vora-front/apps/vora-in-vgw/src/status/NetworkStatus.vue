@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useEventListener, useNetwork } from '@vueuse/core'
-import { useNotificationStore } from '../stores/notification'
+import { useNotificationStore } from '../notification/store'
 import { watchEffect } from 'vue'
 import { IconifyIcon } from '@vrn-vora-front/components-base'
 
