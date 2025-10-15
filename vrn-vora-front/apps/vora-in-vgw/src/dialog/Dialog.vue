@@ -1,35 +1,51 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script setup lang="ts">
-import { onBeforeMount, onMounted, useTemplateRef } from 'vue'
+import { useTemplateRef, watchEffect } from 'vue'
+import { IconButton } from '@vrn-vora-front/components-base'
+import type { useDialog } from './useDialog'
 
-defineProps<{
+const props = defineProps<{
   title: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  dialog: ReturnType<typeof useDialog<any, any, any>>
 }>()
 
-const dialog = useTemplateRef('dialog')
-onMounted(() => {
-  if (dialog.value == null) return
+const container = useTemplateRef('container')
+watchEffect(() => {
+  if (container.value == null) return
 
-  dialog.value.showModal()
-  onBeforeMount(() => {
-    dialog.value?.close()
-  })
+  if (props.dialog.isRevealed.value) {
+    container.value.showModal()
+  } else {
+    container.value.close()
+  }
 })
 </script>
 
 <template>
   <dialog
-    ref="dialog"
+    v-if="dialog.isRevealed.value"
+    ref="container"
     closedby="any"
-    class="bg-red-600 fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto select-none rounded-xl flex flex-col"
+    class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-xl/30 shadow-black-500 backdrop:bg-black/25 pointer-events-auto select-none rounded-md border-2 border-black/80 divide divide-y flex flex-col"
     v-bind="$attrs"
-    @close="console.log"
+    @close="dialog.close"
   >
-    <div class="bg-[#c090b1]">
-      {{ title }}
-      button to close and move feature
+    <div
+      class="bg-[#adadad] flex flex-row justify-between items-center px-2 py-1 text-sm font-bold"
+    >
+      <span>
+        {{ title }}
+      </span>
+
+      <IconButton
+        preset="default"
+        category="codicon"
+        name="close"
+        @click="container?.close()"
+      />
     </div>
-    <div class="flex-1 bg-amber-400 min-w-[400px] min-h-[200px]">
+    <div class="flex-1 bg-[#dcdcdc]">
       <slot />
     </div>
   </dialog>
