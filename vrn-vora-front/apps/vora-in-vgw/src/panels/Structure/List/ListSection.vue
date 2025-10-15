@@ -162,7 +162,7 @@ function handleIncludeClick(row: Row) {
 <template>
   <PanelSection title="list">
     <table class="table-fixed w-full border-collapse text-xs">
-      <thead class="sticky bg-black/45 text-white font-normal">
+      <thead class="sticky z-10 top-0 bg-gray-600 text-white font-normal">
         <tr class="divide-x">
           <th class="w-10 py-1 font-normal">Row</th>
           <th class="w-8 py-1 font-normal">In</th>
