@@ -50,7 +50,7 @@ function nextVisibility() {
     <IconifyIcon
       collection="codicon"
       :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
-      class="ml-[20px] text-gray-900 hover:cursor-pointer"
+      class="ml-[20px] shrink-0 text-gray-900 hover:cursor-pointer"
       @click.stop="row.entity.toggleCollapsed()"
     />
 
@@ -65,14 +65,14 @@ function nextVisibility() {
       <CustomIcon
         v-if="icon[0] === 'custom'"
         :name="icon[1]"
-        class="w-[14px]"
+        class="w-[14px] shrink-0"
       />
 
       <IconifyIcon
         v-else
         :collection="icon[0]"
         :name="icon[1]"
-        class="w-[14px] text-white"
+        class="w-[14px] text-white shrink-0"
       />
 
       <span

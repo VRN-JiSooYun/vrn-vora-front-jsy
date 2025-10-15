@@ -24,6 +24,7 @@ defineProps<{ row: ResidueRow }>()
       <CustomIcon
         name="residue"
         width="16px"
+        class="shrink-0"
       />
       <span
         class="group-hover/row:underline truncate"
