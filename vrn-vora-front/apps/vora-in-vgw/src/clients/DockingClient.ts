@@ -56,6 +56,12 @@ type JobResult = {
      * @example - http://172.16.1.203:8000/download/{job_id}/{ligand_name}/6LUB_A_i001.pdb
      */
     complex_pdb: FileUrl
+    /**
+     * all results are combined into a single file
+     *
+     * @example - http://172.16.1.203:8000/download/{job_id}/{ligand_name}/251014_kimVORA_6LUB_A_i001.sdf
+     */
+    docked_poses_sdf: FileUrl
   }[]
 }
 

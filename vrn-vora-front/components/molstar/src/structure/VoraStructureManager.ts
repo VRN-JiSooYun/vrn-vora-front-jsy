@@ -40,16 +40,10 @@ export class VoraStructureManager {
 
     const chemExt = convertToChemicalExtension(ext)
 
-    if (name.length === 0 || chemExt == null) {
-      console.error('Invalid URL or unsupported extension:', url)
-      return
-    }
+    if (name.length === 0 || chemExt == null)
+      throw new Error('Invalid URL or unsupported extension: ' + url)
 
-    try {
-      await this.#createEntry(url, name, chemExt)
-    } catch (error) {
-      console.error('Error adding data from URL:', error)
-    }
+    return await this.#createEntry(url, name, chemExt)
   }
 
   async createEntryFromFile(file: File) {
@@ -58,14 +52,14 @@ export class VoraStructureManager {
 
     const chemExt = convertToChemicalExtension(ext)
 
-    if (name.length === 0 || chemExt == null) {
-      console.error('Invalid URL or unsupported extension:', `${name}.${ext}`)
-      return
-    }
+    if (name.length === 0 || chemExt == null)
+      throw new Error(
+        'Invalid URL or unsupported extension: ' + `${name}.${ext}`,
+      )
 
     const url = URL.createObjectURL(file)
     try {
-      await this.#createEntry(url, name, chemExt)
+      return await this.#createEntry(url, name, chemExt)
     } finally {
       // Clean up the object URL after use
       URL.revokeObjectURL(url)
@@ -123,6 +117,8 @@ export class VoraStructureManager {
     this.entries.push(entry)
 
     this.changed.next(null)
+
+    return entry
   }
 }
 

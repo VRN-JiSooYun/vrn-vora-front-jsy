@@ -2,7 +2,10 @@ import { shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
-import type { VoraMolstar } from '@vrn-vora-front/components-molstar'
+import type {
+  VoraMolstar,
+  VoraStructureEntry,
+} from '@vrn-vora-front/components-molstar'
 import { useNotificationStore } from '../notification/store'
 import { rcsbClient } from '../clients/RCSBClient'
 
@@ -72,16 +75,24 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     if (recents.value.length > MAX_RECENTS) recents.value.pop()
   }
 
-  async function addData(file: File, recent?: Recent): Promise<void>
-  async function addData(url: string, recent?: Recent): Promise<void>
+  async function addData(
+    file: File,
+    recent?: Recent,
+  ): Promise<VoraStructureEntry | undefined>
+  async function addData(
+    url: string,
+    recent?: Recent,
+  ): Promise<VoraStructureEntry | undefined>
   async function addData(
     resource: File | string,
     recent?: Recent,
-  ): Promise<void> {
+  ): Promise<VoraStructureEntry | undefined> {
+    let entry: VoraStructureEntry | undefined = undefined
+
     const vm = vmRef.value
     if (vm == null) {
       console.error('Plugin is not initialized.')
-      return
+      return entry
     }
 
     const noti$ = useNotificationStore()
@@ -95,7 +106,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
         progress: Number.POSITIVE_INFINITY,
       })
 
-      await vm.managers.structure
+      entry = await vm.managers.structure
         .createEntryFromFile(resource)
         .catch((error) => {
           noti$.push({
@@ -104,6 +115,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
             title: `Failed to load file: ${resource.name}`,
             detail: error.message,
           })
+          return undefined
         })
         .finally(() => {
           noti$.remove(notiId)
@@ -117,7 +129,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
         detail: `${resourceName}`,
         progress: Number.POSITIVE_INFINITY,
       })
-      await vm.managers.structure
+
+      entry = await vm.managers.structure
         .createEntryFromUrl(resource)
         .catch((error) => {
           noti$.push({
@@ -126,6 +139,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
             title: `Failed to load asset`,
             detail: error.message,
           })
+
+          return undefined
         })
         .finally(() => {
           noti$.remove(notiId)
@@ -133,6 +148,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     }
 
     if (recent) addRecent(recent)
+
+    return entry
   }
 
   return { vm: vmRef, setVM, addData, recents }

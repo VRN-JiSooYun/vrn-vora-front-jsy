@@ -1,29 +1,259 @@
 <script setup lang="ts">
+import { useQuery } from '@pinia/colada'
 import Dialog from '../../dialog/Dialog.vue'
 import type { useDialog } from '../../dialog/useDialog'
+import { computed, ref, watchEffect } from 'vue'
+import { useUser } from '../../user/store'
+import { dockingClient } from '../../clients/DockingClient'
+import { AgGridVue } from 'ag-grid-vue3'
+import {
+  colorSchemeLightWarm,
+  themeBalham,
+  type FirstDataRenderedEvent,
+  type SelectionChangedEvent,
+} from 'ag-grid-community'
+import { useVoraMolstar } from '../../voramolstar/store'
+import { useNotificationStore } from '../../notification/store'
 
 const props = defineProps<{
   dialog: ReturnType<typeof useDialog<string, unknown, unknown>>
 }>()
 
-props.dialog.onReveal((jobId) => {
-  console.log('Revealed with jobId:', jobId)
+const theme = themeBalham.withPart(colorSchemeLightWarm).withParams({
+  fontFamily: 'Mona Sans',
+  backgroundColor: 'rgba(255, 255, 255, 0.3)',
 })
 
-props.dialog.onConfirm((jobId) => {
-  console.log('Confirmed with jobId:', jobId)
+const user = useUser()
+const jobId = ref<string | null>(null)
+
+const query = useQuery({
+  key: () => [
+    'docking',
+    'pickingDialog',
+    user.id ?? '__undefined_user_id__',
+    jobId.value,
+  ],
+  query: () => {
+    if (user.id == null) return Promise.reject('no user id')
+    if (jobId.value == null) return Promise.reject('no job id')
+    return dockingClient.getJob(jobId.value, user.id)
+  },
+  refetchOnWindowFocus: false,
 })
 
-props.dialog.onCancel((reason) => {
-  console.log('Cancelled due to:', reason)
+const proteins = computed(() => {
+  const data = query.data.value
+  if (data == null) return []
+
+  // FUTURE: support multiple proteins
+  return [
+    {
+      id: data.result.protein,
+      jobId: data.id,
+      filename: data.result.protein.split(`/${data.id}/`).at(-1)!,
+      name: data.result.protein.split(`/${data.id}/`).at(-1)!,
+    },
+  ]
+})
+const selectedProteins = ref<(typeof proteins)['value']>([])
+
+const poses = computed(() => {
+  const data = query.data.value
+  if (data == null) return []
+
+  return data.result.ligands
+    ? data.result.ligands.flatMap((ligand) =>
+        ligand.results.map((res) => ({
+          id: `${ligand.name}_${ligand.smiles}_${res.rank}_${res.run_id}_${res.cluster}`,
+          jobId: data!.id,
+          filename: res.docked_sdf.split(`/${data.id}/`).at(-1)!,
+          name: ligand.name,
+          smiles: ligand.smiles,
+          docked_poses_sdf: ligand.docked_poses_sdf,
+          ...res,
+        })),
+      )
+    : []
+})
+const selectedPoses = ref<(typeof poses)['value']>([])
+
+props.dialog.onReveal((next) => (jobId.value = next))
+props.dialog.onConfirm(async () => {
+  const vm$ = useVoraMolstar()
+  const noti$ = useNotificationStore()
+  const name = query.data.value?.name
+
+  if (vm$.vm == null || name == null) return
+
+  try {
+    const proteinFilesP = Promise.all(
+      selectedProteins.value.map((p) =>
+        dockingClient.getJobFile(p.jobId, p.filename),
+      ),
+    )
+
+    const posesCombinedFileP = Promise.all(
+      selectedPoses.value.map((p) =>
+        dockingClient.getJobFile(p.jobId, p.filename),
+      ),
+    )
+      .then((files) => Promise.all(files.map((f) => f.text())))
+      .then((texts) => {
+        const combined = texts
+          .flatMap((c) => c.split('$$$$\n'))
+          .map((c) => c.trim())
+          .filter((c) => c.length > 0)
+          .join('\n\n$$$$\n') // CAUTION: molblock follow very next line of $$$$
+
+        return new File([combined], `${name}_poses.sdf`, {
+          type: 'chemical/x-mdl-sdfile',
+        })
+      })
+
+    const [proteinFiles, posesCombinedFile] = await Promise.all([
+      proteinFilesP,
+      posesCombinedFileP,
+    ])
+
+    for (const file of proteinFiles.concat(posesCombinedFile)) {
+      const entry = await vm$.addData(file)
+      entry?.models.forEach((m) => m.setModelVisibility(false))
+    }
+
+    noti$.push({
+      service: 'docking',
+      type: 'success',
+      title: 'Docking Job Result Loaded',
+      detail: `Loaded ${selectedProteins.value.length} protein(s) and ${selectedPoses.value.length} pose(s) from Docking Job "${name}"`,
+      duration: 5000,
+    })
+  } catch (e) {
+    noti$.push({
+      service: 'docking',
+      type: 'error',
+      title: 'Faile on Docking Job Result Loaded',
+      detail: String(e),
+      duration: 5000,
+    })
+  }
+})
+
+watchEffect(() => {
+  if (props.dialog.isRevealed.value === false) jobId.value = null
 })
 </script>
 
 <template>
   <Dialog
-    title="Picking from Docking Jobs"
+    title="Picking from Docking Job"
     :dialog="dialog"
     class="w-[50vw] min-w-[500px] max-w-[800px] h-[80vh] min-h-[400px] max-h-[650px]"
   >
+    <div
+      v-if="jobId !== null && query.data.value"
+      class="w-full h-full overflow-x-auto p-2 flex flex-col gap-2"
+    >
+      <h1 class="text-xl">
+        {{ query.data.value ? ' ' + query.data.value.name : '' }}
+      </h1>
+
+      <div class="h-[150px] flex flex-col">
+        <h2 class="font-semibold">Proteins</h2>
+
+        <AgGridVue
+          class="flex-1 h-full"
+          :theme="theme"
+          :getRowId="(event) => event.data.id"
+          :columnDefs="[
+            { field: 'name', headerName: 'Name', initialWidth: 100, flex: 1 },
+          ]"
+          :rowSelection="{
+            mode: 'multiRow',
+          }"
+          :rowData="proteins"
+          @first-data-rendered="
+            (event: FirstDataRenderedEvent) => event.api.selectAll('all')
+          "
+          @selection-changed="
+            (event: SelectionChangedEvent) => {
+              selectedProteins = event.api.getSelectedRows()
+            }
+          "
+        />
+      </div>
+
+      <div class="flex-1 flex flex-col">
+        <h2 class="font-semibold">Poses</h2>
+
+        <AgGridVue
+          class="flex-1 h-full"
+          :theme="theme"
+          :getRowId="(event) => event.data.id"
+          :columnDefs="[
+            {
+              field: 'rank',
+              headerName: 'Rank',
+              initialWidth: 70,
+              cellClass: 'text-right',
+            },
+            {
+              field: 'docking_score',
+              headerName: 'Docking Score',
+              initialWidth: 100,
+              cellClass: 'text-right',
+            },
+            { field: 'name', headerName: 'Name', initialWidth: 100 },
+            {
+              field: 'smiles',
+              headerName: 'SMILES',
+              initialWidth: 100,
+              flex: 1,
+            },
+            { field: 'cluster', headerName: 'Cluster', initialWidth: 70 },
+            {
+              field: 'run_id',
+              headerName: 'Run ID',
+              initialWidth: 70,
+              cellClass: 'text-right',
+            },
+          ]"
+          :rowSelection="{
+            mode: 'multiRow',
+          }"
+          :rowData="poses"
+          @first-data-rendered="
+            (event: FirstDataRenderedEvent) => event.api.selectAll('all')
+          "
+          @selection-changed="
+            (event: SelectionChangedEvent) => {
+              selectedPoses = event.api.getSelectedRows()
+            }
+          "
+        />
+      </div>
+    </div>
+
+    <template #footer>
+      <div
+        class="float-right flex flex-row items-center gap-1 py-0.5 px-2 text-sm"
+      >
+        <button
+          type="button"
+          class="px-2 py-[1px] bg-blend-multiply hover:bg-black/10 rounded-xs text-black/80 hover:text-white cursor-pointer disabled:cursor-not-allowed disabled:bg-black/50"
+          @click="props.dialog.close()"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="px-2 py-[1px] bg-gray-600 hover:bg-gray-900 rounded-xs text-white cursor-pointer disabled:cursor-not-allowed disabled:bg-black/30"
+          :disabled="selectedProteins.length + selectedPoses.length === 0"
+          @click="props.dialog.confirm()"
+        >
+          Load
+        </button>
+      </div>
+    </template>
   </Dialog>
 </template>
