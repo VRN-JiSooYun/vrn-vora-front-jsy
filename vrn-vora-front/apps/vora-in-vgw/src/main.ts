@@ -5,7 +5,7 @@ import { createPinia } from 'pinia'
 import { PiniaColada } from '@pinia/colada'
 
 // import monorepo components styles (if generated, uncomment below)
-// import '@vrn-vora-front/components-base/style.css'
+import '@vrn-vora-front/components-base/style.css'
 // import monorepo components styles (if generated, uncomment below)
 // import '@vrn-vora-front/components-molstar/style.css'
 

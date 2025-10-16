@@ -44,13 +44,15 @@ watchEffect(() => {
       </div>
     </nav> -->
 
-    <section
-      v-show="layoutDetails.leftPanel.open"
-      class="flex-1 overflow-hidden bg-linear-to-l from-[#9a9a9abb] to-[#9a9a9aee]"
-      :style="{ width: `${size}px` }"
-    >
-      <slot name="detail"></slot>
-    </section>
+    <Transition>
+      <section
+        v-show="layoutDetails.leftPanel.open"
+        class="flex-1 overflow-hidden bg-linear-to-l from-[#9a9a9abb] to-[#9a9a9aee]"
+        :style="{ width: `${size}px` }"
+      >
+        <slot name="detail"></slot>
+      </section>
+    </Transition>
 
     <ResizeHandle
       v-show="layoutDetails.leftPanel.open"
@@ -61,3 +63,15 @@ watchEffect(() => {
     />
   </div>
 </template>
+
+<style scoped lang="css">
+.v-enter-active,
+.v-leave-active {
+  transition: all 0.05s ease-out;
+}
+
+.v-enter-from,
+.v-leave-to {
+  transform: translateX(-30px);
+}
+</style>
