@@ -6,7 +6,6 @@ import {
   type Ref,
   type ShallowRef,
 } from 'vue'
-import SimpleBar from 'simplebar-vue'
 import { DefaultLayout, type Layout } from '../types/layout'
 
 import { ResizeHandle, useResize } from '../components/Resize'
@@ -49,7 +48,7 @@ const headerHeight: ShallowRef<number, number> = useElementBounding(
   <Transition>
     <div
       v-show="layoutDetails.bottomPanel.open"
-      class="w-full flex flex-col bg-[#969696] z-[200]"
+      class="w-full flex flex-col bg-[#c9c9c9] z-[200]"
       :style="{ height: `${size}px` }"
     >
       <ResizeHandle
@@ -93,12 +92,12 @@ const headerHeight: ShallowRef<number, number> = useElementBounding(
           </div>
         </div>
 
-        <SimpleBar
+        <div
           class="flex-1"
           :style="{ height: `${size - headerHeight}px` }"
         >
           <slot name="detail"></slot>
-        </SimpleBar>
+        </div>
       </div>
     </div>
   </Transition>

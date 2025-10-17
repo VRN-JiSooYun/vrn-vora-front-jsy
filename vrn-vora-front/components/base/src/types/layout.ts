@@ -26,7 +26,6 @@ export type Layout = {
     height: number
     open: boolean
     active: string | null
-    activeDetail: unknown // diffent type for each panel
   }
   rightPanel: {
     width: number
@@ -61,8 +60,7 @@ export const DefaultLayout: Layout = {
   bottomPanel: {
     height: 160,
     open: false,
-    active: null, // No active view by default
-    activeDetail: null,
+    active: 'datatable',
   },
   rightPanel: {
     width: 320,

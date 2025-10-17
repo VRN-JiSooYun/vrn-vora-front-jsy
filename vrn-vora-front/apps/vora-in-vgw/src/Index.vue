@@ -22,7 +22,6 @@ import HelpPanel from './panels/HelpPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
 import { useVoraMolstar } from './voramolstar/store'
 import HighlightLabel from './voramolstar/HighlightLabel.vue'
-import DockingJobDetail from './panels/Docking/DockingJobDetail.vue'
 import NotificationArea from './notification/Area.vue'
 import { useNotificationStore } from './notification/store'
 import ContextMenuArea from './contextmenu/Area.vue'
@@ -32,6 +31,8 @@ import JobStatus from './status/JobStatus.vue'
 import FpsStatus from './status/FpsStatus.vue'
 import HistoryPanel from './panels/HistoryPanel.vue'
 import { rcsbClient } from './clients/RCSBClient'
+import DataTable from './panels/DataTable.vue'
+import VersionStatus from './status/VersionStatus.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -426,21 +427,21 @@ function openPDBSummary() {
         class="flex flex-row items-start gap-2 text-sm uppercase text-black/60"
       >
         <button
-          v-if="layout.bottomPanel.active === 'dockingjob'"
           type="button"
-          class="text-white/60 hover:text-white/80 cursor-pointer"
+          class="cursor-pointer"
           :class="{
-            'font-semibold text-white/90 underline underline-offset-5': true,
+            // for active state
+            'font-semibold text-[#000000] hover:text-[#393939] underline underline-offset-5': true,
           }"
         >
-          DOCKING JOB
+          Data Table
         </button>
-        <button
+        <!-- <button
           type="button"
           class="text-white/60 hover:text-white/80 cursor-pointer"
         >
           LOGS
-        </button>
+        </button> -->
       </div>
     </template>
     <template #bottompanel-detail-buttons>
@@ -451,9 +452,7 @@ function openPDBSummary() {
     <template #bottompanel-detail>
       <KeepAlive v-if="vm$.vm">
         <component
-          :is="
-            layout.bottomPanel.active === 'dockingjob' ? DockingJobDetail : null
-          "
+          :is="layout.bottomPanel.active === 'datatable' ? DataTable : null"
           class=""
         />
       </KeepAlive>
@@ -532,6 +531,7 @@ function openPDBSummary() {
 
     <!-- >>>>STATUS BAR<<<< -->
     <template #statusbar-left>
+      <VersionStatus />
       <NetworkStatus />
       <FpsStatus />
       <MemoryStatus />
