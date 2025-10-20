@@ -2,7 +2,11 @@
 import { computed, ref, watch, watchEffect } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { useSubscription } from '@vueuse/rxjs'
-import { IconButton, PanelSection } from '@vrn-vora-front/components-base'
+import {
+  IconButton,
+  IconifyIcon,
+  PanelSection,
+} from '@vrn-vora-front/components-base'
 import { dockingClient } from '../../clients/DockingClient'
 import DockingLigandFieldset from './DockingLigandFieldset.vue'
 import type { LigandForDocking } from './types'
@@ -471,15 +475,13 @@ async function tryMakeDockingJob() {
     :initial="{ open: true, height: 1000 }"
   >
     <form
-      class="flex flex-col gap-2 p-2 pb-8 w-full"
+      class="flex flex-col gap-0.5 p-2 pb-8 w-full text-xs"
       @submit.prevent
     >
-      <h2 class="font-bold text-2xl">Program</h2>
+      <h2 class="font-bold text-base">Program</h2>
 
-      <fieldset
-        class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10 pt-[6px]"
-      >
-        <label class="mr-2 text-sm">
+      <fieldset class="border-l-2 border-black pl-2 pb-1 hover:bg-white/10">
+        <label class="mr-2 inline-flex flex-row items-center gap-1">
           <input
             v-model="program"
             required
@@ -488,8 +490,17 @@ async function tryMakeDockingJob() {
             value="autodock_gpu"
           />
           A Dock
+          <span
+            class="text-base"
+            title="A Dock performs calculations at a high speed. Each edge of the docking box is recommended to be 23Å or less, and the edges can vary in size."
+          >
+            <IconifyIcon
+              collection="fluent"
+              name="info-32-regular"
+            />
+          </span>
         </label>
-        <label class="text-sm">
+        <label class="inline-flex flex-row items-center gap-1">
           <input
             v-model="program"
             required
@@ -498,40 +509,34 @@ async function tryMakeDockingJob() {
             value="glide"
           />
           G Dock
+          <span
+            class="text-base"
+            title="G Dock is slower but conducts more accurate calculations. Each edge of the docking box is recommended to be 30Å or less, and all edges must be of equal size."
+          >
+            <IconifyIcon
+              collection="codicon"
+              name="info"
+            />
+          </span>
         </label>
-
-        <p class="text-xs mt-2 text-black/60">
-          <template v-if="program === 'autodock_gpu'">
-            A Dock performs calculations at a high speed. Each edge of the
-            docking box is recommended to be <strong>23Å or less</strong>,
-            and<strong> the edges can vary in size</strong>.
-          </template>
-
-          <template v-else-if="program === 'glide'">
-            G Dock is slower but conducts more accurate calculations. Each edge
-            of the docking box is recommended to be
-            <strong> 30Å or less </strong>, and
-            <strong> all edges must be of equal size</strong>.
-          </template>
-        </p>
       </fieldset>
 
       <!-- <div class="h-0 w-full border-b-[1px] border-white/40"></div> -->
 
-      <h2 class="font-bold text-2xl mt-5">Input</h2>
+      <h2 class="font-bold text-base">Input</h2>
 
-      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+      <fieldset class="border-l-2 border-black pl-2 pb-1 hover:bg-white/10">
         <div class="mb-[6px] flex flex-row justify-between items-center">
           <span class="font-bold flex flex-row items-center gap-2">
-            <span> Protein Chain </span>
-            <span class="font-bold text-[12px] px-1 rounded-xl bg-white/50">{{
+            <span class="text-sm"> Protein Chain </span>
+            <span class="font-bold text-xs px-1 rounded-xl bg-white/50">{{
               proteinChains.length
             }}</span>
           </span>
 
           <IconButton
-            category="codicon"
-            name="clear-all"
+            category="fluent"
+            name="arrow-reset-24-filled"
             preset="default"
             title="Clear Protein Chain"
             @click="proteinChains = []"
@@ -539,7 +544,7 @@ async function tryMakeDockingJob() {
         </div>
 
         <select
-          class="bg-white/30 rounded-sm w-full text-left text-sm"
+          class="bg-white/30 rounded-sm w-full text-left"
           @input="onInputProteinChainBySelector"
         >
           <option
@@ -560,16 +565,13 @@ async function tryMakeDockingJob() {
 
         <button
           type="button"
-          class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] mb-2 cursor-pointer"
+          class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold py-[3px] mb-2 cursor-pointer"
           @click="extractProteinChainFromSelection"
         >
           Add from Selection
         </button>
 
-        <ul
-          v-if="proteinChains.length > 0"
-          class="text-sm"
-        >
+        <ul v-if="proteinChains.length > 0">
           <li
             v-for="proteinChain of proteinChains
               .map((pc) => proteinChainOptions.find((pco) => pco.id === pc.id))
@@ -605,7 +607,7 @@ async function tryMakeDockingJob() {
 
         <p
           v-else
-          class="text-sm text-center italic"
+          class="text-center italic"
         >
           Nothing selected.
         </p>
@@ -626,15 +628,15 @@ async function tryMakeDockingJob() {
         @clear="ligands = []"
       />
 
-      <h2 class="font-bold text-2xl mt-5">Parameter</h2>
+      <h2 class="font-bold text-base">Parameter</h2>
       <!-- <div class="h-0 w-full border-b-[1px] border-white/40"></div> -->
 
-      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+      <fieldset class="border-l-2 border-black pl-2 pb-1 hover:bg-white/10">
         <div class="mb-[6px] flex flex-row justify-between items-center">
-          <span class="font-bold"> Docking Box </span>
+          <span class="font-bold text-sm"> Docking Box </span>
           <IconButton
-            category="codicon"
-            name="clear-all"
+            category="fluent"
+            name="arrow-reset-24-filled"
             preset="default"
             title="Clear Docking Box"
             @click="clearDockingBox"
@@ -650,14 +652,12 @@ async function tryMakeDockingJob() {
         </button>
 
         <div
-          class="text-sm text-gray-900 mb-1"
+          class="text-gray-900 mb-1"
           title="Center Position of Docking Box"
         >
           Position
         </div>
-        <div
-          class="flex flex-row justify-between flex-nowrap gap-4 mb-2.5 text-sm"
-        >
+        <div class="flex flex-row justify-between flex-nowrap gap-4 mb-2.5">
           <label class="flex items-center justify-between flex-1">
             <span
               class="mr-1"
@@ -724,7 +724,7 @@ async function tryMakeDockingJob() {
         </div>
 
         <div class="flex flex-row justify-between">
-          <span class="text-sm text-gray-900 mb-1"> Size </span>
+          <span class="text-gray-900 mb-1"> Size </span>
           <IconButton
             category="mdi"
             :name="dockingBoxCubeLock ? 'link-variant' : 'link-variant-off'"
@@ -734,9 +734,7 @@ async function tryMakeDockingJob() {
             @click="dockingBoxCubeLock = !dockingBoxCubeLock"
           />
         </div>
-        <div
-          class="flex flex-row justify-between flex-nowrap gap-4 mb-1 text-sm"
-        >
+        <div class="flex flex-row justify-between flex-nowrap gap-4 mb-1">
           <label class="flex items-center justify-between flex-1">
             <span
               class="mr-1"
@@ -787,10 +785,10 @@ async function tryMakeDockingJob() {
 
       <div class="h-0 w-full border-b-[1px] border-white/40"></div>
 
-      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
-        <div class="font-bold mb-[6px]">Pose</div>
+      <fieldset class="border-l-2 border-black pl-2 pb-1 hover:bg-white/10">
+        <div class="text-sm font-bold mb-[6px]">Pose</div>
 
-        <label class="flex flex-row items-center justify-between text-sm">
+        <label class="flex flex-row items-center justify-between">
           <span class="mr-3"> Number </span>
           <input
             v-model.number="pose"
@@ -803,15 +801,13 @@ async function tryMakeDockingJob() {
         </label>
       </fieldset>
 
-      <h2 class="font-bold text-2xl mt-5">Job</h2>
+      <h2 class="font-bold text-base">Job</h2>
       <!-- <div class="h-0 w-full border-b-[1px] border-white/40"></div> -->
 
-      <fieldset class="border-l-2 border-black pl-2 pb-2 hover:bg-white/10">
+      <fieldset class="border-l-2 border-black pl-2 pb-1 hover:bg-white/10">
         <!-- <div class="font-bold mb-[6px]">Job</div> -->
 
-        <label
-          class="flex flex-row items-center justify-between text-sm pt-[6px]"
-        >
+        <label class="flex flex-row items-center justify-between pt-[6px]">
           <span class="mr-3"> Name </span>
           <input
             v-model.trim="jobName"

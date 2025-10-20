@@ -220,8 +220,8 @@ function handlePaste(event: ClipboardEvent) {
   >
     <div class="mb-[6px] flex flex-row justify-between items-center">
       <span class="font-bold flex flex-row items-center gap-2">
-        <span> Ligand </span>
-        <span class="font-bold text-[12px] px-1 rounded-xl bg-white/50">{{
+        <span class="text-sm"> Ligand </span>
+        <span class="font-bold text-xs px-1 rounded-xl bg-white/50">{{
           ligands.length
         }}</span>
       </span>
@@ -245,8 +245,8 @@ function handlePaste(event: ClipboardEvent) {
         />
 
         <IconButton
-          category="codicon"
-          name="clear-all"
+          category="fluent"
+          name="arrow-reset-24-filled"
           preset="default"
           title="Clear Ligand"
           :disabled="editingDetails.isOpen"
@@ -284,7 +284,7 @@ function handlePaste(event: ClipboardEvent) {
                 name="check"
                 class="text-green-500"
               />
-              <span class="text-sm">
+              <span>
                 pH
                 {{ ligand.ph }}
               </span>
@@ -327,7 +327,7 @@ function handlePaste(event: ClipboardEvent) {
 
           <p
             v-if="ligands.length === 0"
-            class="w-full mt-12 text-center align-middle text-sm text-black/80"
+            class="w-full mt-12 text-center align-middle text-black/80"
           >
             Paste from ChemDraw or SMILES
           </p>
@@ -424,7 +424,7 @@ function handlePaste(event: ClipboardEvent) {
           <span> Name </span>
           <input
             type="text"
-            class="w-full max-w-[200px] bg-white/30 rounded-sm outline-0 focus:border-2 text-left text-sm pl-2"
+            class="w-full max-w-[200px] bg-white/30 rounded-sm outline-0 focus:border-2 text-left pl-2"
             placeholder="caffeine"
             :value="editingDetails.workingName"
             @input="

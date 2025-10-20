@@ -224,9 +224,13 @@ function download(entry: VoraStructureEntry) {
       <div class="w-full h-full flex flex-row gap-1 items-center">
         <IconifyIcon
           v-if="row.type === 'entry-multimodel'"
-          collection="codicon"
-          :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
-          class="mx-0.5 text-gray-900 cursor-pointer"
+          collection="fluent"
+          name="chevron-down-12-filled"
+          class="mx-0.5 text-gray-900 cursor-pointer transition-transform duration-500"
+          :class="{
+            'rotate-0': !row.isCollapsed,
+            '-rotate-90': row.isCollapsed,
+          }"
           @click="row.entry.toggleCollapsed()"
         />
         <IconifyIcon
@@ -261,14 +265,18 @@ function download(entry: VoraStructureEntry) {
     >
       <div
         v-if="row.type !== 'entry-multimodel'"
-        class="flex flex-row justify-center gap-1"
+        class="flex flex-row justify-center gap-0.5 text-[18px]"
       >
         <IconifyIcon
           v-for="n in 3"
           :key="n"
-          collection="codicon"
-          :name="row.stars >= n ? 'star-full' : 'star-empty'"
-          class="text-yellow-600 hover:text-amber-900"
+          collection="fluent"
+          name="star-12-filled"
+          class="hover:text-orange-300"
+          :class="{
+            'text-orange-400': row.stars >= n,
+            'text-white': row.stars < n,
+          }"
           @click="setStars(n as 1 | 2 | 3)"
         />
       </div>

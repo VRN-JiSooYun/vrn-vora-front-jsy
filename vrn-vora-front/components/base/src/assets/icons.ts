@@ -124,6 +124,7 @@ import MDI_AtomVariant from '~icons/mdi/atom-variant'
 import MDI_CameraFocus from '~icons/mdi/camera-focus'
 import MDI_CameraLock from '~icons/mdi/camera-lock'
 import MDI_CameraLockOpen from '~icons/mdi/camera-lock-open'
+import MDI_ChevronDown from '~icons/mdi/chevron-down'
 import MDI_Dna from '~icons/mdi/dna'
 import MDI_DotsVertical from '~icons/mdi/dots-vertical'
 import MDI_EraserVariant from '~icons/mdi/eraser-variant'
@@ -156,6 +157,7 @@ export const MDI = {
   'camera-focus': MDI_CameraFocus,
   'camera-lock-open': MDI_CameraLockOpen,
   'camera-lock': MDI_CameraLock,
+  'chevron-down': MDI_ChevronDown,
   'dots-vertical': MDI_DotsVertical,
   'eraser-variant': MDI_EraserVariant,
   'eye-settings': MDI_EyeSettings,
@@ -189,6 +191,42 @@ export const BI = {
   'pin-fill': BI_PinFill,
   'square-fill': BI_SquareFill,
   box: BI_Box,
+} as const
+
+import Fluent_ArrowReset24Filled from '~icons/fluent/arrow-reset-24-filled'
+import Fluent_ArrowReset24Regular from '~icons/fluent/arrow-reset-24-regular'
+import Fluent_ArrowSync12Filled from '~icons/fluent/arrow-sync-12-filled'
+import Fluent_ArrowSync12Regular from '~icons/fluent/arrow-sync-12-regular'
+import Fluent_ChevronDown12Filled from '~icons/fluent/chevron-down-12-filled'
+import Fluent_ChevronDown12Regular from '~icons/fluent/chevron-down-12-regular'
+import Fluent_ChevronDown16Filled from '~icons/fluent/chevron-down-16-filled'
+import Fluent_ChevronDown16Regular from '~icons/fluent/chevron-down-16-regular'
+import Fluent_ChevronDown20Filled from '~icons/fluent/chevron-down-20-filled'
+import Fluent_ChevronDown20Regular from '~icons/fluent/chevron-down-20-regular'
+import Fluent_ChevronDown24Filled from '~icons/fluent/chevron-down-24-filled'
+import Fluent_ChevronDown24Regular from '~icons/fluent/chevron-down-24-regular'
+import Fluent_Star12Filled from '~icons/fluent/star-12-filled'
+import Fluent_Star12Regular from '~icons/fluent/star-12-regular'
+import Fluent_Info32Filled from '~icons/fluent/info-32-filled'
+import Fluent_Info32Regular from '~icons/fluent/info-32-regular'
+
+export const Fluent = {
+  'arrow-reset-24-filled': Fluent_ArrowReset24Filled,
+  'arrow-reset-24-regular': Fluent_ArrowReset24Regular,
+  'arrow-sync-12-filled': Fluent_ArrowSync12Filled,
+  'arrow-sync-12-regular': Fluent_ArrowSync12Regular,
+  'chevron-down-12-filled': Fluent_ChevronDown12Filled,
+  'chevron-down-12-regular': Fluent_ChevronDown12Regular,
+  'chevron-down-16-filled': Fluent_ChevronDown16Filled,
+  'chevron-down-16-regular': Fluent_ChevronDown16Regular,
+  'chevron-down-20-filled': Fluent_ChevronDown20Filled,
+  'chevron-down-20-regular': Fluent_ChevronDown20Regular,
+  'chevron-down-24-filled': Fluent_ChevronDown24Filled,
+  'chevron-down-24-regular': Fluent_ChevronDown24Regular,
+  'star-12-filled': Fluent_Star12Filled,
+  'star-12-regular': Fluent_Star12Regular,
+  'info-32-filled': Fluent_Info32Filled,
+  'info-32-regular': Fluent_Info32Regular,
 } as const
 
 import VoraCustom_Ligand from './ligand.png'

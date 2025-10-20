@@ -5,7 +5,6 @@ import { differenceInSeconds, format } from 'date-fns'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { dockingClient } from '../../clients/DockingClient'
 import { useUser } from '../../user/store'
-import { useLayoutStore } from '../../layout/store'
 import { useDockingRunning } from '../../queries/docking'
 import PickingDialog from './PickingDialog.vue'
 import { useDialog } from '../../dialog/useDialog'
@@ -15,7 +14,6 @@ const dateInputValue = computed(() => format(date.value, 'yyyy-MM'))
 
 const user = useUser()
 const running = useDockingRunning()
-const layout$ = useLayoutStore()
 
 const query = useQuery({
   key: () => [
@@ -58,8 +56,8 @@ defineExpose({
     <template #buttons>
       <IconButton
         preset="section-header"
-        category="codicon"
-        name="refresh"
+        category="fluent"
+        name="arrow-sync-12-filled"
         title="Refresh"
         :class="{ 'animate-spin': query.asyncStatus.value === 'loading' }"
         @click="query.refetch()"

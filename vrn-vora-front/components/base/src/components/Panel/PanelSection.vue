@@ -52,9 +52,13 @@ function handleResizeEnd() {
     >
       <div class="flex flex-row items-center gap-2">
         <IconifyIcon
-          collection="codicon"
-          class="text-white"
-          :name="props.isOpen ? 'chevron-down' : 'chevron-right'"
+          collection="fluent"
+          class="text-white transition-transform duration-500"
+          name="chevron-down-12-filled"
+          :class="{
+            'rotate-0': props.isOpen,
+            '-rotate-90': !props.isOpen,
+          }"
         />
         <span class="uppercase font-semibold">
           {{ title }}

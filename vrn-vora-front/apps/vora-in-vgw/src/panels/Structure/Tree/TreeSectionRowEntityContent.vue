@@ -48,9 +48,13 @@ function nextVisibility() {
     />
 
     <IconifyIcon
-      collection="codicon"
-      :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
-      class="ml-[20px] text-gray-900 hover:cursor-pointer"
+      collection="fluent"
+      name="chevron-down-12-filled"
+      class="ml-[20px] text-gray-900 hover:cursor-pointer transition-transform duration-500"
+      :class="{
+        'rotate-0': !row.isCollapsed,
+        '-rotate-90': row.isCollapsed,
+      }"
       @click.stop="row.entity.toggleCollapsed()"
     />
 
