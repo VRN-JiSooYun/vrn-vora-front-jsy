@@ -32,18 +32,24 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
 
   const route = useRoute()
   async function startWithRCSBPDB() {
-    const rawRcsbPdbSearchParam = route.query.rcsb_pdb as
+    const rawRcsbPdbSearchParam = route.query.pdb as
       | string
       | string[]
       | undefined
 
-    const pdbs = (
-      Array.isArray(rawRcsbPdbSearchParam)
-        ? rawRcsbPdbSearchParam
-        : typeof rawRcsbPdbSearchParam === 'string'
-          ? [rawRcsbPdbSearchParam]
-          : []
-    ).map((p) => p.trim().toUpperCase())
+    const pdbs = (function () {
+      function parseConcatenatedPdbIds(concated: string): string[] {
+        return concated.split(',').map((p) => p.trim().toUpperCase())
+      }
+
+      if (typeof rawRcsbPdbSearchParam === 'string') {
+        return parseConcatenatedPdbIds(rawRcsbPdbSearchParam)
+      } else if (Array.isArray(rawRcsbPdbSearchParam)) {
+        return parseConcatenatedPdbIds(rawRcsbPdbSearchParam.join(','))
+      } else {
+        return []
+      }
+    })()
 
     const notiId = useNotificationStore().push({
       type: 'progress',
