@@ -172,7 +172,7 @@ function download(entry: VoraStructureEntry) {
   >
     <!-- draggable="true"
     @dragend="console.log($event)" -->
-    <td class="w-10 text-right pr-1">{{ row.rowNum }}</td>
+    <td class="text-right pr-1">{{ row.rowNum }}</td>
     <td
       v-click-or-dblclick.stop="{
         click: (event) => {
@@ -189,7 +189,6 @@ function download(entry: VoraStructureEntry) {
         },
         dblclick: () => emit('includedblclick'),
       }"
-      class="w-8"
     >
       <div class="w-full h-full flex justify-center items-center">
         <template v-if="row.type === 'entry-multimodel'">
@@ -214,7 +213,7 @@ function download(entry: VoraStructureEntry) {
       </div>
     </td>
     <td
-      class="px-1 py-0.5 flex flex-row gap-1 items-center"
+      class="px-1 py-0.5"
       :class="[
         row.type !== 'entry-multimodel' &&
           selected === 1 &&
@@ -222,40 +221,42 @@ function download(entry: VoraStructureEntry) {
       ]"
       :title="row.title"
     >
-      <IconifyIcon
-        v-if="row.type === 'entry-multimodel'"
-        collection="codicon"
-        :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
-        class="mx-0.5 text-gray-900 cursor-pointer"
-        @click="row.entry.toggleCollapsed()"
-      />
-      <IconifyIcon
-        v-else-if="row.type === 'model'"
-        collection="mdi"
-        name="arrow-right-bottom"
-        class="mx-0.5 text-gray-900"
-      />
-      <span
-        v-if="isRenaming === false"
-        class="w-full inline-block truncate"
-        @dblclick="enterRename"
-      >
-        {{ row.title }}
-      </span>
+      <div class="w-full h-full flex flex-row gap-1 items-center">
+        <IconifyIcon
+          v-if="row.type === 'entry-multimodel'"
+          collection="codicon"
+          :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
+          class="mx-0.5 text-gray-900 cursor-pointer"
+          @click="row.entry.toggleCollapsed()"
+        />
+        <IconifyIcon
+          v-else-if="row.type === 'model'"
+          collection="mdi"
+          name="arrow-right-bottom"
+          class="mx-0.5 text-gray-900"
+        />
 
-      <input
-        v-else
-        v-model="isRenamingTemp"
-        v-on-click-outside="exitRename"
-        v-focus
-        type="text"
-        class="w-full bg-white text-black rounded px-1"
-        @keydown.esc="exitRename"
-        @keydown.enter="rename(isRenamingTemp)"
-      />
+        <span
+          v-if="isRenaming === false"
+          class="w-full inline-block truncate"
+          @dblclick="enterRename"
+        >
+          {{ row.title }}
+        </span>
+        <input
+          v-else
+          v-model="isRenamingTemp"
+          v-on-click-outside="exitRename"
+          v-focus
+          type="text"
+          class="w-full bg-white text-black rounded px-1"
+          @keydown.esc="exitRename"
+          @keydown.enter="rename(isRenamingTemp)"
+        />
+      </div>
     </td>
     <td
-      class="w-16 text-center"
+      class="text-center"
       @click.stop
     >
       <div
