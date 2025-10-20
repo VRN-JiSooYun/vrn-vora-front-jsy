@@ -15,6 +15,13 @@ export class VoraStructureManager {
   readonly vm: VoraMolstar
   readonly measurement: VoraStructureMeasurementManager
   readonly entries: VoraStructureEntry[] = []
+
+  get entriesIsPdbOrCif() {
+    return this.entries.filter(
+      (entry) => entry.format === 'mmcif' || entry.format === 'pdb',
+    )
+  }
+
   readonly changed = new Subject()
 
   #entryCreatedCount = 0

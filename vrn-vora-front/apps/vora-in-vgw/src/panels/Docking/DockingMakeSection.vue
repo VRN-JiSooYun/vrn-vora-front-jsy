@@ -30,7 +30,7 @@ window.dc = dockingClient
 const proteinChainOptions = computedObservable(
   vm.managers.structure.changed,
   () =>
-    vm.managers.structure.entries.flatMap((entry) =>
+    vm.managers.structure.entriesIsPdbOrCif.flatMap((entry) =>
       entry.firstModel.chains.map((chain) => ({
         id: entry.data.ref + '____' + chain,
         label: `${entry.data.cell?.obj?.label ?? ''} - Chain ${chain}`,
@@ -44,7 +44,7 @@ const proteinChains = ref<{ id: string; entryRef: string; chain: string }[]>([])
 useSubscription(
   vm.managers.structure.changed.subscribe(() => {
     proteinChains.value = proteinChains.value.filter((pc) =>
-      vm.managers.structure.entries.some(
+      vm.managers.structure.entriesIsPdbOrCif.some(
         (e) =>
           e.data.ref === pc.entryRef && e.firstModel.chains.includes(pc.chain),
       ),
@@ -62,7 +62,7 @@ function onInputProteinChainBySelector(event: Event) {
     const [entryRef, chain] = optionValue.split('____')
     if (entryRef === undefined || chain === undefined) return
 
-    const entry = vm.managers.structure.entries.find(
+    const entry = vm.managers.structure.entriesIsPdbOrCif.find(
       (e) => e.data.ref === entryRef,
     )
     if (entry === undefined) return
@@ -90,7 +90,7 @@ function onInputProteinChainBySelector(event: Event) {
 }
 
 function extractProteinChainFromSelection() {
-  const result = vm!.managers.structure.entries
+  const result = vm!.managers.structure.entriesIsPdbOrCif
     .flatMap((entry) =>
       entry.firstModel.protein.chains
         .values()
@@ -326,7 +326,7 @@ const jobNameAutoSuggest = computed(() => {
   if (proteinChains.value.length === 0) return ''
 
   const entryRef = proteinChains.value.at(0)!.entryRef
-  const entryLabel = vm.managers.structure.entries.find(
+  const entryLabel = vm.managers.structure.entriesIsPdbOrCif.find(
     (e) => e.data.ref === entryRef,
   )?.data.cell?.obj?.label
 
@@ -390,7 +390,7 @@ async function tryMakeDockingJob() {
     return
   }
 
-  const entry = vm.managers.structure.entries.find(
+  const entry = vm.managers.structure.entriesIsPdbOrCif.find(
     (e) => e.data.ref === proteinChains.value.at(0)!.entryRef,
   )
   const chains = proteinChains.value.map((pc) => pc.chain).sort()
