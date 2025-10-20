@@ -7,22 +7,16 @@ import { useUser } from '../../user/store'
 import { dockingClient } from '../../clients/DockingClient'
 import { AgGridVue } from 'ag-grid-vue3'
 import {
-  colorSchemeLightWarm,
-  themeBalham,
   type FirstDataRenderedEvent,
   type SelectionChangedEvent,
 } from 'ag-grid-community'
 import { useVoraMolstar } from '../../voramolstar/store'
 import { useNotificationStore } from '../../notification/store'
+import { AgGridTheme } from '../../ag-grid-vue/config'
 
 const props = defineProps<{
   dialog: ReturnType<typeof useDialog<string, unknown, unknown>>
 }>()
-
-const theme = themeBalham.withPart(colorSchemeLightWarm).withParams({
-  fontFamily: 'Mona Sans',
-  backgroundColor: 'rgba(255, 255, 255, 0.3)',
-})
 
 const user = useUser()
 const jobId = ref<string | null>(null)
@@ -163,7 +157,7 @@ watchEffect(() => {
 
         <AgGridVue
           class="flex-1 h-full"
-          :theme="theme"
+          :theme="AgGridTheme"
           :getRowId="(event) => event.data.id"
           :columnDefs="[
             { field: 'name', headerName: 'Name', initialWidth: 100, flex: 1 },
@@ -188,7 +182,7 @@ watchEffect(() => {
 
         <AgGridVue
           class="flex-1 h-full"
-          :theme="theme"
+          :theme="AgGridTheme"
           :getRowId="(event) => event.data.id"
           :columnDefs="[
             {

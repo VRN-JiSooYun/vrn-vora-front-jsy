@@ -114,7 +114,11 @@ export const Codicon = {
 } as const
 
 import MDI_AngleAcute from '~icons/mdi/angle-acute'
+import MDI_ArrowCollapseDown from '~icons/mdi/arrow-collapse-down'
+import MDI_ArrowCollapseUp from '~icons/mdi/arrow-collapse-up'
+import MDI_ArrowDown from '~icons/mdi/arrow-down'
 import MDI_ArrowRightBottom from '~icons/mdi/arrow-right-bottom'
+import MDI_ArrowUp from '~icons/mdi/arrow-up'
 import MDI_Atom from '~icons/mdi/atom'
 import MDI_AtomVariant from '~icons/mdi/atom-variant'
 import MDI_CameraFocus from '~icons/mdi/camera-focus'
@@ -143,7 +147,11 @@ import MDI_Vote from '~icons/mdi/vote'
  */
 export const MDI = {
   'angle-acute': MDI_AngleAcute,
+  'arrow-collapse-down': MDI_ArrowCollapseDown,
+  'arrow-collapse-up': MDI_ArrowCollapseUp,
+  'arrow-down': MDI_ArrowDown,
   'arrow-right-bottom': MDI_ArrowRightBottom,
+  'arrow-up': MDI_ArrowUp,
   'atom-variant': MDI_AtomVariant,
   'camera-focus': MDI_CameraFocus,
   'camera-lock-open': MDI_CameraLockOpen,

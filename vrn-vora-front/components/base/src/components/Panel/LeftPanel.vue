@@ -17,7 +17,7 @@ const { size, handleResize, handleResizeEnd, forceUpdate } = useResize(
   },
   {
     min: 240,
-    max: 400,
+    max: 800,
   },
 )
 

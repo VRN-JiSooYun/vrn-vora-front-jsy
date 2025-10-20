@@ -17,11 +17,6 @@ const MAX_RECENTS = 20
 
 export const useVoraMolstar = defineStore('voramolstar', () => {
   const vmRef = shallowRef<VoraMolstar>()
-
-  const recents = useLocalStorage<Recent[]>('VGW_VORA_RECENTS', [])
-
-  const route = useRoute()
-
   function setVM(vm: VoraMolstar) {
     vmRef.value = vm
 
@@ -35,6 +30,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     }
   }
 
+  const route = useRoute()
   async function startWithRCSBPDB() {
     const rawRcsbPdbSearchParam = route.query.rcsb_pdb as
       | string
@@ -62,6 +58,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     useNotificationStore().remove(notiId)
   }
 
+  const recents = useLocalStorage<Recent[]>('VGW_VORA_RECENTS', [])
   function addRecent(recent: Recent) {
     const existingIndex = recents.value.findIndex(
       (r: unknown) => JSON.stringify(r) === JSON.stringify(recent),
