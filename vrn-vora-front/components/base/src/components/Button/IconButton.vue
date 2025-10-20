@@ -15,7 +15,7 @@ defineProps<{
     type="button"
     :disabled="$props.disabled"
     :title="$props.title"
-    class="flex items-center justify-center not-disabled:hover:cursor-pointer not-disabled:hover:active:outline-offset-2 not-disabled:hover:active:outline-1"
+    class="shrink-0 flex items-center justify-center not-disabled:hover:cursor-pointer not-disabled:hover:active:outline-offset-2 not-disabled:hover:active:outline-1"
     :class="{
       // PANEL PRESET
       'panel-preset text-3xl text-white/40 hover:text-white/80 hover:active:text-white rounded-xs':

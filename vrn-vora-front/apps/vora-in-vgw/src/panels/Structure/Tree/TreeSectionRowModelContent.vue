@@ -32,7 +32,7 @@ function nextVisibility() {
     <IconifyIcon
       collection="codicon"
       :name="row.isCollapsed ? 'chevron-right' : 'chevron-down'"
-      class="ml-[4px] shrink-0 text-gray-900 hover:cursor-pointer"
+      class="ml-[4px] text-gray-900 hover:cursor-pointer"
       @click.stop="row.model.toggleCollapsed()"
     />
 
@@ -47,7 +47,7 @@ function nextVisibility() {
       <IconifyIcon
         collection="bi"
         name="box"
-        class="text-white shrink-0"
+        class="text-white"
       />
 
       <div class="group-hover/row:underline font-bold truncate">

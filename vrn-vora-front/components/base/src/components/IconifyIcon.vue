@@ -39,6 +39,6 @@ const icon = computed(() => {
 <template>
   <component
     :is="icon"
-    style="width: 1em; height: 1em"
+    class="w-[1em] h-[1em] shrink-0"
   />
 </template>

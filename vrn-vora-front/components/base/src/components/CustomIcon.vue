@@ -11,5 +11,8 @@ const icon = computed(() => VoraCustom[props.name])
 </script>
 
 <template>
-  <img :src="icon" />
+  <img
+    :src="icon"
+    class="shrink-0"
+  />
 </template>
