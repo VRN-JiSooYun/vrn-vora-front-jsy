@@ -9,6 +9,8 @@ const props = defineProps<{
   entries: VoraStructureEntry[]
 }>()
 
+const initialListSectionHeight = globalThis.window.innerHeight * 0.6
+
 const rows = computed(() => getRows(props.entries, pinneds))
 
 const selecteds = reactive(new Set<string>()) // model ref id
@@ -160,7 +162,13 @@ function handleIncludeClick(row: Row) {
 </script>
 
 <template>
-  <PanelSection title="list">
+  <PanelSection
+    title="list"
+    :initial="{
+      open: true,
+      height: initialListSectionHeight,
+    }"
+  >
     <table class="table-fixed w-full border-collapse text-xs">
       <thead class="sticky z-10 top-0 bg-gray-600 text-white font-normal">
         <tr class="divide-x">
