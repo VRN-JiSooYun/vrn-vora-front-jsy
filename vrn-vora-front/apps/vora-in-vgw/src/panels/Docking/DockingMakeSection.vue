@@ -226,7 +226,7 @@ const dockingBoxZ = ref<number>(0)
  */
 const dockingBoxDepth = ref<number>(0)
 
-function clearDockingBox() {
+function resetDockingBox() {
   dockingBoxX.value = 0
   dockingBoxY.value = 0
   dockingBoxZ.value = 0
@@ -458,7 +458,7 @@ async function tryMakeDockingJob() {
       program.value = 'autodock_gpu'
       proteinChains.value = []
       ligands.value = []
-      clearDockingBox()
+      resetDockingBox()
       pose.value = 10
       jobName.value = ''
 
@@ -543,7 +543,7 @@ async function tryMakeDockingJob() {
             category="fluent"
             name="arrow-reset-24-filled"
             preset="default"
-            title="Clear Protein Chain"
+            title="Reset Protein Chain"
             @click="proteinChains = []"
           />
         </div>
@@ -564,7 +564,7 @@ async function tryMakeDockingJob() {
         </button>
 
         <select
-          class="bg-white/30 rounded-sm w-full text-left mb-1.5"
+          class="bg-white rounded-sm w-full text-left mb-1.5"
           @input="onInputProteinChainBySelector"
         >
           <option
@@ -638,7 +638,7 @@ async function tryMakeDockingJob() {
           }
         "
         @removeligand="ligands = ligands.filter((v) => v.smiles !== $event)"
-        @clear="ligands = []"
+        @reset="ligands = []"
       />
 
       <h2 class="font-bold text-base">Parameter</h2>
@@ -651,8 +651,8 @@ async function tryMakeDockingJob() {
             category="fluent"
             name="arrow-reset-24-filled"
             preset="default"
-            title="Clear Docking Box"
-            @click="clearDockingBox"
+            title="Reset Docking Box"
+            @click="resetDockingBox"
           />
         </div>
 
@@ -686,7 +686,7 @@ async function tryMakeDockingJob() {
             >
             <input
               v-model="dockingBoxX"
-              class="bg-white/30 rounded-sm w-full text-right gap-to-spin user-invalid:bg-orange-400 disabled:cursor-not-allowed"
+              class="bg-white rounded-sm w-full text-right gap-to-spin user-invalid:bg-orange-400 disabled:cursor-not-allowed"
               title="Wheel to change the value"
               type="number"
               required
@@ -707,7 +707,7 @@ async function tryMakeDockingJob() {
             >
             <input
               v-model="dockingBoxY"
-              class="bg-white/30 rounded-sm w-full text-right gap-to-spin user-invalid:bg-orange-400 disabled:cursor-not-allowed"
+              class="bg-white rounded-sm w-full text-right gap-to-spin user-invalid:bg-orange-400 disabled:cursor-not-allowed"
               title="Wheel to change the value"
               type="number"
               required
@@ -728,7 +728,7 @@ async function tryMakeDockingJob() {
             >
             <input
               v-model="dockingBoxZ"
-              class="bg-white/30 rounded-sm w-full text-right gap-to-spin user-invalid:bg-orange-400 disabled:cursor-not-allowed"
+              class="bg-white rounded-sm w-full text-right gap-to-spin user-invalid:bg-orange-400 disabled:cursor-not-allowed"
               title="Wheel to change the value"
               type="number"
               required
@@ -765,7 +765,7 @@ async function tryMakeDockingJob() {
               v-model="dockingBoxWidth"
               type="number"
               required
-              class="bg-white/30 rounded-sm w-full text-right gap-to-spin disabled:cursor-not-allowed"
+              class="bg-white rounded-sm w-full text-right gap-to-spin disabled:cursor-not-allowed"
               min="1"
               step="1"
             />
@@ -780,7 +780,7 @@ async function tryMakeDockingJob() {
               v-model="dockingBoxHeight"
               type="number"
               required
-              class="bg-white/30 rounded-sm w-full text-right gap-to-spin disabled:cursor-not-allowed"
+              class="bg-white rounded-sm w-full text-right gap-to-spin disabled:cursor-not-allowed"
               min="1"
               step="1"
             />
@@ -795,7 +795,7 @@ async function tryMakeDockingJob() {
               v-model="dockingBoxDepth"
               type="number"
               required
-              class="bg-white/30 rounded-sm w-full text-right gap-to-spin disabled:cursor-not-allowed"
+              class="bg-white rounded-sm w-full text-right gap-to-spin disabled:cursor-not-allowed"
               min="1"
               step="1"
             />
@@ -814,7 +814,7 @@ async function tryMakeDockingJob() {
             v-model.number="pose"
             type="number"
             required
-            class="bg-white/30 rounded-sm w-full text-right gap-to-spin"
+            class="bg-white rounded-sm w-full text-right gap-to-spin"
             min="1"
             step="1"
           />
@@ -832,7 +832,7 @@ async function tryMakeDockingJob() {
           <input
             v-model.trim="jobName"
             type="text"
-            class="bg-white/30 rounded-sm w-full text-left pl-2"
+            class="bg-white rounded-sm w-full text-left pl-2"
             required
             :placeholder="jobNameAutoSuggest"
             minlength="1"

@@ -17,7 +17,7 @@ const emit = defineEmits<{
   addligand: [ligand: LigandForDocking]
   updateligand: [originalSmiles: string, updated: LigandForDocking]
   removeligand: [smiles: string]
-  clear: []
+  reset: []
 }>()
 
 const noti$ = useNotificationStore()
@@ -250,7 +250,7 @@ function handlePaste(event: ClipboardEvent) {
           preset="default"
           title="Clear Ligand"
           :disabled="editingDetails.isOpen"
-          @click="emit('clear')"
+          @click="emit('reset')"
         />
       </div>
     </div>
@@ -259,7 +259,7 @@ function handlePaste(event: ClipboardEvent) {
     <div class="relative">
       <Simplebar
         v-show="!editingDetails.isOpen"
-        class="mb-1 relative h-[170px] bg-white/45 rounded-sm overflow-x-auto select-auto"
+        class="mb-1 relative h-[170px] bg-white rounded-sm overflow-x-auto select-auto"
         @paste="handlePaste"
       >
         <div
@@ -269,7 +269,7 @@ function handlePaste(event: ClipboardEvent) {
           <div
             v-for="ligand of ligands"
             :key="ligand.smiles"
-            class="group/element relative"
+            class="group/element border border-gray-500 shadow-md/20 relative"
           >
             <p
               class="w-[200px] text-xs text-white flex flex-row bg-black/50 px-1"
@@ -329,7 +329,7 @@ function handlePaste(event: ClipboardEvent) {
 
           <p
             v-if="ligands.length === 0"
-            class="w-full mt-12 text-center align-middle text-black/80"
+            class="w-full text-center align-middle text-black"
           >
             Paste from ChemDraw or SMILES
           </p>
@@ -348,7 +348,7 @@ function handlePaste(event: ClipboardEvent) {
         <label class="flex flex-row gap-2 justify-between">
           <input
             type="text"
-            class="w-full max-w-full bg-white/30 rounded-sm outline-0 focus:border-2 text-left text-xs pl-2 disabled:cursor-not-allowed"
+            class="w-full max-w-full bg-white rounded-sm outline-0 focus:border-2 text-left text-xs pl-2 disabled:cursor-not-allowed"
             :class="{
               'border border-red-500':
                 editingDetails.workingSmilesValid === 'invalid',
@@ -393,7 +393,7 @@ function handlePaste(event: ClipboardEvent) {
           </datalist>
           <input
             type="number"
-            class="bg-white/30 rounded-sm w-[4em] text-right gap-to-spin disabled:cursor-not-allowed"
+            class="bg-white rounded-sm w-[4em] text-right gap-to-spin disabled:cursor-not-allowed"
             min="0"
             max="14"
             step="0.1"
@@ -409,7 +409,7 @@ function handlePaste(event: ClipboardEvent) {
         <button
           type="button"
           title="Powered by the ChemAxon pKa module"
-          class="w-full bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-[3px] cursor-pointer disabled:bg-gray-700 disabled:cursor-not-allowed"
+          class="w-full bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-[3px] cursor-pointer disabled:bg-black/50 disabled:cursor-not-allowed"
           :disabled="
             editingDetails.workingSmilesValid !== 'valid' ||
             editingDetails.workingSmiles.length === 0 ||
@@ -426,7 +426,7 @@ function handlePaste(event: ClipboardEvent) {
           <span> Name </span>
           <input
             type="text"
-            class="w-full max-w-[200px] bg-white/30 rounded-sm outline-0 focus:border-2 text-left pl-2"
+            class="w-full max-w-[200px] bg-white rounded-sm outline-0 focus:border-2 text-left pl-2"
             placeholder="caffeine"
             :value="editingDetails.workingName"
             @input="
@@ -437,7 +437,7 @@ function handlePaste(event: ClipboardEvent) {
         </label>
         <button
           type="button"
-          class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] cursor-pointer disabled:bg-gray-700 disabled:cursor-not-allowed"
+          class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] cursor-pointer disabled:bg-black/50 disabled:cursor-not-allowed"
           :disabled="
             editingDetails.workingSmilesValid !== 'valid' ||
             editingDetails.workingSmiles.length === 0 ||
