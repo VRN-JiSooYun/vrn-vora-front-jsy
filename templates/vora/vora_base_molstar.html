@@ -1,59 +1,78 @@
 {% load static %}
+{% load static_cachebust %}
 
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <!-- Required meta tags -->
-    <meta name="referrer" content="no-referrer-when-downgrade" />
 
-    <!-- google login -->
-    <meta
-      name="google-site-verification"
-      content="kAva3LDhpp4k8Zc9n7D2VfbjR7lU7s_B4XhjbD7DTqs"
-    />
-    {% comment %}
-    <meta
-      name="google-signin-client_id"
-      content="652389828694-jk1sfnd4v09beo8atcc1rq89jbr438ga.apps.googleusercontent.com"
-    />
-    {% endcomment %}
+<head>
+  <!-- Required meta tags -->
+  <meta
+    name="referrer"
+    content="no-referrer-when-downgrade"
+  />
 
-    <!-- line break -->
-    {% block head_extra %} {% endblock head_extra %}
+  <!-- google login -->
+  <meta
+    name="google-site-verification"
+    content="kAva3LDhpp4k8Zc9n7D2VfbjR7lU7s_B4XhjbD7DTqs"
+  />
+  {% comment %}
+  <meta
+    name="google-signin-client_id"
+    content="652389828694-jk1sfnd4v09beo8atcc1rq89jbr438ga.apps.googleusercontent.com"
+  />
+  {% endcomment %}
 
-    <!-- vrn-vora-front -->
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- line break -->
+  {% block head_extra %} {% endblock head_extra %}
 
-    <link rel="icon" type="image/png" href="{% static 'vora/favicon.ico' %}" />
-    <title>VORA | Voronoi Groupware</title>
+  <!-- vrn-vora-front -->
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
 
-    <!-- EXTERNAL LIBRARIES -->
-    <!-- <script src="https://unpkg.com/@rdkit/rdkit/dist/RDKit_minimal.js"></script> -->
-    <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit/dist/RDKit_minimal.js"></script>
+  <link
+    rel="icon"
+    type="image/png"
+    href="{% static 'vora/favicon.ico' %}"
+  />
+  <title>VORA | Voronoi Groupware</title>
 
-    <script>
-      const originUserAgent = window.navigator.userAgent
-      Object.defineProperty(navigator, 'userAgent', { value: originUserAgent + " Firefox/143.0 (FOR_ENABLE_CHEMDRAWWEBV20_WASM)", })
-      Object.defineProperty(navigator, 'originUserAgent', { value: originUserAgent, })
-    </script>
-    <script src="{% static '/chemdrawweb/chemdrawweb.js' %}"></script>
+  <!-- EXTERNAL LIBRARIES -->
+  <!-- <script src="https://unpkg.com/@rdkit/rdkit/dist/RDKit_minimal.js"></script> -->
+  <script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit/dist/RDKit_minimal.js"></script>
 
-    <script type="module" src="{% static 'vora/index.js' %}"></script>
-    <link rel="stylesheet" href="{% static 'vora/index.css' %}" />
-  </head>
+  <script>
+    const originUserAgent = window.navigator.userAgent
+    Object.defineProperty(navigator, 'userAgent', { value: originUserAgent + " Firefox/143.0 (FOR_ENABLE_CHEMDRAWWEBV20_WASM)", })
+    Object.defineProperty(navigator, 'originUserAgent', { value: originUserAgent, })
+  </script>
+  <script src="{% static '/chemdrawweb/chemdrawweb.js' %}"></script>
 
-  <body>
-    {% block content %} {% endblock content %}
-    <div id="app"></div>
+  <script
+    type="module"
+    src="{% static_cachebust 'vora/index.js' %}"
+  ></script>
+  <link
+    rel="stylesheet"
+    href="{% static_cachebust 'vora/index.css' %}"
+  />
+</head>
 
-    <!-- VGW Tracking Service S -->
-    <script src="{% static '/js/vgw_analysis.js' %}?ver=0.0.2"></script>
-    <script>
-      var _TRK_USERID = "{{request.user.username}}";
-      var _TRK_USERNM = "{{request.user.member.member_name}}";
-      _vgwCall("send");
-    </script>
-    <!-- VGW Tracking Service E -->
-  </body>
+<body>
+  {% block content %} {% endblock content %}
+  <div id="app"></div>
+
+  <!-- VGW Tracking Service S -->
+  <script src="{% static '/js/vgw_analysis.js' %}?ver=0.0.2"></script>
+  <script>
+    var _TRK_USERID = "{{request.user.username}}";
+    var _TRK_USERNM = "{{request.user.member.member_name}}";
+    _vgwCall("send");
+  </script>
+  <!-- VGW Tracking Service E -->
+</body>
+
 </html>
