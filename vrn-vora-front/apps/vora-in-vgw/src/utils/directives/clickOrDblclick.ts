@@ -1,7 +1,7 @@
 import type { ObjectDirective } from 'vue'
 
 const clickOrDblClickMap = new WeakMap<HTMLElement, (e: PointerEvent) => void>()
-const DefaultTimeout = 200
+const DefaultTimeout = 300
 
 export const vClickOrDblclick: ObjectDirective<
   HTMLElement,
