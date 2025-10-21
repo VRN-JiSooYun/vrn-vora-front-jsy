@@ -259,70 +259,72 @@ function handlePaste(event: ClipboardEvent) {
     <div class="relative">
       <Simplebar
         v-show="!editingDetails.isOpen"
-        class="mb-1 relative h-[170px] bg-black/20 rounded-sm overflow-x-auto select-auto"
+        class="mb-1 relative h-[170px] bg-white/45 rounded-sm overflow-x-auto select-auto"
         @paste="handlePaste"
       >
-        <div class="py-[20px] px-[10px] flex flex-row flex-nowrap gap-2">
+        <div
+          class="px-[10px] h-[170px] flex flex-row items-center flex-nowrap gap-2"
+        >
+          <!-- per element -->
           <div
             v-for="ligand of ligands"
             :key="ligand.smiles"
             class="group/element relative"
           >
-            <MoleculeStructure
-              :structure="ligand.smiles"
-              :width="200"
-              :height="130"
-              className="rounded-lg"
-            />
-
-            <div
-              v-if="ligand.pkaAdjust"
-              class="absolute top-1 left-2 flex flex-row items-center gap-1"
-            >
-              <IconifyIcon
-                collection="codicon"
-                name="check"
-                class="text-green-500"
-              />
-              <span>
-                pH
-                {{ ligand.ph }}
-              </span>
-            </div>
-
-            <div
-              class="absolute top-1 right-1 invisible group-hover/element:visible flex flex-row items-center gap-1"
-            >
-              <IconButton
-                category="codicon"
-                name="edit"
-                preset="toolbar"
-                class="text-black"
-                title="Edit Ligand"
-                @click="openEditorWithExisted(ligand)"
-              />
-
-              <IconButton
-                category="codicon"
-                name="trash"
-                preset="toolbar"
-                class="text-black"
-                title="Remove Ligand"
-                @click="emit('removeligand', ligand.smiles)"
-              />
-            </div>
-
             <p
-              class="absolute bottom-1 left-0 w-full min-w-full max-w-full text-xs text-white overflow-hidden bg-black/50 px-1"
-              :title="ligand.smiles"
+              class="w-[200px] text-xs text-white flex flex-row bg-black/50 px-1"
             >
-              <span class="font-semibold block truncate">
+              <span
+                class="font-semibold flex-1 truncate"
+                :title="ligand.name"
+              >
                 {{ ligand.name }}
               </span>
-              <span class="block truncate">
-                {{ ligand.smiles }}
+
+              <span
+                v-if="ligand.pkaAdjust"
+                class="shrink-0 flex flex-row items-center gap-1"
+              >
+                <IconifyIcon
+                  collection="codicon"
+                  name="check"
+                  class="text-green-500"
+                />
+                <span>
+                  pH
+                  {{ ligand.ph }}
+                </span>
               </span>
             </p>
+            <div class="relative">
+              <MoleculeStructure
+                :structure="ligand.smiles"
+                :width="200"
+                :height="130"
+                className="rounded-lg"
+              />
+              <div
+                class="absolute top-1 right-1 invisible group-hover/element:visible flex flex-row items-center gap-1"
+              >
+                <IconButton
+                  category="codicon"
+                  name="edit"
+                  preset="toolbar"
+                  class="text-black"
+                  title="Edit Ligand"
+                  @click="openEditorWithExisted(ligand)"
+                />
+
+                <IconButton
+                  category="codicon"
+                  name="trash"
+                  preset="toolbar"
+                  class="text-black"
+                  title="Remove Ligand"
+                  @click="emit('removeligand', ligand.smiles)"
+                />
+              </div>
+            </div>
           </div>
 
           <p

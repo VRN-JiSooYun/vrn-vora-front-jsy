@@ -205,10 +205,12 @@ import Fluent_ChevronDown20Filled from '~icons/fluent/chevron-down-20-filled'
 import Fluent_ChevronDown20Regular from '~icons/fluent/chevron-down-20-regular'
 import Fluent_ChevronDown24Filled from '~icons/fluent/chevron-down-24-filled'
 import Fluent_ChevronDown24Regular from '~icons/fluent/chevron-down-24-regular'
-import Fluent_Star12Filled from '~icons/fluent/star-12-filled'
-import Fluent_Star12Regular from '~icons/fluent/star-12-regular'
+import Fluent_Eyedropper16Filled from '~icons/fluent/eyedropper-16-filled'
+import Fluent_Eyedropper16Regular from '~icons/fluent/eyedropper-16-regular'
 import Fluent_Info32Filled from '~icons/fluent/info-32-filled'
 import Fluent_Info32Regular from '~icons/fluent/info-32-regular'
+import Fluent_Star12Filled from '~icons/fluent/star-12-filled'
+import Fluent_Star12Regular from '~icons/fluent/star-12-regular'
 
 export const Fluent = {
   'arrow-reset-24-filled': Fluent_ArrowReset24Filled,
@@ -223,10 +225,12 @@ export const Fluent = {
   'chevron-down-20-regular': Fluent_ChevronDown20Regular,
   'chevron-down-24-filled': Fluent_ChevronDown24Filled,
   'chevron-down-24-regular': Fluent_ChevronDown24Regular,
-  'star-12-filled': Fluent_Star12Filled,
-  'star-12-regular': Fluent_Star12Regular,
+  'eyedropper-16-filled': Fluent_Eyedropper16Filled,
+  'eyedropper-16-regular': Fluent_Eyedropper16Regular,
   'info-32-filled': Fluent_Info32Filled,
   'info-32-regular': Fluent_Info32Regular,
+  'star-12-filled': Fluent_Star12Filled,
+  'star-12-regular': Fluent_Star12Regular,
 } as const
 
 import VoraCustom_Ligand from './ligand.png'

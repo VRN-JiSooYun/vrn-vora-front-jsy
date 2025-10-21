@@ -45,6 +45,12 @@ export class VoraInteractionManager {
 
   readonly highlightLabelChanged = new Subject<HighlightLabelChangedEvent>()
 
+  readonly selectionChanged = new Subject<unknown>()
+
+  get anySelection() {
+    return this.#plugin.managers.structure.selection.elementCount() > 0
+  }
+
   constructor(vm: VoraMolstar) {
     this.vm = vm
   }
@@ -449,7 +455,9 @@ export class VoraInteractionManager {
     //   this.#plugin.managers.structure.selection.entries,
     // )
   }
-  #onChanged = () => {
+  #onChanged = (params: unknown) => {
+    this.selectionChanged.next(null)
+
     // console.debug(
     //   'selection changed',
     //   this.#plugin.managers.structure.selection.entries,

@@ -25,6 +25,11 @@ const emit = defineEmits<{
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
 
+const anySelection = computedObservable(
+  vm.managers.interaction.selectionChanged,
+  () => vm.managers.interaction.anySelection,
+)
+
 const user = useUser()
 const noti$ = useNotificationStore()
 
@@ -543,14 +548,30 @@ async function tryMakeDockingJob() {
           />
         </div>
 
+        <button
+          type="button"
+          class="bg-purple-800 hove r:bg-purple-900 text-white font-bold px-1 py-1 mb-1.5 cursor-pointer disabled:cursor-not-allowed disabled:bg-black/50"
+          title="Extract a protein chain from selections"
+          :disabled="!anySelection"
+          @click="extractProteinChainFromSelection"
+        >
+          <IconifyIcon
+            collection="fluent"
+            name="eyedropper-16-filled"
+            class="inline"
+          />
+          Extract
+        </button>
+
         <select
-          class="bg-white/30 rounded-sm w-full text-left"
+          class="bg-white/30 rounded-sm w-full text-left mb-1.5"
           @input="onInputProteinChainBySelector"
         >
           <option
             value="placeholder"
             selected
             disabled
+            class="bg-gray-600 text-white"
           >
             Select chain to add
           </option>
@@ -562,14 +583,6 @@ async function tryMakeDockingJob() {
             {{ option.label }}
           </option>
         </select>
-
-        <button
-          type="button"
-          class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold py-[3px] mb-2 cursor-pointer"
-          @click="extractProteinChainFromSelection"
-        >
-          Add from Selection
-        </button>
 
         <ul v-if="proteinChains.length > 0">
           <li
@@ -645,10 +658,17 @@ async function tryMakeDockingJob() {
 
         <button
           type="button"
-          class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] mb-2 cursor-pointer"
+          class="bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs px-1 py-1 mb-1.5 cursor-pointer disabled:cursor-not-allowed disabled:bg-black/50"
+          title="Extract a docking box from selections"
+          :disabled="!anySelection"
           @click="extractDockingBoxFromtSelection"
         >
-          Extract from Selection
+          <IconifyIcon
+            collection="fluent"
+            name="eyedropper-16-filled"
+            class="inline"
+          />
+          Extract
         </button>
 
         <div
