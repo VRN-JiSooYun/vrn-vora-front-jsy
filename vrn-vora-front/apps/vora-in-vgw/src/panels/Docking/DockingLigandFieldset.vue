@@ -216,7 +216,7 @@ function handlePaste(event: ClipboardEvent) {
 <template>
   <!-- YOU SHOULD ADD class w-full min-w-full max-w-full together -->
   <fieldset
-    class="block border-l-2 border-black pl-2 pb-2 hover:bg-white/10 w-full max-w-full min-w-full"
+    class="block border-l-2 border-black pl-2 hover:bg-white/10 w-full max-w-full min-w-full"
   >
     <div class="mb-[6px] flex flex-row justify-between items-center">
       <span class="font-bold flex flex-row items-center gap-2">

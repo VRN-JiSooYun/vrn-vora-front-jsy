@@ -485,7 +485,7 @@ async function tryMakeDockingJob() {
     >
       <h2 class="font-bold text-base">Program</h2>
 
-      <fieldset class="border-l-2 border-black pl-2 pb-1 hover:bg-white/10">
+      <fieldset class="border-l-2 border-black pl-2 hover:bg-white/10">
         <label class="mr-2 inline-flex flex-row items-center gap-1">
           <input
             v-model="program"
@@ -528,7 +528,7 @@ async function tryMakeDockingJob() {
 
       <!-- <div class="h-0 w-full border-b-[1px] border-white/40"></div> -->
 
-      <h2 class="font-bold text-base">Input</h2>
+      <h2 class="font-bold text-base mt-3">Input</h2>
 
       <fieldset class="border-l-2 border-black pl-2 pb-1 hover:bg-white/10">
         <div class="mb-[6px] flex flex-row justify-between items-center">
@@ -641,10 +641,10 @@ async function tryMakeDockingJob() {
         @reset="ligands = []"
       />
 
-      <h2 class="font-bold text-base">Parameter</h2>
+      <h2 class="font-bold text-base mt-3">Parameter</h2>
       <!-- <div class="h-0 w-full border-b-[1px] border-white/40"></div> -->
 
-      <fieldset class="border-l-2 border-black pl-2 pb-1 hover:bg-white/10">
+      <fieldset class="border-l-2 border-black pl-2 hover:bg-white/10">
         <div class="mb-[6px] flex flex-row justify-between items-center">
           <span class="font-bold text-sm"> Docking Box </span>
           <IconButton
@@ -805,7 +805,7 @@ async function tryMakeDockingJob() {
 
       <div class="h-0 w-full border-b-[1px] border-white/40"></div>
 
-      <fieldset class="border-l-2 border-black pl-2 pb-1 hover:bg-white/10">
+      <fieldset class="border-l-2 border-black pl-2 hover:bg-white/10">
         <div class="text-sm font-bold mb-[6px]">Pose</div>
 
         <label class="flex flex-row items-center justify-between">
@@ -821,10 +821,10 @@ async function tryMakeDockingJob() {
         </label>
       </fieldset>
 
-      <h2 class="font-bold text-base">Job</h2>
+      <h2 class="font-bold text-base mt-3">Job</h2>
       <!-- <div class="h-0 w-full border-b-[1px] border-white/40"></div> -->
 
-      <fieldset class="border-l-2 border-black pl-2 pb-1 hover:bg-white/10">
+      <fieldset class="border-l-2 border-black pl-2 hover:bg-white/10">
         <!-- <div class="font-bold mb-[6px]">Job</div> -->
 
         <label class="flex flex-row items-center justify-between pt-[6px]">
@@ -842,7 +842,7 @@ async function tryMakeDockingJob() {
 
       <button
         type="button"
-        class="w-full bg-purple-800 hover:bg-purple-900 text-base text-white font-bold py-[6px] mt-1 cursor-pointer disabled:cursor-not-allowed disabled:bg-black/50"
+        class="w-full bg-purple-800 hover:bg-purple-900 text-base text-white font-bold py-[6px] mt-5 cursor-pointer disabled:cursor-not-allowed disabled:bg-black/50"
         :disabled="isReadyToMakeDockingJob !== true"
         :title="
           typeof isReadyToMakeDockingJob === 'string'
