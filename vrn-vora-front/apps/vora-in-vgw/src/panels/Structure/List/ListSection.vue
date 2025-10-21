@@ -171,7 +171,7 @@ function handleIncludeClick(row: Row) {
   >
     <table class="table-fixed w-full border-collapse text-xs">
       <thead class="sticky z-10 top-0 bg-gray-600 text-white font-normal">
-        <tr class="divide-x">
+        <tr class="divide-x divide-white/20">
           <th class="w-10 py-1 font-normal">Row</th>
           <th class="w-8 py-1 font-normal">In</th>
           <th class="py-1 font-normal">Title</th>

@@ -151,7 +151,7 @@ function download(entry: VoraStructureEntry) {
 
 <template>
   <tr
-    class="divide-x divide-white hover:bg-white/50"
+    class="divide-x divide-white/20 hover:bg-white/50"
     :class="[
       row.type === 'entry-multimodel' &&
         selected === 1 &&
