@@ -18,6 +18,40 @@ export const VoraMolstarSpec: PluginSpec = {
   animations: [],
   // src/mol-canvas3d/canvas3d.ts
   canvas3d: {
+    /*
+     * 1️⃣ Far Clipping Plane 계산
+     * const normalizedFar = Math.max(clipFar ? radius : radiusMax, minFar);
+     * 2️⃣ Near Clipping Plane 제한
+     * near = Math.max(Math.min(radiusMax, minNear), near);
+     * 3️⃣ 최대 줌아웃 거리 제한
+     * const maxDistance = Math.min(Math.max(camera.state.radiusMax * 1000, 0.01), p.maxDistance);
+     *
+     * camera.radiusMax = getSceneRadius()
+     * getSceneRadius() = scene.boundingSphere.radius * p.sceneRadiusFactor
+     * default 1
+     * min: 1
+     * max: 10
+     */
+    sceneRadiusFactor: 10,
+    // src/mol-canvas3d/controls/trackball.ts
+    trackball: {
+      // minDistance: 0,
+      // maxDistance: 1e250,
+
+      /**
+       * minDistance = minDistanceFactor * boundingSphere.radius + minDistancePadding
+       * maxDistance = max(maxDistanceFactor * boundingSphere.radius, maxDistanceMin)
+       */
+      autoAdjustMinMaxDistance: {
+        name: 'on',
+        params: {
+          minDistanceFactor: 0, // default 0, same as default
+          minDistancePadding: 0, // default 5
+          maxDistanceFactor: 10, // default 10, same as default
+          maxDistanceMin: Number.POSITIVE_INFINITY, // default 20
+        },
+      },
+    },
     cameraClipping: {
       far: false,
       minNear: 0.1,
