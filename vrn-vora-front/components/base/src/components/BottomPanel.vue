@@ -48,7 +48,7 @@ const headerHeight: ShallowRef<number, number> = useElementBounding(
   <Transition>
     <div
       v-show="layoutDetails.bottomPanel.open"
-      class="w-full flex flex-col bg-[#c9c9c9] z-[200]"
+      class="w-full flex flex-col bg-[#c9c9c9] z-200"
       :style="{ height: `${size}px` }"
     >
       <ResizeHandle

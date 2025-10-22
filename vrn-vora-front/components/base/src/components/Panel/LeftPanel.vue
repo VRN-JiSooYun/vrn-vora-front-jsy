@@ -32,7 +32,7 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="h-full flex flex-row z-[300] shadow-sm/10">
+  <div class="h-full flex flex-row z-300 shadow-sm/10">
     <!-- <nav
       class="flex flex-col justify-between items-center py-3 w-[48px] bg-linear-to-bl from-[#595959dd] to-[#595959] border-r-[1px] border-[#898989]"
     >

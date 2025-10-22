@@ -626,7 +626,7 @@ async function tryMakeDockingJob() {
         </p>
       </fieldset>
 
-      <div class="h-0 w-full border-b-[1px] border-white/40"></div>
+      <div class="h-0 w-full border-b border-white/40"></div>
 
       <DockingLigandFieldset
         :ligands="ligands"
@@ -803,7 +803,7 @@ async function tryMakeDockingJob() {
         </div>
       </fieldset>
 
-      <div class="h-0 w-full border-b-[1px] border-white/40"></div>
+      <div class="h-0 w-full border-b border-white/40"></div>
 
       <fieldset class="border-l-2 border-black pl-2 hover:bg-white/10">
         <div class="text-sm font-bold mb-[6px]">Pose</div>

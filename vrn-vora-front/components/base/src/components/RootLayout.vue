@@ -91,7 +91,7 @@ onMounted(() => {
       <!-- overflow-y-hidden for bottomPanel size:0 & open: true -->
       <div class="flex-1 flex flex-col overflow-hidden">
         <main
-          class="overflow-hidden z-[100] relative"
+          class="overflow-hidden z-100 relative"
           :style="{ height: editorAreaHeight }"
         >
           <slot name="editorarea" />

@@ -31,7 +31,7 @@ function openNewVORA() {
 </script>
 
 <template>
-  <div class="h-[35px] bg-[#433a79] relative z-[700] shadow-sm/10">
+  <div class="h-[35px] bg-[#433a79] relative z-700 shadow-sm/10">
     <div class="flex flex-row items-center h-full absolute left-[5px] gap-1">
       <button
         type="button"
@@ -68,7 +68,7 @@ function openNewVORA() {
       </div>
 
       <div
-        class="relative w-full h-[30px] border-[#705fd5] border-solid border-[1px] rounded-[5px] bg-white/5 content-center text-center hover:border-[#705fd5] hover:bg-white/15"
+        class="relative w-full h-[30px] border-[#705fd5] border-solid border rounded-[5px] bg-white/5 content-center text-center hover:border-[#705fd5] hover:bg-white/15"
       >
         <span
           class="flex flex-row items-center justify-center gap-1 cursor-pointer text-[#a59dd1] hover:text-white"

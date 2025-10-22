@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/multi-word-component-names -->
 <script setup lang="ts">
 import { computed, onMounted, useTemplateRef } from 'vue'
 import { useDropZone, useEventListener, useFullscreen } from '@vueuse/core'
@@ -38,7 +39,7 @@ const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
 const vmContainer = computed(() => vmRef.value?.container)
 const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
-  async onDrop(files, event) {
+  async onDrop(files) {
     for (const file of files ?? []) {
       await vm$.addData(file)
     }
@@ -408,7 +409,7 @@ function openPDBSummary() {
 
       <div
         v-if="isOverDropZone"
-        class="absolute z-[190] top-0 left-0 w-full h-full border-2 border-dashed border-gray-300 bg-gray-800/80 content-center text-center text-white text-2xl pointer-events-none"
+        class="absolute z-190 top-0 left-0 w-full h-full border-2 border-dashed border-gray-300 bg-gray-800/80 content-center text-center text-white text-2xl pointer-events-none"
       >
         <h1 class="text-4xl mb-4">Drop files here</h1>
         <p>
@@ -542,6 +543,6 @@ function openPDBSummary() {
     <!-- >>>>STATUS BAR<<<< -->
   </RootLayout>
 
-  <ContextMenuArea class="z-[2200]" />
-  <NotificationArea class="z-[2300]" />
+  <ContextMenuArea class="z-2200" />
+  <NotificationArea class="z-2300" />
 </template>

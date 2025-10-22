@@ -1,7 +1,7 @@
 <template>
   <footer
     role="status"
-    class="h-[22px] w-full flex flex-row justify-between bg-[#ff6500] z-[500] relative"
+    class="h-[22px] w-full flex flex-row justify-between bg-[#ff6500] z-500 relative"
   >
     <div class="h-full flex flex-row items-center gap-2">
       <slot name="left"></slot>

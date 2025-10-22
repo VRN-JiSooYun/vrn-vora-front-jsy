@@ -32,7 +32,7 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="h-full flex flex-row z-[300] shadow-sm/10">
+  <div class="h-full flex flex-row z-300 shadow-sm/10">
     <ResizeHandle
       v-show="layoutDetails.rightPanel.open"
       direction="row"
@@ -52,7 +52,7 @@ watchEffect(() => {
     </Transition>
 
     <nav
-      class="flex flex-col justify-between items-center py-3 w-[48px] bg-linear-to-br from-[#595959dd] to-[#595959] border-l-[1px] border-[#898989]"
+      class="flex flex-col justify-between items-center py-3 w-[48px] bg-linear-to-br from-[#595959dd] to-[#595959] border-l border-[#898989]"
     >
       <div class="flex flex-col items-center gap-4">
         <slot name="menu-top"></slot>
