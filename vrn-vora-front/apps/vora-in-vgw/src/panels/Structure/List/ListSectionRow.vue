@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { vOnClickOutside } from '@vueuse/components'
 import { IconifyIcon } from '@vrn-vora-front/components-base'
-import type { Row } from './ListRowMaker'
+import type { Row } from '../../../list/ListRowMaker'
 import { ref, shallowRef } from 'vue'
 import ContextMenu from '../../../contextmenu/ContextMenu.vue'
 import { useNotificationStore } from '../../../notification/store'

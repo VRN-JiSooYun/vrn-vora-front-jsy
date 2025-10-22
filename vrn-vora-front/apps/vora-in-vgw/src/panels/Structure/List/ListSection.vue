@@ -1,29 +1,21 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
 import { PanelSection } from '@vrn-vora-front/components-base'
-import type { VoraStructureEntry } from '@vrn-vora-front/components-molstar'
-import { getRows, type Row } from './ListRowMaker'
+import { type Row } from '../../../list/ListRowMaker'
 import ListSectionRow from './ListSectionRow.vue'
-
-const props = defineProps<{
-  entries: VoraStructureEntry[]
-}>()
+import { useList } from '../../../list/store'
 
 const initialListSectionHeight = globalThis.window.innerHeight * 0.6
 
-const rows = computed(() => getRows(props.entries, pinneds))
-
-const selecteds = reactive(new Set<string>()) // model ref id
-const pinneds = reactive(new Set<string>()) // model ref id
+const list$ = useList()
 
 function getSelected(row: Row) {
   if (row.type === 'entry-multimodel') {
     return (
-      row.entry.models.filter((model) => selecteds.has(model.model.ref))
+      row.entry.models.filter((model) => list$.selecteds.has(model.model.ref))
         .length / row.entry.models.length
     )
   } else {
-    return selecteds.has(row.id) ? 1 : 0
+    return list$.selecteds.has(row.id) ? 1 : 0
   }
 }
 
@@ -33,19 +25,19 @@ function handleRowCtrlClick(row: Row) {
   switch (row.type) {
     case 'entry-multimodel':
       if (getSelected(row) === 1) {
-        for (const m of row.entry.models) selecteds.delete(m.model.ref)
+        for (const m of row.entry.models) list$.selecteds.delete(m.model.ref)
       } else {
-        for (const m of row.entry.models) selecteds.add(m.model.ref)
+        for (const m of row.entry.models) list$.selecteds.add(m.model.ref)
       }
 
       break
 
     case 'model':
     case 'entry-singlemodel':
-      if (selecteds.has(row.id)) {
-        selecteds.delete(row.id)
+      if (list$.selecteds.has(row.id)) {
+        list$.selecteds.delete(row.id)
       } else {
-        selecteds.add(row.id)
+        list$.selecteds.add(row.id)
       }
       break
   }
@@ -57,10 +49,10 @@ function handleRowShiftClick(row: Row) {
     return
   }
 
-  const lastIndex = rows.value.findIndex(
+  const lastIndex = list$.rows.findIndex(
     (r) => r.id === lastClickedSelected?.id,
   )
-  const currentIndex = rows.value.findIndex((r) => r.id === row.id)
+  const currentIndex = list$.rows.findIndex((r) => r.id === row.id)
   if (lastIndex === -1 || currentIndex === -1) {
     handleRowClick(row)
     return
@@ -70,28 +62,28 @@ function handleRowShiftClick(row: Row) {
     number,
   ]
 
-  rows.value.slice(start, end + 1).forEach((r) => {
+  list$.rows.slice(start, end + 1).forEach((r) => {
     switch (r.type) {
       case 'entry-singlemodel':
       case 'model':
-        selecteds.add(r.id)
+        list$.selecteds.add(r.id)
     }
   })
 
   if (row.type === 'entry-multimodel')
-    for (const m of row.entry.models) selecteds.add(m.model.ref)
+    for (const m of row.entry.models) list$.selecteds.add(m.model.ref)
 
   lastClickedSelected = row
 }
 function handleRowClick(row: Row) {
-  selecteds.clear()
+  list$.selecteds.clear()
   switch (row.type) {
     case 'entry-multimodel':
-      row.entry.models.forEach((m) => selecteds.add(m.model.ref))
+      row.entry.models.forEach((m) => list$.selecteds.add(m.model.ref))
       break
     case 'model':
     case 'entry-singlemodel':
-      selecteds.add(row.id)
+      list$.selecteds.add(row.id)
       break
   }
 
@@ -111,8 +103,8 @@ function handleIncludeShiftClick(row: Row) {
     handleIncludeClick(row)
     return
   }
-  const lastIndex = rows.value.findIndex((r) => r.id === lastClickedInclude?.id)
-  const currentIndex = rows.value.findIndex((r) => r.id === row.id)
+  const lastIndex = list$.rows.findIndex((r) => r.id === lastClickedInclude?.id)
+  const currentIndex = list$.rows.findIndex((r) => r.id === row.id)
   if (lastIndex === -1 || currentIndex === -1) {
     handleIncludeClick(row)
     return
@@ -122,7 +114,7 @@ function handleIncludeShiftClick(row: Row) {
     number,
   ]
 
-  rows.value.slice(start, end + 1).forEach((r) => {
+  list$.rows.slice(start, end + 1).forEach((r) => {
     switch (r.type) {
       case 'entry-singlemodel':
       case 'model':
@@ -138,11 +130,11 @@ function handleIncludeShiftClick(row: Row) {
 function handleIncludeDblClick(row: Row) {
   if (row.type === 'entry-multimodel') return
 
-  if (pinneds.has(row.id)) {
-    pinneds.delete(row.id)
+  if (list$.pinneds.has(row.id)) {
+    list$.pinneds.delete(row.id)
   } else {
     if (row.model.modelVisible === false) row.model.setModelVisibility(true)
-    pinneds.add(row.id)
+    list$.pinneds.add(row.id)
   }
 
   lastClickedInclude = row
@@ -150,9 +142,9 @@ function handleIncludeDblClick(row: Row) {
 function handleIncludeClick(row: Row) {
   if (row.type === 'entry-multimodel') return
 
-  rows.value
+  list$.rows
     .filter((row) => row.type !== 'entry-multimodel')
-    .filter((row) => pinneds.has(row.id) === false)
+    .filter((row) => list$.pinneds.has(row.id) === false)
     .forEach((row) => row.model.setModelVisibility(false))
 
   row.model.setModelVisibility(true)
@@ -181,9 +173,9 @@ function handleIncludeClick(row: Row) {
 
       <tbody>
         <ListSectionRow
-          v-for="row in rows"
+          v-for="row in list$.rows"
           :key="row.id"
-          :pinned="pinneds.has(row.id)"
+          :pinned="list$.pinneds.has(row.id)"
           :selected="getSelected(row)"
           :row="row"
           @rowctrlclick="handleRowCtrlClick(row)"
@@ -196,7 +188,7 @@ function handleIncludeClick(row: Row) {
         />
 
         <tr
-          v-if="rows.length === 0"
+          v-if="list$.rows.length === 0"
           class="text-center text-white font-bold"
         >
           <td

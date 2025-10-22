@@ -1,7 +1,7 @@
 import { shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { defineStore } from 'pinia'
-import { useLocalStorage } from '@vueuse/core'
+import { useLocalStorage, whenever } from '@vueuse/core'
 import type {
   VoraMolstar,
   VoraStructureEntry,
@@ -155,5 +155,13 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     return entry
   }
 
-  return { vm: vmRef, setVM, addData, recents }
+  const entries = shallowRef<VoraStructureEntry[]>([])
+  whenever(vmRef, (cur, old, cleanup) => {
+    const subscription = cur.managers.structure.changed.subscribe(() => {
+      entries.value = vmRef.value?.managers.structure.entries.slice() ?? []
+    })
+    cleanup(() => subscription.unsubscribe())
+  })
+
+  return { vm: vmRef, setVM, addData, recents, entries }
 })

@@ -3,15 +3,17 @@ import { computed } from 'vue'
 import { getTreeRows, type Row } from './TreeRowMaker'
 import { PanelSection } from '@vrn-vora-front/components-base'
 import TreeSectionRow from './TreeSectionRow.vue'
-import type {
-  VoraMolstar,
-  VoraStructureEntry,
-} from '@vrn-vora-front/components-molstar'
+import { useVoraMolstar } from '../../../voramolstar/store'
 
-const props = defineProps<{
-  vm: VoraMolstar
-  entries: VoraStructureEntry[]
-}>()
+const vm$ = useVoraMolstar()
+const props = {
+  get vm() {
+    return vm$.vm!
+  },
+  get entries() {
+    return vm$.entries
+  },
+}
 
 const rows = computed(() => getTreeRows(props.entries))
 
@@ -162,7 +164,7 @@ function handleSelectionClick(row: Row) {
     <TreeSectionRow
       v-for="row in rows"
       :key="row.id"
-      :vm="vm"
+      :vm="props.vm"
       :row="row"
       @selectionctrlclick="handleSelectionCtrlClick(row)"
       @selectionshiftclick="handleSelectionShiftClick(row)"
