@@ -38,7 +38,7 @@ defineProps<{
         $props.preset === 'default' && $props.disabled,
 
       // SECTION HEADER PRESET
-      'section-header-preset h-[16px] w-[16px] p-[1px] text-[14px] rounded-xs':
+      'section-header-preset h-[16px] w-[16px] p-px text-[14px] rounded-xs':
         $props.preset === 'section-header',
       'section-header-preset hover:bg-black/10 hover:active:bg-black/30 text-white':
         $props.preset === 'section-header' && !$props.disabled,
