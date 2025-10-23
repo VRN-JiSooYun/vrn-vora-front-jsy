@@ -1,31 +1,201 @@
 <script setup lang="ts">
-import { useList } from '../list/store'
-import { IconButton } from '@vrn-vora-front/components-base'
-import { useVoraMolstar } from '../voramolstar/store'
 import { computed } from 'vue'
+import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
+import { useVoraMolstar } from '../voramolstar/store'
+import type { ModelFormat } from 'molstar/lib/mol-model-formats/format'
+import type { SdfFileCompound } from 'molstar/lib/mol-io/reader/sdf/parser'
+import Simplebar from 'simplebar-vue'
+import type { VoraModel } from '@vrn-vora-front/components-molstar'
+import { useList } from '../list/store'
+import { vClickOrDblclick } from '../utils/directives/clickOrDblclick'
 
 const vm$ = useVoraMolstar()
 const list$ = useList()
+const rows = computed(() =>
+  vm$.entries
+    .filter((e) => e.format === 'sdf')
+    .flatMap((entry) =>
+      entry.models.map((model) => {
+        const sdf = model.model.data?.sourceData as ModelFormat<SdfFileCompound>
 
-const models = computed(() => vm$.entries.flatMap((entry) => entry.models))
+        const keys = sdf.data.dataItems.dataHeader.toArray() as string[]
+        const values = sdf.data.dataItems.data.toArray() as string[]
+
+        const angleContentRegex = /<([^<>]+)>/
+        const kvs = keys.map((k, i) => {
+          const extracted = k.match(angleContentRegex)
+
+          const key = (extracted ? (extracted[1] ?? '') : '').trim()
+          const value = (values[i] ?? '').trim()
+
+          return { key, value }
+        })
+
+        return {
+          model,
+          kvs,
+        }
+      }),
+    ),
+)
+
+let lastClickedInclude = null as VoraModel | null
+
+function handleIncludeCtrlClick(model: VoraModel) {
+  model.setModelVisibility(!model.modelVisible)
+  lastClickedInclude = model
+}
+function handleIncludeShiftClick(model: VoraModel) {
+  if (lastClickedInclude == null) {
+    handleIncludeClick(model)
+    return
+  }
+  const lastIndex = list$.rows.findIndex(
+    (r) => r.id === lastClickedInclude?.model.ref,
+  )
+  const currentIndex = list$.rows.findIndex((r) => r.id === model.model.ref)
+  if (lastIndex === -1 || currentIndex === -1) {
+    handleIncludeClick(model)
+    return
+  }
+  const [start, end] = [lastIndex, currentIndex].sort((a, b) => a - b) as [
+    number,
+    number,
+  ]
+
+  list$.rows.slice(start, end + 1).forEach((r) => {
+    switch (r.type) {
+      case 'entry-singlemodel':
+      case 'model':
+        r.model.setModelVisibility(true)
+    }
+  })
+
+  // if (row.type === 'entry-multimodel')
+  //   for (const m of row.entry.models) m.setModelVisibility(true)
+
+  lastClickedInclude = model
+}
+function handleIncludeDblClick(model: VoraModel) {
+  const modelRef = model.model.ref
+  if (list$.pinneds.has(modelRef)) {
+    list$.pinneds.delete(modelRef)
+  } else {
+    if (model.modelVisible === false) model.setModelVisibility(true)
+    list$.pinneds.add(modelRef)
+  }
+
+  lastClickedInclude = model
+}
+function handleIncludeClick(model: VoraModel) {
+  list$.rows
+    .filter((row) => row.type !== 'entry-multimodel')
+    .filter((row) => list$.pinneds.has(row.id) === false)
+    .forEach((row) => row.model.setModelVisibility(false))
+
+  model.setModelVisibility(true)
+
+  lastClickedInclude = model
+}
 
 function handleMoveIncludeToTop() {
-  // TODO
+  // 끈다
+  if (lastClickedInclude) {
+    if (list$.pinneds.has(lastClickedInclude.model.ref) === false) {
+      lastClickedInclude.setModelVisibility(false)
+    }
+  }
+
+  if (rows.value.length === 0) return
+  // 켠다
+
+  const first = rows.value.at(0)!
+  first.model.setModelVisibility(true)
+
+  lastClickedInclude = first.model
 }
 function handleMoveIncludeUp() {
-  // TODO
+  // init if In not exist
+  if (lastClickedInclude == null) {
+    if (rows.value.length === 0) return
+    else {
+      const last = rows.value.at(-1)!
+      last.model.setModelVisibility(true)
+      lastClickedInclude = last.model
+      return
+    }
+  }
+
+  const rowIndex = rows.value.findIndex(
+    (r) => r.model.model.ref === lastClickedInclude!.model.ref,
+  )
+
+  if (rowIndex === -1) return
+
+  // 끈다
+  if (list$.pinneds.has(lastClickedInclude.model.ref) === false) {
+    lastClickedInclude.setModelVisibility(false)
+  }
+
+  // 켠다
+  const nextInRow = rows.value.at(rowIndex - 1)!
+  nextInRow.model.setModelVisibility(true)
+
+  lastClickedInclude = nextInRow.model
 }
 function handleMoveIncludeDown() {
-  // TODO
+  // init if In not exist
+  if (lastClickedInclude == null) {
+    if (rows.value.length === 0) return
+    else {
+      const first = rows.value.at(0)!
+      first.model.setModelVisibility(true)
+      lastClickedInclude = first.model
+      return
+    }
+  }
+
+  const rowIndex = rows.value.findIndex(
+    (r) => r.model.model.ref === lastClickedInclude!.model.ref,
+  )
+
+  if (rowIndex === -1) return
+
+  // 끈다
+  if (list$.pinneds.has(lastClickedInclude.model.ref) === false) {
+    lastClickedInclude.setModelVisibility(false)
+  }
+
+  // 켠다
+  const nextInRow = rows.value.at((rowIndex + 1) % rows.value.length)!
+  nextInRow.model.setModelVisibility(true)
+
+  lastClickedInclude = nextInRow.model
 }
 function handleMoveIncludeToBottom() {
-  // TODO
+  // 끈다
+  if (lastClickedInclude) {
+    if (list$.pinneds.has(lastClickedInclude.model.ref) === false) {
+      lastClickedInclude.setModelVisibility(false)
+    }
+  }
+
+  if (rows.value.length === 0) return
+  // 켠다
+  const lastRow = rows.value.at(-1)!
+  lastRow.model.setModelVisibility(true)
+
+  lastClickedInclude = lastRow.model
+}
+
+function setStar(model: VoraModel, stars: 0 | 1 | 2 | 3) {
+  model.setStars(stars)
 }
 </script>
 
 <template>
-  <div class="w-full h-full flex flex-row items-stretch">
-    <div class="flex flex-col items-stretch mt-[34px]">
+  <div class="w-full h-full flex flex-row">
+    <div class="flex flex-col items-stretch mt-6">
       <IconButton
         class="bg-gray-300 py-1 rounded-none! text-black!"
         preset="toolbar"
@@ -59,72 +229,177 @@ function handleMoveIncludeToBottom() {
         @click="handleMoveIncludeToBottom"
       />
     </div>
-    <table class="table-fixed max-w-full border-collapse text-xs">
-      <thead class="sticky z-10 top-0 bg-gray-600 text-white font-normal">
-        <tr class="divide-x divide-white/20">
-          <!-- CATEGORY: LIST START -->
-          <th class="w-10 py-1 font-normal">Row</th>
-          <th class="w-8 py-1 font-normal">In</th>
-          <!-- overflow-auto must be follewed with resize -->
-          <th class="resize-x overflow-auto py-1 font-normal">Title</th>
-          <th class="w-16 py-1 font-normal">Stars</th>
-          <!-- CATEGORY: LIST END -->
+    <Simplebar class="flex-1 h-full max-h-full overflow-auto">
+      <table class="table-fixed border-collapse text-xs">
+        <thead class="sticky z-10 top-0 bg-gray-600 text-white font-normal">
+          <tr class="divide-x divide-white/20">
+            <!-- CATEGORY: LIST START -->
+            <th class="w-10 py-1 font-normal">Row</th>
+            <th class="w-8 py-1 font-normal">In</th>
+            <!-- overflow-auto must be follewed with resize -->
+            <th class="resize-x overflow-auto py-1 font-normal w-[200px]">
+              Title
+            </th>
+            <th class="w-16 py-1 font-normal">Stars</th>
+            <!-- CATEGORY: LIST END -->
 
-          <!-- CATEGORY: DOCKING START -->
-          <th
-            class="w-16 py-1 font-normal bg-gray-500"
-            title="Docking Cluster"
+            <!-- CATEGORY: DOCKING START -->
+            <th
+              class="w-16 py-1 font-normal bg-gray-500"
+              title="Docking Cluster"
+            >
+              Cluster
+            </th>
+            <th
+              class="w-16 py-1 font-normal bg-gray-500"
+              title="Docking Rank"
+            >
+              Rank
+            </th>
+            <th
+              class="w-16 py-1 font-normal bg-gray-500"
+              title="Docking Score"
+            >
+              Score
+            </th>
+            <th
+              class="w-16 py-1 font-normal bg-gray-500"
+              title="Docking Protein"
+            >
+              Protein
+            </th>
+            <th
+              class="w-16 py-1 font-normal bg-gray-500"
+              title="Docking Program"
+            >
+              Program
+            </th>
+            <!-- CATEGORY: DOCKING END -->
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="(row, i) in rows"
+            :key="row.model.model.ref"
+            class="h-5 max-h-5 odd:bg-white/10 even:bg-white/30 hover:bg-white/50 *:px-2 *:overflow-clip"
           >
-            Cluster
-          </th>
-          <th
-            class="w-16 py-1 font-normal bg-gray-500"
-            title="Docking Rank"
-          >
-            Rank
-          </th>
-          <th
-            class="w-16 py-1 font-normal bg-gray-500"
-            title="Docking Score"
-          >
-            Score
-          </th>
-          <th
-            class="w-16 py-1 font-normal bg-gray-500"
-            title="Docking Protein"
-          >
-            Protein
-          </th>
-          <th
-            class="w-16 py-1 font-normal bg-gray-500"
-            title="Docking Program"
-          >
-            Program
-          </th>
-          <!-- CATEGORY: DOCKING END -->
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="model in models"
-          :key="model.model.ref"
-        >
-          <td class="min-w-0 overflow-auto">TODO</td>
-          <td class="overflow-auto">{{ model.modelVisible }}</td>
-          <td class="overflow-clip">
-            <span class="inline-block w-0 overflow-visible truncate">
-              {{ model.label }}
-            </span>
-          </td>
-          <td class="min-w-0 overflow-auto">4</td>
-        </tr>
-      </tbody>
-    </table>
+            <td
+              data-target-header="row"
+              class="text-right"
+            >
+              {{ i + 1 }}
+            </td>
+            <td
+              data-target-header="in"
+              class="text-center"
+            >
+              <!-- {{ row.model.modelVisible }} -->
+              <div
+                v-click-or-dblclick.stop="{
+                  click: (event) => {
+                    switch (true) {
+                      case event.ctrlKey && event.shiftKey:
+                        return
+                      case event.ctrlKey:
+                        return handleIncludeCtrlClick(row.model)
+                      case event.shiftKey:
+                        return handleIncludeShiftClick(row.model)
+                      default:
+                        return handleIncludeClick(row.model)
+                    }
+                  },
+                  dblclick: (event) => {
+                    handleIncludeDblClick(row.model)
+                  },
+                }"
+                class="w-full h-full relative text-base cursor-pointer"
+              >
+                <IconifyIcon
+                  class="text-blue-600"
+                  collection="codicon"
+                  :name="
+                    row.model.modelVisible
+                      ? 'circle-large-filled'
+                      : 'circle-large'
+                  "
+                />
+                <IconifyIcon
+                  v-if="list$.pinneds.has(row.model.model.ref)"
+                  class="absolute left-1/2 top-1/2 -translate-1/2 text-white text-[10px] pointer-events-none"
+                  collection="bi"
+                  name="pin-fill"
+                />
+              </div>
+            </td>
+            <td data-target-header="title">
+              <span
+                class="inline-block w-0 overflow-visible"
+                :title="row.model.label"
+              >
+                {{ row.model.label }}
+              </span>
+            </td>
+            <td
+              data-target-header="stars"
+              class="min-w-0"
+            >
+              <div class="flex flex-row justify-center gap-0.5 text-[16px]">
+                <IconifyIcon
+                  v-for="n in 3"
+                  :key="n"
+                  collection="fluent"
+                  name="star-12-filled"
+                  class="hover:text-orange-300 cursor-pointer"
+                  :class="{
+                    'text-orange-400': row.model.metadata.stars >= n,
+                    'text-white': row.model.metadata.stars < n,
+                  }"
+                  @click="
+                    setStar(
+                      row.model,
+                      n === 1 && row.model.metadata.stars === 1
+                        ? 0
+                        : (n as 0 | 1 | 2 | 3),
+                    )
+                  "
+                />
+              </div>
+            </td>
+            <td data-target-header="cluster">
+              {{
+                row.kvs.find((kv) => kv.key === 'docking_cluster')?.value ?? ''
+              }}
+            </td>
+            <td
+              data-target-header="rank"
+              class="text-right"
+            >
+              {{
+                row.kvs.find((kv) => kv.key === 'docking_pose_rank')?.value ??
+                ''
+              }}
+            </td>
+            <td
+              data-target-header="score"
+              class="text-right"
+            >
+              {{
+                row.kvs.find((kv) => kv.key === 'docking_score')?.value ?? ''
+              }}
+            </td>
+            <td data-target-header="protein">
+              {{
+                row.kvs.find((kv) => kv.key === 'docking_protein')?.value ?? ''
+              }}
+            </td>
+            <td data-target-header="program">
+              {{
+                row.kvs.find((kv) => kv.key === 'docking_program')?.value ?? ''
+              }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Simplebar>
   </div>
 </template>
-
-<style scoped>
-/* .detail-table :is(thead, tbody, tr, th, td) {
-  resize: horizontal;
-} */
-</style>
