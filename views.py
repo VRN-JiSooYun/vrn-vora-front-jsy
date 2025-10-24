@@ -24,7 +24,7 @@ def vora_molstar_home(request: HttpRequest):
 
 docking_server_origin = "http://172.16.1.203:8000"
 
-# @login_required(login_url='/security/login/')
+@login_required(login_url='/security/login/')
 @csrf_exempt
 def docking_post_pka(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -35,7 +35,7 @@ def docking_post_pka(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-# @login_required(login_url='/security/login/')
+@login_required(login_url='/security/login/')
 @csrf_exempt
 def docking_post_smiles_validate(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -46,7 +46,7 @@ def docking_post_smiles_validate(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-# @login_required(login_url='/security/login/')
+@login_required(login_url='/security/login/')
 @csrf_exempt
 def docking_post_3dconformer(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -57,7 +57,7 @@ def docking_post_3dconformer(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-# @login_required(login_url='/security/login/')
+@login_required(login_url='/security/login/')
 @csrf_exempt
 def docking_post_dock(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -71,7 +71,7 @@ def docking_post_dock(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-# @login_required(login_url='/security/login/')
+@login_required(login_url='/security/login/')
 @csrf_exempt
 def docking_post_query_db(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -82,7 +82,7 @@ def docking_post_query_db(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-# @login_required(login_url='/security/login/')
+@login_required(login_url='/security/login/')
 @csrf_exempt
 def docking_get_status_job(request: HttpRequest, job_id: str):
     if(request.method != "GET"): return HttpResponse(status=400)
@@ -92,7 +92,7 @@ def docking_get_status_job(request: HttpRequest, job_id: str):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-# @login_required(login_url='/security/login/')
+@login_required(login_url='/security/login/')
 @csrf_exempt
 def docking_get_result_job(request: HttpRequest, job_id: str):
     if(request.method != "GET"): return HttpResponse(status=400)
@@ -102,7 +102,7 @@ def docking_get_result_job(request: HttpRequest, job_id: str):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-# @login_required(login_url='/security/login/')
+@login_required(login_url='/security/login/')
 @csrf_exempt
 def docking_get_download_job_file(request: HttpRequest, job_id: str, filename: str):
     if(request.method != "GET"): return HttpResponse(status=400)
