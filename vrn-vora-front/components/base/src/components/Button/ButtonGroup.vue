@@ -34,9 +34,9 @@ function overrideRounded(index: number) {
 
       <div
         v-if="needDivider(index)"
-        class="w-0 relative -left-[1px] pointer-events-none"
+        class="w-0 relative -left-px pointer-events-none"
       >
-        <div class="w-[1px] h-[16px] bg-white/40" />
+        <div class="w-px h-[16px] bg-white/40" />
       </div>
     </template>
   </div>

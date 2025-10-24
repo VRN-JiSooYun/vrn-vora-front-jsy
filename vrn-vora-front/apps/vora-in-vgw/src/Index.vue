@@ -34,6 +34,7 @@ import HistoryPanel from './panels/HistoryPanel.vue'
 import { rcsbClient } from './clients/RCSBClient'
 import DataTable from './panels/DataTable.vue'
 import VersionStatus from './status/VersionStatus.vue'
+import ScreenshotButtonGroup from './toolbar/ScreenshotButtonGroup.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -200,15 +201,11 @@ function openPDBSummary() {
       </div>
     </template>
 
-    <template #activitybar-toolbar>
+    <template
+      v-if="vm$.vm"
+      #activitybar-toolbar
+    >
       <ButtonGroup>
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="go-to-file"
-          title="Open Session"
-          disabled
-        />
         <IconButton
           preset="toolbar"
           category="codicon"
@@ -229,13 +226,6 @@ function openPDBSummary() {
           name="bookmark"
           title="Load from Minky's Pick"
           @click="setCommander(LoadMinkysPickCommander)"
-        />
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="star-full"
-          title="Load from Voronoi Internal"
-          disabled
         />
         <IconButton
           preset="toolbar"
@@ -319,30 +309,7 @@ function openPDBSummary() {
         />
       </ButtonGroup>
 
-      <ButtonGroup>
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="device-camera"
-          title="Take a screenshot"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="symbol-method-arrow"
-          title="Export selected"
-          disabled
-        />
-
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="desktop-download"
-          title="Download workspace"
-          disabled
-        />
-      </ButtonGroup>
+      <ScreenshotButtonGroup />
     </template>
 
     <template #activitybar-favorite>

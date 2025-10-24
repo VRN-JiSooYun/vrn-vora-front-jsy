@@ -15,6 +15,7 @@ import Codicon_CircleLargeFilled from '~icons/codicon/circle-large-filled'
 import Codicon_ClearAll from '~icons/codicon/clear-all'
 import Codicon_Close from '~icons/codicon/close'
 import Codicon_Coffee from '~icons/codicon/coffee'
+import Codicon_Copy from '~icons/codicon/copy'
 import Codicon_DesktopDownload from '~icons/codicon/desktop-download'
 import Codicon_DeviceCamera from '~icons/codicon/device-camera'
 import Codicon_Discard from '~icons/codicon/discard'
@@ -96,6 +97,7 @@ export const Codicon = {
   check: Codicon_Check,
   close: Codicon_Close,
   coffee: Codicon_Coffee,
+  copy: Codicon_Copy,
   discard: Codicon_Discard,
   edit: Codicon_Edit,
   export: Codicon_Export,
