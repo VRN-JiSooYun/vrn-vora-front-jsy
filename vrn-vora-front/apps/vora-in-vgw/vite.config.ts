@@ -56,7 +56,7 @@ export default defineConfig({
     TurboConsole(),
     {
       ...basicSsl({
-        name: 'VORA Development Environment',
+        name: 'vora Development Environment',
         domains: [
           // REAL APP
           'voronoi.app',

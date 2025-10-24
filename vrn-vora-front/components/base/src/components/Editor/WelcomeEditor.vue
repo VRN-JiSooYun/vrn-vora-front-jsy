@@ -63,7 +63,7 @@ const { files: dzFiles, isOverDropZone } = useDropZone(containerRef, {
       class="pl-[50px] flex flex-col items-start justify-center h-full gap-[24px]"
     >
       <div>
-        <h1 class="hubot-sans text-5xl text-white font-bold">VORA</h1>
+        <h1 class="hubot-sans text-5xl text-white font-bold uppercase">vora</h1>
         <p class="text-gray-400">Voronoi Molecular Modeling Software</p>
       </div>
 

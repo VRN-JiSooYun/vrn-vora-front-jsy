@@ -9,7 +9,7 @@ powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -Command ^
   "Set-Location -LiteralPath '%SCRIPT_DIR%';" ^
   "$items = Get-ChildItem -LiteralPath '.' -Force | Where-Object { -not $_.Name.StartsWith('.') -and $_.Name -ne 'vrn-vora-front' -and $_.Name -ne 'make_vora.sh' -and $_.Name -ne 'make_vora.bat' };" ^
   "$items.Name | ForEach-Object { $_ };" ^
-  "$zip = Join-Path (Get-Location) 'VORA.zip';" ^
+  "$zip = Join-Path (Get-Location) 'vora.zip';" ^
   "if (Test-Path $zip) { Remove-Item $zip }" ^
   "Compress-Archive -LiteralPath $items.FullName -DestinationPath $zip -Force"
 

@@ -1,6 +1,6 @@
 if (import.meta.env.DEV) {
   // @ts-expect-error Mocking global variable from django template
-  globalThis._TRK_USERID = 'kimVORA'
+  globalThis._TRK_USERID = 'kimvora'
   // @ts-expect-error Mocking global variable from django template
   globalThis._TRK_USERNM = '김보라'
   // @ts-expect-error CODENAME on development

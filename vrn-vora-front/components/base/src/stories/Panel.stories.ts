@@ -7,7 +7,7 @@ import { fn } from 'storybook/test'
 import PanelBSection from './PanelTest.vue'
 
 const meta = {
-  title: 'VORA/PanelB',
+  title: 'vora/PanelB',
   component: PanelBSection,
   // This component will have an automatically generated docsPage entry: https://storybook.js.org/docs/writing-docs/autodocs
   tags: ['autodocs'],

@@ -196,17 +196,7 @@ function openPDBSummary() {
           collection="codicon"
           name="coffee"
         />
-        <span>
-          Announcement - VORA is undergoing a major update to incorporate
-          <a
-            class="text-blue-400 hover:underline"
-            target="_blank"
-            href="https://molstar.org/"
-            title="Mol* Official Website"
-            >Mol*</a
-          >
-          integration.
-        </span>
+        Hi! This is announcement banner!
       </div>
     </template>
 

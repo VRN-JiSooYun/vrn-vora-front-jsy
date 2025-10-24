@@ -23,7 +23,7 @@ const noWindowOpener = window.opener == null
 function closeWindow() {
   window.close()
 }
-function openNewVORA() {
+function openNewVora() {
   const currentUrl = new URL(window.location.href)
   const url = currentUrl.origin + currentUrl.pathname + '?startFrom=empty'
   window.open(url.toString(), '_blank', 'popup=true')
@@ -41,7 +41,7 @@ function openNewVORA() {
       </button>
 
       <span class="hubot-sans">
-        <span class="text-white font-bold">VORA</span>
+        <span class="text-white font-bold uppercase">vora</span>
         <!-- <span class="text-white/50 text-[10px]"> by AD 2nd</span> -->
       </span>
     </div>
@@ -87,8 +87,6 @@ function openNewVORA() {
           @close="state.activityBar.main.commandCenter.commander = undefined"
         />
       </div>
-
-      <!-- Copilot section, VORA + LLM?  -->
     </div>
 
     <div
@@ -133,7 +131,7 @@ function openNewVORA() {
           preset="default"
           category="codicon"
           name="add"
-          @click="openNewVORA"
+          @click="openNewVora"
         />
         <IconButton
           preset="default"

@@ -45,34 +45,5 @@ const window = globalThis
         <li><b>Reset view:</b> Double-click on the background</li>
       </ul>
     </PanelSection>
-    <PanelSection title="CALL">
-      <button
-        type="button"
-        class="bg-blue-500 text-white rounded hover:bg-blue-600 block mb-5"
-        style="padding: 0.5rem 1rem; margin-right: 0.5rem"
-        @click="
-          window.open(
-            'https://mail.google.com/chat/u/0/#chat/space/AAQA_muGMZA',
-            '_blank',
-          )
-        "
-      >
-        CALL JUHO(VORAmol Developer)
-      </button>
-      <button
-        type="button"
-        class="bg-blue-500 text-white rounded hover:bg-blue-600 block mb-5"
-        style="padding: 0.5rem 1rem; margin-right: 0.5rem"
-      >
-        CALL JUNGYU(VORA Creator)
-      </button>
-      <button
-        type="button"
-        class="bg-blue-500 text-white rounded hover:bg-blue-600 block mb-5"
-        style="padding: 0.5rem 1rem; margin-right: 0.5rem"
-      >
-        CALL DOHYUN(VORA AI Researcher)
-      </button>
-    </PanelSection>
   </PanelBase>
 </template>

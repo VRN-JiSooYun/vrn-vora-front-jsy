@@ -1,5 +1,5 @@
 // Originally from PyMOL,
-// adapted by LJK on VORA v1
+// adapted by LJK on vora v1
 //
 // https://pymolwiki.org/index.php/Color_Values
 

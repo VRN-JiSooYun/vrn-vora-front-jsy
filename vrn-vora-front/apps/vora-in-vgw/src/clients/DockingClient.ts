@@ -51,7 +51,7 @@ type JobResult = {
       internal_ligand_energy: number
     }[]
     /**
-     * all results are combined into a single file (legacy for VORA v1)
+     * all results are combined into a single file (legacy for vora v1)
      *
      * @example - http://172.16.1.203:8000/download/{job_id}/{ligand_name}/6LUB_A_i001.pdb
      */
@@ -59,7 +59,7 @@ type JobResult = {
     /**
      * all results are combined into a single file
      *
-     * @example - http://172.16.1.203:8000/download/{job_id}/{ligand_name}/251014_kimVORA_6LUB_A_i001.sdf
+     * @example - http://172.16.1.203:8000/download/{job_id}/{ligand_name}/251014_kimvora_6LUB_A_i001.sdf
      */
     docked_poses_sdf: FileUrl
   }[]
@@ -83,7 +83,7 @@ class DockingClient {
    *
    * will be used for docking and ESP Surface (ligand interaction)
    *
-   * currently, not used in VORA v1
+   * currently, not used in vora v1
    */
   async generate3DConformer(
     smiles: string,

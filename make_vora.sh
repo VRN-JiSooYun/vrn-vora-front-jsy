@@ -28,7 +28,7 @@ printf '%s\n' "${names[@]}"
 # 필요시 배열 사용: "${names[@]}"
 
 
-zipfile="$script_dir/VORA.zip"
+zipfile="$script_dir/vora.zip"
 rm -f -- "$zipfile"
 (
   cd "$script_dir"
