@@ -88,7 +88,7 @@ export default defineConfig({
     emptyOutDir: true,
 
     // // Maximizing the size of assets that will be inlined as base64 strings
-    // // (Keep index.js, index.css 2 files ONLY)
+    // // (Keep vora_v2.js, vora_v2.css 2 files ONLY)
     // //
     // // [Vite | build.assetsInlineLimit](https://vite.dev/config/build-options.html#build-assetsinlinelimit)
     // //
@@ -100,9 +100,33 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // manualChunks: undefined,
-        entryFileNames: 'index.js',
+
+        /**
+         * https://rollupjs.org/configuration-options/#output-entryfilenames
+         *
+         * @default - "[name]-[hash].js"
+         */
+        entryFileNames: 'vora_v2.js',
+        /**
+         * https://rollupjs.org/configuration-options/#output-chunkfilenames
+         *
+         * @default - "[name]-[hash].js"
+         */
         chunkFileNames: '[name].js',
-        assetFileNames: '[name].[ext]',
+        /**
+         * https://rollupjs.org/configuration-options/#output-assetfilenames
+         *
+         * @default - "assets/[name]-[hash][extname]"
+         */
+        assetFileNames: (assetInfo) => {
+          switch (assetInfo.name) {
+            case 'index.css':
+              return 'vora_v2.css'
+
+            default:
+              return '[name].[ext]'
+          }
+        },
       },
     },
   },
