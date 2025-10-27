@@ -111,7 +111,7 @@ props.dialog.onConfirm(async () => {
     ])
 
     for (const file of proteinFiles.concat(posesCombinedFile)) {
-      const entry = await vm$.addData(file)
+      const entry = await vm$.addDataFromFile(file)
       entry?.models.forEach((m) => m.setModelVisibility(false))
     }
 

@@ -17,7 +17,7 @@ const LoadFileOption: ICommanderOption = {
   onSelect() {
     loadFile().then(async (files) => {
       for (const file of files) {
-        await useVoraMolstar().addData(file)
+        await useVoraMolstar().addDataFromFile(file)
       }
     })
     useLayoutStore().setCommander(undefined)

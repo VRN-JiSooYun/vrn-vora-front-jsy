@@ -1,18 +1,30 @@
 <script setup lang="ts">
 import { PanelBase, PanelSection } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
-import { rcsbClient } from '../clients/RCSBClient'
 import { vgwClient } from '../clients/VGWClient'
+import { useNotificationStore } from '../notification/store'
 
 const vm$ = useVoraMolstar()
 
 function loadRecent(recent: (typeof vm$)['recents'][number]) {
   switch (recent[0]) {
     case 'minkyspick':
-      vm$.addData(vgwClient.getMinkysPickUrl(recent[1], recent[2]), recent)
+      vm$
+        .addDataFromUrl(
+          vgwClient.getMinkysPickUrl(recent[1], recent[2]),
+          recent,
+        )
+        .catch((error) => {
+          useNotificationStore().push({
+            type: 'error',
+            service: 'voramolstar',
+            title: `Failed to load asset`,
+            detail: error.message,
+          })
+        })
       break
     case 'rcsb':
-      vm$.addData(rcsbClient.getPDBUrl(recent[1]), recent)
+      vm$.addDataFromRCSB(recent[1])
 
       break
     default:

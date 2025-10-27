@@ -45,7 +45,7 @@ const vmContainer = computed(() => vmRef.value?.container)
 const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
   async onDrop(files) {
     for (const file of files ?? []) {
-      await vm$.addData(file)
+      await vm$.addDataFromFile(file)
     }
     // CLEAR THE DROP ZONE AFTER DROP
     dzFiles.value = []
@@ -129,12 +129,13 @@ onMounted(() => {
   // Urls are private URLs from vgw
   window.fileDownloadByUrl = async (urls: string[]) => {
     for (const url of Array.from(new Set(urls))) {
-      await vm$.addData(url).catch((error) => {
-        console.error(
-          'Error loading file from URL requested by other window: ',
-          `url - ${url}`,
-          error,
-        )
+      await vm$.addDataFromUrl(url).catch((error) => {
+        useNotificationStore().push({
+          type: 'error',
+          service: 'voramolstar',
+          title: `Error loading file from URL requested by other window`,
+          detail: `url - ${url}`,
+        })
       })
     }
   }
@@ -143,8 +144,7 @@ onMounted(() => {
   // Urls are PDB IDs can be loaded from RCSB
   window.fileDownloadByPdbID = async (ids: string[]) => {
     for (const id of Array.from(new Set(ids))) {
-      const url = rcsbClient.getPDBUrl(id)
-      await vm$.addData(url, ['rcsb', id.toUpperCase()]).catch((error) => {
+      await vm$.addDataFromRCSB(id).catch((error) => {
         console.error(
           'Error loading file from RCSB requested by other window: ',
           `id - ${id}`,
@@ -175,7 +175,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
 function loadFileFromToolbar() {
   loadFile().then(async (files) => {
     for (const file of files) {
-      await vm$.addData(file)
+      await vm$.addDataFromFile(file)
     }
   })
 }
