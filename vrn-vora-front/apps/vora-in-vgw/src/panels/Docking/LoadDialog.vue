@@ -24,7 +24,7 @@ const jobId = ref<string | null>(null)
 const query = useQuery({
   key: () => [
     'docking',
-    'pickingDialog',
+    'LoadDialog',
     user.id ?? '__undefined_user_id__',
     jobId.value,
   ],
@@ -140,7 +140,7 @@ watchEffect(() => {
 
 <template>
   <Dialog
-    title="Picking from Docking Job"
+    title="Load from Docking Job"
     :dialog="dialog"
     class="w-[50vw] min-w-[500px] max-w-[800px] h-[80vh] min-h-[400px] max-h-[650px]"
   >
@@ -152,7 +152,7 @@ watchEffect(() => {
         {{ query.data.value ? ' ' + query.data.value.name : '' }}
       </h1>
 
-      <div class="h-[150px] flex flex-col">
+      <div class="h-[108px] flex flex-col">
         <h2 class="font-semibold">Proteins</h2>
 
         <AgGridVue
@@ -185,6 +185,7 @@ watchEffect(() => {
           :theme="AgGridTheme"
           :getRowId="(event) => event.data.id"
           :columnDefs="[
+            { field: 'name', headerName: 'Name', initialWidth: 100 },
             {
               field: 'rank',
               headerName: 'Rank',
@@ -194,22 +195,16 @@ watchEffect(() => {
             {
               field: 'docking_score',
               headerName: 'Docking Score',
-              initialWidth: 100,
+              initialWidth: 110,
               cellClass: 'text-right',
             },
-            { field: 'name', headerName: 'Name', initialWidth: 100 },
+            { field: 'cluster', headerName: 'Cluster', initialWidth: 70 },
+
             {
               field: 'smiles',
               headerName: 'SMILES',
               initialWidth: 100,
               flex: 1,
-            },
-            { field: 'cluster', headerName: 'Cluster', initialWidth: 70 },
-            {
-              field: 'run_id',
-              headerName: 'Run ID',
-              initialWidth: 70,
-              cellClass: 'text-right',
             },
           ]"
           :rowSelection="{

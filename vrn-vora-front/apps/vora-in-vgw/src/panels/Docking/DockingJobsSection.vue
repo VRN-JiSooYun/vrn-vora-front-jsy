@@ -6,7 +6,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { dockingClient } from '../../clients/DockingClient'
 import { useUser } from '../../user/store'
 import { useDockingRunning } from '../../queries/docking'
-import PickingDialog from './PickingDialog.vue'
+import LoadDialog from './LoadDialog.vue'
 import { useDialog } from '../../dialog/useDialog'
 
 const date = ref(new Date())
@@ -28,7 +28,7 @@ const query = useQuery({
   },
 })
 
-const pickingDialog = useDialog<string>()
+const loadDialog = useDialog<string>()
 
 onMounted(() => {
   const intervalId = setInterval(() => {
@@ -116,11 +116,11 @@ defineExpose({
             type="button"
             class="w-full cursor-pointer p-1 pl-2 text-xs border-l-8 bg-white/40 hover:bg-white/60 flex flex-col items-start gap-1"
             :class="{
-              'border-l-neutral-600': job.status === 'running',
-              'border-l-green-600': job.status === 'completed',
-              'border-l-red-600': job.status === 'failed',
+              'border-l-neutral-400': job.status === 'running',
+              'border-l-green-400': job.status === 'completed',
+              'border-l-red-400': job.status === 'failed',
             }"
-            @click="pickingDialog.reveal(job.id)"
+            @click="job.status === 'completed' && loadDialog.reveal(job.id)"
           >
             <div class="text-sm font-semibold">
               {{ job.name }}
@@ -165,5 +165,5 @@ defineExpose({
     </section>
   </PanelSection>
 
-  <PickingDialog :dialog="pickingDialog" />
+  <LoadDialog :dialog="loadDialog" />
 </template>

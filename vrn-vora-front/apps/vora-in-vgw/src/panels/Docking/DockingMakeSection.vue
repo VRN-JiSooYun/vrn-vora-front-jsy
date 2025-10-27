@@ -497,7 +497,7 @@ async function tryMakeDockingJob() {
           A Dock
           <span
             class="text-base"
-            title="A Dock performs calculations at a high speed. Each edge of the docking box is recommended to be 23Å or less, and the edges can vary in size."
+            title="A Dock : Fast ⚡"
           >
             <IconifyIcon
               collection="fluent"
@@ -516,7 +516,7 @@ async function tryMakeDockingJob() {
           G Dock
           <span
             class="text-base"
-            title="G Dock is slower but conducts more accurate calculations. Each edge of the docking box is recommended to be 30Å or less, and all edges must be of equal size."
+            title="G Dock : Accurate 🎯"
           >
             <IconifyIcon
               collection="codicon"
