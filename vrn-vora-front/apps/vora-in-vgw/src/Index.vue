@@ -35,6 +35,9 @@ import { rcsbClient } from './clients/RCSBClient'
 import DataTable from './panels/DataTable.vue'
 import VersionStatus from './status/VersionStatus.vue'
 import ScreenshotButtonGroup from './toolbar/ScreenshotButtonGroup.vue'
+import RepresentationButtonGroup from './toolbar/RepresentationButtonGroup.vue'
+import CameraButtonGroup from './toolbar/CameraButtonGroup.vue'
+import SelectionButtonGroup from './toolbar/SelectionButtonGroup.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -236,37 +239,13 @@ function openPDBSummary() {
         />
       </ButtonGroup>
 
-      <ButtonGroup>
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="camera-focus"
-          title="Fit all entries to view"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="image-filter-center-focus-strong"
-          title="Fit to Selected Entry"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="image-filter-center-focus-weak"
-          title="Fit to Selected Entity"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="camera-lock"
-          title="Lock All Cameras"
-          disabled
-          data-todo="Need to be toggle button?"
-        />
-      </ButtonGroup>
+      <ScreenshotButtonGroup />
+
+      <CameraButtonGroup />
+
+      <SelectionButtonGroup />
+
+      <RepresentationButtonGroup />
 
       <ButtonGroup>
         <IconButton
@@ -308,8 +287,6 @@ function openPDBSummary() {
           disabled
         />
       </ButtonGroup>
-
-      <ScreenshotButtonGroup />
     </template>
 
     <template #activitybar-favorite>
