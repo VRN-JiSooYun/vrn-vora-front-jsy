@@ -24,10 +24,6 @@ useSubscription(
   }),
 )
 
-function toCenter() {
-  vm$.vm!.managers.camera.focusLoci([], { minRadius: 0 })
-}
-
 let lastLigandRef: string | null = null
 function goNextLigand() {
   const ligands = vm$.vm!.managers.structure.entries.flatMap((e) =>
@@ -80,7 +76,7 @@ function goNextLigand() {
       category="mdi"
       name="image-filter-center-focus"
       title="Focus"
-      @click="toCenter"
+      @click="vm$.vm?.managers.interaction.toCenter()"
     />
     <IconButton
       class="text-2xl"

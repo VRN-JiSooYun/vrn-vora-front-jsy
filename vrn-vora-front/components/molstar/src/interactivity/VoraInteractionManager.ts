@@ -19,6 +19,7 @@ import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { Subject } from 'rxjs'
 import type { UnitIndex } from 'molstar/lib/mol-model/structure/structure/element/util'
+import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
 
 export class VoraInteractionManager {
   readonly vm: VoraMolstar
@@ -201,6 +202,16 @@ export class VoraInteractionManager {
   }
 
   #handleClick = (e: InteractivityManager.ClickEvent) => {
+    switch (e.button) {
+      // wheel click
+      case ButtonsType.Flag.Auxilary:
+        this.toCenter()
+        break
+
+      default:
+        break
+    }
+
     if (isEmptyLoci(e.current.loci)) {
       switch (e.button) {
         case ButtonsType.Flag.Primary:
@@ -500,16 +511,31 @@ export class VoraInteractionManager {
     }
   }
   #handleDrag = (e: InteractivityManager.DragEvent) => {
-    console.debug('VIM - Drag', e.current.loci, e.current.repr)
+    // console.debug('VIM - Drag', e.current.loci, e.current.repr)
   }
   #handleKey = (e: KeyInput) => {
-    console.debug('VIM - Key', e)
+    // console.debug('VIM - Key', e)
+    // switch (e.code) {
+    //   default:
+    //     break
+    // }
   }
   #handleKeyReleased = (e: KeyInput) => {
-    console.debug('VIM - KeyReleased', e)
+    // console.debug('VIM - KeyReleased', e)
+    switch (e.code) {
+      case 'Escape':
+        this.#plugin.managers.interactivity.lociSelects.deselectAll()
+        break
+      case 'Home':
+        this.toCenter()
+        break
+
+      default:
+        break
+    }
   }
   #handleSelectionMode = (mode: boolean) => {
-    console.debug('VIM - SelectionMode', mode)
+    // console.debug('VIM - SelectionMode', mode)
   }
 
   #onAdditionsHistoryUpdated = () => {
@@ -549,6 +575,42 @@ export class VoraInteractionManager {
     //   'selection changed',
     //   this.#plugin.managers.structure.selection.entries,
     // )
+  }
+
+  ///////////////////////////////
+  ///////////////////////////////
+  ///////////////////////////////
+  ///////////////////////////////
+  ///////////////////////////////
+  ///////////////////////////////
+
+  toCenter() {
+    const canvas3d = this.#plugin.canvas3d
+    if (!canvas3d) return
+
+    let center: Vec3
+    if (this.anySelection) {
+      center =
+        this.#plugin.managers.structure.selection.getBoundary().sphere.center
+    } else {
+      const centers = this.vm.managers.structure.entries
+        .flatMap((e) => e.models)
+        .filter((m) => m.modelVisible && m.structureVisible !== false)
+        .map((m) => {
+          const loci = StructureElement.Loci.all(m.structure.data!)
+          const center = StructureElement.Loci.getBoundary(loci).sphere.center
+          return center
+        })
+
+      if (centers.length === 0) {
+        return // terminated if no visible structures
+      } else {
+        const sum = centers.reduce((acc, cur) => Vec3.add(Vec3(), acc, cur))
+        center = Vec3.scale(Vec3(), sum, 1 / centers.length)
+      }
+    }
+
+    canvas3d.camera.center(center, 200)
   }
 }
 
