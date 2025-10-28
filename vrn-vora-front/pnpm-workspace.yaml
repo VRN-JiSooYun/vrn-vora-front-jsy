@@ -3,16 +3,16 @@ packages:
   - components/*
 
 catalog:
-  '@tailwindcss/vite': ^4.1.15
+  '@tailwindcss/vite': ^4.1.16
   '@types/node': ^24.9.1
   '@vitejs/plugin-vue': ^6.0.1
   '@vue/tsconfig': ^0.8.1
-  '@vueuse/core': ^13.9.0
-  '@vueuse/components': ^13.9.0
+  '@vueuse/core': ^14.0.0
+  '@vueuse/components': ^14.0.0
   molstar: 5.0.0
   rxjs: ^7.8.2
   simplebar-vue: ^2.4.2
-  tailwindcss: ^4.1.15
+  tailwindcss: ^4.1.16
   typescript: ~5.9.3
   unplugin-turbo-console: ^2.2.0
   vite: npm:rolldown-vite@^7.1.19

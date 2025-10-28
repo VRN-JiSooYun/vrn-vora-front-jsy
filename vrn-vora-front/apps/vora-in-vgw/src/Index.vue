@@ -34,6 +34,10 @@ import HistoryPanel from './panels/HistoryPanel.vue'
 import { rcsbClient } from './clients/RCSBClient'
 import DataTable from './panels/DataTable.vue'
 import VersionStatus from './status/VersionStatus.vue'
+import ScreenshotButtonGroup from './toolbar/ScreenshotButtonGroup.vue'
+import RepresentationButtonGroup from './toolbar/RepresentationButtonGroup.vue'
+import CameraButtonGroup from './toolbar/CameraButtonGroup.vue'
+import SelectionButtonGroup from './toolbar/SelectionButtonGroup.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -41,7 +45,7 @@ const vmContainer = computed(() => vmRef.value?.container)
 const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
   async onDrop(files) {
     for (const file of files ?? []) {
-      await vm$.addData(file)
+      await vm$.addDataFromFile(file)
     }
     // CLEAR THE DROP ZONE AFTER DROP
     dzFiles.value = []
@@ -125,12 +129,13 @@ onMounted(() => {
   // Urls are private URLs from vgw
   window.fileDownloadByUrl = async (urls: string[]) => {
     for (const url of Array.from(new Set(urls))) {
-      await vm$.addData(url).catch((error) => {
-        console.error(
-          'Error loading file from URL requested by other window: ',
-          `url - ${url}`,
-          error,
-        )
+      await vm$.addDataFromUrl(url).catch((error) => {
+        useNotificationStore().push({
+          type: 'error',
+          service: 'voramolstar',
+          title: `Error loading file from URL requested by other window`,
+          detail: `url - ${url}`,
+        })
       })
     }
   }
@@ -139,8 +144,7 @@ onMounted(() => {
   // Urls are PDB IDs can be loaded from RCSB
   window.fileDownloadByPdbID = async (ids: string[]) => {
     for (const id of Array.from(new Set(ids))) {
-      const url = rcsbClient.getPDBUrl(id)
-      await vm$.addData(url, ['rcsb', id.toUpperCase()]).catch((error) => {
+      await vm$.addDataFromRCSB(id).catch((error) => {
         console.error(
           'Error loading file from RCSB requested by other window: ',
           `id - ${id}`,
@@ -171,7 +175,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
 function loadFileFromToolbar() {
   loadFile().then(async (files) => {
     for (const file of files) {
-      await vm$.addData(file)
+      await vm$.addDataFromFile(file)
     }
   })
 }
@@ -200,15 +204,11 @@ function openPDBSummary() {
       </div>
     </template>
 
-    <template #activitybar-toolbar>
+    <template
+      v-if="vm$.vm"
+      #activitybar-toolbar
+    >
       <ButtonGroup>
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="go-to-file"
-          title="Open Session"
-          disabled
-        />
         <IconButton
           preset="toolbar"
           category="codicon"
@@ -233,50 +233,19 @@ function openPDBSummary() {
         <IconButton
           preset="toolbar"
           category="codicon"
-          name="star-full"
-          title="Load from Voronoi Internal"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="codicon"
           name="search"
           title="Load from PDB Summary"
           @click="openPDBSummary"
         />
       </ButtonGroup>
 
-      <ButtonGroup>
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="camera-focus"
-          title="Fit all entries to view"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="image-filter-center-focus-strong"
-          title="Fit to Selected Entry"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="image-filter-center-focus-weak"
-          title="Fit to Selected Entity"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="camera-lock"
-          title="Lock All Cameras"
-          disabled
-          data-todo="Need to be toggle button?"
-        />
-      </ButtonGroup>
+      <ScreenshotButtonGroup />
+
+      <CameraButtonGroup />
+
+      <SelectionButtonGroup />
+
+      <RepresentationButtonGroup />
 
       <ButtonGroup>
         <IconButton
@@ -315,31 +284,6 @@ function openPDBSummary() {
           category="mdi"
           name="triangle-wave"
           title="Measure dihedral angle between entities"
-          disabled
-        />
-      </ButtonGroup>
-
-      <ButtonGroup>
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="device-camera"
-          title="Take a screenshot"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="symbol-method-arrow"
-          title="Export selected"
-          disabled
-        />
-
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="desktop-download"
-          title="Download workspace"
           disabled
         />
       </ButtonGroup>

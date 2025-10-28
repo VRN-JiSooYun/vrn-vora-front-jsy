@@ -40,21 +40,33 @@ export const useDockingRunning = defineQuery(() => {
       return
     }
 
-    const terminated = oldIdSet
-      .difference(newIdSet)
-      .values()
-      .map((id) => oldIds?.rows.find((r) => r.id === id))
-      .filter((r) => r != null)
-      .toArray()
-
-    if (terminated.length > 0)
-      noti$.push({
-        service: 'docking',
-        type: 'info',
-        title: `${terminated.length} Docking Job${terminated.length > 2 ? 's' : ''} terminated`,
-        detail: `${terminated.map((r) => r.name).join(', ')}`,
-        duration: 5000,
-      })
+    Promise.all(
+      oldIdSet
+        .difference(newIdSet)
+        .values()
+        .map((id) => oldIds?.rows.find((r) => r.id === id))
+        .filter((r) => r != null)
+        .toArray()
+        .map((r) => dockingClient.getJobStatus(r.id)),
+    ).then((terminateds) => {
+      for (const t of terminateds) {
+        if (t.job_status === 'completed') {
+          noti$.push({
+            service: 'docking',
+            type: 'success',
+            title: `Docking Job ${t.job_info.jobname} is completed`,
+            duration: 5000,
+          })
+        } else if (t.job_status === 'failed') {
+          noti$.push({
+            service: 'docking',
+            type: 'error',
+            title: `Docking Job ${t.job_info.jobname} is failed`,
+            duration: 5000,
+          })
+        }
+      }
+    })
   })
 
   return { ...query }

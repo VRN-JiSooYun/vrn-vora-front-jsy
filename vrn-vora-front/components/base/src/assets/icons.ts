@@ -15,6 +15,7 @@ import Codicon_CircleLargeFilled from '~icons/codicon/circle-large-filled'
 import Codicon_ClearAll from '~icons/codicon/clear-all'
 import Codicon_Close from '~icons/codicon/close'
 import Codicon_Coffee from '~icons/codicon/coffee'
+import Codicon_Copy from '~icons/codicon/copy'
 import Codicon_DesktopDownload from '~icons/codicon/desktop-download'
 import Codicon_DeviceCamera from '~icons/codicon/device-camera'
 import Codicon_Discard from '~icons/codicon/discard'
@@ -96,6 +97,7 @@ export const Codicon = {
   check: Codicon_Check,
   close: Codicon_Close,
   coffee: Codicon_Coffee,
+  copy: Codicon_Copy,
   discard: Codicon_Discard,
   edit: Codicon_Edit,
   export: Codicon_Export,
@@ -133,6 +135,7 @@ import MDI_GoogleCirclesExtended from '~icons/mdi/google-circles-extended'
 import MDI_GradientVertical from '~icons/mdi/gradient-vertical'
 import MDI_Help from '~icons/mdi/help'
 import MDI_ImageFilterCenterFocusStrong from '~icons/mdi/image-filter-center-focus-strong'
+import MDI_ImageFilterCenterFocusStrongOutline from '~icons/mdi/image-filter-center-focus-strong-outline'
 import MDI_ImageFilterCenterFocusWeak from '~icons/mdi/image-filter-center-focus-weak'
 import MDI_LanConnect from '~icons/mdi/lan-connect'
 import MDI_LanDisconnect from '~icons/mdi/lan-disconnect'
@@ -143,6 +146,11 @@ import MDI_Rename from '~icons/mdi/rename'
 import MDI_TriangleWave from '~icons/mdi/triangle-wave'
 import MDI_VectorLink from '~icons/mdi/vector-link'
 import MDI_Vote from '~icons/mdi/vote'
+import MDI_FitToScreenOutline from '~icons/mdi/fit-to-screen-outline'
+import MDI_AlphaL from '~icons/mdi/alpha-l'
+import MDI_ImageFilterCenterFocus from '~icons/mdi/image-filter-center-focus'
+import MDI_TransitConnection from '~icons/mdi/transit-connection'
+
 /**
  * https://icones.js.org/collection/mdi
  */
@@ -164,7 +172,10 @@ export const MDI = {
   'google-circles-extended': MDI_GoogleCirclesExtended,
   'gradient-vertical': MDI_GradientVertical,
   'image-filter-center-focus-strong': MDI_ImageFilterCenterFocusStrong,
+  'image-filter-center-focus-strong-outline':
+    MDI_ImageFilterCenterFocusStrongOutline,
   'image-filter-center-focus-weak': MDI_ImageFilterCenterFocusWeak,
+  'fit-to-screen-outline': MDI_FitToScreenOutline,
   'lan-connect': MDI_LanConnect,
   'lan-disconnect': MDI_LanDisconnect,
   'link-variant-off': MDI_LinkVariantOff,
@@ -177,6 +188,9 @@ export const MDI = {
   help: MDI_Help,
   rename: MDI_Rename,
   vote: MDI_Vote,
+  'alpha-l': MDI_AlphaL,
+  'image-filter-center-focus': MDI_ImageFilterCenterFocus,
+  'transit-connection': MDI_TransitConnection,
 } as const
 
 import BI_Box from '~icons/bi/box'
@@ -194,59 +208,40 @@ export const BI = {
 } as const
 
 import Fluent_ArrowReset24Filled from '~icons/fluent/arrow-reset-24-filled'
-import Fluent_ArrowReset24Regular from '~icons/fluent/arrow-reset-24-regular'
 import Fluent_ArrowSync12Filled from '~icons/fluent/arrow-sync-12-filled'
-import Fluent_ArrowSync12Regular from '~icons/fluent/arrow-sync-12-regular'
 import Fluent_ChevronDown12Filled from '~icons/fluent/chevron-down-12-filled'
-import Fluent_ChevronDown12Regular from '~icons/fluent/chevron-down-12-regular'
-import Fluent_ChevronDown16Filled from '~icons/fluent/chevron-down-16-filled'
-import Fluent_ChevronDown16Regular from '~icons/fluent/chevron-down-16-regular'
-import Fluent_ChevronDown20Filled from '~icons/fluent/chevron-down-20-filled'
-import Fluent_ChevronDown20Regular from '~icons/fluent/chevron-down-20-regular'
-import Fluent_ChevronDown24Filled from '~icons/fluent/chevron-down-24-filled'
-import Fluent_ChevronDown24Regular from '~icons/fluent/chevron-down-24-regular'
 import Fluent_Eyedropper16Filled from '~icons/fluent/eyedropper-16-filled'
-import Fluent_Eyedropper16Regular from '~icons/fluent/eyedropper-16-regular'
-import Fluent_Info32Filled from '~icons/fluent/info-32-filled'
 import Fluent_Info32Regular from '~icons/fluent/info-32-regular'
 import Fluent_Star12Filled from '~icons/fluent/star-12-filled'
-import Fluent_Star12Regular from '~icons/fluent/star-12-regular'
+import Fluent_Color24Regular from '~icons/fluent/color-24-regular'
+import Fluent_TransparencySquare24Regular from '~icons/fluent/transparency-square-24-regular'
 
 export const Fluent = {
   'arrow-reset-24-filled': Fluent_ArrowReset24Filled,
-  'arrow-reset-24-regular': Fluent_ArrowReset24Regular,
   'arrow-sync-12-filled': Fluent_ArrowSync12Filled,
-  'arrow-sync-12-regular': Fluent_ArrowSync12Regular,
   'chevron-down-12-filled': Fluent_ChevronDown12Filled,
-  'chevron-down-12-regular': Fluent_ChevronDown12Regular,
-  'chevron-down-16-filled': Fluent_ChevronDown16Filled,
-  'chevron-down-16-regular': Fluent_ChevronDown16Regular,
-  'chevron-down-20-filled': Fluent_ChevronDown20Filled,
-  'chevron-down-20-regular': Fluent_ChevronDown20Regular,
-  'chevron-down-24-filled': Fluent_ChevronDown24Filled,
-  'chevron-down-24-regular': Fluent_ChevronDown24Regular,
   'eyedropper-16-filled': Fluent_Eyedropper16Filled,
-  'eyedropper-16-regular': Fluent_Eyedropper16Regular,
-  'info-32-filled': Fluent_Info32Filled,
   'info-32-regular': Fluent_Info32Regular,
   'star-12-filled': Fluent_Star12Filled,
-  'star-12-regular': Fluent_Star12Regular,
+  'color-24-regular': Fluent_Color24Regular,
+  'transparency-square-24-regular': Fluent_TransparencySquare24Regular,
 } as const
 
 import VoraCustom_Ligand from './ligand.png'
 import VoraCustom_Protein from './protein.png'
 import VoraCustom_Residue from './residue.png'
-export const VoraCustom = {
-  initialize() {
-    VoraCustom.ligand = getObjectURLFromBase64PNG(VoraCustom_Ligand)
-    VoraCustom.protein = getObjectURLFromBase64PNG(VoraCustom_Protein)
-    VoraCustom.residue = getObjectURLFromBase64PNG(VoraCustom_Residue)
 
-    VoraCustom.initialize = () => {}
-  },
-  ligand: VoraCustom_Ligand,
-  protein: VoraCustom_Protein,
-  residue: VoraCustom_Residue,
+export class VoraCustom {
+  static ligand: string
+  static protein: string
+  static residue: string
+  static {
+    this.ligand = getObjectURLFromBase64PNG(VoraCustom_Ligand)
+    this.protein = getObjectURLFromBase64PNG(VoraCustom_Protein)
+    this.residue = getObjectURLFromBase64PNG(VoraCustom_Residue)
+  }
+
+  private constructor() {}
 }
 
 function getObjectURLFromBase64PNG(base64PNG: string) {

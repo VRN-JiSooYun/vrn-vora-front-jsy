@@ -8,6 +8,8 @@ import { dockingClient } from '../../clients/DockingClient'
 import type { LigandForDocking } from './types'
 import ChemDraw from '../../chemdraw/ChemDraw.vue'
 import { useNotificationStore } from '../../notification/store'
+import { vFocus } from '../../utils/directives/focus'
+import { vOnClickOutside } from '@vueuse/components'
 
 const props = defineProps<{
   ligands: LigandForDocking[] // required
@@ -23,6 +25,25 @@ const emit = defineEmits<{
 const noti$ = useNotificationStore()
 
 const NeutralPH = 7.4
+
+const isSimpleLigandNameEditing = ref(null as string | null)
+const isSimpleLigandNameEditingInProgress = ref('')
+function startSimpleEditingLigandName(currentLigandName: string) {
+  isSimpleLigandNameEditingInProgress.value = currentLigandName
+  isSimpleLigandNameEditing.value = currentLigandName
+}
+function closeSimpleEditingLigandName() {
+  isSimpleLigandNameEditing.value = null
+  isSimpleLigandNameEditingInProgress.value = ''
+}
+
+function submitNewLigandName(ligand: LigandForDocking, newName: string) {
+  emit('updateligand', ligand.smiles, {
+    ...ligand,
+    name: newName.trim().replaceAll(' ', '_'),
+  })
+  closeSimpleEditingLigandName()
+}
 
 const editingDetails = reactive({
   isOpen: false,
@@ -275,11 +296,30 @@ function handlePaste(event: ClipboardEvent) {
               class="w-[200px] text-xs text-white flex flex-row bg-black/50 px-1"
             >
               <span
+                v-show="isSimpleLigandNameEditing !== ligand.name"
                 class="font-semibold flex-1 truncate"
                 :title="ligand.name"
+                @dblclick="startSimpleEditingLigandName(ligand.name)"
               >
                 {{ ligand.name }}
               </span>
+
+              <input
+                v-if="isSimpleLigandNameEditing === ligand.name"
+                v-model="isSimpleLigandNameEditingInProgress"
+                v-focus
+                v-on-click-outside="closeSimpleEditingLigandName"
+                type="text"
+                class="bg-white text-black rounded-sm outline-1 pl-1"
+                @keydown.esc="closeSimpleEditingLigandName"
+                @keydown.enter="
+                  (isSimpleLigandNameEditing?.trim() ?? '').length > 0 &&
+                  submitNewLigandName(
+                    ligand,
+                    isSimpleLigandNameEditingInProgress,
+                  )
+                "
+              />
 
               <span
                 v-if="ligand.pkaAdjust"
@@ -369,29 +409,6 @@ function handlePaste(event: ClipboardEvent) {
         <div class="flex flex-row items-center gap-2">
           <span>pH</span>
           <input
-            type="range"
-            class="w-full"
-            min="0"
-            max="14"
-            step="0.1"
-            list="ph-ticks-for-docking-panel-ligand-editor"
-            :title="`pH: ${editingDetails.workingPh}`"
-            :value="editingDetails.workingPh"
-            @input="
-              handlePhChanged(
-                ($event.target as HTMLInputElement).value ?? NeutralPH,
-              )
-            "
-          />
-          <datalist id="ph-ticks-for-docking-panel-ligand-editor">
-            <option value="0"></option>
-            <option
-              v-for="i in 14"
-              :key="i"
-              :value="i"
-            ></option>
-          </datalist>
-          <input
             type="number"
             class="bg-white rounded-sm w-[4em] text-right gap-to-spin disabled:cursor-not-allowed"
             min="0"
@@ -404,29 +421,28 @@ function handlePaste(event: ClipboardEvent) {
               )
             "
           />
+          <button
+            type="button"
+            title="Powered by the ChemAxon pKa module"
+            class="bg-green-600 hover:bg-green-700 text-white font-bold text-xs px-2 py-[3px] cursor-pointer disabled:bg-black/50 disabled:cursor-not-allowed"
+            :disabled="
+              editingDetails.workingSmilesValid !== 'valid' ||
+              editingDetails.workingSmiles.length === 0 ||
+              inAdjustingPka
+            "
+            @click="requestPkaAdjusting"
+          >
+            {{
+              editingDetails.workingPkaAdjust ? 'pKa adjusted ✅' : 'Adjust pKa'
+            }}
+          </button>
         </div>
-
-        <button
-          type="button"
-          title="Powered by the ChemAxon pKa module"
-          class="w-full bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-[3px] cursor-pointer disabled:bg-black/50 disabled:cursor-not-allowed"
-          :disabled="
-            editingDetails.workingSmilesValid !== 'valid' ||
-            editingDetails.workingSmiles.length === 0 ||
-            inAdjustingPka
-          "
-          @click="requestPkaAdjusting"
-        >
-          {{
-            editingDetails.workingPkaAdjust ? 'pKa adjusted ✅' : 'Adjust pKa'
-          }}
-        </button>
 
         <label class="flex flex-row gap-2 justify-between">
           <span> Name </span>
           <input
             type="text"
-            class="w-full max-w-[200px] bg-white rounded-sm outline-0 focus:border-2 text-left pl-2"
+            class="w-full bg-white rounded-sm outline-0 focus:border-2 text-left pl-2"
             placeholder="caffeine"
             :value="editingDetails.workingName"
             @input="

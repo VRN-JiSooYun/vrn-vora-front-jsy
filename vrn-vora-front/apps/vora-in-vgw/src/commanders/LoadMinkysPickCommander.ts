@@ -7,6 +7,7 @@ import type {
 import { useLayoutStore } from '../layout/store'
 import { useVoraMolstar } from '../voramolstar/store'
 import { vgwClient } from '../clients/VGWClient'
+import { useNotificationStore } from '../notification/store'
 
 class MinkysPickOption implements ICommanderOption {
   public readonly minkysPick: {
@@ -78,11 +79,20 @@ class Commander implements ICommander {
         option.minkysPick.detail,
       )
 
-      useVoraMolstar().addData(url, [
-        'minkyspick',
-        option.minkysPick.category,
-        option.minkysPick.detail,
-      ])
+      useVoraMolstar()
+        .addDataFromUrl(url, [
+          'minkyspick',
+          option.minkysPick.category,
+          option.minkysPick.detail,
+        ])
+        .catch((error) => {
+          useNotificationStore().push({
+            type: 'error',
+            service: 'voramolstar',
+            title: `Failed to load asset`,
+            detail: error.message,
+          })
+        })
     }
 
     useLayoutStore().setCommander(undefined)

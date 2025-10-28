@@ -7,6 +7,7 @@ defineProps<{
   name: string
   disabled?: boolean
   title?: string
+  pressed?: boolean
 }>()
 </script>
 
@@ -44,6 +45,9 @@ defineProps<{
         $props.preset === 'section-header' && !$props.disabled,
       'section-header-preset text-white/30':
         $props.preset === 'section-header' && $props.disabled,
+
+      'pressed-state inset-shadow-sm inset-shadow-black':
+        $props.pressed === true,
     }"
   >
     <IconifyIcon

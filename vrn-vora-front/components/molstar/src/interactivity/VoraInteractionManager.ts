@@ -62,7 +62,7 @@ export class VoraInteractionManager {
    */
   initialize() {
     const bi = this.#plugin.behaviors.interaction
-    bi.click.subscribe(this.#handleClick)
+    bi.click.subscribe(this.#handleClickRaw)
     bi.hover.subscribe(this.#handleHover)
     bi.drag.subscribe(this.#handleDrag)
     bi.key.subscribe(this.#handleKey)
@@ -185,6 +185,21 @@ export class VoraInteractionManager {
     )
   }
 
+  readonly #dblclickTimeout = 200
+  #clickTimeoutId: ReturnType<typeof setTimeout> | null = null
+  #handleClickRaw = (e: InteractivityManager.ClickEvent) => {
+    if (this.#clickTimeoutId) {
+      clearTimeout(this.#clickTimeoutId)
+      this.#clickTimeoutId = null
+      this.#handleDblclick(e)
+    } else {
+      this.#clickTimeoutId = setTimeout(() => {
+        this.#clickTimeoutId = null
+        this.#handleClick(e)
+      }, this.#dblclickTimeout)
+    }
+  }
+
   #handleClick = (e: InteractivityManager.ClickEvent) => {
     if (isEmptyLoci(e.current.loci)) {
       switch (e.button) {
@@ -247,6 +262,11 @@ export class VoraInteractionManager {
     if (e.button === ButtonsType.Flag.Five) {
       return // TERMINATED
     }
+  }
+
+  #handleDblclick = (e: InteractivityManager.ClickEvent) => {
+    // TODO
+    console.log('VIM - DblClick', e)
   }
   #handleHover = (e: InteractivityManager.HoverEvent) => {
     const lh = this.#plugin.managers.interactivity.lociHighlights

@@ -59,7 +59,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       progress: Number.POSITIVE_INFINITY,
     })
 
-    for (const id of pdbs) await addData(rcsbClient.getPDBUrl(id), ['rcsb', id])
+    for (const id of pdbs) await addDataFromRCSB(id)
 
     useNotificationStore().remove(notiId)
   }
@@ -78,18 +78,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     if (recents.value.length > MAX_RECENTS) recents.value.pop()
   }
 
-  async function addData(
-    file: File,
-    recent?: Recent,
-  ): Promise<VoraStructureEntry | undefined>
-  async function addData(
-    url: string,
-    recent?: Recent,
-  ): Promise<VoraStructureEntry | undefined>
-  async function addData(
-    resource: File | string,
-    recent?: Recent,
-  ): Promise<VoraStructureEntry | undefined> {
+  async function addDataFromFile(file: File) {
     let entry: VoraStructureEntry | undefined = undefined
 
     const vm = vmRef.value
@@ -100,57 +89,86 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
 
     const noti$ = useNotificationStore()
 
-    if (resource instanceof File) {
-      const notiId = noti$.push({
-        type: 'progress',
-        service: 'voramolstar',
-        title: `Loading file`,
-        detail: `${resource.name}`,
-        progress: Number.POSITIVE_INFINITY,
+    const notiId = noti$.push({
+      type: 'progress',
+      service: 'voramolstar',
+      title: `Loading file`,
+      detail: `${file.name}`,
+      progress: Number.POSITIVE_INFINITY,
+    })
+
+    entry = await vm.managers.structure
+      .createEntryFromFile(file)
+      .catch((error) => {
+        noti$.push({
+          type: 'error',
+          service: 'voramolstar',
+          title: `Failed to load file: ${file.name}`,
+          detail: error.message,
+        })
+        return undefined
+      })
+      .finally(() => {
+        noti$.remove(notiId)
       })
 
-      entry = await vm.managers.structure
-        .createEntryFromFile(resource)
-        .catch((error) => {
-          noti$.push({
-            type: 'error',
-            service: 'voramolstar',
-            title: `Failed to load file: ${resource.name}`,
-            detail: error.message,
-          })
-          return undefined
-        })
-        .finally(() => {
-          noti$.remove(notiId)
-        })
-    } else {
-      const resourceName = resource.split('/').pop() ?? resource
-      const notiId = noti$.push({
-        type: 'progress',
-        service: 'voramolstar',
-        title: `Loading from asset`,
-        detail: `${resourceName}`,
-        progress: Number.POSITIVE_INFINITY,
-      })
+    return entry
+  }
 
-      entry = await vm.managers.structure
-        .createEntryFromUrl(resource)
-        .catch((error) => {
-          noti$.push({
-            type: 'error',
-            service: 'voramolstar',
-            title: `Failed to load asset`,
-            detail: error.message,
-          })
+  async function addDataFromUrl(url: string, recent?: Recent) {
+    let entry: VoraStructureEntry | undefined = undefined
 
-          return undefined
-        })
-        .finally(() => {
-          noti$.remove(notiId)
-        })
+    const vm = vmRef.value
+    if (vm == null) {
+      console.error('Plugin is not initialized.')
+      return entry
+    }
+
+    const noti$ = useNotificationStore()
+
+    const resourceName = url.split('/').pop() ?? url
+    const notiId = noti$.push({
+      type: 'progress',
+      service: 'voramolstar',
+      title: `Loading from asset`,
+      detail: `${resourceName}`,
+      progress: Number.POSITIVE_INFINITY,
+    })
+
+    try {
+      entry = await vm.managers.structure.createEntryFromUrl(url)
+    } finally {
+      noti$.remove(notiId)
+    }
+
+    if (entry == null) {
+      throw new Error('Failed to load asset')
     }
 
     if (recent) addRecent(recent)
+
+    return entry
+  }
+
+  async function addDataFromRCSB(id: string) {
+    let entry: VoraStructureEntry | undefined = undefined
+    try {
+      const url = rcsbClient.getPDBUrl(id)
+      entry = await addDataFromUrl(url, ['rcsb', id.toUpperCase()])
+    } catch {
+      try {
+        const file = await rcsbClient.getPDBFileFromModelServer(id)
+        await addDataFromFile(file)
+      } catch {
+        useNotificationStore().push({
+          type: 'error',
+          service: 'voramolstar',
+          title: `Failed to load RCSB PDB entry: ${id}`,
+          detail: `Both primary and secondary data fetch failed.`,
+        })
+        return undefined
+      }
+    }
 
     return entry
   }
@@ -163,5 +181,14 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     cleanup(() => subscription.unsubscribe())
   })
 
-  return { vm: vmRef, setVM, addData, recents, entries }
+  return {
+    vm: vmRef,
+    setVM,
+    addDataFromFile,
+    addDataFromUrl,
+    addDataFromRCSB,
+    // addData,
+    recents,
+    entries,
+  }
 })

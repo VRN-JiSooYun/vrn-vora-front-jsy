@@ -52,8 +52,7 @@ class Commander implements ICommander {
 
   public onSelect(option: ICommanderOption) {
     if (option instanceof LoadRCSBOption) {
-      const url = rcsbClient.getPDBUrl(option.rcsb.id)
-      useVoraMolstar().addData(url, ['rcsb', option.rcsb.id.toUpperCase()])
+      useVoraMolstar().addDataFromRCSB(option.rcsb.id)
     }
 
     useLayoutStore().setCommander(undefined)
