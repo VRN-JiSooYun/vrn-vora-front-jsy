@@ -410,7 +410,7 @@ function handlePaste(event: ClipboardEvent) {
           <span>pH</span>
           <input
             type="number"
-            class="flex-1 bg-white rounded-sm w-[4em] text-right gap-to-spin disabled:cursor-not-allowed"
+            class="bg-white rounded-sm w-[4em] text-right gap-to-spin disabled:cursor-not-allowed"
             min="0"
             max="14"
             step="0.1"

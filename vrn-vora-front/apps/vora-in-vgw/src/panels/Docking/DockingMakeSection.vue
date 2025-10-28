@@ -408,7 +408,7 @@ async function tryMakeDockingJob() {
   )
 
   const file = vm.managers.structure.exportToCif(
-    `${entry!.data.obj!.label}_${chains.join('')}`,
+    `${entry!.data.obj!.label}_${chains.join('_')}`,
     structures,
   )
 
@@ -497,7 +497,7 @@ async function tryMakeDockingJob() {
           A Dock
           <span
             class="text-base"
-            title="A Dock : Fast ⚡"
+            title="Fast ⚡"
           >
             <IconifyIcon
               collection="fluent"
@@ -516,7 +516,7 @@ async function tryMakeDockingJob() {
           G Dock
           <span
             class="text-base"
-            title="G Dock : Accurate 🎯"
+            title="Accurate 🎯"
           >
             <IconifyIcon
               collection="codicon"
