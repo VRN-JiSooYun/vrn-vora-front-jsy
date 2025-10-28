@@ -106,7 +106,7 @@ export default defineConfig({
          *
          * @default - "[name]-[hash].js"
          */
-        entryFileNames: 'vora_v2.js',
+        entryFileNames: 'js/vora_v2.js',
         /**
          * https://rollupjs.org/configuration-options/#output-chunkfilenames
          *
@@ -121,7 +121,7 @@ export default defineConfig({
         assetFileNames: (assetInfo) => {
           switch (assetInfo.name) {
             case 'index.css':
-              return 'vora_v2.css'
+              return 'css/vora_v2.css'
 
             default:
               return '[name].[ext]'
