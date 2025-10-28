@@ -34,7 +34,7 @@
     "@rdkit/rdkit": "2025.3.4-1.0.0",
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
-    "@vitest/ui": "^4.0.2",
+    "@vitest/ui": "^4.0.4",
     "@vrn-vora-front/components-base": "workspace:*",
     "@vrn-vora-front/components-molstar": "workspace:*",
     "@vue/tsconfig": "catalog:",
@@ -42,7 +42,7 @@
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "^8.0.3",
-    "vitest": "^4.0.2",
+    "vitest": "^4.0.4",
     "vue-tsc": "catalog:"
   },
   "volta": {

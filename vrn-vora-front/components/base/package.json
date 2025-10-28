@@ -28,12 +28,12 @@
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@iconify/json": "^2.2.399",
-    "@storybook/vue3-vite": "^9.1.13",
+    "@iconify/json": "^2.2.401",
+    "@storybook/vue3-vite": "^9.1.15",
     "@types/web-bluetooth": "^0.0.21",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/tsconfig": "catalog:",
-    "storybook": "^9.1.13",
+    "storybook": "^9.1.15",
     "typescript": "catalog:",
     "unplugin-icons": "^22.5.0",
     "unplugin-turbo-console": "catalog:",
