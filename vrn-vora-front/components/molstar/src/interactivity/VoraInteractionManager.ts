@@ -4,17 +4,17 @@ import {
   ButtonsType,
   type KeyInput,
 } from 'molstar/lib/mol-util/input/input-observer'
-import type { Loci } from 'molstar/lib/mol-model/structure/structure/element/loci'
 import type { Representation } from 'molstar/lib/mol-repr/representation'
 import type { MarkerAction } from 'molstar/lib/mol-util/marker-action'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import { type StateObjectSelector } from 'molstar/lib/mol-state'
 import {
+  Bond,
   Structure,
   StructureElement,
   Unit,
 } from 'molstar/lib/mol-model/structure'
-import { isEmptyLoci } from 'molstar/lib/mol-model/loci'
+import { isEmptyLoci, Loci } from 'molstar/lib/mol-model/loci'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { Subject } from 'rxjs'
@@ -265,8 +265,71 @@ export class VoraInteractionManager {
   }
 
   #handleDblclick = (e: InteractivityManager.ClickEvent) => {
-    // TODO
-    console.log('VIM - DblClick', e)
+    // CAUTION
+    //
+    // check how molstar handle toggle works
+    // they normalize loci with granularity first
+    // src/mol-plugin-state/manager/interactivity.ts
+    const { granularity } = this.#plugin.managers.interactivity.props
+    const loci = Loci.normalize(
+      // loci is bond-loci, when user dblclick on bond like ligand
+      e.current.loci.kind === 'bond-loci'
+        ? Bond.toStructureElementLoci(e.current.loci)
+        : e.current.loci,
+      granularity,
+    ) as StructureElement.Loci
+
+    if (
+      // COND1: is current.loci selected
+      this.#plugin.managers.structure.selection.has(loci) &&
+      // COND2: is current.loci subset of last selected
+      this.#plugin.managers.structure.selection.additionsHistory.at(0)?.loci
+        .kind === 'element-loci' &&
+      StructureElement.Loci.isSubset(
+        this.#plugin.managers.structure.selection.additionsHistory.at(0)!.loci,
+        loci,
+      )
+    ) {
+      const lastAdded =
+        this.#plugin.managers.structure.selection.additionsHistory.at(0)!
+
+      const curSize = StructureElement.Loci.size(lastAdded.loci)
+      function extendTo(level: number, loci: StructureElement.Loci) {
+        switch (level) {
+          case 1:
+            return StructureElement.Loci.extendToWholeResidues(loci)
+          case 2:
+            return StructureElement.Loci.extendToWholeChains(loci)
+          case 3:
+            return StructureElement.Loci.extendToWholeEntities(loci)
+          default:
+            return StructureElement.Loci.extendToWholeModels(loci)
+          // return StructureElement.Loci.extendToAllInstances(loci)
+        }
+      }
+      function isExtended(extended: StructureElement.Loci) {
+        return StructureElement.Loci.size(extended) > curSize
+      }
+
+      // Atom to Residue
+      let extended: StructureElement.Loci
+      let level = 0
+      do {
+        level = level + 1
+        extended = extendTo(level, lastAdded.loci)
+      } while (!isExtended(extended) && level < 5)
+
+      this.#plugin.managers.structure.selection.modifyHistory(
+        lastAdded,
+        'remove',
+      )
+
+      this.#plugin.managers.interactivity.lociSelects.select({
+        loci: extended,
+      })
+    } else {
+      this.#handleClick(e)
+    }
   }
   #handleHover = (e: InteractivityManager.HoverEvent) => {
     const lh = this.#plugin.managers.interactivity.lociHighlights
@@ -450,19 +513,23 @@ export class VoraInteractionManager {
   }
 
   #onAdditionsHistoryUpdated = () => {
+    /**
+     * CAUTION: additionsHistoryUpdated element is added by unshift,
+     * so the last added element is at index 0, not at the end of the array
+     */
     // console.debug(
     //   'addhis updated',
     //   this.#plugin.managers.structure.selection.additionsHistory,
     // )
   }
-  #onLociAdded = (loci: Loci) => {
+  #onLociAdded = (loci: StructureElement.Loci) => {
     // console.debug(
     //   'loci add',
     //   loci,
     //   this.#plugin.managers.structure.selection.entries,
     // )
   }
-  #onLociRemoved = (loci: Loci) => {
+  #onLociRemoved = (loci: StructureElement.Loci) => {
     // console.debug(
     //   'loci remove',
     //   loci,

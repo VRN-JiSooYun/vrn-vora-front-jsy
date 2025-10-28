@@ -34,10 +34,15 @@
   />
 
   <link
+    rel="shortcut icon"
+    type="image/png"
+    href="/static/images/favicon.ico"
+  >
+  <!-- <link
     rel="icon"
     type="image/png"
     href="{% static 'vora/favicon.ico' %}"
-  />
+  /> -->
   <title>VORA | Voronoi Groupware</title>
 
   <!-- EXTERNAL LIBRARIES -->
@@ -53,11 +58,11 @@
 
   <script
     type="module"
-    src="{% static_cachebust 'vora/vora_v2.js' %}"
+    src="{% static_cachebust 'vora/js/vora_v2.js' %}"
   ></script>
   <link
     rel="stylesheet"
-    href="{% static_cachebust 'vora/vora_v2.css' %}"
+    href="{% static_cachebust 'vora/css/vora_v2.css' %}"
   />
 </head>
 
