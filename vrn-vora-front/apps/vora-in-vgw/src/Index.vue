@@ -181,7 +181,7 @@ function loadFileFromToolbar() {
 
 function openPDBSummary() {
   window.open(
-    'https://voronoi.app/structure/pdb-summary?wasm=1&popup=1',
+    '/structure/pdb-summary?wasm=1&popup=1',
     '_blank',
     'width=1400,height=750',
   )
