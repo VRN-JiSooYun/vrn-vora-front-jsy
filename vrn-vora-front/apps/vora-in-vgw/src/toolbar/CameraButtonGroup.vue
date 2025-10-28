@@ -31,7 +31,9 @@ function toCenter() {
 let lastLigandRef: string | null = null
 function goNextLigand() {
   const ligands = vm$.vm!.managers.structure.entries.flatMap((e) =>
-    e.models.flatMap((m) => m.ligand.chains.values().toArray()),
+    e.models
+      .filter((m) => m.modelVisible)
+      .flatMap((m) => m.ligand.chains.values().toArray()),
   )
 
   const lastLigandIndex = ligands.findIndex(
@@ -44,8 +46,6 @@ function goNextLigand() {
       : lastLigandIndex + 1 >= ligands.length
         ? ligands[0]?.component.ref
         : ligands[lastLigandIndex + 1]?.component.ref
-
-  // const nextLigand = ligands.find((l) => l.component.ref === nextLigandRef)
 
   if (nextLigandRef == null) {
     console.warn('No ligands found')
