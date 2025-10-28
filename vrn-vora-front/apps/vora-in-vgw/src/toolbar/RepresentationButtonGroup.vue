@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
+import { useDialog } from '../dialog/useDialog'
+import RepresentationDialog from './RepresentationDialog.vue'
+
+const reprDialog = useDialog<unknown, unknown, unknown>()
 </script>
 
 <template>
@@ -58,6 +62,7 @@ import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
       category="fluent"
       name="color-24-regular"
       title="Color"
+      @click="reprDialog.reveal()"
     />
     <IconButton
       preset="toolbar"
@@ -66,4 +71,6 @@ import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
       title="Transparency"
     />
   </ButtonGroup>
+
+  <RepresentationDialog :dialog="reprDialog" />
 </template>
