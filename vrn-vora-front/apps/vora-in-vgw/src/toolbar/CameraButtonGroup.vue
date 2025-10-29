@@ -1,25 +1,11 @@
 <script setup lang="ts">
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
-import { useSubject, useSubscription } from '@vueuse/rxjs'
+import { useSubject } from '@vueuse/rxjs'
 
 const vm$ = useVoraMolstar()
 
 const autoFitEnabled = useSubject(vm$.vm!.managers.camera.autofitEnabled)
-
-useSubscription(
-  vm$.vm!.managers.interaction.selectionChanged.subscribe(() => {
-    if (autoFitEnabled.value === false) return
-    if (vm$.vm!.managers.interaction.anySelection === false) return
-
-    vm$.vm!.managers.camera.focusLoci(
-      vm$
-        .vm!.plugin.managers.structure.selection.entries.values()
-        .map((e) => e.selection)
-        .toArray(),
-    )
-  }),
-)
 
 let lastLigandRef: string | null = null
 function goNextLigand() {
