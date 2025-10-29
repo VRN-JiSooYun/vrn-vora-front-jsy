@@ -281,6 +281,10 @@ export class VoraInteractionManager {
   }
 
   #handleDblclick = (e: InteractivityManager.ClickEvent) => {
+    if (isEmptyLoci(e.current.loci)) {
+      return // TERMINATED
+    }
+
     // CAUTION
     //
     // check how molstar handle toggle works
@@ -288,45 +292,21 @@ export class VoraInteractionManager {
     // src/mol-plugin-state/manager/interactivity.ts
     const loci = this.#normalizeLoci(e.current.loci)
 
-    if (
-      // COND1: is current.loci selected
-      this.#plugin.managers.structure.selection.has(loci) &&
-      // COND2: is current.loci subset of last selected
+    const hasSelection = this.#plugin.managers.structure.selection.has(loci)
+    const isLastSelection =
       this.#plugin.managers.structure.selection.additionsHistory.at(0)?.loci
         .kind === 'element-loci' &&
       StructureElement.Loci.isSubset(
         this.#plugin.managers.structure.selection.additionsHistory.at(0)!.loci,
         loci,
       )
-    ) {
+
+    // CASE A: Extend selection from Base Selection
+    if (hasSelection && isLastSelection) {
       const lastAdded =
         this.#plugin.managers.structure.selection.additionsHistory.at(0)!
 
-      const curSize = StructureElement.Loci.size(lastAdded.loci)
-      function extendTo(level: number, loci: StructureElement.Loci) {
-        switch (level) {
-          case 1:
-            return StructureElement.Loci.extendToWholeResidues(loci)
-          case 2:
-            return StructureElement.Loci.extendToWholeChains(loci)
-          case 3:
-            return StructureElement.Loci.extendToWholeEntities(loci)
-          default:
-            return StructureElement.Loci.extendToWholeModels(loci)
-          // return StructureElement.Loci.extendToAllInstances(loci)
-        }
-      }
-      function isExtended(extended: StructureElement.Loci) {
-        return StructureElement.Loci.size(extended) > curSize
-      }
-
-      // Atom to Residue
-      let extended: StructureElement.Loci
-      let level = 0
-      do {
-        level = level + 1
-        extended = extendTo(level, lastAdded.loci)
-      } while (!isExtended(extended) && level < 5)
+      const levelUpLoci = this.#levelUpLoci(lastAdded.loci)
 
       this.#plugin.managers.structure.selection.modifyHistory(
         lastAdded,
@@ -334,10 +314,18 @@ export class VoraInteractionManager {
       )
 
       this.#plugin.managers.interactivity.lociSelects.select({
-        loci: extended,
+        loci: levelUpLoci,
       })
     } else {
-      this.#handleClick(e)
+      const levelUpLoci = this.#levelUpLoci(loci)
+
+      if (e.modifiers.control === false) {
+        this.#plugin.managers.interactivity.lociSelects.deselectAll()
+      }
+
+      this.#plugin.managers.interactivity.lociSelects.select({
+        loci: levelUpLoci,
+      })
     }
   }
   #handleHover = (e: InteractivityManager.HoverEvent) => {
@@ -637,6 +625,35 @@ export class VoraInteractionManager {
       loci.kind === 'bond-loci' ? Bond.toStructureElementLoci(loci) : loci,
       granularity,
     ) as StructureElement.Loci
+  }
+
+  #levelUpLoci = (baseLoci: StructureElement.Loci) => {
+    const curSize = StructureElement.Loci.size(baseLoci)
+    function extendTo(level: number, loci: StructureElement.Loci) {
+      switch (level) {
+        case 1:
+          return StructureElement.Loci.extendToWholeResidues(loci)
+        case 2:
+          return StructureElement.Loci.extendToWholeChains(loci)
+        case 3:
+          return StructureElement.Loci.extendToWholeEntities(loci)
+        default:
+          return StructureElement.Loci.extendToWholeModels(loci)
+        // return StructureElement.Loci.extendToAllInstances(loci)
+      }
+    }
+    function isExtended(extended: StructureElement.Loci) {
+      return StructureElement.Loci.size(extended) > curSize
+    }
+
+    let extended: StructureElement.Loci
+    let level = 0
+    do {
+      level = level + 1
+      extended = extendTo(level, baseLoci)
+    } while (!isExtended(extended) && level < 5)
+
+    return extended
   }
 }
 
