@@ -15,7 +15,7 @@ defineProps<{ vm: VoraMolstar; row: Row }>()
 const emit = defineEmits<{
   selectionctrlclick: []
   selectionshiftclick: []
-  selectiondblclick: []
+  selectiondblclick: [event: PointerEvent]
   selectionclick: []
 }>()
 
@@ -39,7 +39,7 @@ const isFloatingOpened = ref(false)
             return emit('selectionclick')
         }
       },
-      dblclick: () => emit('selectiondblclick'),
+      dblclick: (event) => emit('selectiondblclick', event),
     }"
     class="group/row text-xs px-2 flex items-center justify-between hover:bg-black/10 relative"
     @mouseenter="
