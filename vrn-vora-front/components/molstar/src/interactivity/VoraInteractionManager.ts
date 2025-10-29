@@ -286,14 +286,7 @@ export class VoraInteractionManager {
     // check how molstar handle toggle works
     // they normalize loci with granularity first
     // src/mol-plugin-state/manager/interactivity.ts
-    const { granularity } = this.#plugin.managers.interactivity.props
-    const loci = Loci.normalize(
-      // loci is bond-loci, when user dblclick on bond like ligand
-      e.current.loci.kind === 'bond-loci'
-        ? Bond.toStructureElementLoci(e.current.loci)
-        : e.current.loci,
-      granularity,
-    ) as StructureElement.Loci
+    const loci = this.#normalizeLoci(e.current.loci)
 
     if (
       // COND1: is current.loci selected
@@ -593,29 +586,57 @@ export class VoraInteractionManager {
     const canvas3d = this.#plugin.canvas3d
     if (!canvas3d) return
 
-    let center: Vec3
-    if (this.anySelection) {
-      center =
-        this.#plugin.managers.structure.selection.getBoundary().sphere.center
-    } else {
-      const centers = this.vm.managers.structure.entries
-        .flatMap((e) => e.models)
-        .filter((m) => m.modelVisible && m.structureVisible !== false)
-        .map((m) => {
-          const loci = StructureElement.Loci.all(m.structure.data!)
-          const center = StructureElement.Loci.getBoundary(loci).sphere.center
-          return center
+    const durationMs = 200
+
+    if (this.vm.managers.camera.autofitEnabled.value) {
+      // move camera with zoom
+      if (this.anySelection) {
+        const boundary = this.#plugin.managers.structure.selection.getBoundary()
+
+        this.#plugin.managers.camera.focusSphere(boundary.sphere, {
+          durationMs,
         })
-
-      if (centers.length === 0) {
-        return // terminated if no visible structures
       } else {
-        const sum = centers.reduce((acc, cur) => Vec3.add(Vec3(), acc, cur))
-        center = Vec3.scale(Vec3(), sum, 1 / centers.length)
+        this.#plugin.managers.camera.focusSphere(
+          this.#plugin.canvas3d.boundingSphereVisible,
+        )
       }
-    }
+    } else {
+      // move camera without changing zoom level
+      let center: Vec3
+      if (this.anySelection) {
+        center =
+          this.#plugin.managers.structure.selection.getBoundary().sphere.center
+      } else {
+        const centers = this.vm.managers.structure.entries
+          .flatMap((e) => e.models)
+          .filter((m) => m.modelVisible && m.structureVisible !== false)
+          .map((m) => {
+            const loci = StructureElement.Loci.all(m.structure.data!)
+            const center = StructureElement.Loci.getBoundary(loci).sphere.center
+            return center
+          })
 
-    canvas3d.camera.center(center, 200)
+        if (centers.length === 0) {
+          // center will be 0,0,0 when nothing is visible
+          center = Vec3()
+        } else {
+          const sum = centers.reduce((acc, cur) => Vec3.add(Vec3(), acc, cur))
+          center = Vec3.scale(Vec3(), sum, 1 / centers.length)
+        }
+      }
+
+      canvas3d.camera.center(center, durationMs)
+    }
+  }
+
+  #normalizeLoci = (loci: Loci) => {
+    const { granularity } = this.#plugin.managers.interactivity.props
+    return Loci.normalize(
+      // loci is bond-loci, when user dblclick on bond like ligand
+      loci.kind === 'bond-loci' ? Bond.toStructureElementLoci(loci) : loci,
+      granularity,
+    ) as StructureElement.Loci
   }
 }
 
