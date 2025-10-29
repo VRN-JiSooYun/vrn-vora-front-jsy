@@ -202,16 +202,6 @@ export class VoraInteractionManager {
   }
 
   #handleClick = (e: InteractivityManager.ClickEvent) => {
-    switch (e.button) {
-      // wheel click
-      case ButtonsType.Flag.Auxilary:
-        this.toCenter()
-        break
-
-      default:
-        break
-    }
-
     if (isEmptyLoci(e.current.loci)) {
       switch (e.button) {
         case ButtonsType.Flag.Primary:
@@ -232,6 +222,21 @@ export class VoraInteractionManager {
 
     // rightclick
     if (e.button === ButtonsType.Flag.Secondary) {
+      if (this.vm.managers.camera.autofitEnabled.value) {
+        // move camera with zoom
+        this.vm.managers.camera.focusLoci(e.current.loci)
+      } else {
+        // move camera without changing zoom level
+        const loci = this.#normalizeLoci(e.current.loci)
+        if (loci.kind !== 'element-loci') {
+          console.warn('rightclick normalize loci is not element-loci', loci)
+          return
+        }
+        const center = StructureElement.Loci.getBoundary(loci).sphere.center
+
+        this.#plugin.canvas3d?.camera.center(center, 200)
+      }
+
       return // TERMINATED
     }
 
