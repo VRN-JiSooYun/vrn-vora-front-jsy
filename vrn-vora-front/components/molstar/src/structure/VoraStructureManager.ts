@@ -8,8 +8,12 @@ import { Subject } from 'rxjs'
 import { VoraStructureMeasurementManager } from './VoraStructureMeasurementManager'
 import { EntryColors } from './Color'
 import { Color } from 'molstar/lib/mol-util/color'
-import type { Structure } from '../types'
-import { to_mmCIF } from 'molstar/lib/mol-model/structure'
+import type { Component } from '../types'
+import {
+  Structure,
+  StructureElement,
+  to_mmCIF,
+} from 'molstar/lib/mol-model/structure'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
@@ -73,7 +77,7 @@ export class VoraStructureManager {
     }
   }
 
-  exportToCif(filename: string, structures: Structure[]) {
+  exportToCif(filename: string, structures: Component[]) {
     const str = to_mmCIF(
       filename,
       structures.map((s) => s.data!),
@@ -126,6 +130,51 @@ export class VoraStructureManager {
     this.changed.next(null)
 
     return entry
+  }
+
+  findComponentsWithinDistance(
+    ref: StructureElement.Loci,
+    components: Component[], // 모든 component (residue) 리스트
+    radius: number = 5.0, // 검색 반경 (Angstrom)
+  ) {
+    const nearbyComponents: Component[] = []
+
+    // 각 component를 순회하며 거리 확인
+    for (const component of components) {
+      // 자기 자신은 제외
+      const compLoci = Structure.toStructureElementLoci(component.data!)
+      if (StructureElement.Loci.areEqual(ref, compLoci)) continue
+
+      // referenceSelection의 각 원자 위치에서 검색
+      let isNearby = false
+
+      const refStructure = StructureElement.Loci.toStructure(ref)
+      for (const unit of refStructure.units) {
+        const { conformation } = unit
+        const elements = unit.elements
+
+        for (let i = 0; i < elements.length; i++) {
+          const e = elements[i]!
+          const x = conformation.x(e)
+          const y = conformation.y(e)
+          const z = conformation.z(e)
+
+          // component 내에 radius 이내의 원자가 있는지 확인
+          if (component.data!.lookup3d.check(x, y, z, radius)) {
+            isNearby = true
+            break
+          }
+        }
+
+        if (isNearby) break
+      }
+
+      if (isNearby) {
+        nearbyComponents.push(component)
+      }
+    }
+
+    return nearbyComponents
   }
 }
 

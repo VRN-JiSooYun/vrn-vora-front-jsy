@@ -150,6 +150,16 @@ import MDI_FitToScreenOutline from '~icons/mdi/fit-to-screen-outline'
 import MDI_AlphaL from '~icons/mdi/alpha-l'
 import MDI_ImageFilterCenterFocus from '~icons/mdi/image-filter-center-focus'
 import MDI_TransitConnection from '~icons/mdi/transit-connection'
+import MDI_Numeric1 from '~icons/mdi/numeric-1'
+import MDI_Numeric2 from '~icons/mdi/numeric-2'
+import MDI_Numeric3 from '~icons/mdi/numeric-3'
+import MDI_Numeric4 from '~icons/mdi/numeric-4'
+import MDI_Numeric5 from '~icons/mdi/numeric-5'
+import MDI_Numeric6 from '~icons/mdi/numeric-6'
+import MDI_Numeric7 from '~icons/mdi/numeric-7'
+import MDI_Numeric8 from '~icons/mdi/numeric-8'
+import MDI_Numeric9 from '~icons/mdi/numeric-9'
+import MDI_Numeric10 from '~icons/mdi/numeric-10'
 
 /**
  * https://icones.js.org/collection/mdi
@@ -191,6 +201,16 @@ export const MDI = {
   'alpha-l': MDI_AlphaL,
   'image-filter-center-focus': MDI_ImageFilterCenterFocus,
   'transit-connection': MDI_TransitConnection,
+  'numeric-1': MDI_Numeric1,
+  'numeric-2': MDI_Numeric2,
+  'numeric-3': MDI_Numeric3,
+  'numeric-4': MDI_Numeric4,
+  'numeric-5': MDI_Numeric5,
+  'numeric-6': MDI_Numeric6,
+  'numeric-7': MDI_Numeric7,
+  'numeric-8': MDI_Numeric8,
+  'numeric-9': MDI_Numeric9,
+  'numeric-10': MDI_Numeric10,
 } as const
 
 import BI_Box from '~icons/bi/box'

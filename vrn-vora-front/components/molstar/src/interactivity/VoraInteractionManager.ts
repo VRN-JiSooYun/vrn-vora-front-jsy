@@ -618,6 +618,52 @@ export class VoraInteractionManager {
     }
   }
 
+  selectSurroundingResidues(distanceInAngstrom: number) {
+    const refs = this.#plugin.managers.structure.selection.entries
+      .values()
+      .map((entry) => entry.selection)
+      .toArray()
+
+    const residues = this.vm.managers.structure.entries.flatMap((entry) =>
+      entry.models.flatMap((model) =>
+        (
+          [
+            model.protein,
+            model.nucleic,
+            model.ligand,
+            model.lipid,
+            model.ion,
+            model.water,
+          ] as const
+        ).flatMap((entity) =>
+          entity.chains
+            .values()
+            .flatMap((chain) =>
+              chain.residues
+                .values()
+                .map((res) => res.component)
+                .toArray(),
+            )
+            .toArray(),
+        ),
+      ),
+    )
+
+    const surroundings = refs.flatMap((ref) =>
+      this.vm.managers.structure.findComponentsWithinDistance(
+        ref,
+        residues,
+        distanceInAngstrom,
+      ),
+    )
+
+    Map.groupBy(surroundings, (s) => s.ref)
+      .values()
+      .forEach(([residue]) => {
+        this.vm.managers.interaction.select(residue!)
+      })
+  }
+
   #normalizeLoci = (loci: Loci) => {
     const { granularity } = this.#plugin.managers.interactivity.props
     return Loci.normalize(
