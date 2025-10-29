@@ -33,28 +33,32 @@ function goNextLigand() {
     (l) => l.component.ref === lastLigandRef,
   )
 
-  const nextLigandRef =
+  const nextLigand =
     lastLigandIndex == null || lastLigandIndex === -1
-      ? ligands[0]?.component.ref
+      ? ligands[0]
       : lastLigandIndex + 1 >= ligands.length
-        ? ligands[0]?.component.ref
-        : ligands[lastLigandIndex + 1]?.component.ref
+        ? ligands[0]
+        : ligands[lastLigandIndex + 1]
 
-  if (nextLigandRef == null) {
+  if (nextLigand == null) {
     console.warn('No ligands found')
     return
   }
 
-  vm$.vm!.managers.camera.focusObject({
-    targets: [
-      {
-        targetRef: nextLigandRef,
-        radius: 10,
-      },
-    ],
-  })
+  if (autoFitEnabled.value) {
+    vm$.vm!.managers.camera.focusObject({
+      targets: [
+        {
+          targetRef: nextLigand.component.ref,
+          radius: 10,
+        },
+      ],
+    })
+  } else {
+    vm$.vm!.managers.camera.center(nextLigand.component)
+  }
 
-  lastLigandRef = nextLigandRef
+  lastLigandRef = nextLigand.component.ref
 }
 </script>
 
