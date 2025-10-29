@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
-import { useSubscription } from '@vueuse/rxjs'
+import { useSubject, useSubscription } from '@vueuse/rxjs'
 
 const vm$ = useVoraMolstar()
 
-const autoFitEnabled = ref(false)
+const autoFitEnabled = useSubject(vm$.vm!.managers.camera.autofitEnabled)
+
 useSubscription(
   vm$.vm!.managers.interaction.selectionChanged.subscribe(() => {
     if (autoFitEnabled.value === false) return

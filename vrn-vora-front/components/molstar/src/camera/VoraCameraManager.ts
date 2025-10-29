@@ -3,12 +3,15 @@ import type { VoraMolstar } from '../VoraMolstar'
 import type { Structure } from '../types'
 import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
 import { StructureElement } from 'molstar/lib/mol-model/structure'
+import { BehaviorSubject } from 'rxjs'
 
 // src/mol-plugin/behavior/static/camera.ts
 // src/mol-plugin-state/manager/camera.ts
 
 export class VoraCameraManager {
   readonly vm: VoraMolstar
+
+  readonly autofitEnabled = new BehaviorSubject(false)
 
   get #plugin() {
     return this.vm.plugin
