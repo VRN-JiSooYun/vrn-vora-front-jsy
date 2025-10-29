@@ -10,10 +10,7 @@ const autoFitEnabled = ref(false)
 useSubscription(
   vm$.vm!.managers.interaction.selectionChanged.subscribe(() => {
     if (autoFitEnabled.value === false) return
-    if (vm$.vm!.managers.interaction.anySelection === false) {
-      vm$.vm?.managers.camera.reset()
-      return
-    }
+    if (vm$.vm!.managers.interaction.anySelection === false) return
 
     vm$.vm!.managers.camera.focusLoci(
       vm$
