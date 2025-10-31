@@ -23,7 +23,7 @@ defineProps<{
         $props.preset === 'panel',
 
       // TOOLBAR PRESET
-      'toolbar-preset h-[24px] w-[26px] rounded-xs':
+      'toolbar-preset w-[32px] h-[30px] rounded-xs':
         $props.preset === 'toolbar',
       'toolbar-preset bg-black/20 hover:bg-black/40 hover:active:bg-black/60 text-white':
         $props.preset === 'toolbar' && !$props.disabled,
