@@ -266,6 +266,10 @@ export class VoraCustom {
 }
 
 function getObjectURLFromBase64PNG(base64PNG: string) {
+  if (import.meta.env.DEV) {
+    return base64PNG
+  }
+
   // Base64에서 실제 데이터 부분만 추출
   const base64Data = base64PNG.split(',')[1]!
 
