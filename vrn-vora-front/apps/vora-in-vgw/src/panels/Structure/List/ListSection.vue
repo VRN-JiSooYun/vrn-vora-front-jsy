@@ -153,17 +153,20 @@ function handleIncludeClick(row: Row) {
   lastClickedInclude = row
 }
 
-watch(list$.rows, () => {
-  if (lastClickedInclude != null) {
-    const lastId = lastClickedInclude.id
-    if (!list$.rows.some((r) => r.id === lastId)) lastClickedInclude = null
-  }
+watch(
+  () => list$.rows,
+  () => {
+    if (lastClickedInclude != null) {
+      const lastId = lastClickedInclude.id
+      if (!list$.rows.some((r) => r.id === lastId)) lastClickedInclude = null
+    }
 
-  if (lastClickedSelected != null) {
-    const lastId = lastClickedSelected.id
-    if (!list$.rows.some((r) => r.id === lastId)) lastClickedSelected = null
-  }
-})
+    if (lastClickedSelected != null) {
+      const lastId = lastClickedSelected.id
+      if (!list$.rows.some((r) => r.id === lastId)) lastClickedSelected = null
+    }
+  },
+)
 </script>
 
 <template>
