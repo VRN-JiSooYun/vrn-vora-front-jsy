@@ -6,8 +6,8 @@ const DefaultTimeout = 300
 export const vClickOrDblclick: ObjectDirective<
   HTMLElement,
   {
-    click: (e: MouseEvent | PointerEvent) => void
-    dblclick: (e: MouseEvent) => void
+    click: (e: PointerEvent) => void
+    dblclick: (e: PointerEvent) => void
     timeout?: number
   },
   'stop' | 'prevent'

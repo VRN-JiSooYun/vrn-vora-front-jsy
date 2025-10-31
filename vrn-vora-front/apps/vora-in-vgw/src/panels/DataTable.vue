@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch, watchEffect } from 'vue'
 import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
 import type { ModelFormat } from 'molstar/lib/mol-model-formats/format'
@@ -40,6 +40,13 @@ const rows = computed(() =>
 )
 
 let lastClickedInclude = null as VoraModel | null
+watch(rows, () => {
+  if (lastClickedInclude != null) {
+    const lastRef = lastClickedInclude.model.ref
+    if (!rows.value.some((r) => r.model.model.ref === lastRef))
+      lastClickedInclude = null
+  }
+})
 
 function handleIncludeCtrlClick(model: VoraModel) {
   model.setModelVisibility(!model.modelVisible)
@@ -188,8 +195,14 @@ function handleMoveIncludeToBottom() {
   lastClickedInclude = lastRow.model
 }
 
-function setStar(model: VoraModel, stars: 0 | 1 | 2 | 3) {
-  model.setStars(stars)
+function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
+  const current = model.metadata.stars
+
+  if (current === stars) {
+    model.setStars(0)
+  } else {
+    model.setStars(stars)
+  }
 }
 </script>
 
@@ -354,14 +367,7 @@ function setStar(model: VoraModel, stars: 0 | 1 | 2 | 3) {
                     'text-orange-400': row.model.metadata.stars >= n,
                     'text-white': row.model.metadata.stars < n,
                   }"
-                  @click="
-                    setStar(
-                      row.model,
-                      n === 1 && row.model.metadata.stars === 1
-                        ? 0
-                        : (n as 0 | 1 | 2 | 3),
-                    )
-                  "
+                  @click="setStars(row.model, n as 0 | 1 | 2 | 3)"
                 />
               </div>
             </td>

@@ -9,6 +9,6 @@ export interface ICommanderOption {
 export interface ICommander {
   description: string // displayed as placeholder
   defaultValue: string
-  onInput(input: string): ICommanderOption[] | Promise<ICommanderOption[]>
+  onInput(input: string): ICommanderOption[]
   onSelect(option: ICommanderOption): void
 }

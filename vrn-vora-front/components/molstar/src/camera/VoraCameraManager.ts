@@ -1,6 +1,9 @@
 import type { CameraManager } from 'molstar/lib/mol-plugin-state/manager/camera'
 import type { VoraMolstar } from '../VoraMolstar'
+import type { Structure } from '../types'
 import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
+import { StructureElement } from 'molstar/lib/mol-model/structure'
+import { BehaviorSubject } from 'rxjs'
 
 // src/mol-plugin/behavior/static/camera.ts
 // src/mol-plugin-state/manager/camera.ts
@@ -8,12 +11,21 @@ import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
 export class VoraCameraManager {
   readonly vm: VoraMolstar
 
+  readonly autofitEnabled = new BehaviorSubject(false)
+
   get #plugin() {
     return this.vm.plugin
   }
 
   constructor(vm: VoraMolstar) {
     this.vm = vm
+  }
+
+  center(structure: Structure) {
+    const loci = StructureElement.Loci.all(structure.data!)
+    const center = StructureElement.Loci.getBoundary(loci).sphere.center
+
+    this.#plugin.canvas3d?.camera.center(center, 200)
   }
 
   focusRenderObjects(

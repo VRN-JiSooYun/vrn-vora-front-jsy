@@ -133,7 +133,7 @@ function handleSelectionShiftClick(row: Row) {
   lastClickedSelected = row
 }
 
-function handleSelectionDblClick(row: Row) {
+function handleSelectionDblClick(row: Row, event: PointerEvent) {
   props.vm.managers.camera.focusObject({
     targets: [
       {
@@ -147,7 +147,19 @@ function handleSelectionDblClick(row: Row) {
     props.vm.managers.setting.setClipping()
   }, 260)
 
-  lastClickedSelected = row
+  switch (true) {
+    case event.ctrlKey && event.shiftKey:
+      return
+    case event.ctrlKey:
+      handleSelectionCtrlClick(row)
+      break
+    case event.shiftKey:
+      handleSelectionShiftClick(row)
+      break
+    default:
+      handleSelectionClick(row)
+      break
+  }
 }
 
 function handleSelectionClick(row: Row) {
@@ -168,7 +180,7 @@ function handleSelectionClick(row: Row) {
       :row="row"
       @selectionctrlclick="handleSelectionCtrlClick(row)"
       @selectionshiftclick="handleSelectionShiftClick(row)"
-      @selectiondblclick="handleSelectionDblClick(row)"
+      @selectiondblclick="handleSelectionDblClick(row, $event)"
       @selectionclick="handleSelectionClick(row)"
     />
   </PanelSection>

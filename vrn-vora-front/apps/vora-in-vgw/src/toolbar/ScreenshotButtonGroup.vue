@@ -15,8 +15,38 @@ const helper = vm$.vm!.plugin.helpers.viewportScreenshot!
 
 const paramState = useSubject(helper.behaviors.values)
 
+function setResolutionToBigger() {
+  const objective = 2000
+
+  const currentWidth = vm$.vm!.plugin.canvas3d?.webgl.gl.drawingBufferWidth ?? 0
+  const currentHeight =
+    vm$.vm!.plugin.canvas3d?.webgl.gl.drawingBufferHeight ?? 0
+
+  if (currentWidth === 0 || currentHeight === 0) return
+
+  const scale = Math.ceil(objective / Math.min(currentWidth, currentHeight))
+
+  const targetWidth = currentWidth * scale
+  const targetHeight = currentHeight * scale
+
+  // const scale =
+
+  helper.behaviors.values.next({
+    ...paramState.value,
+    resolution: {
+      name: 'custom',
+      params: {
+        width: targetWidth,
+        height: targetHeight,
+      },
+    },
+  })
+}
+
 async function copyImageToClipboard() {
-  vm$.vm?.plugin.helpers.viewportScreenshot?.copyToClipboard()?.then(() => {
+  setResolutionToBigger()
+
+  helper.copyToClipboard()?.then(() => {
     noti$.push({
       service: 'screenshot',
       type: 'success',
@@ -27,7 +57,9 @@ async function copyImageToClipboard() {
 }
 
 async function downloadImage() {
-  vm$.vm?.plugin.helpers.viewportScreenshot?.download().then(() => {
+  setResolutionToBigger()
+
+  helper.download().then(() => {
     noti$.push({
       service: 'screenshot',
       type: 'success',

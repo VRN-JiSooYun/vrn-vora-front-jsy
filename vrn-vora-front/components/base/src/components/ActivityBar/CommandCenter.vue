@@ -1,6 +1,14 @@
 <script setup lang="ts">
-import { onClickOutside, useEventListener, watchDebounced } from '@vueuse/core'
-import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { useEventListener } from '@vueuse/core'
+import { vOnClickOutside } from '@vueuse/components'
+import {
+  nextTick,
+  onMounted,
+  ref,
+  useTemplateRef,
+  watch,
+  watchEffect,
+} from 'vue'
 import type { ICommander, ICommanderOption } from './Commander'
 
 const props = defineProps<{
@@ -12,7 +20,6 @@ const emit = defineEmits<{
 }>()
 
 const dialogRef = useTemplateRef('container')
-onClickOutside(dialogRef, () => emit('close'))
 useEventListener(window, 'keydown', (event) => {
   switch (true) {
     case event.code === 'Escape':
@@ -29,13 +36,9 @@ onMounted(() => inputRef.value?.focus())
 const inputValue = ref('')
 
 const options = ref<ICommanderOption[]>([])
-watchDebounced(
-  inputValue,
-  async () => {
-    options.value = (await props.commander?.onInput(inputValue.value)) ?? []
-  },
-  { debounce: 150, maxWait: 300 },
-)
+watchEffect(() => {
+  options.value = props.commander?.onInput(inputValue.value) ?? []
+})
 
 const focusedOptionIndex = ref(NaN)
 watch([inputValue, options], () => {
@@ -99,6 +102,7 @@ watch(() => props.commander, resetInputNOptions)
 <template>
   <div
     ref="container"
+    v-on-click-outside="() => $emit('close')"
     class="absolute -top-[2px] -left-[30px] right-0 h-max bg-[#433a79] rounded-md border-[#705fd5] shadow-xl border-[1px] p-2 hover:text-current"
     style="width: calc(100% + 60px)"
   >

@@ -3,6 +3,7 @@ import { PanelSection } from '@vrn-vora-front/components-base'
 import { type Row } from '../../../list/ListRowMaker'
 import ListSectionRow from './ListSectionRow.vue'
 import { useList } from '../../../list/store'
+import { watch } from 'vue'
 
 const initialListSectionHeight = globalThis.window.innerHeight * 0.6
 
@@ -151,6 +152,21 @@ function handleIncludeClick(row: Row) {
 
   lastClickedInclude = row
 }
+
+watch(
+  () => list$.rows,
+  () => {
+    if (lastClickedInclude != null) {
+      const lastId = lastClickedInclude.id
+      if (!list$.rows.some((r) => r.id === lastId)) lastClickedInclude = null
+    }
+
+    if (lastClickedSelected != null) {
+      const lastId = lastClickedSelected.id
+      if (!list$.rows.some((r) => r.id === lastId)) lastClickedSelected = null
+    }
+  },
+)
 </script>
 
 <template>

@@ -19,6 +19,7 @@ import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { Subject } from 'rxjs'
 import type { UnitIndex } from 'molstar/lib/mol-model/structure/structure/element/util'
+import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
 
 export class VoraInteractionManager {
   readonly vm: VoraMolstar
@@ -221,6 +222,21 @@ export class VoraInteractionManager {
 
     // rightclick
     if (e.button === ButtonsType.Flag.Secondary) {
+      if (this.vm.managers.camera.autofitEnabled.value) {
+        // move camera with zoom
+        this.vm.managers.camera.focusLoci(e.current.loci)
+      } else {
+        // move camera without changing zoom level
+        const loci = this.#normalizeLoci(e.current.loci)
+        if (loci.kind !== 'element-loci') {
+          console.warn('rightclick normalize loci is not element-loci', loci)
+          return
+        }
+        const center = StructureElement.Loci.getBoundary(loci).sphere.center
+
+        this.#plugin.canvas3d?.camera.center(center, 200)
+      }
+
       return // TERMINATED
     }
 
@@ -265,59 +281,32 @@ export class VoraInteractionManager {
   }
 
   #handleDblclick = (e: InteractivityManager.ClickEvent) => {
+    if (isEmptyLoci(e.current.loci)) {
+      return // TERMINATED
+    }
+
     // CAUTION
     //
     // check how molstar handle toggle works
     // they normalize loci with granularity first
     // src/mol-plugin-state/manager/interactivity.ts
-    const { granularity } = this.#plugin.managers.interactivity.props
-    const loci = Loci.normalize(
-      // loci is bond-loci, when user dblclick on bond like ligand
-      e.current.loci.kind === 'bond-loci'
-        ? Bond.toStructureElementLoci(e.current.loci)
-        : e.current.loci,
-      granularity,
-    ) as StructureElement.Loci
+    const loci = this.#normalizeLoci(e.current.loci)
 
-    if (
-      // COND1: is current.loci selected
-      this.#plugin.managers.structure.selection.has(loci) &&
-      // COND2: is current.loci subset of last selected
+    const hasSelection = this.#plugin.managers.structure.selection.has(loci)
+    const isLastSelection =
       this.#plugin.managers.structure.selection.additionsHistory.at(0)?.loci
         .kind === 'element-loci' &&
       StructureElement.Loci.isSubset(
         this.#plugin.managers.structure.selection.additionsHistory.at(0)!.loci,
         loci,
       )
-    ) {
+
+    // CASE A: Extend selection from Base Selection
+    if (hasSelection && isLastSelection) {
       const lastAdded =
         this.#plugin.managers.structure.selection.additionsHistory.at(0)!
 
-      const curSize = StructureElement.Loci.size(lastAdded.loci)
-      function extendTo(level: number, loci: StructureElement.Loci) {
-        switch (level) {
-          case 1:
-            return StructureElement.Loci.extendToWholeResidues(loci)
-          case 2:
-            return StructureElement.Loci.extendToWholeChains(loci)
-          case 3:
-            return StructureElement.Loci.extendToWholeEntities(loci)
-          default:
-            return StructureElement.Loci.extendToWholeModels(loci)
-          // return StructureElement.Loci.extendToAllInstances(loci)
-        }
-      }
-      function isExtended(extended: StructureElement.Loci) {
-        return StructureElement.Loci.size(extended) > curSize
-      }
-
-      // Atom to Residue
-      let extended: StructureElement.Loci
-      let level = 0
-      do {
-        level = level + 1
-        extended = extendTo(level, lastAdded.loci)
-      } while (!isExtended(extended) && level < 5)
+      const levelUpLoci = this.#levelUpLoci(lastAdded.loci)
 
       this.#plugin.managers.structure.selection.modifyHistory(
         lastAdded,
@@ -325,10 +314,18 @@ export class VoraInteractionManager {
       )
 
       this.#plugin.managers.interactivity.lociSelects.select({
-        loci: extended,
+        loci: levelUpLoci,
       })
     } else {
-      this.#handleClick(e)
+      const levelUpLoci = this.#levelUpLoci(loci)
+
+      if (e.modifiers.control === false) {
+        this.#plugin.managers.interactivity.lociSelects.deselectAll()
+      }
+
+      this.#plugin.managers.interactivity.lociSelects.select({
+        loci: levelUpLoci,
+      })
     }
   }
   #handleHover = (e: InteractivityManager.HoverEvent) => {
@@ -500,16 +497,31 @@ export class VoraInteractionManager {
     }
   }
   #handleDrag = (e: InteractivityManager.DragEvent) => {
-    console.debug('VIM - Drag', e.current.loci, e.current.repr)
+    // console.debug('VIM - Drag', e.current.loci, e.current.repr)
   }
   #handleKey = (e: KeyInput) => {
-    console.debug('VIM - Key', e)
+    // console.debug('VIM - Key', e)
+    // switch (e.code) {
+    //   default:
+    //     break
+    // }
   }
   #handleKeyReleased = (e: KeyInput) => {
-    console.debug('VIM - KeyReleased', e)
+    // console.debug('VIM - KeyReleased', e)
+    switch (e.code) {
+      case 'Escape':
+        this.#plugin.managers.interactivity.lociSelects.deselectAll()
+        break
+      case 'Home':
+        this.toCenter()
+        break
+
+      default:
+        break
+    }
   }
   #handleSelectionMode = (mode: boolean) => {
-    console.debug('VIM - SelectionMode', mode)
+    // console.debug('VIM - SelectionMode', mode)
   }
 
   #onAdditionsHistoryUpdated = () => {
@@ -549,6 +561,145 @@ export class VoraInteractionManager {
     //   'selection changed',
     //   this.#plugin.managers.structure.selection.entries,
     // )
+  }
+
+  ///////////////////////////////
+  ///////////////////////////////
+  ///////////////////////////////
+  ///////////////////////////////
+  ///////////////////////////////
+  ///////////////////////////////
+
+  toCenter() {
+    const canvas3d = this.#plugin.canvas3d
+    if (!canvas3d) return
+
+    const durationMs = 200
+
+    if (this.vm.managers.camera.autofitEnabled.value) {
+      // move camera with zoom
+      if (this.anySelection) {
+        const boundary = this.#plugin.managers.structure.selection.getBoundary()
+
+        this.#plugin.managers.camera.focusSphere(boundary.sphere, {
+          durationMs,
+        })
+      } else {
+        this.#plugin.managers.camera.focusSphere(
+          this.#plugin.canvas3d.boundingSphereVisible,
+        )
+      }
+    } else {
+      // move camera without changing zoom level
+      let center: Vec3
+      if (this.anySelection) {
+        center =
+          this.#plugin.managers.structure.selection.getBoundary().sphere.center
+      } else {
+        const centers = this.vm.managers.structure.entries
+          .flatMap((e) => e.models)
+          .filter((m) => m.modelVisible && m.structureVisible !== false)
+          .map((m) => {
+            const loci = StructureElement.Loci.all(m.structure.data!)
+            const center = StructureElement.Loci.getBoundary(loci).sphere.center
+            return center
+          })
+
+        if (centers.length === 0) {
+          // center will be 0,0,0 when nothing is visible
+          center = Vec3()
+        } else {
+          const sum = centers.reduce((acc, cur) => Vec3.add(Vec3(), acc, cur))
+          center = Vec3.scale(Vec3(), sum, 1 / centers.length)
+        }
+      }
+
+      canvas3d.camera.center(center, durationMs)
+    }
+  }
+
+  selectSurroundingResidues(distanceInAngstrom: number) {
+    const refs = this.#plugin.managers.structure.selection.entries
+      .values()
+      .map((entry) => entry.selection)
+      .toArray()
+
+    const residues = this.vm.managers.structure.entries.flatMap((entry) =>
+      entry.models.flatMap((model) =>
+        (
+          [
+            model.protein,
+            model.nucleic,
+            model.ligand,
+            model.lipid,
+            model.ion,
+            model.water,
+          ] as const
+        ).flatMap((entity) =>
+          entity.chains
+            .values()
+            .flatMap((chain) =>
+              chain.residues
+                .values()
+                .map((res) => res.component)
+                .toArray(),
+            )
+            .toArray(),
+        ),
+      ),
+    )
+
+    const surroundings = refs.flatMap((ref) =>
+      this.vm.managers.structure.findComponentsWithinDistance(
+        ref,
+        residues,
+        distanceInAngstrom,
+      ),
+    )
+
+    Map.groupBy(surroundings, (s) => s.ref)
+      .values()
+      .forEach(([residue]) => {
+        this.vm.managers.interaction.select(residue!)
+      })
+  }
+
+  #normalizeLoci = (loci: Loci) => {
+    const { granularity } = this.#plugin.managers.interactivity.props
+    return Loci.normalize(
+      // loci is bond-loci, when user dblclick on bond like ligand
+      loci.kind === 'bond-loci' ? Bond.toStructureElementLoci(loci) : loci,
+      granularity,
+    ) as StructureElement.Loci
+  }
+
+  #levelUpLoci = (baseLoci: StructureElement.Loci) => {
+    const curSize = StructureElement.Loci.size(baseLoci)
+    function extendTo(level: number, loci: StructureElement.Loci) {
+      switch (level) {
+        case 1:
+          return StructureElement.Loci.extendToWholeResidues(loci)
+        case 2:
+          return StructureElement.Loci.extendToWholeChains(loci)
+        case 3:
+          return StructureElement.Loci.extendToWholeEntities(loci)
+        default:
+          return StructureElement.Loci.extendToWholeModels(loci)
+        // return StructureElement.Loci.extendToAllInstances(loci)
+      }
+    }
+    function isExtended(extended: StructureElement.Loci) {
+      return StructureElement.Loci.size(extended) > curSize
+    }
+
+    let extended: StructureElement.Loci
+    let level = 0
+    do {
+      level = level + 1
+      extended = extendTo(level, baseLoci)
+    } while (!isExtended(extended) && level < 5)
+
+    return extended
   }
 }
 

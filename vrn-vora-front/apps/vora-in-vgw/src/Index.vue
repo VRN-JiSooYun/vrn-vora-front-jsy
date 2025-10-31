@@ -31,7 +31,6 @@ import MemoryStatus from './status/MemoryStatus.vue'
 import JobStatus from './status/JobStatus.vue'
 import FpsStatus from './status/FpsStatus.vue'
 import HistoryPanel from './panels/HistoryPanel.vue'
-import { rcsbClient } from './clients/RCSBClient'
 import DataTable from './panels/DataTable.vue'
 import VersionStatus from './status/VersionStatus.vue'
 import ScreenshotButtonGroup from './toolbar/ScreenshotButtonGroup.vue'
@@ -182,7 +181,7 @@ function loadFileFromToolbar() {
 
 function openPDBSummary() {
   window.open(
-    'https://voronoi.app/structure/pdb-summary?wasm=1&popup=1',
+    '/structure/pdb-summary?wasm=1&popup=1',
     '_blank',
     'width=1400,height=750',
   )

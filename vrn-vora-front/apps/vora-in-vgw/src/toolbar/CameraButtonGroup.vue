@@ -1,32 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
-import { useSubscription } from '@vueuse/rxjs'
+import { useSubject } from '@vueuse/rxjs'
 
 const vm$ = useVoraMolstar()
 
-const autoFitEnabled = ref(false)
-useSubscription(
-  vm$.vm!.managers.interaction.selectionChanged.subscribe(() => {
-    if (autoFitEnabled.value === false) return
-    if (vm$.vm!.managers.interaction.anySelection === false) {
-      vm$.vm?.managers.camera.reset()
-      return
-    }
-
-    vm$.vm!.managers.camera.focusLoci(
-      vm$
-        .vm!.plugin.managers.structure.selection.entries.values()
-        .map((e) => e.selection)
-        .toArray(),
-    )
-  }),
-)
-
-function toCenter() {
-  vm$.vm!.managers.camera.focusLoci([], { minRadius: 0 })
-}
+const autoFitEnabled = useSubject(vm$.vm!.managers.camera.autofitEnabled)
 
 let lastLigandRef: string | null = null
 function goNextLigand() {
@@ -40,28 +19,32 @@ function goNextLigand() {
     (l) => l.component.ref === lastLigandRef,
   )
 
-  const nextLigandRef =
+  const nextLigand =
     lastLigandIndex == null || lastLigandIndex === -1
-      ? ligands[0]?.component.ref
+      ? ligands[0]
       : lastLigandIndex + 1 >= ligands.length
-        ? ligands[0]?.component.ref
-        : ligands[lastLigandIndex + 1]?.component.ref
+        ? ligands[0]
+        : ligands[lastLigandIndex + 1]
 
-  if (nextLigandRef == null) {
+  if (nextLigand == null) {
     console.warn('No ligands found')
     return
   }
 
-  vm$.vm!.managers.camera.focusObject({
-    targets: [
-      {
-        targetRef: nextLigandRef,
-        radius: 10,
-      },
-    ],
-  })
+  if (autoFitEnabled.value) {
+    vm$.vm!.managers.camera.focusObject({
+      targets: [
+        {
+          targetRef: nextLigand.component.ref,
+          radius: 10,
+        },
+      ],
+    })
+  } else {
+    vm$.vm!.managers.camera.center(nextLigand.component)
+  }
 
-  lastLigandRef = nextLigandRef
+  lastLigandRef = nextLigand.component.ref
 }
 </script>
 
@@ -69,25 +52,27 @@ function goNextLigand() {
   <ButtonGroup>
     <IconButton
       preset="toolbar"
-      category="mdi"
-      name="fit-to-screen-outline"
+      category="custom"
+      name="autofit"
       title="Auto Fit"
       :pressed="autoFitEnabled"
+      class="*:scale-75"
       @click="autoFitEnabled = !autoFitEnabled"
     />
     <IconButton
       preset="toolbar"
-      category="mdi"
-      name="image-filter-center-focus"
+      category="custom"
+      name="focus"
       title="Focus"
-      @click="toCenter"
+      class="*:scale-75"
+      @click="vm$.vm?.managers.interaction.toCenter()"
     />
     <IconButton
-      class="text-2xl"
       preset="toolbar"
-      category="mdi"
-      name="alpha-l"
+      category="custom"
+      name="nextLigand"
       title="Next Ligand"
+      class="*:scale-75"
       @click="goNextLigand"
     />
   </ButtonGroup>

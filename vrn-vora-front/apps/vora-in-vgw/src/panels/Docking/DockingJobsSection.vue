@@ -51,7 +51,7 @@ defineExpose({
     title="jobs"
     :titleBadge="running.data.value?.rows.length ?? 0"
     :minHeight="100"
-    :initial="{ open: false }"
+    :initial="{ open: false, height: 250 }"
   >
     <template #buttons>
       <IconButton
