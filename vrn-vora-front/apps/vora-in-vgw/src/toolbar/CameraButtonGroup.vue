@@ -52,25 +52,27 @@ function goNextLigand() {
   <ButtonGroup>
     <IconButton
       preset="toolbar"
-      category="mdi"
-      name="fit-to-screen-outline"
+      category="custom"
+      name="autofit"
       title="Auto Fit"
       :pressed="autoFitEnabled"
+      class="*:scale-75"
       @click="autoFitEnabled = !autoFitEnabled"
     />
     <IconButton
       preset="toolbar"
-      category="mdi"
-      name="image-filter-center-focus"
+      category="custom"
+      name="focus"
       title="Focus"
+      class="*:scale-75"
       @click="vm$.vm?.managers.interaction.toCenter()"
     />
     <IconButton
-      class="text-2xl"
       preset="toolbar"
-      category="mdi"
-      name="alpha-l"
+      category="custom"
+      name="nextLigand"
       title="Next Ligand"
+      class="*:scale-75"
       @click="goNextLigand"
     />
   </ButtonGroup>
