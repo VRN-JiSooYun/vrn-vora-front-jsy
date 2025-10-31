@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch, watchEffect } from 'vue'
 import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
 import type { ModelFormat } from 'molstar/lib/mol-model-formats/format'
@@ -40,6 +40,13 @@ const rows = computed(() =>
 )
 
 let lastClickedInclude = null as VoraModel | null
+watch(rows, () => {
+  if (lastClickedInclude != null) {
+    const lastRef = lastClickedInclude.model.ref
+    if (!rows.value.some((r) => r.model.model.ref === lastRef))
+      lastClickedInclude = null
+  }
+})
 
 function handleIncludeCtrlClick(model: VoraModel) {
   model.setModelVisibility(!model.modelVisible)
