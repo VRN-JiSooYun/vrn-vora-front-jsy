@@ -8,6 +8,7 @@ import type {
 } from '@vrn-vora-front/components-molstar'
 import { useNotificationStore } from '../notification/store'
 import { rcsbClient } from '../clients/RCSBClient'
+import { Subscription } from 'rxjs'
 
 type Recent =
   | [type: 'minkyspick', category: string, detail: string]
@@ -28,6 +29,23 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       // @ts-expect-error for debugging purpose
       window.plugin = vm.plugin
     }
+  }
+  function whenVMReady(
+    action: (vm: VoraMolstar) => unknown,
+    cleanupCallback?: () => void,
+  ) {
+    whenever(vmRef, (cur, old, cleanup) => {
+      const returnValue = action(cur)
+
+      cleanup(() => {
+        if (returnValue instanceof Subscription) {
+          returnValue.unsubscribe()
+        }
+        if (cleanupCallback) {
+          cleanupCallback()
+        }
+      })
+    })
   }
 
   const route = useRoute()
@@ -174,20 +192,19 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   }
 
   const entries = shallowRef<VoraStructureEntry[]>([])
-  whenever(vmRef, (cur, old, cleanup) => {
-    const subscription = cur.managers.structure.changed.subscribe(() => {
+  whenVMReady((vm) =>
+    vm.managers.structure.changed.subscribe(() => {
       entries.value = vmRef.value?.managers.structure.entries.slice() ?? []
-    })
-    cleanup(() => subscription.unsubscribe())
-  })
+    }),
+  )
 
   return {
     vm: vmRef,
     setVM,
+    whenVMReady,
     addDataFromFile,
     addDataFromUrl,
     addDataFromRCSB,
-    // addData,
     recents,
     entries,
   }
