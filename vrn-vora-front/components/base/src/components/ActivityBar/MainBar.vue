@@ -13,6 +13,7 @@ const props = defineProps<{
 
 defineEmits<{
   openCommandCenter: []
+  contextmenuLogo: []
 }>()
 
 const { state } = props
@@ -32,18 +33,12 @@ function openNewVora() {
 
 <template>
   <div class="h-[35px] bg-[#433a79] relative z-700 shadow-sm/10">
-    <div class="flex flex-row items-center h-full absolute left-[5px] gap-1">
-      <button
-        type="button"
-        class="cursor-pointer"
-      >
-        <CompanyLogo class="fill-white" />
-      </button>
-
-      <span class="hubot-sans">
-        <span class="text-white font-bold uppercase">vora</span>
-        <!-- <span class="text-white/50 text-[10px]"> by AD 2nd</span> -->
-      </span>
+    <div
+      class="logo flex flex-row items-center h-full absolute left-[5px] gap-1"
+      @contextmenu="$emit('contextmenuLogo')"
+    >
+      <CompanyLogo class="fill-white" />
+      <span class="hubot-sans text-white font-bold uppercase">vora</span>
     </div>
 
     <div
@@ -51,7 +46,7 @@ function openNewVora() {
       style="margin: 0 auto"
     >
       <div
-        class="absolute mr-[12px] top-0 right-full h-full flex flex-row gap-[10px] align-middle items-center"
+        class="absolute mr-3 top-0 right-full h-full flex flex-row gap-2.5 align-middle items-center"
       >
         <IconButton
           preset="default"

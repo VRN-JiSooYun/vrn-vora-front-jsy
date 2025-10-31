@@ -192,6 +192,7 @@ function openPDBSummary() {
   <RootLayout
     v-model="layout"
     @open-command-center="setCommander(EmptyCommander)"
+    @contextmenu-logo="console.debug('ContextMenu on VORA LOGO')"
   >
     <template #activitybar-banner>
       <div class="ml-[5px] flex flex-row items-center gap-[5px]">
