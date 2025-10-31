@@ -117,17 +117,15 @@ function rename(name = '') {
   }
 }
 
-function setStars(n: 1 | 2 | 3) {
+function setStars(stars: 1 | 2 | 3) {
   if (props.row.type === 'entry-multimodel') return
 
   const current = props.row.model.metadata.stars
 
-  if (current === 1 && n === 1) {
+  if (current === stars) {
     props.row.model.setStars(0)
-  } else if (current === n) {
-    // ignore
   } else {
-    props.row.model.setStars(n)
+    props.row.model.setStars(stars)
   }
 }
 

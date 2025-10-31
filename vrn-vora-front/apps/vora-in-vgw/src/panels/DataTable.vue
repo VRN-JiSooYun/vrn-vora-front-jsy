@@ -188,8 +188,14 @@ function handleMoveIncludeToBottom() {
   lastClickedInclude = lastRow.model
 }
 
-function setStar(model: VoraModel, stars: 0 | 1 | 2 | 3) {
-  model.setStars(stars)
+function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
+  const current = model.metadata.stars
+
+  if (current === stars) {
+    model.setStars(0)
+  } else {
+    model.setStars(stars)
+  }
 }
 </script>
 
@@ -354,14 +360,7 @@ function setStar(model: VoraModel, stars: 0 | 1 | 2 | 3) {
                     'text-orange-400': row.model.metadata.stars >= n,
                     'text-white': row.model.metadata.stars < n,
                   }"
-                  @click="
-                    setStar(
-                      row.model,
-                      n === 1 && row.model.metadata.stars === 1
-                        ? 0
-                        : (n as 0 | 1 | 2 | 3),
-                    )
-                  "
+                  @click="setStars(row.model, n as 0 | 1 | 2 | 3)"
                 />
               </div>
             </td>
