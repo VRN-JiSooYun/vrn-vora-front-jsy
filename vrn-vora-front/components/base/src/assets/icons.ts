@@ -250,9 +250,9 @@ export const Fluent = {
 import VoraCustom_Ligand from './ligand.png'
 import VoraCustom_Protein from './protein.png'
 import VoraCustom_Residue from './residue.png'
-import VoraCustom_Autofit from './autofit.svg'
-import VoraCustom_Focus from './focus.svg'
-import VoraCustom_NextLigand from './nextligand.svg'
+import VoraCustom_Autofit from './autofit.png'
+import VoraCustom_Focus from './focus.png'
+import VoraCustom_NextLigand from './nextligand.png'
 
 export class VoraCustom {
   static readonly ligand = getObjectURLFromBase64PNG(VoraCustom_Ligand)
