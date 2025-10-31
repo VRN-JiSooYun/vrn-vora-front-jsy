@@ -212,7 +212,9 @@ watchEffect(() => {
           }"
           :rowData="poses"
           @first-data-rendered="
-            (event: FirstDataRenderedEvent) => event.api.selectAll('all')
+            (event: FirstDataRenderedEvent) => {
+              event.api.getDisplayedRowAtIndex(0)?.setSelected(true)
+            }
           "
           @selection-changed="
             (event: SelectionChangedEvent) => {
