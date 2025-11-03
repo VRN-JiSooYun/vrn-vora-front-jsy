@@ -172,10 +172,7 @@ function handleSelectionClick(row: Row) {
 </script>
 
 <template>
-  <PanelSection
-    title="tree"
-    simplebarDoNotAutoHide
-  >
+  <PanelSection title="tree">
     <TreeSectionRow
       v-for="row in rows"
       :key="row.id"

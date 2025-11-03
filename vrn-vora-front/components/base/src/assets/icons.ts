@@ -241,7 +241,7 @@ import Fluent_ChevronDown12Filled from '~icons/fluent/chevron-down-12-filled'
 import Fluent_Eyedropper16Filled from '~icons/fluent/eyedropper-16-filled'
 import Fluent_Info32Regular from '~icons/fluent/info-32-regular'
 import Fluent_Star12Filled from '~icons/fluent/star-12-filled'
-import Fluent_Color24Regular from '~icons/fluent/color-24-regular'
+import Fluent_Color24Filled from '~icons/fluent/color-24-filled'
 import Fluent_TransparencySquare24Regular from '~icons/fluent/transparency-square-24-regular'
 
 export const Fluent = {
@@ -251,7 +251,7 @@ export const Fluent = {
   'eyedropper-16-filled': Fluent_Eyedropper16Filled,
   'info-32-regular': Fluent_Info32Regular,
   'star-12-filled': Fluent_Star12Filled,
-  'color-24-regular': Fluent_Color24Regular,
+  'color-24-filled': Fluent_Color24Filled,
   'transparency-square-24-regular': Fluent_TransparencySquare24Regular,
 } as const
 

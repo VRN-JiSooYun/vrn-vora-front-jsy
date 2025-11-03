@@ -13,7 +13,6 @@ const propsFromCode = defineProps<{
     open?: boolean
     height?: number
   }
-  simplebarDoNotAutoHide?: boolean
 }>()
 const id = useId()
 
@@ -82,7 +81,7 @@ function handleResizeEnd() {
     <!-- SECTION BODY -->
     <SimpleBar
       class="overflow-auto overflow-x-clip transition-all duration-200 ease-in-out"
-      :autoHide="simplebarDoNotAutoHide === true ? false : true"
+      :autoHide="false"
       :class="{
         'transition-none': props.isResizing,
       }"

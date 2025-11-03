@@ -176,7 +176,6 @@ watch(
       open: true,
       height: initialListSectionHeight,
     }"
-    simplebarDoNotAutoHide
   >
     <table class="table-fixed w-full border-collapse text-xs">
       <thead class="sticky z-10 top-0 bg-gray-600 text-white font-normal">

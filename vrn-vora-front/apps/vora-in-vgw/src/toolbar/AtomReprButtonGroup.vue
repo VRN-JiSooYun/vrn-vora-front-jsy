@@ -50,8 +50,9 @@ const vm$ = useVoraMolstar()
     <IconButton
       preset="toolbar"
       category="fluent"
-      name="color-24-regular"
+      name="color-24-filled"
       title="Color"
+      class="text-[22px]"
       :disabled="true"
     />
   </ButtonGroup>

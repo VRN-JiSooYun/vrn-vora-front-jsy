@@ -33,6 +33,7 @@ const anySelection = computedObservable(
       category="string"
       name="L"
       class="noto-sans-kr text-[16px] font-extrabold"
+      title="Select All Ligands"
       :disabled="true"
     />
     <IconButton
@@ -40,6 +41,7 @@ const anySelection = computedObservable(
       category="string"
       name="I"
       class="noto-sans-kr text-[16px] font-extrabold"
+      title="Select All Ions"
       :disabled="true"
     />
     <IconButton
@@ -47,6 +49,7 @@ const anySelection = computedObservable(
       category="string"
       name="S"
       class="noto-sans-kr text-[16px] font-extrabold"
+      title="Select All Waters"
       :disabled="true"
     />
     <div class="group relative">
@@ -55,7 +58,7 @@ const anySelection = computedObservable(
         category="string"
         name="4Å"
         class="noto-sans-kr text-[16px] font-extrabold"
-        title="4Å"
+        title="Select Resides Around 4Å"
         :disabled="!anySelection"
       />
 

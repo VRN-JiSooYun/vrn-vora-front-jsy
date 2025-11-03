@@ -64,9 +64,9 @@ function setAllCartoonsTransparency(alpha: number) {
     <IconButton
       preset="toolbar"
       category="fluent"
-      name="color-24-regular"
+      name="color-24-filled"
       title="Color"
-      :disabled="true"
+      class="text-[22px]"
     />
     <!-- TODO display current alpha -->
     <IconButton
@@ -74,6 +74,7 @@ function setAllCartoonsTransparency(alpha: number) {
       category="fluent"
       name="transparency-square-24-regular"
       title="Transparency"
+      class="text-[22px]"
     />
   </ButtonGroup>
 </template>
