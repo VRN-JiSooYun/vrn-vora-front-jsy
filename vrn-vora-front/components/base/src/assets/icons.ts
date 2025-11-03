@@ -147,7 +147,10 @@ import MDI_TriangleWave from '~icons/mdi/triangle-wave'
 import MDI_VectorLink from '~icons/mdi/vector-link'
 import MDI_Vote from '~icons/mdi/vote'
 import MDI_FitToScreenOutline from '~icons/mdi/fit-to-screen-outline'
+import MDI_AlphaP from '~icons/mdi/alpha-p'
 import MDI_AlphaL from '~icons/mdi/alpha-l'
+import MDI_AlphaI from '~icons/mdi/alpha-i'
+import MDI_AlphaS from '~icons/mdi/alpha-s'
 import MDI_ImageFilterCenterFocus from '~icons/mdi/image-filter-center-focus'
 import MDI_TransitConnection from '~icons/mdi/transit-connection'
 import MDI_Numeric1 from '~icons/mdi/numeric-1'
@@ -198,7 +201,10 @@ export const MDI = {
   help: MDI_Help,
   rename: MDI_Rename,
   vote: MDI_Vote,
+  'alpha-p': MDI_AlphaP,
   'alpha-l': MDI_AlphaL,
+  'alpha-i': MDI_AlphaI,
+  'alpha-s': MDI_AlphaS,
   'image-filter-center-focus': MDI_ImageFilterCenterFocus,
   'transit-connection': MDI_TransitConnection,
   'numeric-1': MDI_Numeric1,
@@ -250,9 +256,28 @@ export const Fluent = {
 import VoraCustom_Ligand from './ligand.png'
 import VoraCustom_Protein from './protein.png'
 import VoraCustom_Residue from './residue.png'
+
 import VoraCustom_Autofit from './autofit.png'
 import VoraCustom_Focus from './focus.png'
 import VoraCustom_NextLigand from './nextligand.png'
+
+import VoraCustom_Interact from './interact.png'
+
+import VoraCustom_All from './all.png'
+import VoraCustom_P from './p.png'
+import VoraCustom_L from './l.png'
+import VoraCustom_I from './i.png'
+import VoraCustom_S from './s.png'
+import VoraCustom_Invert from './invert.png'
+
+import VoraCustom_Off from './off.png'
+import VoraCustom_AtomLine from './atomline.png'
+import VoraCustom_AtomStick from './atomstick.png'
+import VoraCustom_AtomBallAndStick from './atomballandstick.png'
+import VoraCustom_AtomCPK from './atomcpk.png'
+
+import VoraCustom_ProteinCartoon from './proteincartoon.png'
+import VoraCustom_ProteinNucleicAcid from './proteinnucleicacid.png'
 
 export class VoraCustom {
   static readonly ligand = getObjectURLFromBase64PNG(VoraCustom_Ligand)
@@ -262,6 +287,24 @@ export class VoraCustom {
   static readonly autofit = VoraCustom_Autofit
   static readonly focus = VoraCustom_Focus
   static readonly nextLigand = VoraCustom_NextLigand
+
+  static readonly interact = VoraCustom_Interact
+
+  static readonly all = VoraCustom_All
+  static readonly p = VoraCustom_P
+  static readonly l = VoraCustom_L
+  static readonly i = VoraCustom_I
+  static readonly s = VoraCustom_S
+  static readonly invert = VoraCustom_Invert
+
+  static readonly off = VoraCustom_Off
+  static readonly atomLine = VoraCustom_AtomLine
+  static readonly atomStick = VoraCustom_AtomStick
+  static readonly atomBallAndStick = VoraCustom_AtomBallAndStick
+  static readonly atomCPK = VoraCustom_AtomCPK
+
+  static readonly proteinCartoon = VoraCustom_ProteinCartoon
+  static readonly proteinNucleicAcid = VoraCustom_ProteinNucleicAcid
   private constructor() {}
 }
 

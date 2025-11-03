@@ -49,6 +49,7 @@ defineProps<{
   >
     <img
       v-if="category === 'custom'"
+      class="object-contain"
       :src="VoraCustom[name as keyof VoraCustom]"
     />
 

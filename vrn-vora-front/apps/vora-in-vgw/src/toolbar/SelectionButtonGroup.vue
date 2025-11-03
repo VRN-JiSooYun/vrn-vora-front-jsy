@@ -14,57 +14,56 @@ const anySelection = computedObservable(
   <ButtonGroup>
     <IconButton
       preset="toolbar"
-      category="mdi"
-      name="transit-connection"
+      category="custom"
+      name="all"
       title="Select All"
-      :disabled="!anySelection"
-      @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+      class="*:scale-[60%]"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
       category="mdi"
-      name="transit-connection"
+      name="alpha-p"
+      class="*:scale-200"
       title="Select All Proteins"
-      :disabled="!anySelection"
-      @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
       category="mdi"
-      name="transit-connection"
+      name="alpha-l"
       title="Select All Ligands"
-      :disabled="!anySelection"
-      @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+      class="*:scale-200"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
       category="mdi"
-      name="transit-connection"
+      name="alpha-i"
       title="Select All Is"
-      :disabled="!anySelection"
-      @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+      class="*:scale-200"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
       category="mdi"
-      name="transit-connection"
+      name="alpha-s"
       title="Select All Ss"
-      :disabled="!anySelection"
-      @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+      class="*:scale-200"
+      :disabled="true"
     />
     <div class="group relative">
       <IconButton
         preset="toolbar"
         category="mdi"
         name="numeric-4"
-        class="text-2xl"
+        class="*:scale-200"
         title="4"
         :disabled="!anySelection"
-        @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
       />
 
       <div
-        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch *:text-2xl"
+        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
           v-for="n in 10"
@@ -72,6 +71,7 @@ const anySelection = computedObservable(
           preset="toolbar"
           category="mdi"
           :name="`numeric-${n}`"
+          class="*:scale-200"
           :title="`Select Resides Around ${n}Å`"
           :disabled="!anySelection"
           @click="vm$.vm?.managers.interaction.selectSurroundingResidues(n)"
@@ -80,11 +80,11 @@ const anySelection = computedObservable(
     </div>
     <IconButton
       preset="toolbar"
-      category="mdi"
-      name="transit-connection"
+      category="custom"
+      name="invert"
+      class="px-1 w-[44px]"
       title="Select Invert"
       :disabled="!anySelection"
-      @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
     />
   </ButtonGroup>
 </template>

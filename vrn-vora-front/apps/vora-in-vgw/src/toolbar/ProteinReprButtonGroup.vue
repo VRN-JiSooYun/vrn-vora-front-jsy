@@ -39,28 +39,36 @@ function setAllCartoonsTransparency(alpha: number) {
   <ButtonGroup>
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="circle-large-filled"
+      category="custom"
+      name="off"
+      class="*:scale-[65%]"
       title="Off"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="circle-large-filled"
+      category="custom"
+      name="proteinCartoon"
+      class="*:scale-[60%]"
       title="Ribbon"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="circle-large-filled"
+      category="custom"
+      name="proteinNucleicAcid"
+      class="*:scale-[60%]"
       title="?????"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
       category="fluent"
       name="color-24-regular"
       title="Color"
+      :disabled="true"
     />
+    <!-- TODO display current alpha -->
     <IconButton
       preset="toolbar"
       category="fluent"

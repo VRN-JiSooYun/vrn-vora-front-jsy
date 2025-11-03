@@ -9,39 +9,50 @@ const vm$ = useVoraMolstar()
   <ButtonGroup>
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="circle-large-filled"
+      category="custom"
+      name="off"
+      class="*:scale-[65%]"
       title="Off"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="circle-large-filled"
+      category="custom"
+      name="atomLine"
+      class="*:scale-[65%]"
       title="Line"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="circle-large-filled"
+      category="custom"
+      name="atomStick"
+      class="*:scale-[65%]"
       title="Stick"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="circle-large-filled"
+      category="custom"
+      name="atomBallAndStick"
+      class="*:scale-[65%]"
       title="Ball and Stick"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="circle-large-filled"
+      category="custom"
+      name="atomCPK"
+      class="*:scale-[65%]"
       title="CPK"
+      :disabled="true"
     />
     <IconButton
       preset="toolbar"
       category="fluent"
       name="color-24-regular"
       title="Color"
+      :disabled="true"
     />
   </ButtonGroup>
 </template>
