@@ -106,9 +106,7 @@ function extractProteinChainFromSelection() {
         .map((chain) => ({ entry, chain }))
         .toArray(),
     )
-    .filter(({ chain }) =>
-      vm.managers.interaction.hasSelection(chain.component),
-    )
+    .filter(({ chain }) => chain.selection.state !== 'none')
 
   // Cond1: if chains are from different entries, alert and return
   if (Map.groupBy(result, (r) => r.entry.data.ref).size > 1) {
