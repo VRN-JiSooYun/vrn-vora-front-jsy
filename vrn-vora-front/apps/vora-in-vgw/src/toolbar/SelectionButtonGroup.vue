@@ -14,42 +14,39 @@ const anySelection = computedObservable(
   <ButtonGroup>
     <IconButton
       preset="toolbar"
-      category="custom"
-      name="all"
+      category="string"
+      name="All"
       title="Select All"
-      class="*:scale-[60%]"
+      class="noto-sans-kr text-[14px] font-extrabold"
       :disabled="true"
     />
     <IconButton
       preset="toolbar"
-      category="mdi"
-      name="alpha-p"
-      class="*:scale-200"
+      category="string"
+      name="P"
+      class="noto-sans-kr text-[16px] font-extrabold"
       title="Select All Proteins"
       :disabled="true"
     />
     <IconButton
       preset="toolbar"
-      category="mdi"
-      name="alpha-l"
-      title="Select All Ligands"
-      class="*:scale-200"
+      category="string"
+      name="L"
+      class="noto-sans-kr text-[16px] font-extrabold"
       :disabled="true"
     />
     <IconButton
       preset="toolbar"
-      category="mdi"
-      name="alpha-i"
-      title="Select All Ions"
-      class="*:scale-200"
+      category="string"
+      name="I"
+      class="noto-sans-kr text-[16px] font-extrabold"
       :disabled="true"
     />
     <IconButton
       preset="toolbar"
-      category="mdi"
-      name="alpha-s"
-      title="Select All Waters"
-      class="*:scale-200"
+      category="string"
+      name="S"
+      class="noto-sans-kr text-[16px] font-extrabold"
       :disabled="true"
     />
     <div class="group relative">
@@ -57,7 +54,7 @@ const anySelection = computedObservable(
         preset="toolbar"
         category="string"
         name="4Å"
-        class="text-[14px] font-bold baseline"
+        class="noto-sans-kr text-[16px] font-extrabold"
         title="4Å"
         :disabled="!anySelection"
       />
@@ -71,7 +68,7 @@ const anySelection = computedObservable(
           preset="toolbar"
           category="string"
           :name="`${n}Å`"
-          class="text-[14px] font-bold baseline"
+          class="noto-sans-kr text-[14px] font-extrabold"
           :title="`Select Resides Around ${n}Å`"
           :disabled="!anySelection"
           @click="vm$.vm?.managers.interaction.selectSurroundingResidues(n)"
@@ -80,9 +77,9 @@ const anySelection = computedObservable(
     </div>
     <IconButton
       preset="toolbar"
-      category="custom"
-      name="invert"
-      class="px-1 w-[44px]"
+      category="string"
+      name="Invert"
+      class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
       title="Select Invert"
       :disabled="!anySelection"
     />

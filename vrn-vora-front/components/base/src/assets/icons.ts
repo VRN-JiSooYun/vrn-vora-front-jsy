@@ -263,16 +263,6 @@ import VoraCustom_Autofit from './autofit.png'
 import VoraCustom_Focus from './focus.png'
 import VoraCustom_NextLigand from './nextligand.png'
 
-import VoraCustom_Interact from './interact.png'
-
-import VoraCustom_All from './all.png'
-import VoraCustom_P from './p.png'
-import VoraCustom_L from './l.png'
-import VoraCustom_I from './i.png'
-import VoraCustom_S from './s.png'
-import VoraCustom_Invert from './invert.png'
-
-import VoraCustom_Off from './off.png'
 import VoraCustom_AtomLine from './atomline.png'
 import VoraCustom_AtomStick from './atomstick.png'
 import VoraCustom_AtomBallAndStick from './atomballandstick.png'
@@ -290,16 +280,6 @@ export class VoraCustom {
   static readonly focus = VoraCustom_Focus
   static readonly nextLigand = VoraCustom_NextLigand
 
-  static readonly interact = VoraCustom_Interact
-
-  static readonly all = VoraCustom_All
-  static readonly p = VoraCustom_P
-  static readonly l = VoraCustom_L
-  static readonly i = VoraCustom_I
-  static readonly s = VoraCustom_S
-  static readonly invert = VoraCustom_Invert
-
-  static readonly off = VoraCustom_Off
   static readonly atomLine = VoraCustom_AtomLine
   static readonly atomStick = VoraCustom_AtomStick
   static readonly atomBallAndStick = VoraCustom_AtomBallAndStick

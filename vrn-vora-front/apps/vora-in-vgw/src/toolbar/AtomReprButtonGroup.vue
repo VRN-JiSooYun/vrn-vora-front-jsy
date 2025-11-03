@@ -9,9 +9,9 @@ const vm$ = useVoraMolstar()
   <ButtonGroup>
     <IconButton
       preset="toolbar"
-      category="custom"
-      name="off"
-      class="*:scale-[65%]"
+      category="string"
+      name="Off"
+      class="noto-sans-kr text-[14px] font-extrabold"
       title="Off"
       :disabled="true"
     />

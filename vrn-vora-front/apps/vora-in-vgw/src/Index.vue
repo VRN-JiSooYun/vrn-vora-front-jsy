@@ -244,9 +244,9 @@ function openPDBSummary() {
 
       <IconButton
         preset="toolbar"
-        category="custom"
-        name="interact"
-        class="px-1 w-[52px]"
+        category="string"
+        name="Interact"
+        class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
         title="Select Interacting Residues"
         @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
       />
