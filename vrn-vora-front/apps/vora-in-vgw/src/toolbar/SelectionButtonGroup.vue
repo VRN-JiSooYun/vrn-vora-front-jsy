@@ -40,7 +40,7 @@ const anySelection = computedObservable(
       preset="toolbar"
       category="mdi"
       name="alpha-i"
-      title="Select All Is"
+      title="Select All Ions"
       class="*:scale-200"
       :disabled="true"
     />
@@ -48,17 +48,17 @@ const anySelection = computedObservable(
       preset="toolbar"
       category="mdi"
       name="alpha-s"
-      title="Select All Ss"
+      title="Select All Waters"
       class="*:scale-200"
       :disabled="true"
     />
     <div class="group relative">
       <IconButton
         preset="toolbar"
-        category="mdi"
-        name="numeric-4"
-        class="*:scale-200"
-        title="4"
+        category="string"
+        name="4Å"
+        class="text-[14px] font-bold baseline"
+        title="4Å"
         :disabled="!anySelection"
       />
 
@@ -69,9 +69,9 @@ const anySelection = computedObservable(
           v-for="n in 10"
           :key="n"
           preset="toolbar"
-          category="mdi"
-          :name="`numeric-${n}`"
-          class="*:scale-200"
+          category="string"
+          :name="`${n}Å`"
+          class="text-[14px] font-bold baseline"
           :title="`Select Resides Around ${n}Å`"
           :disabled="!anySelection"
           @click="vm$.vm?.managers.interaction.selectSurroundingResidues(n)"

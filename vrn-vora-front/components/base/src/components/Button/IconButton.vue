@@ -4,7 +4,7 @@ import IconifyIcon from '../IconifyIcon.vue'
 
 defineProps<{
   preset: 'default' | 'toolbar' | 'panel' | 'section-header'
-  category: 'codicon' | 'mdi' | 'bi' | 'fluent' | 'custom'
+  category: 'codicon' | 'mdi' | 'bi' | 'fluent' | 'custom' | 'string'
   name: string
   disabled?: boolean
   title?: string
@@ -52,6 +52,10 @@ defineProps<{
       class="object-contain"
       :src="VoraCustom[name as keyof VoraCustom]"
     />
+
+    <span v-else-if="category === 'string'">
+      {{ name }}
+    </span>
 
     <IconifyIcon
       v-else
