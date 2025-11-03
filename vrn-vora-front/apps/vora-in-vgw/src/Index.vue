@@ -34,9 +34,10 @@ import HistoryPanel from './panels/HistoryPanel.vue'
 import DataTable from './panels/DataTable.vue'
 import VersionStatus from './status/VersionStatus.vue'
 import ScreenshotButtonGroup from './toolbar/ScreenshotButtonGroup.vue'
-import RepresentationButtonGroup from './toolbar/RepresentationButtonGroup.vue'
+import CartoonReprButtonGroup from './toolbar/CartoonReprButtonGroup.vue'
 import CameraButtonGroup from './toolbar/CameraButtonGroup.vue'
 import SelectionButtonGroup from './toolbar/SelectionButtonGroup.vue'
+import BallAndStickReprButtonGroup from './toolbar/BallAndStickReprButtonGroup.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -241,11 +242,21 @@ function openPDBSummary() {
 
       <ScreenshotButtonGroup />
 
-      <CameraButtonGroup />
+      <IconButton
+        preset="toolbar"
+        category="mdi"
+        name="transit-connection"
+        title="Select Interacting Residues"
+        @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+      />
 
       <SelectionButtonGroup />
 
-      <RepresentationButtonGroup />
+      <BallAndStickReprButtonGroup />
+
+      <CartoonReprButtonGroup />
+
+      <CameraButtonGroup />
 
       <ButtonGroup>
         <IconButton

@@ -16,7 +16,39 @@ const anySelection = computedObservable(
       preset="toolbar"
       category="mdi"
       name="transit-connection"
-      title="Select Interacting Residues"
+      title="Select All"
+      :disabled="!anySelection"
+      @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+    />
+    <IconButton
+      preset="toolbar"
+      category="mdi"
+      name="transit-connection"
+      title="Select All Proteins"
+      :disabled="!anySelection"
+      @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+    />
+    <IconButton
+      preset="toolbar"
+      category="mdi"
+      name="transit-connection"
+      title="Select All Ligands"
+      :disabled="!anySelection"
+      @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+    />
+    <IconButton
+      preset="toolbar"
+      category="mdi"
+      name="transit-connection"
+      title="Select All Is"
+      :disabled="!anySelection"
+      @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+    />
+    <IconButton
+      preset="toolbar"
+      category="mdi"
+      name="transit-connection"
+      title="Select All Ss"
       :disabled="!anySelection"
       @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
     />
@@ -46,5 +78,13 @@ const anySelection = computedObservable(
         />
       </div>
     </div>
+    <IconButton
+      preset="toolbar"
+      category="mdi"
+      name="transit-connection"
+      title="Select Invert"
+      :disabled="!anySelection"
+      @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+    />
   </ButtonGroup>
 </template>
