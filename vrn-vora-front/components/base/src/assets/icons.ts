@@ -127,6 +127,7 @@ import MDI_CameraFocus from '~icons/mdi/camera-focus'
 import MDI_CameraLock from '~icons/mdi/camera-lock'
 import MDI_CameraLockOpen from '~icons/mdi/camera-lock-open'
 import MDI_ChevronDown from '~icons/mdi/chevron-down'
+import MDI_CheckBold from '~icons/mdi/check-bold'
 import MDI_Dna from '~icons/mdi/dna'
 import MDI_DotsVertical from '~icons/mdi/dots-vertical'
 import MDI_EraserVariant from '~icons/mdi/eraser-variant'
@@ -179,6 +180,7 @@ export const MDI = {
   'camera-lock-open': MDI_CameraLockOpen,
   'camera-lock': MDI_CameraLock,
   'chevron-down': MDI_ChevronDown,
+  'check-bold': MDI_CheckBold,
   'dots-vertical': MDI_DotsVertical,
   'eraser-variant': MDI_EraserVariant,
   'eye-settings': MDI_EyeSettings,
