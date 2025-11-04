@@ -34,7 +34,7 @@ import HistoryPanel from './panels/HistoryPanel.vue'
 import DataTable from './panels/DataTable.vue'
 import VersionStatus from './status/VersionStatus.vue'
 import ScreenshotButtonGroup from './toolbar/ScreenshotButtonGroup.vue'
-import ProteinReprButtonGroup from './toolbar/ProteinReprButtonGroup.vue'
+import ProteinNucleicReprButtonGroup from './toolbar/ProteinNucleicReprButtonGroup.vue'
 import CameraButtonGroup from './toolbar/CameraButtonGroup.vue'
 import SelectionButtonGroup from './toolbar/SelectionButtonGroup.vue'
 import AtomReprButtonGroup from './toolbar/AtomReprButtonGroup.vue'
@@ -255,7 +255,7 @@ function openPDBSummary() {
 
       <AtomReprButtonGroup />
 
-      <ProteinReprButtonGroup />
+      <ProteinNucleicReprButtonGroup />
 
       <CameraButtonGroup />
 

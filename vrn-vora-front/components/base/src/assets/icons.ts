@@ -255,21 +255,20 @@ export const Fluent = {
   'transparency-square-24-regular': Fluent_TransparencySquare24Regular,
 } as const
 
-import VoraCustom_Ligand from './ligand.png'
-import VoraCustom_Protein from './protein.png'
-import VoraCustom_Residue from './residue.png'
+import VoraCustom_Ligand from './ligand.webp'
+import VoraCustom_Protein from './protein.webp'
+import VoraCustom_Residue from './residue.webp'
 
-import VoraCustom_Autofit from './autofit.png'
-import VoraCustom_Focus from './focus.png'
-import VoraCustom_NextLigand from './nextligand.png'
+import VoraCustom_Autofit from './autofit.webp'
+import VoraCustom_Focus from './focus.webp'
+import VoraCustom_NextLigand from './nextligand.webp'
 
-import VoraCustom_AtomLine from './atomline.png'
-import VoraCustom_AtomStick from './atomstick.png'
-import VoraCustom_AtomBallAndStick from './atomballandstick.png'
-import VoraCustom_AtomCPK from './atomcpk.png'
+import VoraCustom_AtomLine from './atomline.webp'
+import VoraCustom_AtomStick from './atomstick.webp'
+import VoraCustom_AtomBallAndStick from './atomballandstick.webp'
+import VoraCustom_AtomCPK from './atomcpk.webp'
 
-import VoraCustom_ProteinCartoon from './proteincartoon.png'
-import VoraCustom_ProteinNucleicAcid from './proteinnucleicacid.png'
+import VoraCustom_ProteinNucleic from './proteinnucleic.webp'
 
 export class VoraCustom {
   static readonly ligand = getObjectURLFromBase64PNG(VoraCustom_Ligand)
@@ -285,8 +284,7 @@ export class VoraCustom {
   static readonly atomBallAndStick = VoraCustom_AtomBallAndStick
   static readonly atomCPK = VoraCustom_AtomCPK
 
-  static readonly proteinCartoon = VoraCustom_ProteinCartoon
-  static readonly proteinNucleicAcid = VoraCustom_ProteinNucleicAcid
+  static readonly proteinNucleic = VoraCustom_ProteinNucleic
   private constructor() {}
 }
 

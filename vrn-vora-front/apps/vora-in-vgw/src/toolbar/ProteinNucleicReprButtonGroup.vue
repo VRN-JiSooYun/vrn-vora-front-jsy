@@ -4,7 +4,10 @@ import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { Color } from 'molstar/lib/mol-util/color'
-import { VoraStructureSelectionQueries } from '@vrn-vora-front/components-molstar'
+import {
+  VoraSSQOperators,
+  VoraStructureSelectionQueries,
+} from '@vrn-vora-front/components-molstar'
 
 const vm$ = useVoraMolstar()
 
@@ -27,8 +30,37 @@ function getTargets() {
 
 function getSelection() {
   return vm$.vm!.managers.interaction.anySelection
-    ? VoraStructureSelectionQueries.CurrentProtein
-    : StructureSelectionQueries.protein
+    ? VoraSSQOperators.Intersect(
+        StructureSelectionQueries.current,
+        VoraStructureSelectionQueries.ProteinNucleic,
+      )
+    : VoraStructureSelectionQueries.ProteinNucleic
+}
+
+function off() {
+  const residues = (() => {
+    const allProteinResidues = vm$
+      .vm!.managers.structure.entries.flatMap((e) => e.models)
+      .flatMap((m) => [
+        ...m.protein.chains.values().toArray(),
+        ...m.nucleic.chains.values().toArray(),
+      ])
+      .flatMap((c) => c.residues.values().toArray())
+
+    return vm$.vm!.managers.interaction.anySelection
+      ? allProteinResidues.filter((r) => r.selection.state !== 'none')
+      : allProteinResidues
+  })()
+
+  const reprs = residues
+    .map((r) => r.representations.get('cartoon'))
+    .filter((r) => r != null)
+
+  if (reprs.length === 0) return
+
+  const update = vm$.vm!.plugin.state.data.build()
+  for (const repr of reprs) update.delete(repr!)
+  update.commit()
 }
 
 let changeColorAnimationFrame: number | null = null
@@ -94,7 +126,7 @@ function setAllCartoonsTransparency(alpha: number) {
         },
       },
       representations: ['cartoon'],
-      selection: StructureSelectionQueries.protein, // only protein
+      selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
     },
     exists,
   )
@@ -109,22 +141,14 @@ function setAllCartoonsTransparency(alpha: number) {
       name="Off"
       class="noto-sans-kr text-[14px] font-extrabold"
       title="Off"
-      :disabled="true"
+      @click="off"
     />
     <IconButton
       preset="toolbar"
       category="custom"
-      name="proteinCartoon"
+      name="proteinNucleic"
       class="*:scale-[60%]"
-      title="Ribbon"
-      :disabled="true"
-    />
-    <IconButton
-      preset="toolbar"
-      category="custom"
-      name="proteinNucleicAcid"
-      class="*:scale-[60%]"
-      title="?????"
+      title="Cartoon"
       :disabled="true"
     />
     <div class="group relative">

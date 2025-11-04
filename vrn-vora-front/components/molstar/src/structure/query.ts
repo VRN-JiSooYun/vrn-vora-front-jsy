@@ -37,6 +37,20 @@ export function inResidue(residue: Residue) {
   return StructureSelectionQuery(label, expression, props)
 }
 
+export const VoraSSQOperators = {
+  Intersect: (a: StructureSelectionQuery, b: StructureSelectionQuery) =>
+    StructureSelectionQuery(
+      `(${a.label} AND ${b.label})`,
+      MS.struct.modifier.intersectBy({ 0: a.expression, by: b.expression }),
+    ),
+
+  Union: (a: StructureSelectionQuery, b: StructureSelectionQuery) =>
+    StructureSelectionQuery(
+      `(${a.label} OR ${b.label})`,
+      MS.struct.combinator.merge([a.expression, b.expression]),
+    ),
+} as const
+
 export const VoraStructureSelectionQueries = {
   CurrentProtein: StructureSelectionQuery(
     'CurrentProtein',
@@ -44,5 +58,9 @@ export const VoraStructureSelectionQueries = {
       0: StructureSelectionQueries.current.expression,
       by: StructureSelectionQueries.protein.expression,
     }),
+  ),
+  ProteinNucleic: VoraSSQOperators.Union(
+    StructureSelectionQueries.protein,
+    StructureSelectionQueries.nucleic,
   ),
 } as const
