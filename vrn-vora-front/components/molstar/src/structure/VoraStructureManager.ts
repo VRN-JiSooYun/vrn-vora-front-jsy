@@ -132,49 +132,31 @@ export class VoraStructureManager {
     return entry
   }
 
-  findComponentsWithinDistance(
+  isComponentWithinDistance(
     ref: StructureElement.Loci,
-    components: Component[], // 모든 component (residue) 리스트
-    radius: number = 5.0, // 검색 반경 (Angstrom)
+    component: Component,
+    radius: number, // 검색 반경 (Angstrom)
   ) {
-    const nearbyComponents: Component[] = []
+    const compLoci = Structure.toStructureElementLoci(component.data!)
+    if (StructureElement.Loci.areIntersecting(ref, compLoci)) return true
 
-    // 각 component를 순회하며 거리 확인
-    for (const component of components) {
-      // 자기 자신은 제외
-      const compLoci = Structure.toStructureElementLoci(component.data!)
-      if (StructureElement.Loci.areEqual(ref, compLoci)) continue
+    const refStructure = StructureElement.Loci.toStructure(ref)
+    for (const unit of refStructure.units) {
+      const { conformation } = unit
+      const elements = unit.elements
 
-      // referenceSelection의 각 원자 위치에서 검색
-      let isNearby = false
+      for (let i = 0; i < elements.length; i++) {
+        const e = elements[i]!
+        const x = conformation.x(e)
+        const y = conformation.y(e)
+        const z = conformation.z(e)
 
-      const refStructure = StructureElement.Loci.toStructure(ref)
-      for (const unit of refStructure.units) {
-        const { conformation } = unit
-        const elements = unit.elements
-
-        for (let i = 0; i < elements.length; i++) {
-          const e = elements[i]!
-          const x = conformation.x(e)
-          const y = conformation.y(e)
-          const z = conformation.z(e)
-
-          // component 내에 radius 이내의 원자가 있는지 확인
-          if (component.data!.lookup3d.check(x, y, z, radius)) {
-            isNearby = true
-            break
-          }
-        }
-
-        if (isNearby) break
-      }
-
-      if (isNearby) {
-        nearbyComponents.push(component)
+        // component 내에 radius 이내의 원자가 있는지 확인
+        if (component.data!.lookup3d.check(x, y, z, radius)) return true
       }
     }
 
-    return nearbyComponents
+    return false
   }
 }
 
