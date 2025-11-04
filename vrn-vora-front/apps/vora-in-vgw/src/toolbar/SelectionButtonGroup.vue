@@ -36,6 +36,14 @@ function selectAllIncludesLigands(event: PointerEvent) {
     vm$.vm!.managers.interaction.select(ligand.component)
   }
 }
+function selectAllIncludesNucleic(event: PointerEvent) {
+  if (!event.ctrlKey) vm$.vm!.managers.interaction.clearSelections()
+
+  for (const nucleic of getVoraModelsIncluded().map((m) => m.nucleic)) {
+    vm$.vm!.managers.interaction.select(nucleic.component)
+  }
+}
+
 function selectAllIncludesIons(event: PointerEvent) {
   if (!event.ctrlKey) vm$.vm!.managers.interaction.clearSelections()
 
@@ -94,6 +102,14 @@ function selectInvertFromAllIncludes() {
       class="noto-sans-kr text-[16px] font-extrabold"
       title="Select All Ligands"
       @click="selectAllIncludesLigands"
+    />
+    <IconButton
+      preset="toolbar"
+      category="string"
+      name="N"
+      class="noto-sans-kr text-[16px] font-extrabold"
+      title="Select All Nucleic Acids"
+      @click="selectAllIncludesNucleic"
     />
     <IconButton
       preset="toolbar"
