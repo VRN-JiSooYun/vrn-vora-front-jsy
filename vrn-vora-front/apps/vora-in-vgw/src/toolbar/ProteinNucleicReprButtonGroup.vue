@@ -37,29 +37,38 @@ function getSelection() {
     : VoraStructureSelectionQueries.ProteinNucleic
 }
 
+function getVoraProteinNucleicResidues() {
+  const allProteinNucleicResidues = vm$
+    .vm!.managers.structure.entries.flatMap((e) => e.models)
+    .filter((m) => m.modelVisible) // included only
+    .flatMap((m) => [
+      ...m.protein.chains.values().toArray(),
+      ...m.nucleic.chains.values().toArray(),
+    ])
+    .flatMap((c) => c.residues.values().toArray())
+
+  return vm$.vm!.managers.interaction.anySelection
+    ? allProteinNucleicResidues.filter((r) => r.selection.state !== 'none')
+    : allProteinNucleicResidues
+}
+
 function off() {
-  const residues = (() => {
-    const allProteinResidues = vm$
-      .vm!.managers.structure.entries.flatMap((e) => e.models)
-      .flatMap((m) => [
-        ...m.protein.chains.values().toArray(),
-        ...m.nucleic.chains.values().toArray(),
-      ])
-      .flatMap((c) => c.residues.values().toArray())
-
-    return vm$.vm!.managers.interaction.anySelection
-      ? allProteinResidues.filter((r) => r.selection.state !== 'none')
-      : allProteinResidues
-  })()
-
-  const reprs = residues
-    .map((r) => r.representations.get('cartoon'))
-    .filter((r) => r != null)
-
-  if (reprs.length === 0) return
+  const residues = getVoraProteinNucleicResidues()
+  if (residues.length === 0) return
 
   const update = vm$.vm!.plugin.state.data.build()
-  for (const repr of reprs) update.delete(repr!)
+  for (const r of residues) r.deleteRepr(update, 'cartoon')
+  update.commit()
+}
+
+function on() {
+  const residues = getVoraProteinNucleicResidues().filter(
+    (r) => !r.representations.has('cartoon'),
+  )
+  if (residues.length === 0) return
+
+  const update = vm$.vm!.plugin.state.data.build()
+  for (const r of residues) r.buildCartoonRepr(update)
   update.commit()
 }
 
@@ -149,7 +158,7 @@ function setAllCartoonsTransparency(alpha: number) {
       name="proteinNucleic"
       class="*:scale-[60%]"
       title="Cartoon"
-      :disabled="true"
+      @click="on"
     />
     <div class="group relative">
       <IconButton

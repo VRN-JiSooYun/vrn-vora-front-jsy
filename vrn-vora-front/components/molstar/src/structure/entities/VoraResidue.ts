@@ -77,11 +77,27 @@ abstract class VoraResidue {
   }
 
   buildDefaultRepr(builder: StateBuilder.Root) {
+    this.buildRepr(builder, this.defaultReprProps)
+  }
+
+  deleteRepr(builder: StateBuilder.Root, reprType: string) {
+    const repr = this.representations.get(reprType)
+    if (repr) {
+      this.representations.delete(reprType)
+      builder.delete(repr)
+      // !!! YOU SHOULD MAKE SURE UPDATE SUCCESSFULLY DONE
+    }
+  }
+
+  buildRepr(
+    builder: StateBuilder.Root,
+    props: StructureRepresentationBuiltInProps,
+  ) {
     const repr =
       this.vm.plugin.builders.structure.representation.buildRepresentation(
         builder,
         this.component,
-        this.defaultReprProps,
+        props,
         { tag: this.tag }, // options
       )
 

@@ -3,6 +3,7 @@ import { VoraChain, type VoraChainCtorParams } from './VoraChain'
 import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
 import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
 import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
+import type { StateBuilder } from 'molstar/lib/mol-state'
 
 class VoraNucleicResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
@@ -17,6 +18,10 @@ class VoraNucleicResidue extends VoraResidue {
   }
   get defaultReprProps() {
     return NucleicCartoonProps
+  }
+
+  buildCartoonRepr(builder: StateBuilder.Root) {
+    return this.buildDefaultRepr(builder)
   }
 }
 
