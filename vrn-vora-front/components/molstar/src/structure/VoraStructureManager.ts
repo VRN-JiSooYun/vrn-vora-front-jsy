@@ -39,7 +39,11 @@ export class VoraStructureManager {
     this.measurement = new VoraStructureMeasurementManager(this.vm)
 
     this.vm.plugin.managers.structure.selection.events.changed.subscribe(() => {
-      for (const entry of this.entries) entry._refreshSelection()
+      for (const entry of this.entries) {
+        // this event is also fired when structure is added or removed
+        // so we need to check if the entry's structure is still present
+        if (entry.data.isOk) entry._refreshSelection()
+      }
 
       this.changed.next(null)
     })

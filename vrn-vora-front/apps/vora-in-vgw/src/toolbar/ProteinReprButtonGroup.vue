@@ -8,16 +8,19 @@ const vm$ = useVoraMolstar()
 
 const alpha = ref(0.4)
 
-// watch([alpha, () => vm$.entries], () => {
-//   setAllCartoonsTransparency(alpha.value)
-// })
+watch([alpha, () => vm$.entries], () => {
+  setAllCartoonsTransparency(alpha.value)
+})
 
 /**
  *
  * @param value 0 to 1
  */
 function setAllCartoonsTransparency(alpha: number) {
-  console.log(vm$.vm!.plugin.managers.structure.hierarchy.current.structures)
+  const exists =
+    vm$.vm!.plugin.managers.structure.hierarchy.current.structures.filter((s) =>
+      vm$.vm!.plugin.state.data.cells.has(s.cell.transform.ref),
+    )
 
   vm$.vm!.plugin.managers.structure.component.applyTheme(
     {
@@ -30,7 +33,7 @@ function setAllCartoonsTransparency(alpha: number) {
       representations: ['cartoon'],
       selection: StructureSelectionQueries.all,
     },
-    vm$.vm!.plugin.managers.structure.hierarchy.current.structures,
+    exists,
   )
 }
 </script>

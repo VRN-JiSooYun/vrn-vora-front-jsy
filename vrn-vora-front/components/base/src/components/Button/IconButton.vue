@@ -62,5 +62,7 @@ defineProps<{
       :collection="category"
       :name="name"
     />
+
+    <slot> </slot>
   </button>
 </template>
