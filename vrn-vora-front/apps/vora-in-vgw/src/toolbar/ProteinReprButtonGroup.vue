@@ -25,6 +25,12 @@ function getTargets() {
   return targets
 }
 
+function getSelection() {
+  return vm$.vm!.managers.interaction.anySelection
+    ? VoraStructureSelectionQueries.CurrentProtein
+    : StructureSelectionQueries.protein
+}
+
 let changeColorAnimationFrame: number | null = null
 function changeColor(event: InputEvent) {
   const input = event.target as HTMLInputElement
@@ -38,15 +44,11 @@ function changeColor(event: InputEvent) {
   changeColorAnimationFrame = requestAnimationFrame(() => {
     changeColorAnimationFrame = null
 
-    const selection = vm$.vm!.managers.interaction.anySelection
-      ? VoraStructureSelectionQueries.CurrentProtein
-      : StructureSelectionQueries.protein
-
     vm$.vm!.plugin.managers.structure.component.applyTheme(
       {
         action: { name: 'color', params: { color } },
         representations: ['cartoon'],
-        selection,
+        selection: getSelection(),
       },
       getTargets(),
     )
@@ -61,7 +63,7 @@ function resetColor() {
         params: {},
       },
       representations: ['cartoon'],
-      selection: StructureSelectionQueries.protein,
+      selection: getSelection(),
     },
     getTargets(),
   )

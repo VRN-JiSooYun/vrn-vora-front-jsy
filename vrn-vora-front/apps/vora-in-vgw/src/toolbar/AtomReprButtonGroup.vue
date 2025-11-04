@@ -1,8 +1,71 @@
 <script setup lang="ts">
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
+import { Color } from 'molstar/lib/mol-util/color'
+import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 
 const vm$ = useVoraMolstar()
+
+function getTargets() {
+  const targets = (
+    vm$.vm!.managers.interaction.anySelection
+      ? vm$.vm!.plugin.managers.structure.hierarchy.selection.structures
+      : vm$.vm!.plugin.managers.structure.hierarchy.current.structures
+  )
+    .filter((s) => vm$.vm!.plugin.state.data.cells.has(s.cell.transform.ref))
+    .filter((s) =>
+      vm$
+        .vm!.managers.structure.entries.flatMap((e) => e.models)
+        .filter((m) => m.modelVisible)
+        .some((m) => m.structure.ref === s.cell.transform.ref),
+    ) // included only
+
+  return targets
+}
+
+function getSelection() {
+  return vm$.vm!.managers.interaction.anySelection
+    ? StructureSelectionQueries.current
+    : StructureSelectionQueries.all
+}
+
+let changeColorAnimationFrame: number | null = null
+function changeColor(event: InputEvent) {
+  const input = event.target as HTMLInputElement
+  const color = Color.fromHexStyle(input.value)
+
+  if (changeColorAnimationFrame !== null) {
+    cancelAnimationFrame(changeColorAnimationFrame)
+    changeColorAnimationFrame = null
+  }
+
+  changeColorAnimationFrame = requestAnimationFrame(() => {
+    changeColorAnimationFrame = null
+
+    vm$.vm!.plugin.managers.structure.component.applyTheme(
+      {
+        action: { name: 'color', params: { color } },
+        representations: ['ball-and-stick'],
+        selection: getSelection(),
+      },
+      getTargets(),
+    )
+  })
+}
+
+function resetColor() {
+  vm$.vm!.plugin.managers.structure.component.applyTheme(
+    {
+      action: {
+        name: 'resetColor',
+        params: {},
+      },
+      representations: ['cartoon'],
+      selection: getSelection(),
+    },
+    getTargets(),
+  )
+}
 </script>
 
 <template>
@@ -54,7 +117,6 @@ const vm$ = useVoraMolstar()
         name="color-24-filled"
         title="Color"
         class="text-[22px]"
-        :disabled="true"
       />
 
       <div
@@ -62,7 +124,14 @@ const vm$ = useVoraMolstar()
       >
         <input
           type="color"
-          @input="console.log"
+          @input="changeColor"
+        />
+        <IconButton
+          preset="default"
+          category="string"
+          name="Reset"
+          class="w-auto px-1 text-[14px] font-bold"
+          @click="resetColor"
         />
       </div>
     </div>
