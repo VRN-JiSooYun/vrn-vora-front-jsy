@@ -47,13 +47,24 @@ const vm$ = useVoraMolstar()
       title="CPK"
       :disabled="true"
     />
-    <IconButton
-      preset="toolbar"
-      category="fluent"
-      name="color-24-filled"
-      title="Color"
-      class="text-[22px]"
-      :disabled="true"
-    />
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="fluent"
+        name="color-24-filled"
+        title="Color"
+        class="text-[22px]"
+        :disabled="true"
+      />
+
+      <div
+        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <input
+          type="color"
+          @input="console.log"
+        />
+      </div>
+    </div>
   </ButtonGroup>
 </template>

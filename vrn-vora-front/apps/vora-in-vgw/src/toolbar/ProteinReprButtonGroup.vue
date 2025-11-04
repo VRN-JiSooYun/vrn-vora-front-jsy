@@ -3,8 +3,69 @@ import { ref, watch } from 'vue'
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
+import { Color } from 'molstar/lib/mol-util/color'
+import { VoraStructureSelectionQueries } from '@vrn-vora-front/components-molstar'
 
 const vm$ = useVoraMolstar()
+
+function getTargets() {
+  const targets = (
+    vm$.vm!.managers.interaction.anySelection
+      ? vm$.vm!.plugin.managers.structure.hierarchy.selection.structures
+      : vm$.vm!.plugin.managers.structure.hierarchy.current.structures
+  )
+    .filter((s) => vm$.vm!.plugin.state.data.cells.has(s.cell.transform.ref))
+    .filter((s) =>
+      vm$
+        .vm!.managers.structure.entries.flatMap((e) => e.models)
+        .filter((m) => m.modelVisible)
+        .some((m) => m.structure.ref === s.cell.transform.ref),
+    ) // included only
+
+  return targets
+}
+
+let changeColorAnimationFrame: number | null = null
+function changeColor(event: InputEvent) {
+  const input = event.target as HTMLInputElement
+  const color = Color.fromHexStyle(input.value)
+
+  if (changeColorAnimationFrame !== null) {
+    cancelAnimationFrame(changeColorAnimationFrame)
+    changeColorAnimationFrame = null
+  }
+
+  changeColorAnimationFrame = requestAnimationFrame(() => {
+    changeColorAnimationFrame = null
+
+    const selection = vm$.vm!.managers.interaction.anySelection
+      ? VoraStructureSelectionQueries.CurrentProtein
+      : StructureSelectionQueries.protein
+
+    vm$.vm!.plugin.managers.structure.component.applyTheme(
+      {
+        action: { name: 'color', params: { color } },
+        representations: ['cartoon'],
+        selection,
+      },
+      getTargets(),
+    )
+  })
+}
+
+function resetColor() {
+  vm$.vm!.plugin.managers.structure.component.applyTheme(
+    {
+      action: {
+        name: 'resetColor',
+        params: {},
+      },
+      representations: ['cartoon'],
+      selection: StructureSelectionQueries.protein,
+    },
+    getTargets(),
+  )
+}
 
 const alpha = ref(1)
 
@@ -31,7 +92,7 @@ function setAllCartoonsTransparency(alpha: number) {
         },
       },
       representations: ['cartoon'],
-      selection: StructureSelectionQueries.all,
+      selection: StructureSelectionQueries.protein, // only protein
     },
     exists,
   )
@@ -64,15 +125,32 @@ function setAllCartoonsTransparency(alpha: number) {
       title="?????"
       :disabled="true"
     />
-    <IconButton
-      preset="toolbar"
-      category="fluent"
-      name="color-24-filled"
-      title="Color"
-      class="text-[22px]"
-    />
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="fluent"
+        name="color-24-filled"
+        title="Color"
+        class="text-[22px]"
+      />
 
-    <!-- TODO display current alpha -->
+      <div
+        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <input
+          type="color"
+          @input="changeColor"
+        />
+        <IconButton
+          preset="default"
+          category="string"
+          name="Reset"
+          class="w-auto px-1 text-[14px] font-bold"
+          @click="resetColor"
+        />
+      </div>
+    </div>
+
     <div class="group relative">
       <IconButton
         preset="toolbar"

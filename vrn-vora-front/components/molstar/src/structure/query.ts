@@ -1,5 +1,6 @@
 import {
   StructureSelectionCategory,
+  StructureSelectionQueries,
   StructureSelectionQuery,
 } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { MolScriptBuilder as MS } from 'molstar/lib/mol-script/language/builder'
@@ -35,3 +36,13 @@ export function inResidue(residue: Residue) {
 
   return StructureSelectionQuery(label, expression, props)
 }
+
+export const VoraStructureSelectionQueries = {
+  CurrentProtein: StructureSelectionQuery(
+    'CurrentProtein',
+    MS.struct.modifier.intersectBy({
+      0: StructureSelectionQueries.current.expression,
+      by: StructureSelectionQueries.protein.expression,
+    }),
+  ),
+} as const
