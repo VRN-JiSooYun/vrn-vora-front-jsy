@@ -6,7 +6,7 @@ import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/
 
 const vm$ = useVoraMolstar()
 
-const alpha = ref(0.4)
+const alpha = ref(1)
 
 watch([alpha, () => vm$.entries], () => {
   setAllCartoonsTransparency(alpha.value)
@@ -71,13 +71,43 @@ function setAllCartoonsTransparency(alpha: number) {
       title="Color"
       class="text-[22px]"
     />
+
     <!-- TODO display current alpha -->
-    <IconButton
-      preset="toolbar"
-      category="fluent"
-      name="transparency-square-24-regular"
-      title="Transparency"
-      class="text-[22px]"
-    />
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="fluent"
+        name="transparency-square-24-regular"
+        title="Transparency"
+        class="w-auto px-1 text-[22px]"
+        :pressed="alpha !== 1"
+        :class="{
+          'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
+            alpha !== 1,
+        }"
+      >
+        <span
+          v-if="alpha !== 1"
+          class="ml-1 text-[12px] font-extrabold"
+        >
+          {{ Math.floor(alpha * 100) }}%
+        </span>
+      </IconButton>
+
+      <div
+        class="hidden group-hover:flex absolute w-[60px] left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <IconButton
+          v-for="n in 5"
+          :key="n"
+          preset="toolbar"
+          category="string"
+          :name="`${n * 20}%`"
+          class="w-full noto-sans-kr text-[12px] font-extrabold"
+          :title="`Transparency ${n * 20}%`"
+          @click="alpha = (n * 20) / 100"
+        />
+      </div>
+    </div>
   </ButtonGroup>
 </template>
