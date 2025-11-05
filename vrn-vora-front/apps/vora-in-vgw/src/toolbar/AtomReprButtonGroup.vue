@@ -29,6 +29,38 @@ function getSelection() {
     : StructureSelectionQueries.all
 }
 
+function getResidues() {
+  const allResidues = vm$
+    .vm!.managers.structure.entries.flatMap((e) => e.models)
+    .filter((m) => m.modelVisible) // included only
+    .flatMap((m) => [
+      ...m.protein.chains.values().toArray(),
+      ...m.nucleic.chains.values().toArray(),
+      ...m.ligand.chains.values().toArray(),
+      ...m.lipid.chains.values().toArray(),
+      ...m.ion.chains.values().toArray(),
+      ...m.water.chains.values().toArray(),
+    ])
+    .flatMap((c) => c.residues.values().toArray())
+
+  return vm$.vm!.managers.interaction.anySelection
+    ? allResidues.filter((r) => r.selection.state !== 'none')
+    : allResidues
+}
+
+function off() {
+  const residues = getResidues()
+  if (residues.length === 0) return
+
+  const update = vm$.vm!.plugin.state.data.build()
+  for (const r of residues) {
+    r.deleteRepr(update, 'line')
+    r.deleteRepr(update, 'ball-and-stick')
+    r.deleteRepr(update, 'spacefill')
+  }
+  update.commit()
+}
+
 let changeColorAnimationFrame: number | null = null
 function changeColor(event: InputEvent) {
   const input = event.target as HTMLInputElement
@@ -76,7 +108,7 @@ function resetColor() {
       name="Off"
       class="noto-sans-kr text-[14px] font-extrabold"
       title="Off"
-      :disabled="true"
+      @click="off"
     />
     <IconButton
       preset="toolbar"
