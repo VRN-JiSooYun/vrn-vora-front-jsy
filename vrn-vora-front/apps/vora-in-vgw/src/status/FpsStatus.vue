@@ -5,7 +5,7 @@ const throttledFps = refThrottled(fps, 1000)
 </script>
 
 <template>
-  <div class="ml-1 w-[52px] ibm-plex-mono text-xs text-white">
+  <div class="ml-1 w-[52px] google-sans-code text-xs text-white">
     {{ throttledFps.toFixed(0) }} FPS
   </div>
 </template>

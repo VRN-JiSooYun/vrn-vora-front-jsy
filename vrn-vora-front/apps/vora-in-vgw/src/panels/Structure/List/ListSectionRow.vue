@@ -211,7 +211,7 @@ function download(entry: VoraStructureEntry) {
       </div>
     </td>
     <td
-      class="px-1 py-0.5"
+      class="px-1 py-0.5 google-sans-code"
       :class="[
         row.type !== 'entry-multimodel' &&
           selected === 1 &&

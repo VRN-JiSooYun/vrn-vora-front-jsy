@@ -207,7 +207,7 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
 </script>
 
 <template>
-  <div class="w-full h-full flex flex-row">
+  <div class="w-full h-full flex flex-row google-sans-code">
     <div class="flex flex-col items-stretch mt-6">
       <IconButton
         class="bg-gray-300 py-1 rounded-none! text-black!"
@@ -258,7 +258,7 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
 
             <!-- CATEGORY: DOCKING START -->
             <th
-              class="w-16 py-1 font-normal bg-gray-500"
+              class="w-22 py-1 font-normal bg-gray-500"
               title="Docking Cluster"
             >
               Cluster

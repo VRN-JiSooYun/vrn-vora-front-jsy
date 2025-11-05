@@ -11,7 +11,7 @@ const count = computed(() => {
 
 <template>
   <span
-    class="h-full ibm-plex-mono ml-1 content-center text-xs text-white px-1"
+    class="h-full google-sans-code ml-1 content-center text-xs text-white px-1"
   >
     <template v-if="count > 0">
       {{ count }} running job <span v-if="count > 1">s</span>
