@@ -198,12 +198,13 @@ function setAllCartoonsTransparency(alpha: number) {
           'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
             alpha !== 1,
         }"
+        @click="alpha = 1"
       >
         <span
           v-if="alpha !== 1"
           class="ml-1 text-[12px] font-extrabold"
         >
-          {{ Math.floor(alpha * 100) }}%
+          {{ Math.ceil((1 - alpha) * 100) }}%
         </span>
       </IconButton>
 
@@ -211,14 +212,14 @@ function setAllCartoonsTransparency(alpha: number) {
         class="hidden group-hover:flex absolute w-[60px] left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
-          v-for="n in 5"
+          v-for="n in 4"
           :key="n"
           preset="toolbar"
           category="string"
           :name="`${n * 20}%`"
           class="w-full noto-sans-kr text-[12px] font-extrabold"
           :title="`Transparency ${n * 20}%`"
-          @click="alpha = (n * 20) / 100"
+          @click="alpha = 1 - (n * 20) / 100"
         />
       </div>
     </div>
