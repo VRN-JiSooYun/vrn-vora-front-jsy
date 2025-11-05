@@ -70,11 +70,7 @@ function on() {
   const update = vm$.vm!.plugin.state.data.build()
   for (const r of residues) r.buildCartoonRepr(update)
 
-  update.commit().then(() => {
-    // YOU SHOULD CALL THIS!
-    // for retaining the cartoon representation transparency when adding new cartoon representations
-    vm$.vm!.managers.structure.proteinNucleicCartoonReprAdded.next()
-  })
+  update.commit()
 }
 
 let changeColorAnimationFrame: number | null = null

@@ -4,7 +4,7 @@ import { getExtensionFromUrl, getNameFromUrl } from '../utils/url'
 import type { VoraMolstar } from '../VoraMolstar'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { VoraStructureEntry } from './VoraStructureEntry'
-import { BehaviorSubject, merge, mergeAll, Subject } from 'rxjs'
+import { BehaviorSubject, debounceTime, merge, Subject } from 'rxjs'
 import { VoraStructureMeasurementManager } from './VoraStructureMeasurementManager'
 import { EntryColors } from './Color'
 import { Color } from 'molstar/lib/mol-util/color'
@@ -54,10 +54,8 @@ export class VoraStructureManager {
     merge(
       this.changed,
       this.proteinNucleicReprAlpha,
-      this.proteinNucleicCartoonReprAdded,
+      this.proteinNucleicCartoonReprAdded.pipe(debounceTime(20)),
     ).subscribe(() => {
-      console.log('123123')
-
       const exists =
         this.#plugin.managers.structure.hierarchy.current.structures.filter(
           (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
