@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
@@ -8,6 +7,7 @@ import {
   VoraSSQOperators,
   VoraStructureSelectionQueries,
 } from '@vrn-vora-front/components-molstar'
+import { useSubject } from '@vueuse/rxjs'
 
 const vm$ = useVoraMolstar()
 
@@ -69,7 +69,12 @@ function on() {
 
   const update = vm$.vm!.plugin.state.data.build()
   for (const r of residues) r.buildCartoonRepr(update)
-  update.commit()
+
+  update.commit().then(() => {
+    // YOU SHOULD CALL THIS!
+    // for retaining the cartoon representation transparency when adding new cartoon representations
+    vm$.vm!.managers.structure.proteinNucleicCartoonReprAdded.next()
+  })
 }
 
 let changeColorAnimationFrame: number | null = null
@@ -110,36 +115,7 @@ function resetColor() {
   )
 }
 
-const alpha = ref(1)
-
-watch([alpha, () => vm$.entries], () => {
-  setAllCartoonsTransparency(alpha.value)
-})
-
-/**
- *
- * @param value 0 to 1
- */
-function setAllCartoonsTransparency(alpha: number) {
-  const exists =
-    vm$.vm!.plugin.managers.structure.hierarchy.current.structures.filter((s) =>
-      vm$.vm!.plugin.state.data.cells.has(s.cell.transform.ref),
-    )
-
-  vm$.vm!.plugin.managers.structure.component.applyTheme(
-    {
-      action: {
-        name: 'transparency',
-        params: {
-          value: 1 - alpha,
-        },
-      },
-      representations: ['cartoon'],
-      selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
-    },
-    exists,
-  )
-}
+const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
 </script>
 
 <template>

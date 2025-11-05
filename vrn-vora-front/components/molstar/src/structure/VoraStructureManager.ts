@@ -4,7 +4,7 @@ import { getExtensionFromUrl, getNameFromUrl } from '../utils/url'
 import type { VoraMolstar } from '../VoraMolstar'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { VoraStructureEntry } from './VoraStructureEntry'
-import { Subject } from 'rxjs'
+import { BehaviorSubject, merge, mergeAll, Subject } from 'rxjs'
 import { VoraStructureMeasurementManager } from './VoraStructureMeasurementManager'
 import { EntryColors } from './Color'
 import { Color } from 'molstar/lib/mol-util/color'
@@ -14,6 +14,7 @@ import {
   StructureElement,
   to_mmCIF,
 } from 'molstar/lib/mol-model/structure'
+import { VoraStructureSelectionQueries } from './query'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
@@ -27,6 +28,8 @@ export class VoraStructureManager {
   }
 
   readonly changed = new Subject()
+  readonly proteinNucleicReprAlpha = new BehaviorSubject<number>(1)
+  readonly proteinNucleicCartoonReprAdded = new Subject<void>()
 
   #entryCreatedCount = 0
 
@@ -46,6 +49,33 @@ export class VoraStructureManager {
       }
 
       this.changed.next(null)
+    })
+
+    merge(
+      this.changed,
+      this.proteinNucleicReprAlpha,
+      this.proteinNucleicCartoonReprAdded,
+    ).subscribe(() => {
+      console.log('123123')
+
+      const exists =
+        this.#plugin.managers.structure.hierarchy.current.structures.filter(
+          (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
+        )
+
+      this.#plugin.managers.structure.component.applyTheme(
+        {
+          action: {
+            name: 'transparency',
+            params: {
+              value: 1 - this.proteinNucleicReprAlpha.value,
+            },
+          },
+          representations: ['cartoon'],
+          selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
+        },
+        exists,
+      )
     })
   }
 
