@@ -78,7 +78,7 @@ function turnOnStick() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
+  return vm$.vm!.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.deleteRepr(update, 'line')
       r.deleteRepr(update, 'spacefill')
@@ -150,6 +150,10 @@ function resetColor() {
     getTargets(),
   )
 }
+
+defineExpose({
+  turnOnStick,
+})
 </script>
 
 <template>
