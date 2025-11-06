@@ -21,7 +21,6 @@ class VoraNucleicResidue extends VoraResidue {
   }
 
   buildCartoonRepr(builder: StateBuilder.Root) {
-    this.vm.managers.structure.proteinNucleicCartoonReprAdded.next()
     return this.buildDefaultRepr(builder)
   }
 }

@@ -52,67 +52,65 @@ function off() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  const update = vm$.vm!.plugin.state.data.build()
-  for (const r of residues) {
-    r.deleteRepr(update, 'line')
-    r.deleteRepr(update, 'ball-and-stick')
-    r.deleteRepr(update, 'spacefill')
-  }
-  update.commit()
+  vm$.vm!.managers.camera.updateOnPaused((update) => {
+    for (const r of residues) {
+      r.deleteRepr(update, 'line')
+      r.deleteRepr(update, 'ball-and-stick')
+      r.deleteRepr(update, 'spacefill')
+    }
+  })
 }
 
 function turnOnLine() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  const update = vm$.vm!.plugin.state.data.build()
-  for (const r of residues) {
-    r.deleteRepr(update, 'ball-and-stick')
-    r.deleteRepr(update, 'spacefill')
-    r.buildLineRepr(update)
-  }
-  update.commit()
+  vm$.vm!.managers.camera.updateOnPaused((update) => {
+    for (const r of residues) {
+      r.deleteRepr(update, 'ball-and-stick')
+      r.deleteRepr(update, 'spacefill')
+      r.buildLineRepr(update)
+    }
+  })
 }
 
 function turnOnStick() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  const update = vm$.vm!.plugin.state.data.build()
-  for (const r of residues) {
-    r.deleteRepr(update, 'line')
-    r.deleteRepr(update, 'ball-and-stick')
-    r.deleteRepr(update, 'spacefill')
-    r.buildStickRepr(update)
-  }
-  update.commit()
+  vm$.vm!.managers.camera.updateOnPaused((update) => {
+    for (const r of residues) {
+      r.deleteRepr(update, 'line')
+      r.deleteRepr(update, 'spacefill')
+      r.buildStickRepr(update)
+    }
+  })
 }
 
 function turnOnBallAndStick() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  const update = vm$.vm!.plugin.state.data.build()
-  for (const r of residues) {
-    r.deleteRepr(update, 'line')
-    r.deleteRepr(update, 'ball-and-stick')
-    r.deleteRepr(update, 'spacefill')
-    r.buildBallAndStickRepr(update)
-  }
-  update.commit()
+  vm$.vm!.managers.camera.updateOnPaused((update) => {
+    for (const r of residues) {
+      r.deleteRepr(update, 'line')
+      r.deleteRepr(update, 'spacefill')
+      r.buildBallAndStickRepr(update)
+    }
+  })
 }
 
 function turnOnCPK() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  const update = vm$.vm!.plugin.state.data.build()
-  for (const r of residues) {
-    r.deleteRepr(update, 'line')
-    r.deleteRepr(update, 'ball-and-stick')
-    r.buildCPKRepr(update)
-  }
-  update.commit()
+  vm$.vm!.managers.camera.updateOnPaused((update) => {
+    for (const r of residues) {
+      r.deleteRepr(update, 'line')
+      r.deleteRepr(update, 'ball-and-stick')
+      r.buildCPKRepr(update)
+    }
+  })
 }
 
 let changeColorAnimationFrame: number | null = null

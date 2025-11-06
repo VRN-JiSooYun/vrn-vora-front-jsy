@@ -56,9 +56,11 @@ function off() {
   const residues = getVoraProteinNucleicResidues()
   if (residues.length === 0) return
 
-  const update = vm$.vm!.plugin.state.data.build()
-  for (const r of residues) r.deleteRepr(update, 'cartoon')
-  update.commit()
+  vm$.vm!.managers.camera.updateOnPaused((update) => {
+    for (const r of residues) {
+      r.deleteRepr(update, 'cartoon')
+    }
+  })
 }
 
 function on() {
@@ -67,10 +69,14 @@ function on() {
   )
   if (residues.length === 0) return
 
-  const update = vm$.vm!.plugin.state.data.build()
-  for (const r of residues) r.buildCartoonRepr(update)
-
-  update.commit()
+  vm$.vm!.managers.camera.updateOnPaused(
+    (update) => {
+      for (const r of residues) {
+        r.buildCartoonRepr(update)
+      }
+    },
+    () => vm$.vm!.managers.structure.proteinNucleicCartoonReprAdded.next(),
+  )
 }
 
 let changeColorAnimationFrame: number | null = null

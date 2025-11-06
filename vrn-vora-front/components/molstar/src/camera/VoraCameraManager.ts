@@ -4,6 +4,7 @@ import type { Structure } from '../types'
 import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
 import { StructureElement } from 'molstar/lib/mol-model/structure'
 import { BehaviorSubject } from 'rxjs'
+import type { StateBuilder } from 'molstar/lib/mol-state'
 
 // src/mol-plugin/behavior/static/camera.ts
 // src/mol-plugin-state/manager/camera.ts
@@ -72,5 +73,31 @@ export class VoraCameraManager {
     ...params: Parameters<CameraManager['setSnapshot']>
   ): ReturnType<CameraManager['setSnapshot']> {
     return this.#plugin.managers.camera.setSnapshot(...params)
+  }
+
+  async updateOnPaused<T>(
+    makeUpdate: (update: StateBuilder.Root) => T,
+    callbackAfterCommit?: Function,
+  ) {
+    const canvas3d = this.#plugin.canvas3d
+    if (!canvas3d) return
+
+    canvas3d.pause(true)
+    canvas3d.setProps({ camera: { manualReset: true } })
+
+    const update = this.#plugin.state.data.build()
+    const result = await makeUpdate(update)
+
+    await update.commit()
+    callbackAfterCommit?.()
+
+    canvas3d.resume()
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        canvas3d.setProps({ camera: { manualReset: false } })
+      })
+    })
+
+    return result
   }
 }
