@@ -170,7 +170,13 @@ export class VoraStructureManager {
     radius: number, // 검색 반경 (Angstrom)
   ) {
     const compLoci = Structure.toStructureElementLoci(component.data!)
-    if (StructureElement.Loci.areIntersecting(ref, compLoci)) return true
+
+    // comparing intersection must be in the same model
+    if (
+      ref.structure.model.id === component.data!.model.id &&
+      StructureElement.Loci.areIntersecting(ref, compLoci)
+    )
+      return true
 
     const refStructure = StructureElement.Loci.toStructure(ref)
     for (const unit of refStructure.units) {
