@@ -1,0 +1,13 @@
+# git related files to ignore
+.husky
+.git
+
+# python cache files to ignore
+__pycache__
+
+# original code files to ignore
+.vscode
+vrn-vora-front
+
+# Docker related files to ignore
+Dockerfile.*
