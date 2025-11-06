@@ -98,7 +98,9 @@ abstract class VoraResidue {
         builder,
         this.component,
         props,
-        { tag: this.tag }, // options
+        // if tag exists, molstar use applyOrUpdateTagged method to update exists repr
+        // maybe useful for vora specific repr group control
+        // { tag: this.tag }, // options
       )
 
     this.representations.set(this.defaultReprProps.type!, repr)
