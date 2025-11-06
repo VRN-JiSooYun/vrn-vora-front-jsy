@@ -61,6 +61,60 @@ function off() {
   update.commit()
 }
 
+function turnOnLine() {
+  const residues = getResidues()
+  if (residues.length === 0) return
+
+  const update = vm$.vm!.plugin.state.data.build()
+  for (const r of residues) {
+    r.deleteRepr(update, 'ball-and-stick')
+    r.deleteRepr(update, 'spacefill')
+    r.buildLineRepr(update)
+  }
+  update.commit()
+}
+
+function turnOnStick() {
+  const residues = getResidues()
+  if (residues.length === 0) return
+
+  const update = vm$.vm!.plugin.state.data.build()
+  for (const r of residues) {
+    r.deleteRepr(update, 'line')
+    r.deleteRepr(update, 'ball-and-stick')
+    r.deleteRepr(update, 'spacefill')
+    r.buildStickRepr(update)
+  }
+  update.commit()
+}
+
+function turnOnBallAndStick() {
+  const residues = getResidues()
+  if (residues.length === 0) return
+
+  const update = vm$.vm!.plugin.state.data.build()
+  for (const r of residues) {
+    r.deleteRepr(update, 'line')
+    r.deleteRepr(update, 'ball-and-stick')
+    r.deleteRepr(update, 'spacefill')
+    r.buildBallAndStickRepr(update)
+  }
+  update.commit()
+}
+
+function turnOnCPK() {
+  const residues = getResidues()
+  if (residues.length === 0) return
+
+  const update = vm$.vm!.plugin.state.data.build()
+  for (const r of residues) {
+    r.deleteRepr(update, 'line')
+    r.deleteRepr(update, 'ball-and-stick')
+    r.buildCPKRepr(update)
+  }
+  update.commit()
+}
+
 let changeColorAnimationFrame: number | null = null
 function changeColor(event: InputEvent) {
   const input = event.target as HTMLInputElement
@@ -77,7 +131,7 @@ function changeColor(event: InputEvent) {
     vm$.vm!.plugin.managers.structure.component.applyTheme(
       {
         action: { name: 'color', params: { color } },
-        representations: ['ball-and-stick'],
+        representations: ['line', 'ball-and-stick', 'spacefill'],
         selection: getSelection(),
       },
       getTargets(),
@@ -92,7 +146,7 @@ function resetColor() {
         name: 'resetColor',
         params: {},
       },
-      representations: ['cartoon'],
+      representations: ['line', 'ball-and-stick', 'spacefill'],
       selection: getSelection(),
     },
     getTargets(),
@@ -116,7 +170,7 @@ function resetColor() {
       name="atomLine"
       class="*:scale-[65%]"
       title="Line"
-      :disabled="true"
+      @click="turnOnLine"
     />
     <IconButton
       preset="toolbar"
@@ -124,7 +178,7 @@ function resetColor() {
       name="atomStick"
       class="*:scale-[65%]"
       title="Stick"
-      :disabled="true"
+      @click="turnOnStick"
     />
     <IconButton
       preset="toolbar"
@@ -132,7 +186,7 @@ function resetColor() {
       name="atomBallAndStick"
       class="*:scale-[65%]"
       title="Ball and Stick"
-      :disabled="true"
+      @click="turnOnBallAndStick"
     />
     <IconButton
       preset="toolbar"
@@ -140,7 +194,7 @@ function resetColor() {
       name="atomCPK"
       class="*:scale-[65%]"
       title="CPK"
-      :disabled="true"
+      @click="turnOnCPK"
     />
     <div class="group relative">
       <IconButton
