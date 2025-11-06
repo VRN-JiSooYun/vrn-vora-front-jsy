@@ -67,8 +67,8 @@ function turnOnLine() {
 
   vm$.vm!.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
-      r.deleteRepr(update, 'ball-and-stick')
-      r.deleteRepr(update, 'spacefill')
+      // r.deleteRepr(update, 'ball-and-stick')
+      // r.deleteRepr(update, 'spacefill')
       r.buildLineRepr(update)
     }
   })
@@ -80,8 +80,8 @@ function turnOnStick() {
 
   return vm$.vm!.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
-      r.deleteRepr(update, 'line')
-      r.deleteRepr(update, 'spacefill')
+      // r.deleteRepr(update, 'line')
+      // r.deleteRepr(update, 'spacefill')
       r.buildStickRepr(update)
     }
   })
@@ -93,8 +93,8 @@ function turnOnBallAndStick() {
 
   vm$.vm!.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
-      r.deleteRepr(update, 'line')
-      r.deleteRepr(update, 'spacefill')
+      // r.deleteRepr(update, 'line')
+      // r.deleteRepr(update, 'spacefill')
       r.buildBallAndStickRepr(update)
     }
   })
@@ -106,8 +106,8 @@ function turnOnCPK() {
 
   vm$.vm!.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
-      r.deleteRepr(update, 'line')
-      r.deleteRepr(update, 'ball-and-stick')
+      // r.deleteRepr(update, 'line')
+      // r.deleteRepr(update, 'ball-and-stick')
       r.buildCPKRepr(update)
     }
   })

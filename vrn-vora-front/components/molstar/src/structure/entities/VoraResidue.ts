@@ -92,6 +92,19 @@ abstract class VoraResidue {
     if (props.type && this.representations.has(props.type))
       this.deleteRepr(builder, props.type)
 
+    const tag = (() => {
+      const isAtomRepr = AtomReprKeys.includes(
+        props.type as (typeof AtomReprKeys)[number],
+      )
+
+      if (isAtomRepr) {
+        AtomReprKeys.forEach((type) => this.representations.delete(type))
+        return 'vora-atom-reprs'
+      } else {
+        return undefined
+      }
+    })()
+
     const repr =
       this.vm.plugin.builders.structure.representation.buildRepresentation(
         builder,
@@ -99,7 +112,7 @@ abstract class VoraResidue {
         props,
         // if tag exists, molstar use applyOrUpdateTagged method to update exists repr
         // maybe useful for vora specific repr group control
-        // { tag: this.tag }, // options
+        { tag }, // options
       )
 
     this.representations.set(props.type!, repr)
@@ -124,6 +137,8 @@ abstract class VoraResidue {
   protected abstract get tag(): string
   protected abstract get defaultReprProps(): StructureRepresentationBuiltInProps
 }
+
+const AtomReprKeys = ['line', 'stick', 'ball-and-stick', 'spacefill'] as const
 
 const ReprProps: Record<
   'Line' | 'Stick' | 'BallAndStick' | 'CPK',
