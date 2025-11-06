@@ -19,7 +19,7 @@ class VoraLigandResidue extends VoraResidue {
     return 'ligand'
   }
   get defaultReprProps() {
-    return ReprProps.BallAndStick
+    return ReprProps.Stick
   }
 }
 
