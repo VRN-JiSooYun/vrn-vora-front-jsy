@@ -81,6 +81,7 @@ function handleResizeEnd() {
     <!-- SECTION BODY -->
     <SimpleBar
       class="overflow-auto overflow-x-clip transition-all duration-200 ease-in-out"
+      :autoHide="false"
       :class="{
         'transition-none': props.isResizing,
       }"

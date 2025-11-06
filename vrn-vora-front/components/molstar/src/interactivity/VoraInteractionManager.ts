@@ -20,6 +20,7 @@ import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { Subject } from 'rxjs'
 import type { UnitIndex } from 'molstar/lib/mol-model/structure/structure/element/util'
 import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
+import type { VoraResidue } from '../structure/entities/VoraResidue'
 
 export class VoraInteractionManager {
   readonly vm: VoraMolstar
@@ -638,30 +639,32 @@ export class VoraInteractionManager {
         ).flatMap((entity) =>
           entity.chains
             .values()
-            .flatMap((chain) =>
-              chain.residues
-                .values()
-                .map((res) => res.component)
-                .toArray(),
-            )
+            .flatMap((chain) => chain.residues)
             .toArray(),
         ),
       ),
     )
 
-    const surroundings = refs.flatMap((ref) =>
-      this.vm.managers.structure.findComponentsWithinDistance(
-        ref,
-        residues,
-        distanceInAngstrom,
-      ),
-    )
+    const surroundings = new Set<VoraResidue>()
 
-    Map.groupBy(surroundings, (s) => s.ref)
-      .values()
-      .forEach(([residue]) => {
-        this.vm.managers.interaction.select(residue!)
-      })
+    for (const ref of refs) {
+      for (const residue of residues) {
+        if (residue.selection.state === 'all') continue
+        if (surroundings.has(residue)) continue
+
+        if (
+          this.vm.managers.structure.isComponentWithinDistance(
+            ref,
+            residue.component,
+            distanceInAngstrom,
+          )
+        )
+          surroundings.add(residue)
+      }
+    }
+
+    for (const s of surroundings)
+      this.vm.managers.interaction.select(s.component)
   }
 
   #normalizeLoci = (loci: Loci) => {

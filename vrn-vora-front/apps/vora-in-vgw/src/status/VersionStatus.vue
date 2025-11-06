@@ -15,7 +15,7 @@ const isVersionOrBuildDate = ref<'version' | 'buildDate'>('version')
 
 <template>
   <div
-    class="pl-2 pr-1.5 h-full grid place-content-center ibm-plex-mono text-xs text-white cursor-pointer"
+    class="pl-2 pr-1.5 h-full grid place-content-center google-sans-code text-xs text-white cursor-pointer"
     :class="{
       'bg-black/40': isVersionOrBuildDate === 'buildDate',
     }"

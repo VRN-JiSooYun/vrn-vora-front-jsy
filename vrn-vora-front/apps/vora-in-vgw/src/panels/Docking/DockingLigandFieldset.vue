@@ -326,8 +326,8 @@ function handlePaste(event: ClipboardEvent) {
                 class="shrink-0 flex flex-row items-center gap-1"
               >
                 <IconifyIcon
-                  collection="codicon"
-                  name="check"
+                  collection="mdi"
+                  name="check-bold"
                   class="text-green-500"
                 />
                 <span>

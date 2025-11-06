@@ -111,6 +111,8 @@ export const VoraMolstarSpec: PluginSpec = {
     // src/mol-gl/renderer.ts
     // export const RendererParams
     renderer: {
+      pickingAlphaThreshold: 0.01,
+
       backgroundColor: ColorNames.white, // default black
 
       // PD.Select(1, [[1, 'Highlight'], [2, 'Select']])

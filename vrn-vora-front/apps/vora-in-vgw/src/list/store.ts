@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, toRaw } from 'vue'
 import { defineStore } from 'pinia'
 import { useVoraMolstar } from '../voramolstar/store'
 import { getRows } from './ListRowMaker'
@@ -11,7 +11,7 @@ export const useList = defineStore('list', () => {
 
   const rows = computed(() => getRows(vm$.entries, pinneds.value))
 
-  vm$.whenVMReady((vm) =>
+  vm$.whenVMReady((vm) => {
     vm.managers.structure.changed.subscribe(() => {
       const modelRefs = new Set(
         vm.managers.structure.entries.flatMap((e) =>
@@ -19,10 +19,13 @@ export const useList = defineStore('list', () => {
         ),
       )
 
-      selecteds.value = selecteds.value.intersection(modelRefs)
-      pinneds.value = pinneds.value.intersection(modelRefs)
-    }),
-  )
+      // https://github.com/vuejs/core/issues/11398
+      // vue.js bugs with Set reactivity
+      // so we need to use toRaw and re-assign
+      selecteds.value = toRaw(selecteds.value).intersection(modelRefs)
+      pinneds.value = toRaw(pinneds.value).intersection(modelRefs)
+    })
+  })
 
   return {
     selecteds,

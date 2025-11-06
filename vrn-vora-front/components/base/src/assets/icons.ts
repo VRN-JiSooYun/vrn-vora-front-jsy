@@ -127,6 +127,7 @@ import MDI_CameraFocus from '~icons/mdi/camera-focus'
 import MDI_CameraLock from '~icons/mdi/camera-lock'
 import MDI_CameraLockOpen from '~icons/mdi/camera-lock-open'
 import MDI_ChevronDown from '~icons/mdi/chevron-down'
+import MDI_CheckBold from '~icons/mdi/check-bold'
 import MDI_Dna from '~icons/mdi/dna'
 import MDI_DotsVertical from '~icons/mdi/dots-vertical'
 import MDI_EraserVariant from '~icons/mdi/eraser-variant'
@@ -147,7 +148,10 @@ import MDI_TriangleWave from '~icons/mdi/triangle-wave'
 import MDI_VectorLink from '~icons/mdi/vector-link'
 import MDI_Vote from '~icons/mdi/vote'
 import MDI_FitToScreenOutline from '~icons/mdi/fit-to-screen-outline'
+import MDI_AlphaP from '~icons/mdi/alpha-p'
 import MDI_AlphaL from '~icons/mdi/alpha-l'
+import MDI_AlphaI from '~icons/mdi/alpha-i'
+import MDI_AlphaS from '~icons/mdi/alpha-s'
 import MDI_ImageFilterCenterFocus from '~icons/mdi/image-filter-center-focus'
 import MDI_TransitConnection from '~icons/mdi/transit-connection'
 import MDI_Numeric1 from '~icons/mdi/numeric-1'
@@ -176,6 +180,7 @@ export const MDI = {
   'camera-lock-open': MDI_CameraLockOpen,
   'camera-lock': MDI_CameraLock,
   'chevron-down': MDI_ChevronDown,
+  'check-bold': MDI_CheckBold,
   'dots-vertical': MDI_DotsVertical,
   'eraser-variant': MDI_EraserVariant,
   'eye-settings': MDI_EyeSettings,
@@ -198,7 +203,10 @@ export const MDI = {
   help: MDI_Help,
   rename: MDI_Rename,
   vote: MDI_Vote,
+  'alpha-p': MDI_AlphaP,
   'alpha-l': MDI_AlphaL,
+  'alpha-i': MDI_AlphaI,
+  'alpha-s': MDI_AlphaS,
   'image-filter-center-focus': MDI_ImageFilterCenterFocus,
   'transit-connection': MDI_TransitConnection,
   'numeric-1': MDI_Numeric1,
@@ -233,7 +241,7 @@ import Fluent_ChevronDown12Filled from '~icons/fluent/chevron-down-12-filled'
 import Fluent_Eyedropper16Filled from '~icons/fluent/eyedropper-16-filled'
 import Fluent_Info32Regular from '~icons/fluent/info-32-regular'
 import Fluent_Star12Filled from '~icons/fluent/star-12-filled'
-import Fluent_Color24Regular from '~icons/fluent/color-24-regular'
+import Fluent_Color24Filled from '~icons/fluent/color-24-filled'
 import Fluent_TransparencySquare24Regular from '~icons/fluent/transparency-square-24-regular'
 
 export const Fluent = {
@@ -243,16 +251,24 @@ export const Fluent = {
   'eyedropper-16-filled': Fluent_Eyedropper16Filled,
   'info-32-regular': Fluent_Info32Regular,
   'star-12-filled': Fluent_Star12Filled,
-  'color-24-regular': Fluent_Color24Regular,
+  'color-24-filled': Fluent_Color24Filled,
   'transparency-square-24-regular': Fluent_TransparencySquare24Regular,
 } as const
 
-import VoraCustom_Ligand from './ligand.png'
-import VoraCustom_Protein from './protein.png'
-import VoraCustom_Residue from './residue.png'
-import VoraCustom_Autofit from './autofit.png'
-import VoraCustom_Focus from './focus.png'
-import VoraCustom_NextLigand from './nextligand.png'
+import VoraCustom_Ligand from './ligand.webp'
+import VoraCustom_Protein from './protein.webp'
+import VoraCustom_Residue from './residue.webp'
+
+import VoraCustom_Autofit from './autofit.webp'
+import VoraCustom_Focus from './focus.webp'
+import VoraCustom_NextLigand from './nextligand.webp'
+
+import VoraCustom_AtomLine from './atomline.webp'
+import VoraCustom_AtomStick from './atomstick.webp'
+import VoraCustom_AtomBallAndStick from './atomballandstick.webp'
+import VoraCustom_AtomCPK from './atomcpk.webp'
+
+import VoraCustom_ProteinNucleic from './proteinnucleic.webp'
 
 export class VoraCustom {
   static readonly ligand = getObjectURLFromBase64PNG(VoraCustom_Ligand)
@@ -262,6 +278,13 @@ export class VoraCustom {
   static readonly autofit = VoraCustom_Autofit
   static readonly focus = VoraCustom_Focus
   static readonly nextLigand = VoraCustom_NextLigand
+
+  static readonly atomLine = VoraCustom_AtomLine
+  static readonly atomStick = VoraCustom_AtomStick
+  static readonly atomBallAndStick = VoraCustom_AtomBallAndStick
+  static readonly atomCPK = VoraCustom_AtomCPK
+
+  static readonly proteinNucleic = VoraCustom_ProteinNucleic
   private constructor() {}
 }
 

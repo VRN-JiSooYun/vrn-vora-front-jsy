@@ -4,6 +4,7 @@ import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/
 import { VoraChain, type VoraChainCtorParams } from './VoraChain'
 import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
 import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
+import type { StateBuilder } from 'molstar/lib/mol-state'
 
 class VoraProteinResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
@@ -22,6 +23,10 @@ class VoraProteinResidue extends VoraResidue {
       value: this.model.entry.color,
     }
     return props
+  }
+
+  buildCartoonRepr(builder: StateBuilder.Root) {
+    return this.buildDefaultRepr(builder)
   }
 }
 

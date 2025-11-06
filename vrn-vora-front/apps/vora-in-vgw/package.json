@@ -22,7 +22,7 @@
     "fuse.js": "^7.1.0",
     "mande": "^2.0.9",
     "molstar": "catalog:",
-    "pinia": "^3.0.3",
+    "pinia": "^3.0.4",
     "rxjs": "catalog:",
     "simplebar-vue": "catalog:",
     "tailwindcss": "catalog:",
@@ -34,7 +34,7 @@
     "@rdkit/rdkit": "2025.3.4-1.0.0",
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
-    "@vitest/ui": "^4.0.5",
+    "@vitest/ui": "^4.0.7",
     "@vrn-vora-front/components-base": "workspace:*",
     "@vrn-vora-front/components-molstar": "workspace:*",
     "@vue/tsconfig": "catalog:",
@@ -42,7 +42,7 @@
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "^8.0.3",
-    "vitest": "^4.0.5",
+    "vitest": "^4.0.7",
     "vue-tsc": "catalog:"
   },
   "volta": {
@@ -50,6 +50,6 @@
   },
   "engines": {
     "node": ">=24.10.0",
-    "pnpm": ">=10.18.2"
+    "pnpm": ">=10.20.0"
   }
 }

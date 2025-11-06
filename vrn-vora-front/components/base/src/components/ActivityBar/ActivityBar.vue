@@ -7,10 +7,10 @@ import FavoriteBar from './FavoriteBar.vue'
 import MainBar from './MainBar.vue'
 import BannerBar from './BannerBar.vue'
 import { useEventListener } from '@vueuse/core'
-import { hasSlotContent } from '../../utils/vue-slot'
 
 defineEmits<{
   openCommandCenter: []
+  contextmenuLogo: []
 }>()
 
 const state = inject<Ref<Layout>>('layoutDetail')!
@@ -37,6 +37,7 @@ useEventListener(containerRef, 'contextmenu', (event) => {
     <MainBar
       :state="state"
       @open-command-center="$emit('openCommandCenter')"
+      @contextmenu-logo="$emit('contextmenuLogo')"
     />
     <ToolBar v-show="state.activityBar.tool.visible">
       <slot name="toolbar" />

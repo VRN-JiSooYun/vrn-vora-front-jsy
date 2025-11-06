@@ -1,6 +1,11 @@
 export { default as VoraMolstarComponent } from './components/VoraMolstar.vue'
 export { VoraMolstar } from './VoraMolstar'
 
+export {
+  VoraSSQOperators,
+  VoraStructureSelectionQueries,
+} from './structure/query'
+
 export type { VoraStructureEntry } from './structure/VoraStructureEntry'
 export type { VoraChain } from './structure/entities/VoraChain'
 export type { VoraResidue } from './structure/entities/VoraResidue'

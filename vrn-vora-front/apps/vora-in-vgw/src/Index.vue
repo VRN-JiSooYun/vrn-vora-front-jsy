@@ -34,9 +34,10 @@ import HistoryPanel from './panels/HistoryPanel.vue'
 import DataTable from './panels/DataTable.vue'
 import VersionStatus from './status/VersionStatus.vue'
 import ScreenshotButtonGroup from './toolbar/ScreenshotButtonGroup.vue'
-import RepresentationButtonGroup from './toolbar/RepresentationButtonGroup.vue'
+import ProteinNucleicReprButtonGroup from './toolbar/ProteinNucleicReprButtonGroup.vue'
 import CameraButtonGroup from './toolbar/CameraButtonGroup.vue'
 import SelectionButtonGroup from './toolbar/SelectionButtonGroup.vue'
+import AtomReprButtonGroup from './toolbar/AtomReprButtonGroup.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -192,6 +193,7 @@ function openPDBSummary() {
   <RootLayout
     v-model="layout"
     @open-command-center="setCommander(EmptyCommander)"
+    @contextmenu-logo="console.debug('ContextMenu on VORA LOGO')"
   >
     <template #activitybar-banner>
       <div class="ml-[5px] flex flex-row items-center gap-[5px]">
@@ -240,11 +242,22 @@ function openPDBSummary() {
 
       <ScreenshotButtonGroup />
 
-      <CameraButtonGroup />
+      <IconButton
+        preset="toolbar"
+        category="string"
+        name="Interact"
+        class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
+        title="Select Interacting Residues"
+        @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+      />
 
       <SelectionButtonGroup />
 
-      <RepresentationButtonGroup />
+      <AtomReprButtonGroup />
+
+      <ProteinNucleicReprButtonGroup />
+
+      <CameraButtonGroup />
 
       <ButtonGroup>
         <IconButton

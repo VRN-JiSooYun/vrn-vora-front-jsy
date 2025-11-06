@@ -57,6 +57,10 @@ function goNextLigand() {
       title="Auto Fit"
       :pressed="autoFitEnabled"
       class="*:scale-75"
+      :class="{
+        'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
+          autoFitEnabled,
+      }"
       @click="autoFitEnabled = !autoFitEnabled"
     />
     <IconButton

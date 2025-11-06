@@ -41,7 +41,7 @@ const isFloatingOpened = ref(false)
       },
       dblclick: (event) => emit('selectiondblclick', event),
     }"
-    class="group/row text-xs px-2 flex items-center justify-between hover:bg-black/10 relative"
+    class="group/row text-xs px-2 flex items-center justify-between hover:bg-black/10 relative google-sans-code"
     @mouseenter="
       row.target && vm.managers.interaction.highlightOnly(row.target)
     "

@@ -4,7 +4,7 @@ import { getExtensionFromUrl, getNameFromUrl } from '../utils/url'
 import type { VoraMolstar } from '../VoraMolstar'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { VoraStructureEntry } from './VoraStructureEntry'
-import { Subject } from 'rxjs'
+import { BehaviorSubject, merge, Subject } from 'rxjs'
 import { VoraStructureMeasurementManager } from './VoraStructureMeasurementManager'
 import { EntryColors } from './Color'
 import { Color } from 'molstar/lib/mol-util/color'
@@ -14,6 +14,7 @@ import {
   StructureElement,
   to_mmCIF,
 } from 'molstar/lib/mol-model/structure'
+import { VoraStructureSelectionQueries } from './query'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
@@ -27,6 +28,8 @@ export class VoraStructureManager {
   }
 
   readonly changed = new Subject()
+  readonly proteinNucleicReprAlpha = new BehaviorSubject<number>(1)
+  readonly proteinNucleicCartoonReprAdded = new Subject<void>()
 
   #entryCreatedCount = 0
 
@@ -39,9 +42,38 @@ export class VoraStructureManager {
     this.measurement = new VoraStructureMeasurementManager(this.vm)
 
     this.vm.plugin.managers.structure.selection.events.changed.subscribe(() => {
-      for (const entry of this.entries) entry._refreshSelection()
+      for (const entry of this.entries) {
+        // this event is also fired when structure is added or removed
+        // so we need to check if the entry's structure is still present
+        if (entry.data.isOk) entry._refreshSelection()
+      }
 
       this.changed.next(null)
+    })
+
+    merge(
+      this.changed,
+      this.proteinNucleicReprAlpha,
+      this.proteinNucleicCartoonReprAdded,
+    ).subscribe(() => {
+      const exists =
+        this.#plugin.managers.structure.hierarchy.current.structures.filter(
+          (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
+        )
+
+      this.#plugin.managers.structure.component.applyTheme(
+        {
+          action: {
+            name: 'transparency',
+            params: {
+              value: 1 - this.proteinNucleicReprAlpha.value,
+            },
+          },
+          representations: ['cartoon'],
+          selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
+        },
+        exists,
+      )
     })
   }
 
@@ -132,49 +164,31 @@ export class VoraStructureManager {
     return entry
   }
 
-  findComponentsWithinDistance(
+  isComponentWithinDistance(
     ref: StructureElement.Loci,
-    components: Component[], // 모든 component (residue) 리스트
-    radius: number = 5.0, // 검색 반경 (Angstrom)
+    component: Component,
+    radius: number, // 검색 반경 (Angstrom)
   ) {
-    const nearbyComponents: Component[] = []
+    const compLoci = Structure.toStructureElementLoci(component.data!)
+    if (StructureElement.Loci.areIntersecting(ref, compLoci)) return true
 
-    // 각 component를 순회하며 거리 확인
-    for (const component of components) {
-      // 자기 자신은 제외
-      const compLoci = Structure.toStructureElementLoci(component.data!)
-      if (StructureElement.Loci.areEqual(ref, compLoci)) continue
+    const refStructure = StructureElement.Loci.toStructure(ref)
+    for (const unit of refStructure.units) {
+      const { conformation } = unit
+      const elements = unit.elements
 
-      // referenceSelection의 각 원자 위치에서 검색
-      let isNearby = false
+      for (let i = 0; i < elements.length; i++) {
+        const e = elements[i]!
+        const x = conformation.x(e)
+        const y = conformation.y(e)
+        const z = conformation.z(e)
 
-      const refStructure = StructureElement.Loci.toStructure(ref)
-      for (const unit of refStructure.units) {
-        const { conformation } = unit
-        const elements = unit.elements
-
-        for (let i = 0; i < elements.length; i++) {
-          const e = elements[i]!
-          const x = conformation.x(e)
-          const y = conformation.y(e)
-          const z = conformation.z(e)
-
-          // component 내에 radius 이내의 원자가 있는지 확인
-          if (component.data!.lookup3d.check(x, y, z, radius)) {
-            isNearby = true
-            break
-          }
-        }
-
-        if (isNearby) break
-      }
-
-      if (isNearby) {
-        nearbyComponents.push(component)
+        // component 내에 radius 이내의 원자가 있는지 확인
+        if (component.data!.lookup3d.check(x, y, z, radius)) return true
       }
     }
 
-    return nearbyComponents
+    return false
   }
 }
 

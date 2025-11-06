@@ -1,4 +1,4 @@
-import { shallowRef } from 'vue'
+import { onScopeDispose, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { defineStore } from 'pinia'
 import { useLocalStorage, whenever } from '@vueuse/core'
@@ -34,10 +34,23 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     action: (vm: VoraMolstar) => unknown,
     cleanupCallback?: () => void,
   ) {
-    whenever(vmRef, (cur, old, cleanup) => {
-      const returnValue = action(cur)
+    if (vmRef.value == null)
+      whenever(vmRef, (cur, old, cleanup) => {
+        const returnValue = action(cur)
 
-      cleanup(() => {
+        cleanup(() => {
+          if (returnValue instanceof Subscription) {
+            returnValue.unsubscribe()
+          }
+          if (cleanupCallback) {
+            cleanupCallback()
+          }
+        })
+      })
+    else {
+      // CAUTION is this really safe?
+      const returnValue = action(vmRef.value)
+      onScopeDispose(() => {
         if (returnValue instanceof Subscription) {
           returnValue.unsubscribe()
         }
@@ -45,7 +58,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
           cleanupCallback()
         }
       })
-    })
+    }
   }
 
   const route = useRoute()
