@@ -106,16 +106,16 @@ abstract class VoraResidue {
   }
 
   buildLineRepr(builder: StateBuilder.Root) {
-    return this.buildRepr(builder, LineProps)
+    return this.buildRepr(builder, ReprProps.Line)
   }
   buildStickRepr(builder: StateBuilder.Root) {
-    return this.buildRepr(builder, StickProps)
+    return this.buildRepr(builder, ReprProps.Stick)
   }
   buildBallAndStickRepr(builder: StateBuilder.Root) {
-    return this.buildRepr(builder, BallAndStickProps)
+    return this.buildRepr(builder, ReprProps.BallAndStick)
   }
   buildCPKRepr(builder: StateBuilder.Root) {
-    return this.buildRepr(builder, CPKProps)
+    return this.buildRepr(builder, ReprProps.CPK)
   }
   buildDefaultRepr(builder: StateBuilder.Root) {
     return this.buildRepr(builder, this.defaultReprProps)
@@ -125,50 +125,101 @@ abstract class VoraResidue {
   protected abstract get defaultReprProps(): StructureRepresentationBuiltInProps
 }
 
-const LineProps: StructureRepresentationBuiltInProps = {
-  type: 'line',
-}
-const StickProps: StructureRepresentationBuiltInProps = {
-  type: 'ball-and-stick',
-  size: 'uniform',
-  sizeParams: {},
-  typeParams: {
-    ignoreHydrogens: false,
-    ignoreHydrogensVariant: 'all',
-    ignoreLight: false,
-    quality: 'highest', // TODO: use RenderingQuality type
-    sizeAspectRatio: 1,
-    // default value is 0.15
-    sizeFactor: 0.2,
-  },
-  color: undefined,
-  colorParams: {},
-}
-const BallAndStickProps: StructureRepresentationBuiltInProps = {
-  type: 'ball-and-stick',
-  typeParams: {
-    ignoreHydrogens: false,
-    ignoreHydrogensVariant: 'all',
-    ignoreLight: false,
-    quality: 'highest', // TODO: use RenderingQuality type
-  },
+const ReprProps: Record<
+  'Line' | 'Stick' | 'BallAndStick' | 'CPK',
+  StructureRepresentationBuiltInProps
+> = {
+  Line: {
+    type: 'line',
 
-  // src/mol-theme/color/element-symbol.ts
-  // export const ElementSymbolColorThemeParams
-  color: 'element-symbol',
-  colorParams: {
-    carbonColor: {
-      name: 'uniform',
-      params: {
-        value: 0xaaaaaa,
+    // src/mol-theme/color/element-symbol.ts
+    // export const ElementSymbolColorThemeParams
+    color: 'element-symbol',
+    colorParams: {
+      carbonColor: {
+        name: 'uniform',
+        params: {
+          value: 0xaaaaaa,
+        },
       },
     },
   },
-}
-const CPKProps: StructureRepresentationBuiltInProps = {
-  type: 'spacefill',
-}
+
+  Stick: {
+    type: 'ball-and-stick',
+    size: 'uniform',
+    sizeParams: {},
+    typeParams: {
+      ignoreHydrogens: false,
+      ignoreHydrogensVariant: 'all',
+      ignoreLight: false,
+      quality: 'highest', // TODO: use RenderingQuality type
+      sizeAspectRatio: 1,
+      // default value is 0.15
+      sizeFactor: 0.2,
+    },
+
+    // src/mol-theme/color/element-symbol.ts
+    // export const ElementSymbolColorThemeParams
+    color: 'element-symbol',
+    colorParams: {
+      carbonColor: {
+        name: 'uniform',
+        params: {
+          value: 0xaaaaaa,
+        },
+      },
+    },
+  },
+
+  // src/mol-repr/structure/representation/ball-and-stick.ts
+  // export const BallAndStickRepresentationProvider
+  BallAndStick: {
+    type: 'ball-and-stick',
+    typeParams: {
+      ignoreHydrogens: false,
+      ignoreHydrogensVariant: 'all',
+      ignoreLight: false,
+      quality: 'highest', // TODO: use RenderingQuality type
+    },
+
+    // src/mol-theme/color/element-symbol.ts
+    // export const ElementSymbolColorThemeParams
+    color: 'element-symbol',
+    colorParams: {
+      carbonColor: {
+        name: 'uniform',
+        params: {
+          value: 0xaaaaaa,
+        },
+      },
+    },
+  },
+
+  CPK: {
+    type: 'spacefill',
+    typeParams: {
+      ignoreHydrogens: false,
+      ignoreHydrogensVariant: 'all',
+      ignoreLight: false,
+      quality: 'highest', // TODO: use RenderingQuality type
+    },
+
+    // src/mol-theme/color/element-symbol.ts
+    // export const ElementSymbolColorThemeParams
+    color: 'element-symbol',
+    colorParams: {
+      carbonColor: {
+        name: 'uniform',
+        params: {
+          value: 0xaaaaaa,
+        },
+      },
+    },
+  },
+} as const
 
 type VoraResidueCtorParams = ConstructorParameters<typeof VoraResidue>
 
 export { VoraResidue, type VoraResidueCtorParams }
+export { ReprProps }

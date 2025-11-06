@@ -1,8 +1,11 @@
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { VoraChain, type VoraChainCtorParams } from './VoraChain'
 import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
-import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
-import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
+import {
+  ReprProps,
+  VoraResidue,
+  type VoraResidueCtorParams,
+} from './VoraResidue'
 
 class VoraLigandResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
@@ -16,7 +19,7 @@ class VoraLigandResidue extends VoraResidue {
     return 'ligand'
   }
   get defaultReprProps() {
-    return LigandBallAndStickProps
+    return ReprProps.BallAndStick
   }
 }
 
@@ -47,30 +50,5 @@ class VoraLigandEntity extends VoraEntity<VoraLigandChain, VoraLigandResidue> {
     return VoraLigandChain.create(...params)
   }
 }
-
-// src/mol-repr/structure/representation/ball-and-stick.ts
-// export const BallAndStickRepresentationProvider
-
-const LigandBallAndStickProps: StructureRepresentationBuiltInProps = {
-  type: 'ball-and-stick',
-  typeParams: {
-    ignoreHydrogens: false,
-    ignoreHydrogensVariant: 'all',
-    ignoreLight: false,
-    quality: 'highest', // TODO: use RenderingQuality type
-  },
-
-  // src/mol-theme/color/element-symbol.ts
-  // export const ElementSymbolColorThemeParams
-  color: 'element-symbol',
-  colorParams: {
-    carbonColor: {
-      name: 'uniform',
-      params: {
-        value: 0xaaaaaa,
-      },
-    },
-  },
-} as const
 
 export { VoraLigandResidue, VoraLigandChain, VoraLigandEntity }

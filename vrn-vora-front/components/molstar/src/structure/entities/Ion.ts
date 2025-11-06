@@ -1,8 +1,11 @@
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { VoraChain, type VoraChainCtorParams } from './VoraChain'
 import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
-import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
-import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
+import {
+  ReprProps,
+  VoraResidue,
+  type VoraResidueCtorParams,
+} from './VoraResidue'
 
 class VoraIonResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
@@ -16,7 +19,7 @@ class VoraIonResidue extends VoraResidue {
     return 'ion'
   }
   get defaultReprProps() {
-    return IonSpacefillProps
+    return ReprProps.CPK
   }
 }
 class VoraIonChain extends VoraChain<VoraIonResidue> {
@@ -46,19 +49,5 @@ class VoraIonEntity extends VoraEntity<VoraIonChain, VoraIonResidue> {
     return VoraIonChain.create(...params)
   }
 }
-
-const IonSpacefillProps: StructureRepresentationBuiltInProps = {
-  type: 'spacefill',
-  typeParams: {
-    ignoreHydrogens: false,
-    ignoreHydrogensVariant: 'all',
-    ignoreLight: false,
-    quality: 'highest', // TODO: use RenderingQuality type
-  },
-  color: undefined,
-  colorParams: {
-    carbonColor: { name: 'element-symbol', params: {} },
-  },
-} as const
 
 export { VoraIonResidue, VoraIonChain, VoraIonEntity }

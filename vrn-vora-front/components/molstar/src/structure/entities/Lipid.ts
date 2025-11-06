@@ -1,8 +1,11 @@
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { VoraChain, type VoraChainCtorParams } from './VoraChain'
 import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
-import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
-import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
+import {
+  ReprProps,
+  VoraResidue,
+  type VoraResidueCtorParams,
+} from './VoraResidue'
 
 class VoraLipidResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
@@ -16,7 +19,7 @@ class VoraLipidResidue extends VoraResidue {
     return 'lipid'
   }
   get defaultReprProps() {
-    return LipidBallAndStickProps
+    return ReprProps.BallAndStick
   }
 }
 
@@ -47,17 +50,5 @@ class VoraLipidEntity extends VoraEntity<VoraLipidChain, VoraLipidResidue> {
     return VoraLipidChain.create(...params)
   }
 }
-
-const LipidBallAndStickProps: StructureRepresentationBuiltInProps = {
-  type: 'ball-and-stick',
-  typeParams: {
-    ignoreHydrogens: false,
-    ignoreHydrogensVariant: 'all',
-    ignoreLight: false,
-    quality: 'highest', // TODO: use RenderingQuality type
-  },
-  color: undefined,
-  colorParams: {},
-} as const
 
 export { VoraLipidResidue, VoraLipidChain, VoraLipidEntity }
