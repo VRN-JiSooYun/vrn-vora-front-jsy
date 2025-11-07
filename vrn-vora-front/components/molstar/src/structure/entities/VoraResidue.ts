@@ -89,30 +89,29 @@ abstract class VoraResidue {
     builder: StateBuilder.Root,
     props: StructureRepresentationBuiltInProps,
   ) {
-    if (props.type && this.representations.has(props.type))
-      this.deleteRepr(builder, props.type)
+    const isAtomRepr = AtomReprKeys.includes(
+      props.type as (typeof AtomReprKeys)[number],
+    )
 
-    const tag = (() => {
-      const isAtomRepr = AtomReprKeys.includes(
-        props.type as (typeof AtomReprKeys)[number],
-      )
-
-      if (isAtomRepr) {
-        AtomReprKeys.forEach((type) => this.representations.delete(type))
-        return 'vora-atom-reprs'
-      } else {
-        return undefined
-      }
-    })()
+    let tag: string
+    if (isAtomRepr) {
+      AtomReprKeys.forEach((type) => this.representations.delete(type))
+      tag = 'vora-atom-reprs'
+    } else {
+      this.representations.delete(props.type!)
+      tag = props.type!
+    }
 
     const repr =
       this.vm.plugin.builders.structure.representation.buildRepresentation(
         builder,
         this.component,
         props,
+        // tag is optional, BUT
         // if tag exists, molstar use applyOrUpdateTagged method to update exists repr
-        // maybe useful for vora specific repr group control
-        { tag }, // options
+        // useful for vora specific repr group control
+        // and retaining theme (color or transparency) when change repr
+        { tag },
       )
 
     this.representations.set(props.type!, repr)
