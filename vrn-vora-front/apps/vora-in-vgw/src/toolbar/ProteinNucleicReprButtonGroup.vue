@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
+import {
+  ButtonGroup,
+  IconButton,
+  ColorPicker,
+} from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { Color } from 'molstar/lib/mol-util/color'
@@ -8,6 +12,42 @@ import {
   VoraStructureSelectionQueries,
 } from '@vrn-vora-front/components-molstar'
 import { useSubject } from '@vueuse/rxjs'
+import { useLocalStorage } from '@vueuse/core'
+
+const BasicColors = [
+  '#ffff6b',
+  '#ffff2e',
+  '#ffda6b',
+  '#ff962e',
+  '#ff622e',
+  '#ff557f',
+  '#ff2e2e',
+  '#ff0000',
+  '#ff2eff',
+  '#ff6bff',
+  '#ff6bb5',
+  '#ffaaff',
+  '#da6bff',
+  '#b56bff',
+  '#cb2eff',
+  '#962eff',
+  '#0000ff',
+  '#2e2eff',
+  '#6b6bff',
+  '#aaaaff',
+  '#6bb5ff',
+  '#2090ff',
+  '#00ffff',
+  '#00cccc',
+  '#00ff00',
+  '#00cc00',
+  '#6bff6b',
+  '#b5ff6b',
+  '#ffffff',
+  '#d9d9d9',
+  '#808080',
+  '#000000',
+] as const
 
 const vm$ = useVoraMolstar()
 
@@ -79,10 +119,17 @@ function on() {
   )
 }
 
+const recentColors = useLocalStorage<
+  {
+    pinnded: boolean
+    color: `#${string}`
+  }[]
+>('VGW_VORA_PROTEINNUCLEIC_RECENTCOLORS', [])
+
+let changeColorDebounceTimeoutId: number | null = null
 let changeColorAnimationFrame: number | null = null
-function changeColor(event: InputEvent) {
-  const input = event.target as HTMLInputElement
-  const color = Color.fromHexStyle(input.value)
+function changeColor(hexStyle: `#${string}`) {
+  const color = Color.fromHexStyle(hexStyle)
 
   if (changeColorAnimationFrame !== null) {
     cancelAnimationFrame(changeColorAnimationFrame)
@@ -100,23 +147,50 @@ function changeColor(event: InputEvent) {
       },
       getTargets(),
     )
+
+    if (changeColorDebounceTimeoutId) clearTimeout(changeColorDebounceTimeoutId)
+
+    changeColorDebounceTimeoutId = setTimeout(() => {
+      const existIndex = recentColors.value.findIndex(
+        (rc) => rc.color.toLowerCase() === hexStyle.toLowerCase(),
+      )
+
+      let next = recentColors.value
+      if (existIndex < 0) {
+        next = [
+          ...recentColors.value,
+          {
+            pinnded: false,
+            color: hexStyle,
+          },
+        ]
+      } else {
+        const exist = recentColors.value.at(existIndex)!
+        if (!exist.pinnded) {
+          next = recentColors.value.toSpliced(existIndex, 1).concat({
+            pinnded: false,
+            color: exist.color,
+          })
+        }
+      }
+
+      if (next.length > 8) {
+        const pinnded = next.filter((rc) => rc.pinnded)
+        const unpinned = next.filter((rc) => !rc.pinnded)
+        unpinned.shift()
+
+        recentColors.value = pinnded.concat(unpinned)
+      } else {
+        recentColors.value = next
+      }
+      changeColorDebounceTimeoutId = null
+    }, 200)
   })
 }
 
-function resetColor() {
-  vm$.vm!.plugin.managers.structure.component.applyTheme(
-    {
-      action: {
-        name: 'resetColor',
-        params: {},
-      },
-      representations: ['cartoon'],
-      selection: getSelection(),
-    },
-    getTargets(),
-  )
+function colorBySecondaryType() {
+  console.log('TODO')
 }
-
 const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
 </script>
 
@@ -148,19 +222,70 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
       />
 
       <div
-        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+        class="hidden group-hover:grid grid-cols-2 auto-rows-auto gap-x-1 gap-y-1 w-[500px] p-2 absolute right-0 top-full bg-[#7f6fd3]"
       >
-        <input
-          type="color"
-          @input="changeColor"
-        />
-        <IconButton
-          preset="default"
-          category="string"
-          name="Reset"
-          class="w-auto px-1 text-[14px] font-bold"
-          @click="resetColor"
-        />
+        <div>
+          <span class="text-base font-bold text-white block mb-1"
+            >Basic Color</span
+          >
+          <div class="w-fit grid grid-rows-4 grid-cols-8 gap-x-1 gap-y-1">
+            <button
+              v-for="color in BasicColors"
+              :key="color"
+              type="button"
+              class="size-6 hover:outline hover:active:outline-2"
+              :style="{ backgroundColor: color }"
+              @click="changeColor(color)"
+            ></button>
+          </div>
+        </div>
+        <div class="row-span-2">
+          <span class="text-base font-bold text-white block mb-1"
+            >Custom Color</span
+          >
+          <ColorPicker
+            class="h-[130px]!"
+            @change="changeColor($event as `#${string}`)"
+          />
+          <IconButton
+            preset="default"
+            category="string"
+            name="Color by Secondary Type"
+            class="mt-2.5 h-auto py-1 w-full bg-black/10 hover:bg-black/20 hover:active:bg-black/30 px-1 text-[14px] font-bold"
+            @click="colorBySecondaryType"
+          />
+        </div>
+        <div>
+          <span class="text-base font-bold text-white block mb-1"
+            >Recent Color</span
+          >
+          <div class="flex flex-row gap-x-1">
+            <div
+              v-for="recent in recentColors"
+              :key="recent.color"
+              :title="recent.color"
+              class="size-6 relative shrink-0"
+              :style="{
+                backgroundColor: recent.color,
+              }"
+              @click="changeColor(recent.color)"
+            >
+              <input
+                type="checkbox"
+                class="absolute top-px left-px"
+                :checked="recent.pinnded"
+                @click.stop="
+                  (e) => {
+                    recent.pinnded = (e.target as HTMLInputElement).checked
+                    const pinned = recentColors.filter((rc) => rc.pinnded)
+                    const unpinned = recentColors.filter((rc) => !rc.pinnded)
+                    recentColors = pinned.concat(unpinned)
+                  }
+                "
+              />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 

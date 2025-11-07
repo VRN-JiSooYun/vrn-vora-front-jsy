@@ -11,6 +11,8 @@ export { default as ButtonGroup } from './components/Button/ButtonGroup.vue'
 export { default as PanelBase } from './components/Panel/PanelBase.vue'
 export { default as PanelSection } from './components/Panel/PanelSection.vue'
 
+export { default as ColorPicker } from './components/Input/ColorPicker.vue'
+
 export { default as ChemdrawLogo } from './assets/ChemdrawLogo.vue'
 
 export type {

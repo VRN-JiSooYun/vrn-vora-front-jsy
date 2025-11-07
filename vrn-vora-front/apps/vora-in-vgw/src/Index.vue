@@ -185,7 +185,7 @@ function interact() {
   vm$.vm?.managers.interaction.selectSurroundingResidues(4)
 
   requestAnimationFrame(() => {
-    atomReprButtonGroup.value?.turnOnStick()?.then(() => {
+    atomReprButtonGroup.value?.turnOnStick('medium')?.then(() => {
       vm$.vm?.managers.interaction.clearSelections()
     })
   })
