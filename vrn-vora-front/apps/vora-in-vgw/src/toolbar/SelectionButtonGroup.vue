@@ -131,12 +131,17 @@ function selectInvertFromAllIncludes() {
       <IconButton
         preset="toolbar"
         category="string"
-        name="4Å"
-        class="noto-sans-kr text-[16px] font-extrabold"
+        name=""
+        class="noto-sans-kr"
         title="Select Resides Around 4Å"
         :disabled="!anySelection"
         @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
-      />
+      >
+        <span>
+          <span class="text-[16px] font-extrabold mr-px">4</span>
+          <span class="text-xs font-light">Å</span>
+        </span>
+      </IconButton>
 
       <div
         class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
@@ -146,12 +151,17 @@ function selectInvertFromAllIncludes() {
           :key="n"
           preset="toolbar"
           category="string"
-          :name="`${n}Å`"
-          class="noto-sans-kr text-[14px] font-extrabold"
+          name=""
+          class="noto-sans-kr justify-end px-1.5"
           :title="`Select Resides Around ${n}Å`"
           :disabled="!anySelection"
           @click="vm$.vm?.managers.interaction.selectSurroundingResidues(n)"
-        />
+        >
+          <span>
+            <span class="text-[14px] font-extrabold mr-px">{{ n }}</span>
+            <span class="text-[10px] font-light">Å</span>
+          </span>
+        </IconButton>
       </div>
     </div>
     <IconButton
