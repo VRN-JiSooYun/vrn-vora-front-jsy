@@ -169,35 +169,32 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
         preset="toolbar"
         category="fluent"
         name="transparency-square-24-regular"
-        title="Transparency"
+        title="Transparency Toggle (80% <-> 0%)"
         class="w-auto px-1 text-[22px]"
         :pressed="alpha !== 1"
         :class="{
           'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
             alpha !== 1,
         }"
-        @click="alpha = 1"
-      >
-        <span
-          v-if="alpha !== 1"
-          class="ml-1 text-[12px] font-extrabold"
-        >
-          {{ Math.ceil((1 - alpha) * 100) }}%
-        </span>
-      </IconButton>
+        @click="alpha === 1 ? (alpha = 0.2) : (alpha = 1)"
+      />
 
       <div
         class="hidden group-hover:flex absolute w-[60px] left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
-          v-for="n in 4"
+          v-for="n of [0.8, 0.6, 0.4, 0.2]"
           :key="n"
           preset="toolbar"
           category="string"
-          :name="`${n * 20}%`"
+          :name="`${100 - n * 100}%`"
           class="w-full noto-sans-kr text-[12px] font-extrabold"
-          :title="`Transparency ${n * 20}%`"
-          @click="alpha = 1 - (n * 20) / 100"
+          :class="{
+            'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
+              alpha === n,
+          }"
+          :title="`Transparency ${100 - n * 100}%`"
+          @click="alpha = n"
         />
       </div>
     </div>
