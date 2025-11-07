@@ -156,6 +156,7 @@ input[type='range'] {
   height: 12px;
   border-radius: 2px;
   outline: none;
+  cursor: pointer;
 }
 input[type='range']::-webkit-slider-thumb,
 input[type='range']::-moz-range-thumb {
@@ -165,6 +166,11 @@ input[type='range']::-moz-range-thumb {
   background: v-bind(hexColor);
   border: 2px solid #000;
   border-radius: 0%;
-  cursor: pointer;
+  cursor: grab;
+}
+
+input[type='range']:active::-webkit-slider-thumb,
+input[type='range']:active::-moz-range-thumb {
+  cursor: grabbing;
 }
 </style>

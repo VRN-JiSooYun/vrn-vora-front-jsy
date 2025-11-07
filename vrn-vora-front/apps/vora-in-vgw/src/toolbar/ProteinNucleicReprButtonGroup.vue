@@ -12,7 +12,7 @@ import {
   VoraStructureSelectionQueries,
 } from '@vrn-vora-front/components-molstar'
 import { useSubject } from '@vueuse/rxjs'
-import { useLocalStorage } from '@vueuse/core'
+import { useLocalStorage, useToggle } from '@vueuse/core'
 
 const BasicColors = [
   '#ffff6b',
@@ -119,6 +119,8 @@ function on() {
   )
 }
 
+const [show, toggle] = useToggle()
+
 const recentColors = useLocalStorage<
   {
     pinnded: boolean
@@ -219,10 +221,18 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
         name="color-24-filled"
         title="Color"
         class="text-[22px]"
+        :pressed="show"
+        @click="toggle()"
       />
 
       <div
-        class="hidden group-hover:grid grid-cols-2 auto-rows-auto gap-x-1 gap-y-1 w-[500px] p-2 absolute right-0 top-full bg-[#7f6fd3]"
+        v-if="show"
+        class="fixed top-0 left-0 w-dvw h-dvh bg-transparent cursor-auto"
+        @click="toggle(false)"
+      />
+      <div
+        v-show="show"
+        class="grid grid-cols-2 auto-rows-auto gap-x-1 gap-y-1 w-[500px] p-2 absolute right-0 top-full bg-[#7f6fd3]"
       >
         <div>
           <span class="text-base font-bold text-white block mb-1"
@@ -233,7 +243,7 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
               v-for="color in BasicColors"
               :key="color"
               type="button"
-              class="size-6 hover:outline hover:active:outline-2"
+              class="size-6 cursor-pointer hover:outline hover:active:outline-2"
               :style="{ backgroundColor: color }"
               @click="changeColor(color)"
             ></button>
@@ -264,7 +274,7 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
               v-for="recent in recentColors"
               :key="recent.color"
               :title="recent.color"
-              class="size-6 relative shrink-0"
+              class="size-6 relative shrink-0 cursor-pointer"
               :style="{
                 backgroundColor: recent.color,
               }"
@@ -272,7 +282,7 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
             >
               <input
                 type="checkbox"
-                class="absolute top-px left-px"
+                class="absolute top-px left-px cursor-pointer"
                 :checked="recent.pinnded"
                 @click.stop="
                   (e) => {
