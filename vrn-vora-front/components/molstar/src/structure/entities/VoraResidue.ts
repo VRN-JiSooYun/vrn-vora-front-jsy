@@ -120,8 +120,29 @@ abstract class VoraResidue {
   buildLineRepr(builder: StateBuilder.Root) {
     return this.buildRepr(builder, ReprProps.Line)
   }
-  buildStickRepr(builder: StateBuilder.Root) {
-    return this.buildRepr(builder, ReprProps.Stick)
+  buildStickRepr(
+    builder: StateBuilder.Root,
+    thickness: 'very-thin' | 'thin' | 'medium' | 'thick' | 'very-thick',
+  ) {
+    let reprProps: StructureRepresentationBuiltInProps
+    switch (thickness) {
+      case 'very-thin':
+        reprProps = ReprProps.StickVeryThin
+        break
+      case 'thin':
+        reprProps = ReprProps.StickThin
+        break
+      case 'medium':
+        reprProps = ReprProps.StickMedium
+        break
+      case 'thick':
+        reprProps = ReprProps.StickThick
+        break
+      case 'very-thick':
+        reprProps = ReprProps.StickVeryThick
+        break
+    }
+    return this.buildRepr(builder, reprProps)
   }
   buildBallAndStickRepr(builder: StateBuilder.Root) {
     return this.buildRepr(builder, ReprProps.BallAndStick)
@@ -140,7 +161,14 @@ abstract class VoraResidue {
 const AtomReprKeys = ['line', 'stick', 'ball-and-stick', 'spacefill'] as const
 
 const ReprProps: Record<
-  'Line' | 'Stick' | 'BallAndStick' | 'CPK',
+  | 'Line'
+  | 'StickVeryThin'
+  | 'StickThin'
+  | 'StickMedium'
+  | 'StickThick'
+  | 'StickVeryThick'
+  | 'BallAndStick'
+  | 'CPK',
   StructureRepresentationBuiltInProps
 > = {
   Line: {
@@ -159,7 +187,59 @@ const ReprProps: Record<
     },
   },
 
-  Stick: {
+  StickVeryThin: {
+    type: 'ball-and-stick',
+    size: 'uniform',
+    sizeParams: {},
+    typeParams: {
+      ignoreHydrogens: false,
+      ignoreHydrogensVariant: 'all',
+      ignoreLight: false,
+      quality: 'highest', // TODO: use RenderingQuality type
+      sizeAspectRatio: 1,
+      // default value is 0.15
+      sizeFactor: 0.1,
+    },
+
+    // src/mol-theme/color/element-symbol.ts
+    // export const ElementSymbolColorThemeParams
+    color: 'element-symbol',
+    colorParams: {
+      carbonColor: {
+        name: 'uniform',
+        params: {
+          value: 0xaaaaaa,
+        },
+      },
+    },
+  },
+  StickThin: {
+    type: 'ball-and-stick',
+    size: 'uniform',
+    sizeParams: {},
+    typeParams: {
+      ignoreHydrogens: false,
+      ignoreHydrogensVariant: 'all',
+      ignoreLight: false,
+      quality: 'highest', // TODO: use RenderingQuality type
+      sizeAspectRatio: 1,
+      // default value is 0.15
+      sizeFactor: 0.15,
+    },
+
+    // src/mol-theme/color/element-symbol.ts
+    // export const ElementSymbolColorThemeParams
+    color: 'element-symbol',
+    colorParams: {
+      carbonColor: {
+        name: 'uniform',
+        params: {
+          value: 0xaaaaaa,
+        },
+      },
+    },
+  },
+  StickMedium: {
     type: 'ball-and-stick',
     size: 'uniform',
     sizeParams: {},
@@ -171,6 +251,58 @@ const ReprProps: Record<
       sizeAspectRatio: 1,
       // default value is 0.15
       sizeFactor: 0.2,
+    },
+
+    // src/mol-theme/color/element-symbol.ts
+    // export const ElementSymbolColorThemeParams
+    color: 'element-symbol',
+    colorParams: {
+      carbonColor: {
+        name: 'uniform',
+        params: {
+          value: 0xaaaaaa,
+        },
+      },
+    },
+  },
+  StickThick: {
+    type: 'ball-and-stick',
+    size: 'uniform',
+    sizeParams: {},
+    typeParams: {
+      ignoreHydrogens: false,
+      ignoreHydrogensVariant: 'all',
+      ignoreLight: false,
+      quality: 'highest', // TODO: use RenderingQuality type
+      sizeAspectRatio: 1,
+      // default value is 0.15
+      sizeFactor: 0.25,
+    },
+
+    // src/mol-theme/color/element-symbol.ts
+    // export const ElementSymbolColorThemeParams
+    color: 'element-symbol',
+    colorParams: {
+      carbonColor: {
+        name: 'uniform',
+        params: {
+          value: 0xaaaaaa,
+        },
+      },
+    },
+  },
+  StickVeryThick: {
+    type: 'ball-and-stick',
+    size: 'uniform',
+    sizeParams: {},
+    typeParams: {
+      ignoreHydrogens: false,
+      ignoreHydrogensVariant: 'all',
+      ignoreLight: false,
+      quality: 'highest', // TODO: use RenderingQuality type
+      sizeAspectRatio: 1,
+      // default value is 0.15
+      sizeFactor: 0.3,
     },
 
     // src/mol-theme/color/element-symbol.ts

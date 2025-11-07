@@ -72,13 +72,15 @@ function turnOnLine() {
   })
 }
 
-function turnOnStick() {
+function turnOnStick(
+  thickness: 'very-thin' | 'thin' | 'medium' | 'thick' | 'very-thick',
+) {
   const residues = getResidues()
   if (residues.length === 0) return
 
   return vm$.vm!.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
-      r.buildStickRepr(update)
+      r.buildStickRepr(update, thickness)
     }
   })
 }
@@ -166,14 +168,61 @@ defineExpose({
       title="Line"
       @click="turnOnLine"
     />
-    <IconButton
-      preset="toolbar"
-      category="custom"
-      name="atomStick"
-      class="*:scale-[65%]"
-      title="Stick"
-      @click="turnOnStick"
-    />
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="custom"
+        name="atomStick"
+        class="*:scale-[65%]"
+        title="Stick Medium"
+        @click="turnOnStick('medium')"
+      />
+
+      <div
+        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <IconButton
+          preset="toolbar"
+          category="custom"
+          name="atomStick"
+          title="Stick VeryThin"
+          class="*:scale-[40%]"
+          @click="turnOnStick('very-thin')"
+        />
+        <IconButton
+          preset="toolbar"
+          category="custom"
+          name="atomStick"
+          title="Stick Thin"
+          class="*:scale-[48%]"
+          @click="turnOnStick('thin')"
+        />
+        <IconButton
+          preset="toolbar"
+          category="custom"
+          name="atomStick"
+          title="Stick Medium"
+          class="*:scale-[65%]"
+          @click="turnOnStick('medium')"
+        />
+        <IconButton
+          preset="toolbar"
+          category="custom"
+          name="atomStick"
+          title="Stick Thick"
+          class="*:scale-[72%]"
+          @click="turnOnStick('thick')"
+        />
+        <IconButton
+          preset="toolbar"
+          category="custom"
+          name="atomStick"
+          title="Stick VeryThick"
+          class="*:scale-[80%]"
+          @click="turnOnStick('very-thick')"
+        />
+      </div>
+    </div>
     <IconButton
       preset="toolbar"
       category="custom"
