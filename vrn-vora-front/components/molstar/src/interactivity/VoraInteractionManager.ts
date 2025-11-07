@@ -204,6 +204,10 @@ export class VoraInteractionManager {
 
   #handleClick = (e: InteractivityManager.ClickEvent) => {
     if (isEmptyLoci(e.current.loci)) {
+      if (e.modifiers.control) {
+        return // TERMINATED
+      }
+
       switch (e.button) {
         case ButtonsType.Flag.Primary:
           // MarkAction.Deselect not call with structure.selection.clear()
