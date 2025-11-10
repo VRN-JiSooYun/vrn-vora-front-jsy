@@ -713,8 +713,10 @@ export class VoraInteractionManager {
       }
     }
 
-    // for (const s of surroundings)
-    //   this.vm.managers.interaction.select(s.component)
+    // deselect original selection
+    for (const ref of refs) {
+      this.vm.plugin.managers.interactivity.lociSelects.deselect({ loci: ref })
+    }
   }
 
   #normalizeLoci = (loci: Loci) => {
