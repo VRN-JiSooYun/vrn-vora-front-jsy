@@ -182,10 +182,19 @@ function loadFileFromToolbar() {
 
 const atomReprButtonGroup = useTemplateRef('atomReprButtonGroup')
 function interact() {
+  if (vm$.vm?.managers.interaction.anySelection === false) {
+    vm$.vm?.managers.structure.entries
+      .flatMap((e) => e.models)
+      .map((m) => m.ligand)
+      .forEach((ligand) =>
+        vm$.vm?.managers.interaction.select(ligand.component),
+      )
+  }
+
   vm$.vm?.managers.interaction.selectSurroundingResidues(4)
 
   requestAnimationFrame(() => {
-    atomReprButtonGroup.value?.turnOnStick('medium')?.then(() => {
+    atomReprButtonGroup.value?.turnOnStick('very-thin')?.then(() => {
       vm$.vm?.managers.interaction.clearSelections()
     })
   })
