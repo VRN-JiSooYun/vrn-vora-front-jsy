@@ -182,41 +182,41 @@ defineExpose({
         <IconButton
           preset="toolbar"
           category="custom"
-          name="atomStick"
+          name="atomStickVeryThin"
           title="Stick VeryThin"
-          class="*:scale-[40%]"
+          class="*:scale-[65%]"
           @click="turnOnStick('very-thin')"
         />
         <IconButton
           preset="toolbar"
           category="custom"
-          name="atomStick"
+          name="atomStickThin"
           title="Stick Thin"
-          class="*:scale-[48%]"
+          class="*:scale-[65%]"
           @click="turnOnStick('thin')"
         />
         <IconButton
           preset="toolbar"
           category="custom"
-          name="atomStick"
-          title="Stick Medium"
-          class="*:scale-[65%]"
+          name="atomStickMedium"
+          title="Stick Medium - Default Value"
+          class="*:scale-[65%] bg-green-400/30"
           @click="turnOnStick('medium')"
         />
         <IconButton
           preset="toolbar"
           category="custom"
-          name="atomStick"
+          name="atomStickThick"
           title="Stick Thick"
-          class="*:scale-[72%]"
+          class="*:scale-[65%]"
           @click="turnOnStick('thick')"
         />
         <IconButton
           preset="toolbar"
           category="custom"
-          name="atomStick"
+          name="atomStickVeryThick"
           title="Stick VeryThick"
-          class="*:scale-[80%]"
+          class="*:scale-[65%]"
           @click="turnOnStick('very-thick')"
         />
       </div>
