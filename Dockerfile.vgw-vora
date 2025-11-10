@@ -1,0 +1,18 @@
+FROM ghcr.io/voronoi-dev-team/vgw-base:latest
+
+# (필요 시) requirements.txt 복사 및 패키지 설치
+COPY ./vgw_sample/requirements.txt .
+RUN pip install -r requirements.txt
+
+# 프로젝트 파일 복사
+COPY ./vgw_sample .
+COPY ./vgw_vora_main ./vora
+COPY ./vgw_vora_master ./VDE
+
+# ENTRYPOINT 스크립트 실행 권한 부여
+RUN chmod +x ./entrypoint.sh
+
+ENTRYPOINT [ "./entrypoint.sh" ]
+
+# Django 서버 실행 (gunicorn 사용 권장)
+# CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]

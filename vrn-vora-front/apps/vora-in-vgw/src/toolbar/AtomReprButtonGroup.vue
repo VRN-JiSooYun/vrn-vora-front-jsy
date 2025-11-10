@@ -52,13 +52,11 @@ function off() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.deleteRepr(update, 'line')
-      r.deleteRepr(update, 'ball-and-stick')
-      r.deleteRepr(update, 'spacefill')
-    }
-  })
+  for (const r of residues) {
+    r.offRepr('line')
+    r.offRepr('ball-and-stick')
+    r.offRepr('spacefill')
+  }
 }
 
 function turnOnLine() {
@@ -67,22 +65,20 @@ function turnOnLine() {
 
   vm$.vm!.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
-      r.deleteRepr(update, 'ball-and-stick')
-      r.deleteRepr(update, 'spacefill')
       r.buildLineRepr(update)
     }
   })
 }
 
-function turnOnStick() {
+function turnOnStick(
+  thickness: 'very-thin' | 'thin' | 'medium' | 'thick' | 'very-thick',
+) {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
+  return vm$.vm!.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
-      r.deleteRepr(update, 'line')
-      r.deleteRepr(update, 'spacefill')
-      r.buildStickRepr(update)
+      r.buildStickRepr(update, thickness)
     }
   })
 }
@@ -93,8 +89,6 @@ function turnOnBallAndStick() {
 
   vm$.vm!.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
-      r.deleteRepr(update, 'line')
-      r.deleteRepr(update, 'spacefill')
       r.buildBallAndStickRepr(update)
     }
   })
@@ -106,8 +100,6 @@ function turnOnCPK() {
 
   vm$.vm!.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
-      r.deleteRepr(update, 'line')
-      r.deleteRepr(update, 'ball-and-stick')
       r.buildCPKRepr(update)
     }
   })
@@ -150,6 +142,10 @@ function resetColor() {
     getTargets(),
   )
 }
+
+defineExpose({
+  turnOnStick,
+})
 </script>
 
 <template>
@@ -170,14 +166,61 @@ function resetColor() {
       title="Line"
       @click="turnOnLine"
     />
-    <IconButton
-      preset="toolbar"
-      category="custom"
-      name="atomStick"
-      class="*:scale-[65%]"
-      title="Stick"
-      @click="turnOnStick"
-    />
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="custom"
+        name="atomStick"
+        class="*:scale-[65%]"
+        title="Stick Medium"
+        @click="turnOnStick('medium')"
+      />
+
+      <div
+        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <IconButton
+          preset="toolbar"
+          category="custom"
+          name="atomStickVeryThin"
+          title="Stick VeryThin"
+          class="*:scale-[65%]"
+          @click="turnOnStick('very-thin')"
+        />
+        <IconButton
+          preset="toolbar"
+          category="custom"
+          name="atomStickThin"
+          title="Stick Thin"
+          class="*:scale-[65%]"
+          @click="turnOnStick('thin')"
+        />
+        <IconButton
+          preset="toolbar"
+          category="custom"
+          name="atomStickMedium"
+          title="Stick Medium - Default Value"
+          class="*:scale-[65%] bg-green-400/30"
+          @click="turnOnStick('medium')"
+        />
+        <IconButton
+          preset="toolbar"
+          category="custom"
+          name="atomStickThick"
+          title="Stick Thick"
+          class="*:scale-[65%]"
+          @click="turnOnStick('thick')"
+        />
+        <IconButton
+          preset="toolbar"
+          category="custom"
+          name="atomStickVeryThick"
+          title="Stick VeryThick"
+          class="*:scale-[65%]"
+          @click="turnOnStick('very-thick')"
+        />
+      </div>
+    </div>
     <IconButton
       preset="toolbar"
       category="custom"

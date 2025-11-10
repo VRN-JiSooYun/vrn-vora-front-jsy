@@ -5,7 +5,7 @@ import {
   type KeyInput,
 } from 'molstar/lib/mol-util/input/input-observer'
 import type { Representation } from 'molstar/lib/mol-repr/representation'
-import type { MarkerAction } from 'molstar/lib/mol-util/marker-action'
+import { MarkerAction } from 'molstar/lib/mol-util/marker-action'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import { type StateObjectSelector } from 'molstar/lib/mol-state'
 import {
@@ -14,7 +14,7 @@ import {
   StructureElement,
   Unit,
 } from 'molstar/lib/mol-model/structure'
-import { isEmptyLoci, Loci } from 'molstar/lib/mol-model/loci'
+import { EveryLoci, isEmptyLoci, Loci } from 'molstar/lib/mol-model/loci'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { Subject } from 'rxjs'
@@ -114,6 +114,14 @@ export class VoraInteractionManager {
     this.#plugin.managers.interactivity.setProps({ granularity })
   }
 
+  deselect(selector: StateObjectSelector) {
+    const structure = selector?.data
+    if (!structure) return
+
+    const loci = StructureElement.Loci.all(structure)
+    this.#plugin.managers.interactivity.lociSelects.deselect({ loci })
+  }
+
   select(selector: StateObjectSelector) {
     const structure = selector?.data
     if (!structure) return
@@ -166,6 +174,19 @@ export class VoraInteractionManager {
     return false
   }
 
+  clearEveryMarks() {
+    this.#plugin.canvas3d?.mark({ loci: EveryLoci }, MarkerAction.Clear)
+  }
+
+  reapplySelectionMarks() {
+    for (const entry of this.#plugin.managers.structure.selection.entries.values()) {
+      this.#plugin.canvas3d?.mark(
+        { loci: entry.selection },
+        MarkerAction.Select,
+      )
+    }
+  }
+
   /**
    * Support Structure, Component
    *
@@ -204,6 +225,10 @@ export class VoraInteractionManager {
 
   #handleClick = (e: InteractivityManager.ClickEvent) => {
     if (isEmptyLoci(e.current.loci)) {
+      if (e.modifiers.control) {
+        return // TERMINATED
+      }
+
       switch (e.button) {
         case ButtonsType.Flag.Primary:
           // MarkAction.Deselect not call with structure.selection.clear()
@@ -211,7 +236,6 @@ export class VoraInteractionManager {
           this.#plugin.managers.interactivity.lociSelects.deselectAll()
           break
         case ButtonsType.Flag.Secondary:
-          // TODO rightclick empty space
           break
 
         default:
@@ -283,6 +307,23 @@ export class VoraInteractionManager {
 
   #handleDblclick = (e: InteractivityManager.ClickEvent) => {
     if (isEmptyLoci(e.current.loci)) {
+      if (e.modifiers.control) {
+        return // TERMINATED
+      }
+
+      switch (e.button) {
+        case ButtonsType.Flag.Primary:
+          // MarkAction.Deselect not call with structure.selection.clear()
+          // deselectAll method call MarkAction.Deselect after structure.selection.clear()
+          this.#plugin.managers.interactivity.lociSelects.deselectAll()
+          break
+        case ButtonsType.Flag.Secondary:
+          break
+
+        default:
+          break
+      }
+
       return // TERMINATED
     }
 
@@ -648,6 +689,7 @@ export class VoraInteractionManager {
     const surroundings = new Set<VoraResidue>()
 
     for (const ref of refs) {
+      const surroundingsPerRef = new Set<VoraResidue>()
       for (const residue of residues) {
         if (residue.selection.state === 'all') continue
         if (surroundings.has(residue)) continue
@@ -658,13 +700,31 @@ export class VoraInteractionManager {
             residue.component,
             distanceInAngstrom,
           )
-        )
+        ) {
           surroundings.add(residue)
+          surroundingsPerRef.add(residue)
+        }
+      }
+
+      const locis = surroundings
+        .values()
+        .map((residue) =>
+          Structure.toStructureElementLoci(residue.component.data!),
+        )
+        .toArray()
+
+      if (locis.length > 0) {
+        const loci = locis.reduce((acc, cur) =>
+          StructureElement.Loci.union(acc, cur),
+        )
+        this.vm.plugin.managers.interactivity.lociSelects.select({ loci })
       }
     }
 
-    for (const s of surroundings)
-      this.vm.managers.interaction.select(s.component)
+    // deselect original selection
+    for (const ref of refs) {
+      this.vm.plugin.managers.interactivity.lociSelects.deselect({ loci: ref })
+    }
   }
 
   #normalizeLoci = (loci: Loci) => {

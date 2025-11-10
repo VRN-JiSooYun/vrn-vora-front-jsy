@@ -1,6 +1,6 @@
 {
   "name": "@vrn-vora-front/apps-vora-in-vgw",
-  "version": "2.0.0-beta.5",
+  "version": "2.0.0-beta.6",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -30,9 +30,9 @@
     "vue-router": "^4.6.3"
   },
   "devDependencies": {
-    "@vitejs/plugin-basic-ssl": "^2.1.0",
     "@rdkit/rdkit": "2025.3.4-1.0.0",
     "@types/node": "catalog:",
+    "@vitejs/plugin-basic-ssl": "^2.1.0",
     "@vitejs/plugin-vue": "catalog:",
     "@vitest/ui": "^4.0.7",
     "@vrn-vora-front/components-base": "workspace:*",

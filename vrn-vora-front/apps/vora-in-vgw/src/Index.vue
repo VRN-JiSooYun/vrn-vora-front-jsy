@@ -180,6 +180,26 @@ function loadFileFromToolbar() {
   })
 }
 
+const atomReprButtonGroup = useTemplateRef('atomReprButtonGroup')
+function interact() {
+  if (vm$.vm?.managers.interaction.anySelection === false) {
+    vm$.vm?.managers.structure.entries
+      .flatMap((e) => e.models)
+      .map((m) => m.ligand)
+      .forEach((ligand) =>
+        vm$.vm?.managers.interaction.select(ligand.component),
+      )
+  }
+
+  vm$.vm?.managers.interaction.selectSurroundingResidues(4)
+
+  requestAnimationFrame(() => {
+    atomReprButtonGroup.value?.turnOnStick('very-thin')?.then(() => {
+      vm$.vm?.managers.interaction.clearSelections()
+    })
+  })
+}
+
 function openPDBSummary() {
   window.open(
     '/structure/pdb-summary?wasm=1&popup=1',
@@ -248,12 +268,12 @@ function openPDBSummary() {
         name="Interact"
         class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
         title="Select Interacting Residues"
-        @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
+        @click="interact"
       />
 
       <SelectionButtonGroup />
 
-      <AtomReprButtonGroup />
+      <AtomReprButtonGroup ref="atomReprButtonGroup" />
 
       <ProteinNucleicReprButtonGroup />
 

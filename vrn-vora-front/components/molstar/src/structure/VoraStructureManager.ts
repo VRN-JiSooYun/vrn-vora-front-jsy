@@ -15,6 +15,7 @@ import {
   to_mmCIF,
 } from 'molstar/lib/mol-model/structure'
 import { VoraStructureSelectionQueries } from './query'
+import { Sphere3D } from 'molstar/lib/mol-math/geometry'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
@@ -170,12 +171,23 @@ export class VoraStructureManager {
     radius: number, // 검색 반경 (Angstrom)
   ) {
     const compLoci = Structure.toStructureElementLoci(component.data!)
-    if (StructureElement.Loci.areIntersecting(ref, compLoci)) return true
+
+    // comparing intersection must be in the same model
+    if (
+      ref.structure.model.id === component.data!.model.id &&
+      StructureElement.Loci.areIntersecting(ref, compLoci)
+    )
+      return true
 
     const refStructure = StructureElement.Loci.toStructure(ref)
     for (const unit of refStructure.units) {
       const { conformation } = unit
       const elements = unit.elements
+
+      const unitSphere = unit.lookup3d.boundary.sphere
+      const compSphere = component.data!.lookup3d.boundary.sphere
+
+      if (Sphere3D.overlaps(unitSphere, compSphere) === false) return false
 
       for (let i = 0; i < elements.length; i++) {
         const e = elements[i]!

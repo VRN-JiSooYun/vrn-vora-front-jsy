@@ -265,6 +265,11 @@ import VoraCustom_NextLigand from './nextligand.webp'
 
 import VoraCustom_AtomLine from './atomline.webp'
 import VoraCustom_AtomStick from './atomstick.webp'
+import VoraCustom_AtomStickVeryThin from './atomstickverythin.webp'
+import VoraCustom_AtomStickThin from './atomstickthin.webp'
+import VoraCustom_AtomStickMedium from './atomstickmedium.webp'
+import VoraCustom_AtomStickThick from './atomstickthick.webp'
+import VoraCustom_AtomStickVeryThick from './atomstickverythick.webp'
 import VoraCustom_AtomBallAndStick from './atomballandstick.webp'
 import VoraCustom_AtomCPK from './atomcpk.webp'
 
@@ -281,6 +286,11 @@ export class VoraCustom {
 
   static readonly atomLine = VoraCustom_AtomLine
   static readonly atomStick = VoraCustom_AtomStick
+  static readonly atomStickVeryThin = VoraCustom_AtomStickVeryThin
+  static readonly atomStickThin = VoraCustom_AtomStickThin
+  static readonly atomStickMedium = VoraCustom_AtomStickMedium
+  static readonly atomStickThick = VoraCustom_AtomStickThick
+  static readonly atomStickVeryThick = VoraCustom_AtomStickVeryThick
   static readonly atomBallAndStick = VoraCustom_AtomBallAndStick
   static readonly atomCPK = VoraCustom_AtomCPK
 

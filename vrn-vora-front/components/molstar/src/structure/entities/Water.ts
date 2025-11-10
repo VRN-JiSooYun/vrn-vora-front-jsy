@@ -1,8 +1,11 @@
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { VoraChain, type VoraChainCtorParams } from './VoraChain'
 import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
-import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
-import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
+import {
+  ReprProps,
+  VoraResidue,
+  type VoraResidueCtorParams,
+} from './VoraResidue'
 
 class VoraWaterResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
@@ -16,7 +19,7 @@ class VoraWaterResidue extends VoraResidue {
     return 'water'
   }
   get defaultReprProps() {
-    return WaterBallAndStickProps
+    return ReprProps.BallAndStick
   }
 }
 class VoraWaterChain extends VoraChain<VoraWaterResidue> {
@@ -46,19 +49,5 @@ class VoraWaterEntity extends VoraEntity<VoraWaterChain, VoraWaterResidue> {
     return VoraWaterChain.create(...params)
   }
 }
-
-const WaterBallAndStickProps: StructureRepresentationBuiltInProps = {
-  type: 'ball-and-stick',
-  typeParams: {
-    ignoreHydrogens: false,
-    ignoreHydrogensVariant: 'all',
-    ignoreLight: false,
-    quality: 'highest', // TODO: use RenderingQuality type
-  },
-  color: undefined,
-  colorParams: {
-    carbonColor: { name: 'element-symbol', params: {} },
-  },
-} as const
 
 export { VoraWaterResidue, VoraWaterChain, VoraWaterEntity }

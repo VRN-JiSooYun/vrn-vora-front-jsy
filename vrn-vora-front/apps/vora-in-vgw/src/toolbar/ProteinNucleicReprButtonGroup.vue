@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
+import {
+  ButtonGroup,
+  IconButton,
+  ColorPicker,
+} from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { Color } from 'molstar/lib/mol-util/color'
 import {
+  BasicColors,
   VoraSSQOperators,
   VoraStructureSelectionQueries,
 } from '@vrn-vora-front/components-molstar'
 import { useSubject } from '@vueuse/rxjs'
+import { useLocalStorage, useToggle } from '@vueuse/core'
 
 const vm$ = useVoraMolstar()
 
@@ -56,17 +62,13 @@ function off() {
   const residues = getVoraProteinNucleicResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.deleteRepr(update, 'cartoon')
-    }
-  })
+  for (const r of residues) {
+    r.offRepr('cartoon')
+  }
 }
 
 function on() {
-  const residues = getVoraProteinNucleicResidues().filter(
-    (r) => !r.representations.has('cartoon'),
-  )
+  const residues = getVoraProteinNucleicResidues()
   if (residues.length === 0) return
 
   vm$.vm!.managers.camera.updateOnPaused(
@@ -79,10 +81,23 @@ function on() {
   )
 }
 
+const [show, toggle] = useToggle()
+function offColorDialog() {
+  vm$.vm?.managers.interaction.reapplySelectionMarks()
+  toggle(false)
+}
+
+const recentColors = useLocalStorage<
+  {
+    pinnded: boolean
+    color: `#${string}`
+  }[]
+>('VGW_VORA_PROTEINNUCLEIC_RECENTCOLORS', [])
+
+let changeColorDebounceTimeoutId: number | null = null
 let changeColorAnimationFrame: number | null = null
-function changeColor(event: InputEvent) {
-  const input = event.target as HTMLInputElement
-  const color = Color.fromHexStyle(input.value)
+function changeColor(hexStyle: `#${string}`) {
+  const color = Color.fromHexStyle(hexStyle)
 
   if (changeColorAnimationFrame !== null) {
     cancelAnimationFrame(changeColorAnimationFrame)
@@ -100,23 +115,52 @@ function changeColor(event: InputEvent) {
       },
       getTargets(),
     )
+
+    vm$.vm?.managers.interaction.clearEveryMarks()
+
+    if (changeColorDebounceTimeoutId) clearTimeout(changeColorDebounceTimeoutId)
+
+    changeColorDebounceTimeoutId = setTimeout(() => {
+      const existIndex = recentColors.value.findIndex(
+        (rc) => rc.color.toLowerCase() === hexStyle.toLowerCase(),
+      )
+
+      let next = recentColors.value
+      if (existIndex < 0) {
+        next = [
+          ...recentColors.value,
+          {
+            pinnded: false,
+            color: hexStyle,
+          },
+        ]
+      } else {
+        const exist = recentColors.value.at(existIndex)!
+        if (!exist.pinnded) {
+          next = recentColors.value.toSpliced(existIndex, 1).concat({
+            pinnded: false,
+            color: exist.color,
+          })
+        }
+      }
+
+      if (next.length > 8) {
+        const pinnded = next.filter((rc) => rc.pinnded)
+        const unpinned = next.filter((rc) => !rc.pinnded)
+        unpinned.shift()
+
+        recentColors.value = pinnded.concat(unpinned)
+      } else {
+        recentColors.value = next
+      }
+      changeColorDebounceTimeoutId = null
+    }, 200)
   })
 }
 
-function resetColor() {
-  vm$.vm!.plugin.managers.structure.component.applyTheme(
-    {
-      action: {
-        name: 'resetColor',
-        params: {},
-      },
-      representations: ['cartoon'],
-      selection: getSelection(),
-    },
-    getTargets(),
-  )
+function colorBySecondaryType() {
+  console.log('TODO')
 }
-
 const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
 </script>
 
@@ -145,22 +189,81 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
         name="color-24-filled"
         title="Color"
         class="text-[22px]"
+        :pressed="show"
+        @click="toggle()"
       />
 
       <div
-        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+        v-if="show"
+        class="fixed top-0 left-0 w-dvw h-dvh bg-transparent cursor-auto"
+        @click="offColorDialog"
+      />
+      <div
+        v-show="show"
+        class="flex flex-col gap-2 w-[240px] p-2 absolute right-0 top-full bg-[#7f6fd3]"
       >
-        <input
-          type="color"
-          @input="changeColor"
-        />
-        <IconButton
-          preset="default"
-          category="string"
-          name="Reset"
-          class="w-auto px-1 text-[14px] font-bold"
-          @click="resetColor"
-        />
+        <div>
+          <span class="text-base font-bold text-white block mb-1"
+            >Basic Color</span
+          >
+          <div class="w-fit grid grid-rows-4 grid-cols-8 gap-x-1 gap-y-1">
+            <button
+              v-for="color in BasicColors"
+              :key="color"
+              type="button"
+              class="size-6 cursor-pointer hover:outline hover:active:outline-2"
+              :style="{ backgroundColor: color }"
+              @click="changeColor(color)"
+            ></button>
+          </div>
+        </div>
+        <div>
+          <span class="text-base font-bold text-white block mb-1"
+            >Recent Color</span
+          >
+          <div class="flex flex-row gap-x-1">
+            <div
+              v-for="recent in recentColors"
+              :key="recent.color"
+              :title="recent.color"
+              class="size-6 relative shrink-0 cursor-pointer"
+              :style="{
+                backgroundColor: recent.color,
+              }"
+              @click="changeColor(recent.color)"
+            >
+              <input
+                type="checkbox"
+                class="absolute top-px left-px cursor-pointer"
+                :checked="recent.pinnded"
+                @click.stop="
+                  (e) => {
+                    recent.pinnded = (e.target as HTMLInputElement).checked
+                    const pinned = recentColors.filter((rc) => rc.pinnded)
+                    const unpinned = recentColors.filter((rc) => !rc.pinnded)
+                    recentColors = pinned.concat(unpinned)
+                  }
+                "
+              />
+            </div>
+          </div>
+        </div>
+        <div>
+          <span class="text-base font-bold text-white block mb-1"
+            >Custom Color</span
+          >
+          <ColorPicker
+            class="h-[130px]!"
+            @change="changeColor($event as `#${string}`)"
+          />
+          <IconButton
+            preset="default"
+            category="string"
+            name="Color by Secondary Type"
+            class="mt-2.5 h-auto py-1 w-full bg-black/10 hover:bg-black/20 hover:active:bg-black/30 px-1 text-[14px] font-bold"
+            @click="colorBySecondaryType"
+          />
+        </div>
       </div>
     </div>
 
@@ -169,35 +272,32 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
         preset="toolbar"
         category="fluent"
         name="transparency-square-24-regular"
-        title="Transparency"
+        title="Transparency Toggle (80% <-> 0%)"
         class="w-auto px-1 text-[22px]"
         :pressed="alpha !== 1"
         :class="{
           'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
             alpha !== 1,
         }"
-        @click="alpha = 1"
-      >
-        <span
-          v-if="alpha !== 1"
-          class="ml-1 text-[12px] font-extrabold"
-        >
-          {{ Math.ceil((1 - alpha) * 100) }}%
-        </span>
-      </IconButton>
+        @click="alpha === 1 ? (alpha = 0.2) : (alpha = 1)"
+      />
 
       <div
         class="hidden group-hover:flex absolute w-[60px] left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
-          v-for="n in 4"
+          v-for="n of [0.8, 0.6, 0.4, 0.2]"
           :key="n"
           preset="toolbar"
           category="string"
-          :name="`${n * 20}%`"
+          :name="`${100 - n * 100}%`"
           class="w-full noto-sans-kr text-[12px] font-extrabold"
-          :title="`Transparency ${n * 20}%`"
-          @click="alpha = 1 - (n * 20) / 100"
+          :class="{
+            'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
+              alpha === n,
+          }"
+          :title="`Transparency ${100 - n * 100}%`"
+          @click="alpha = n"
         />
       </div>
     </div>
