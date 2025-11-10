@@ -22,6 +22,10 @@ function selectAllIncludes() {
     vm$.vm!.managers.interaction.select(model.structure)
   }
 }
+function deselectAllIncludes() {
+  vm$.vm!.managers.interaction.clearSelections()
+}
+
 function selectAllIncludesProteins(event: PointerEvent) {
   if (!event.ctrlKey) vm$.vm!.managers.interaction.clearSelections()
 
@@ -29,6 +33,12 @@ function selectAllIncludesProteins(event: PointerEvent) {
     vm$.vm!.managers.interaction.select(protein.component)
   }
 }
+function deselectAllIncludesProteins() {
+  for (const protein of getVoraModelsIncluded().map((m) => m.protein)) {
+    vm$.vm!.managers.interaction.deselect(protein.component)
+  }
+}
+
 function selectAllIncludesLigands(event: PointerEvent) {
   if (!event.ctrlKey) vm$.vm!.managers.interaction.clearSelections()
 
@@ -36,11 +46,22 @@ function selectAllIncludesLigands(event: PointerEvent) {
     vm$.vm!.managers.interaction.select(ligand.component)
   }
 }
+function deselectAllIncludesLigands() {
+  for (const ligand of getVoraModelsIncluded().map((m) => m.ligand)) {
+    vm$.vm!.managers.interaction.deselect(ligand.component)
+  }
+}
+
 function selectAllIncludesNucleic(event: PointerEvent) {
   if (!event.ctrlKey) vm$.vm!.managers.interaction.clearSelections()
 
   for (const nucleic of getVoraModelsIncluded().map((m) => m.nucleic)) {
     vm$.vm!.managers.interaction.select(nucleic.component)
+  }
+}
+function deselectAllIncludesNucleic() {
+  for (const nucleic of getVoraModelsIncluded().map((m) => m.nucleic)) {
+    vm$.vm!.managers.interaction.deselect(nucleic.component)
   }
 }
 
@@ -51,11 +72,22 @@ function selectAllIncludesIons(event: PointerEvent) {
     vm$.vm!.managers.interaction.select(ion.component)
   }
 }
+function deselectAllIncludesIons() {
+  for (const ion of getVoraModelsIncluded().map((m) => m.ion)) {
+    vm$.vm!.managers.interaction.deselect(ion.component)
+  }
+}
+
 function selectAllIncludesWaters(event: PointerEvent) {
   if (!event.ctrlKey) vm$.vm!.managers.interaction.clearSelections()
 
   for (const water of getVoraModelsIncluded().map((m) => m.water)) {
     vm$.vm!.managers.interaction.select(water.component)
+  }
+}
+function deselectAllIncludesWaters() {
+  for (const water of getVoraModelsIncluded().map((m) => m.water)) {
+    vm$.vm!.managers.interaction.deselect(water.component)
   }
 }
 
@@ -79,54 +111,144 @@ function selectInvertFromAllIncludes() {
 
 <template>
   <ButtonGroup>
-    <IconButton
-      preset="toolbar"
-      category="string"
-      name="All"
-      title="Select All"
-      class="noto-sans-kr text-[14px] font-extrabold"
-      @click="selectAllIncludes"
-    />
-    <IconButton
-      preset="toolbar"
-      category="string"
-      name="P"
-      class="noto-sans-kr text-[16px] font-extrabold"
-      title="Select All Proteins"
-      @click="selectAllIncludesProteins"
-    />
-    <IconButton
-      preset="toolbar"
-      category="string"
-      name="L"
-      class="noto-sans-kr text-[16px] font-extrabold"
-      title="Select All Ligands"
-      @click="selectAllIncludesLigands"
-    />
-    <IconButton
-      preset="toolbar"
-      category="string"
-      name="N"
-      class="noto-sans-kr text-[16px] font-extrabold"
-      title="Select All Nucleic Acids"
-      @click="selectAllIncludesNucleic"
-    />
-    <IconButton
-      preset="toolbar"
-      category="string"
-      name="I"
-      class="noto-sans-kr text-[16px] font-extrabold"
-      title="Select All Ions"
-      @click="selectAllIncludesIons"
-    />
-    <IconButton
-      preset="toolbar"
-      category="string"
-      name="S"
-      class="noto-sans-kr text-[16px] font-extrabold"
-      title="Select All Waters"
-      @click="selectAllIncludesWaters"
-    />
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="string"
+        name="All"
+        title="Select All"
+        class="noto-sans-kr text-[14px] font-extrabold"
+        @click="selectAllIncludes"
+      />
+      <div
+        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <IconButton
+          preset="toolbar"
+          category="string"
+          name="All"
+          title="Deselect All"
+          class="noto-sans-kr text-[14px] font-extrabold line-through decoration-2"
+          @click="deselectAllIncludes"
+        />
+      </div>
+    </div>
+
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="string"
+        name="P"
+        class="noto-sans-kr text-[16px] font-extrabold"
+        title="Select All Proteins"
+        @click="selectAllIncludesProteins"
+      />
+      <div
+        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <IconButton
+          preset="toolbar"
+          category="string"
+          name="P"
+          class="noto-sans-kr text-[16px] font-extrabold line-through decoration-2"
+          title="Deselect All Proteins"
+          @click="deselectAllIncludesProteins"
+        />
+      </div>
+    </div>
+
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="string"
+        name="L"
+        class="noto-sans-kr text-[16px] font-extrabold"
+        title="Select All Ligands"
+        @click="selectAllIncludesLigands"
+      />
+      <div
+        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <IconButton
+          preset="toolbar"
+          category="string"
+          name="L"
+          class="noto-sans-kr text-[16px] font-extrabold line-through decoration-2"
+          title="Deselect All Ligands"
+          @click="deselectAllIncludesLigands"
+        />
+      </div>
+    </div>
+
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="string"
+        name="N"
+        class="noto-sans-kr text-[16px] font-extrabold"
+        title="Select All Nucleic Acids"
+        @click="selectAllIncludesNucleic"
+      />
+      <div
+        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <IconButton
+          preset="toolbar"
+          category="string"
+          name="N"
+          class="noto-sans-kr text-[16px] font-extrabold line-through decoration-2"
+          title="Deselect All Nucleic Acids"
+          @click="deselectAllIncludesNucleic"
+        />
+      </div>
+    </div>
+
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="string"
+        name="I"
+        class="noto-sans-kr text-[16px] font-extrabold"
+        title="Select All Ions"
+        @click="selectAllIncludesIons"
+      />
+      <div
+        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <IconButton
+          preset="toolbar"
+          category="string"
+          name="I"
+          class="noto-sans-kr text-[16px] font-extrabold line-through decoration-2"
+          title="Deselect All Ions"
+          @click="deselectAllIncludesIons"
+        />
+      </div>
+    </div>
+
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="string"
+        name="S"
+        class="noto-sans-kr text-[16px] font-extrabold"
+        title="Select All Waters"
+        @click="selectAllIncludesWaters"
+      />
+      <div
+        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <IconButton
+          preset="toolbar"
+          category="string"
+          name="S"
+          class="noto-sans-kr text-[16px] font-extrabold line-through decoration-2"
+          title="Deselect All Waters"
+          @click="deselectAllIncludesWaters"
+        />
+      </div>
+    </div>
+
     <div class="group relative">
       <IconButton
         preset="toolbar"
