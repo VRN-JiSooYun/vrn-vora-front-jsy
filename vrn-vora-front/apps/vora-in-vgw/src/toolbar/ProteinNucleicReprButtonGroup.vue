@@ -8,46 +8,12 @@ import { useVoraMolstar } from '../voramolstar/store'
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { Color } from 'molstar/lib/mol-util/color'
 import {
+  BasicColors,
   VoraSSQOperators,
   VoraStructureSelectionQueries,
 } from '@vrn-vora-front/components-molstar'
 import { useSubject } from '@vueuse/rxjs'
 import { useLocalStorage, useToggle } from '@vueuse/core'
-
-const BasicColors = [
-  '#ffff6b',
-  '#ffff2e',
-  '#ffda6b',
-  '#ff962e',
-  '#ff622e',
-  '#ff557f',
-  '#ff2e2e',
-  '#ff0000',
-  '#ff2eff',
-  '#ff6bff',
-  '#ff6bb5',
-  '#ffaaff',
-  '#da6bff',
-  '#b56bff',
-  '#cb2eff',
-  '#962eff',
-  '#0000ff',
-  '#2e2eff',
-  '#6b6bff',
-  '#aaaaff',
-  '#6bb5ff',
-  '#2090ff',
-  '#00ffff',
-  '#00cccc',
-  '#00ff00',
-  '#00cc00',
-  '#6bff6b',
-  '#b5ff6b',
-  '#ffffff',
-  '#d9d9d9',
-  '#808080',
-  '#000000',
-] as const
 
 const vm$ = useVoraMolstar()
 
@@ -118,6 +84,10 @@ function on() {
 }
 
 const [show, toggle] = useToggle()
+function offColorDialog() {
+  vm$.vm?.managers.interaction.reapplySelectionMarks()
+  toggle(false)
+}
 
 const recentColors = useLocalStorage<
   {
@@ -147,6 +117,8 @@ function changeColor(hexStyle: `#${string}`) {
       },
       getTargets(),
     )
+
+    vm$.vm?.managers.interaction.clearEveryMarks()
 
     if (changeColorDebounceTimeoutId) clearTimeout(changeColorDebounceTimeoutId)
 
@@ -226,11 +198,11 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
       <div
         v-if="show"
         class="fixed top-0 left-0 w-dvw h-dvh bg-transparent cursor-auto"
-        @click="toggle(false)"
+        @click="offColorDialog"
       />
       <div
         v-show="show"
-        class="grid grid-cols-2 auto-rows-auto gap-x-1 gap-y-1 w-[500px] p-2 absolute right-0 top-full bg-[#7f6fd3]"
+        class="flex flex-col gap-2 w-[240px] p-2 absolute right-0 top-full bg-[#7f6fd3]"
       >
         <div>
           <span class="text-base font-bold text-white block mb-1"
@@ -246,22 +218,6 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
               @click="changeColor(color)"
             ></button>
           </div>
-        </div>
-        <div class="row-span-2">
-          <span class="text-base font-bold text-white block mb-1"
-            >Custom Color</span
-          >
-          <ColorPicker
-            class="h-[130px]!"
-            @change="changeColor($event as `#${string}`)"
-          />
-          <IconButton
-            preset="default"
-            category="string"
-            name="Color by Secondary Type"
-            class="mt-2.5 h-auto py-1 w-full bg-black/10 hover:bg-black/20 hover:active:bg-black/30 px-1 text-[14px] font-bold"
-            @click="colorBySecondaryType"
-          />
         </div>
         <div>
           <span class="text-base font-bold text-white block mb-1"
@@ -293,6 +249,22 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
               />
             </div>
           </div>
+        </div>
+        <div>
+          <span class="text-base font-bold text-white block mb-1"
+            >Custom Color</span
+          >
+          <ColorPicker
+            class="h-[130px]!"
+            @change="changeColor($event as `#${string}`)"
+          />
+          <IconButton
+            preset="default"
+            category="string"
+            name="Color by Secondary Type"
+            class="mt-2.5 h-auto py-1 w-full bg-black/10 hover:bg-black/20 hover:active:bg-black/30 px-1 text-[14px] font-bold"
+            @click="colorBySecondaryType"
+          />
         </div>
       </div>
     </div>

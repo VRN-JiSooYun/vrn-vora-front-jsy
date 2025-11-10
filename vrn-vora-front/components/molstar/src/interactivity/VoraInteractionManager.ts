@@ -5,7 +5,7 @@ import {
   type KeyInput,
 } from 'molstar/lib/mol-util/input/input-observer'
 import type { Representation } from 'molstar/lib/mol-repr/representation'
-import type { MarkerAction } from 'molstar/lib/mol-util/marker-action'
+import { MarkerAction } from 'molstar/lib/mol-util/marker-action'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import { type StateObjectSelector } from 'molstar/lib/mol-state'
 import {
@@ -14,7 +14,7 @@ import {
   StructureElement,
   Unit,
 } from 'molstar/lib/mol-model/structure'
-import { isEmptyLoci, Loci } from 'molstar/lib/mol-model/loci'
+import { EveryLoci, isEmptyLoci, Loci } from 'molstar/lib/mol-model/loci'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { Subject } from 'rxjs'
@@ -164,6 +164,19 @@ export class VoraInteractionManager {
     }
 
     return false
+  }
+
+  clearEveryMarks() {
+    this.#plugin.canvas3d?.mark({ loci: EveryLoci }, MarkerAction.Clear)
+  }
+
+  reapplySelectionMarks() {
+    for (const entry of this.#plugin.managers.structure.selection.entries.values()) {
+      this.#plugin.canvas3d?.mark(
+        { loci: entry.selection },
+        MarkerAction.Select,
+      )
+    }
   }
 
   /**
