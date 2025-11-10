@@ -76,12 +76,13 @@ abstract class VoraResidue {
       idxs.size === 0 ? 'none' : idxs.size === es.size ? 'all' : 'partial'
   }
 
-  deleteRepr(builder: StateBuilder.Root, reprType: string) {
+  offRepr(reprType: string) {
     const repr = this.representations.get(reprType)
     if (repr) {
-      this.representations.delete(reprType)
-      builder.delete(repr)
-      // !!! YOU SHOULD MAKE SURE UPDATE SUCCESSFULLY DONE
+      // doesn't delete, just hide
+      this.vm.plugin.state.data.updateCellState(repr.ref, {
+        isHidden: true,
+      })
     }
   }
 
@@ -113,6 +114,10 @@ abstract class VoraResidue {
         // and retaining theme (color or transparency) when change repr
         { tag },
       )
+
+    this.vm.plugin.state.data.updateCellState(repr.ref, {
+      isHidden: false,
+    })
 
     this.representations.set(props.type!, repr)
   }

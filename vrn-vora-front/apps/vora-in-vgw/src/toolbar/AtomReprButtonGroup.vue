@@ -52,13 +52,11 @@ function off() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.deleteRepr(update, 'line')
-      r.deleteRepr(update, 'ball-and-stick')
-      r.deleteRepr(update, 'spacefill')
-    }
-  })
+  for (const r of residues) {
+    r.offRepr('line')
+    r.offRepr('ball-and-stick')
+    r.offRepr('spacefill')
+  }
 }
 
 function turnOnLine() {

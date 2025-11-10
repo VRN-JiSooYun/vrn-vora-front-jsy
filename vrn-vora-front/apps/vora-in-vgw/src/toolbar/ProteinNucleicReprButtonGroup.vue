@@ -96,11 +96,9 @@ function off() {
   const residues = getVoraProteinNucleicResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.deleteRepr(update, 'cartoon')
-    }
-  })
+  for (const r of residues) {
+    r.offRepr('cartoon')
+  }
 }
 
 function on() {
