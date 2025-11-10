@@ -681,6 +681,7 @@ export class VoraInteractionManager {
     const surroundings = new Set<VoraResidue>()
 
     for (const ref of refs) {
+      const surroundingsPerRef = new Set<VoraResidue>()
       for (const residue of residues) {
         if (residue.selection.state === 'all') continue
         if (surroundings.has(residue)) continue
@@ -691,13 +692,29 @@ export class VoraInteractionManager {
             residue.component,
             distanceInAngstrom,
           )
-        )
+        ) {
           surroundings.add(residue)
+          surroundingsPerRef.add(residue)
+        }
+      }
+
+      const locis = surroundings
+        .values()
+        .map((residue) =>
+          Structure.toStructureElementLoci(residue.component.data!),
+        )
+        .toArray()
+
+      if (locis.length > 0) {
+        const loci = locis.reduce((acc, cur) =>
+          StructureElement.Loci.union(acc, cur),
+        )
+        this.vm.plugin.managers.interactivity.lociSelects.select({ loci })
       }
     }
 
-    for (const s of surroundings)
-      this.vm.managers.interaction.select(s.component)
+    // for (const s of surroundings)
+    //   this.vm.managers.interaction.select(s.component)
   }
 
   #normalizeLoci = (loci: Loci) => {
