@@ -228,7 +228,6 @@ export class VoraInteractionManager {
           this.#plugin.managers.interactivity.lociSelects.deselectAll()
           break
         case ButtonsType.Flag.Secondary:
-          // TODO rightclick empty space
           break
 
         default:
@@ -300,6 +299,23 @@ export class VoraInteractionManager {
 
   #handleDblclick = (e: InteractivityManager.ClickEvent) => {
     if (isEmptyLoci(e.current.loci)) {
+      if (e.modifiers.control) {
+        return // TERMINATED
+      }
+
+      switch (e.button) {
+        case ButtonsType.Flag.Primary:
+          // MarkAction.Deselect not call with structure.selection.clear()
+          // deselectAll method call MarkAction.Deselect after structure.selection.clear()
+          this.#plugin.managers.interactivity.lociSelects.deselectAll()
+          break
+        case ButtonsType.Flag.Secondary:
+          break
+
+        default:
+          break
+      }
+
       return // TERMINATED
     }
 
