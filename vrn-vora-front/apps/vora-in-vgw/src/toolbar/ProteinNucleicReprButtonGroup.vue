@@ -68,9 +68,7 @@ function off() {
 }
 
 function on() {
-  const residues = getVoraProteinNucleicResidues().filter(
-    (r) => !r.representations.has('cartoon'),
-  )
+  const residues = getVoraProteinNucleicResidues()
   if (residues.length === 0) return
 
   vm$.vm!.managers.camera.updateOnPaused(
