@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@floating-ui/vue": "^1.1.9",
-    "@pinia/colada": "^0.17.7",
+    "@pinia/colada": "^0.17.8",
     "@tailwindcss/vite": "catalog:",
     "@vueuse/components": "catalog:",
     "@vueuse/core": "catalog:",
@@ -34,7 +34,7 @@
     "@types/node": "catalog:",
     "@vitejs/plugin-basic-ssl": "^2.1.0",
     "@vitejs/plugin-vue": "catalog:",
-    "@vitest/ui": "^4.0.7",
+    "@vitest/ui": "^4.0.8",
     "@vrn-vora-front/components-base": "workspace:*",
     "@vrn-vora-front/components-molstar": "workspace:*",
     "@vue/tsconfig": "catalog:",
@@ -42,7 +42,7 @@
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "^8.0.3",
-    "vitest": "^4.0.7",
+    "vitest": "^4.0.8",
     "vue-tsc": "catalog:"
   },
   "volta": {
