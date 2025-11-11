@@ -9,22 +9,27 @@ const autoFitEnabled = useSubject(vm$.vm!.managers.camera.autofitEnabled)
 
 let lastLigandRef: string | null = null
 function goNextLigand() {
-  const ligands = vm$.vm!.managers.structure.entries.flatMap((e) =>
+  const residues = vm$.vm!.managers.structure.entries.flatMap((e) =>
     e.models
       .filter((m) => m.modelVisible)
-      .flatMap((m) => m.ligand.chains.values().toArray()),
+      .flatMap((m) =>
+        m.ligand.chains
+          .values()
+          .flatMap((chain) => chain.residues)
+          .toArray(),
+      ),
   )
 
-  const lastLigandIndex = ligands.findIndex(
+  const lastLigandIndex = residues.findIndex(
     (l) => l.component.ref === lastLigandRef,
   )
 
   const nextLigand =
     lastLigandIndex == null || lastLigandIndex === -1
-      ? ligands[0]
-      : lastLigandIndex + 1 >= ligands.length
-        ? ligands[0]
-        : ligands[lastLigandIndex + 1]
+      ? residues[0]
+      : lastLigandIndex + 1 >= residues.length
+        ? residues[0]
+        : residues[lastLigandIndex + 1]
 
   if (nextLigand == null) {
     console.warn('No ligands found')
