@@ -15,7 +15,6 @@ import {
   to_mmCIF,
 } from 'molstar/lib/mol-model/structure'
 import { VoraStructureSelectionQueries } from './query'
-import { Sphere3D } from 'molstar/lib/mol-math/geometry'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
