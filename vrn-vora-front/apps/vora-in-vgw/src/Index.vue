@@ -38,6 +38,7 @@ import ProteinNucleicReprButtonGroup from './toolbar/ProteinNucleicReprButtonGro
 import CameraButtonGroup from './toolbar/CameraButtonGroup.vue'
 import SelectionButtonGroup from './toolbar/SelectionButtonGroup.vue'
 import AtomReprButtonGroup from './toolbar/AtomReprButtonGroup.vue'
+import SuperposeButtonGroup from './toolbar/SuperposeButtonGroup.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -276,6 +277,8 @@ function openPDBSummary() {
       <AtomReprButtonGroup ref="atomReprButtonGroup" />
 
       <ProteinNucleicReprButtonGroup />
+
+      <SuperposeButtonGroup />
 
       <CameraButtonGroup />
 

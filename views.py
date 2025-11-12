@@ -3,7 +3,6 @@ import requests
 # from datetime import datetime
 # from concurrent.futures import ThreadPoolExecutor
 
-from django.core.exceptions import ObjectDoesNotExist
 from django.http import HttpRequest
 from django.shortcuts import render, HttpResponse
 from django.contrib.auth.decorators import login_required
@@ -23,6 +22,7 @@ def vora_molstar_home(request: HttpRequest):
 
 
 docking_server_origin = "http://172.16.1.203:8000"
+superpose_server_origin = "http://172.16.1.203:8100"
 
 @login_required(login_url='/security/login/')
 @csrf_exempt
@@ -112,6 +112,36 @@ def docking_get_download_job_file(request: HttpRequest, job_id: str, filename: s
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
+
+
+# @login_required(login_url='/security/login/')
+@csrf_exempt
+def superpose_post_alignto(request: HttpRequest):
+    if(request.method != "POST"): return HttpResponse(status=400)
+    if(request.content_type is None): return HttpResponse(status=400)
+    if(not request.content_type.startswith('multipart/form-data')): return HttpResponse(status=400)
+
+    print(request.FILES.get('reference'))
+    print(request.FILES.getlist('mobiles'))
+
+    url = f'{superpose_server_origin}/alignto'
+
+    reference_file = request.FILES.get('reference')
+    mobile_files = request.FILES.getlist('mobiles')
+
+    if not reference_file or not mobile_files:
+      return HttpResponse(status=400)
+
+    # Build list of (fieldname, fileobj) tuples so repeated 'mobiles' are sent correctly
+    alignto_req_files = [('reference', reference_file)]
+    for mf in mobile_files:
+      alignto_req_files.append(('mobiles', mf))
+
+    alignto_req_data = {"request": request.POST.get('request')}
+
+    superpose_res = requests.post(url, files=alignto_req_files, data=alignto_req_data)
+
+    return __wrap_reponse_to_httpresponse(superpose_res)
 
 
 ################################################### 
