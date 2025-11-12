@@ -134,8 +134,6 @@ export class VoraInteractionManager {
     const structure = selector?.data
     if (!structure) return
 
-    this.#plugin.managers.interactivity.lociSelects.deselectAll()
-
     const loci = StructureElement.Loci.all(structure)
     this.#plugin.managers.interactivity.lociSelects.selectOnly({ loci })
   }
