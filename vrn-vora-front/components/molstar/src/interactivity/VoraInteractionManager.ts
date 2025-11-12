@@ -706,9 +706,18 @@ export class VoraInteractionManager {
 
       const locis = surroundings
         .values()
-        .map((residue) =>
-          Structure.toStructureElementLoci(residue.component.data!),
-        )
+        .map((residue) => {
+          const lociOnComp = Structure.toStructureElementLoci(
+            residue.component.data!,
+          )
+
+          const lociOnStructure = StructureElement.Loci.remap(
+            lociOnComp,
+            residue.model.structure.data!,
+          )
+
+          return lociOnStructure
+        })
         .toArray()
 
       if (locis.length > 0) {

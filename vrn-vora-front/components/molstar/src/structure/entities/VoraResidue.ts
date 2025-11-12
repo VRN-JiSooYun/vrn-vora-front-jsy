@@ -18,7 +18,7 @@ abstract class VoraResidue {
   readonly representations = new Map<string, Representation>()
 
   protected readonly vm: VoraMolstar
-  protected readonly model: VoraModel
+  readonly model: VoraModel
   protected readonly initialized: Promise<this>
 
   constructor(
