@@ -43,7 +43,7 @@ abstract class VoraResidue {
         undefined, // params
       )
 
-    this.vm.plugin.state.data.updateCellState(component!.cell!.transform.ref, {
+    this.vm.plugin.state.data.updateCellState(component!.ref, {
       isCollapsed: true,
     })
 
@@ -89,19 +89,21 @@ abstract class VoraResidue {
   buildRepr(
     builder: StateBuilder.Root,
     props: StructureRepresentationBuiltInProps,
+    retainIsHidden = false,
   ) {
-    const isAtomRepr = AtomReprKeys.includes(
-      props.type as (typeof AtomReprKeys)[number],
-    )
+    const tag = (() => {
+      const isAtomRepr = AtomReprKeys.includes(
+        props.type as (typeof AtomReprKeys)[number],
+      )
 
-    let tag: string
-    if (isAtomRepr) {
-      AtomReprKeys.forEach((type) => this.representations.delete(type))
-      tag = 'vora-atom-reprs'
-    } else {
-      this.representations.delete(props.type!)
-      tag = props.type!
-    }
+      if (isAtomRepr) {
+        AtomReprKeys.forEach((type) => this.representations.delete(type))
+        return 'vora-atom-reprs'
+      } else {
+        this.representations.delete(props.type!)
+        return props.type!
+      }
+    })()
 
     const repr =
       this.vm.plugin.builders.structure.representation.buildRepresentation(
@@ -112,12 +114,11 @@ abstract class VoraResidue {
         // if tag exists, molstar use applyOrUpdateTagged method to update exists repr
         // useful for vora specific repr group control
         // and retaining theme (color or transparency) when change repr
-        { tag },
+        { tag, initialState: { isHidden: false } },
       )
 
-    this.vm.plugin.state.data.updateCellState(repr.ref, {
-      isHidden: false,
-    })
+    if (!retainIsHidden)
+      this.vm.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
 
     this.representations.set(props.type!, repr)
   }

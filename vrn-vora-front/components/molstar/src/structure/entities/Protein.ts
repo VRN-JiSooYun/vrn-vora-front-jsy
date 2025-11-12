@@ -29,8 +29,15 @@ class VoraProteinResidue extends VoraResidue {
     return this.buildDefaultRepr(builder)
   }
 
-  buildCartoonSecondaryStructureRepr(builder: StateBuilder.Root) {
-    return this.buildRepr(builder, ProteinSecondaryStructureProps)
+  buildCartoonSecondaryStructureRepr(
+    builder: StateBuilder.Root,
+    retainIsHidden = true,
+  ) {
+    return this.buildRepr(
+      builder,
+      ProteinSecondaryStructureProps,
+      retainIsHidden,
+    )
   }
 }
 

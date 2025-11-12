@@ -24,8 +24,15 @@ class VoraNucleicResidue extends VoraResidue {
     return this.buildDefaultRepr(builder)
   }
 
-  buildCartoonSecondaryStructureRepr(builder: StateBuilder.Root) {
-    return this.buildRepr(builder, NucleicSecondaryStructureProps)
+  buildCartoonSecondaryStructureRepr(
+    builder: StateBuilder.Root,
+    retainIsHidden = true,
+  ) {
+    return this.buildRepr(
+      builder,
+      NucleicSecondaryStructureProps,
+      retainIsHidden,
+    )
   }
 }
 
