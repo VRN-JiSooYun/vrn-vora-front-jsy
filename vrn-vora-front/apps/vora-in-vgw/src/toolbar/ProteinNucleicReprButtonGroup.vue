@@ -97,8 +97,6 @@ const recentColors = useLocalStorage<
 let changeColorDebounceTimeoutId: number | null = null
 let changeColorAnimationFrame: number | null = null
 function changeColor(hexStyle: `#${string}`) {
-  const color = Color.fromHexStyle(hexStyle)
-
   if (changeColorAnimationFrame !== null) {
     cancelAnimationFrame(changeColorAnimationFrame)
     changeColorAnimationFrame = null
@@ -107,6 +105,7 @@ function changeColor(hexStyle: `#${string}`) {
   changeColorAnimationFrame = requestAnimationFrame(() => {
     changeColorAnimationFrame = null
 
+    const color = Color.fromHexStyle(hexStyle)
     vm$.vm!.plugin.managers.structure.component.applyTheme(
       {
         action: { name: 'color', params: { color } },
@@ -159,7 +158,37 @@ function changeColor(hexStyle: `#${string}`) {
 }
 
 function colorBySecondaryType() {
-  console.log('TODO')
+  const residues = getVoraProteinNucleicResidues()
+  // .filter(
+  //   (residue) =>
+  //     residue.representations.get('cartoon')?.cell?.state.isHidden !== true,
+  // )
+
+  if (residues.length === 0) return
+
+  // reset color first
+  // because color by secondary structure is transform param for cartoon repr that overpainted by theme
+  // so if not reset first, color by secondary structure may not be applied properly
+  vm$.vm!.plugin.managers.structure.component.applyTheme(
+    {
+      action: { name: 'resetColor', params: {} },
+      representations: ['cartoon'],
+      selection: getSelection(),
+    },
+    getTargets(),
+  )
+
+  vm$.vm!.managers.camera.updateOnPaused(
+    (update) => {
+      for (const r of residues) {
+        r.buildCartoonSecondaryStructureRepr(update)
+      }
+    },
+    () => {
+      vm$.vm!.managers.structure.proteinNucleicCartoonReprAdded.next()
+      vm$.vm?.managers.interaction.clearEveryMarks()
+    },
+  )
 }
 const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
 </script>
