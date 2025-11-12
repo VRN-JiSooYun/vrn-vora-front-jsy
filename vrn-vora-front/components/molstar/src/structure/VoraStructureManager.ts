@@ -15,7 +15,6 @@ import {
   to_mmCIF,
 } from 'molstar/lib/mol-model/structure'
 import { VoraStructureSelectionQueries } from './query'
-import { Sphere3D } from 'molstar/lib/mol-math/geometry'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
@@ -184,10 +183,9 @@ export class VoraStructureManager {
       const { conformation } = unit
       const elements = unit.elements
 
-      const unitSphere = unit.lookup3d.boundary.sphere
-      const compSphere = component.data!.lookup3d.boundary.sphere
-
-      if (Sphere3D.overlaps(unitSphere, compSphere) === false) return false
+      // const unitSphere = unit.lookup3d.boundary.sphere
+      // const compSphere = component.data!.lookup3d.boundary.sphere
+      // if (Sphere3D.overlaps(unitSphere, compSphere) === false) return false
 
       for (let i = 0; i < elements.length; i++) {
         const e = elements[i]!

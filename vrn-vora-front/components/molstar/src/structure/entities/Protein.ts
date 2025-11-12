@@ -28,6 +28,17 @@ class VoraProteinResidue extends VoraResidue {
   buildCartoonRepr(builder: StateBuilder.Root) {
     return this.buildDefaultRepr(builder)
   }
+
+  buildCartoonSecondaryStructureRepr(
+    builder: StateBuilder.Root,
+    retainIsHidden = true,
+  ) {
+    return this.buildRepr(
+      builder,
+      ProteinSecondaryStructureProps,
+      retainIsHidden,
+    )
+  }
 }
 
 class VoraProteinChain extends VoraChain<VoraProteinResidue> {
@@ -70,6 +81,18 @@ const ProteinCartoonProps: StructureRepresentationBuiltInProps = {
     quality: 'highest', // TODO: use RenderingQuality type
   },
   color: 'uniform',
+} as const
+
+const ProteinSecondaryStructureProps: StructureRepresentationBuiltInProps = {
+  type: 'cartoon',
+  typeParams: {
+    radialSegments: 10,
+    ignoreHydrogens: false,
+    ignoreHydrogensVariant: 'all',
+    ignoreLight: false,
+    quality: 'highest', // TODO: use RenderingQuality type
+  },
+  color: 'secondary-structure',
 } as const
 // ,
 // sizeFactor: 1,

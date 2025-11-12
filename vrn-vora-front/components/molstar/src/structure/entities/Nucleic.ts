@@ -23,6 +23,17 @@ class VoraNucleicResidue extends VoraResidue {
   buildCartoonRepr(builder: StateBuilder.Root) {
     return this.buildDefaultRepr(builder)
   }
+
+  buildCartoonSecondaryStructureRepr(
+    builder: StateBuilder.Root,
+    retainIsHidden = true,
+  ) {
+    return this.buildRepr(
+      builder,
+      NucleicSecondaryStructureProps,
+      retainIsHidden,
+    )
+  }
 }
 
 class VoraNucleicChain extends VoraChain<VoraNucleicResidue> {
@@ -66,6 +77,18 @@ const NucleicCartoonProps: StructureRepresentationBuiltInProps = {
   },
   color: undefined,
   colorParams: {},
+} as const
+
+const NucleicSecondaryStructureProps: StructureRepresentationBuiltInProps = {
+  type: 'cartoon',
+  typeParams: {
+    radialSegments: 10,
+    ignoreHydrogens: false,
+    ignoreHydrogensVariant: 'all',
+    ignoreLight: false,
+    quality: 'highest', // TODO: use RenderingQuality type
+  },
+  color: 'secondary-structure',
 } as const
 
 export { VoraNucleicResidue, VoraNucleicChain, VoraNucleicEntity }

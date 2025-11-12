@@ -57,7 +57,7 @@ export class VoraMolstar {
       return this.plugin.commands
         .dispatch(PluginCommands.State.ToggleVisibility, {
           state: this.plugin.state.data,
-          ref: selector.cell!.transform.ref,
+          ref: selector.ref,
         })
         .then(() => {
           this.managers.structure.changed.next(null)
@@ -73,7 +73,7 @@ export class VoraMolstar {
       return this.plugin.commands
         .dispatch(PluginCommands.State.ToggleExpanded, {
           state: selector.cell!.parent!,
-          ref: selector.cell!.transform.ref,
+          ref: selector.ref,
         })
         .then(() => {
           this.managers.structure.changed.next(null)

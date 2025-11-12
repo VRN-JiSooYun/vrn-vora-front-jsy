@@ -71,14 +71,22 @@ function on() {
   const residues = getVoraProteinNucleicResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused(
-    (update) => {
-      for (const r of residues) {
-        r.buildCartoonRepr(update)
-      }
-    },
-    () => vm$.vm!.managers.structure.proteinNucleicCartoonReprAdded.next(),
-  )
+  vm$.vm!.managers.camera.updateOnPaused((update) => {
+    const hasCartoons = []
+    const noCartoons = []
+    for (const r of residues) {
+      if (r.representations.has('cartoon')) hasCartoons.push(r)
+      else noCartoons.push(r)
+    }
+
+    for (const r of hasCartoons) {
+      const repr = r.representations.get('cartoon')!
+      vm$.vm!.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
+    }
+    for (const r of noCartoons) {
+      r.buildCartoonRepr(update)
+    }
+  })
 }
 
 const [show, toggle] = useToggle()
@@ -97,8 +105,6 @@ const recentColors = useLocalStorage<
 let changeColorDebounceTimeoutId: number | null = null
 let changeColorAnimationFrame: number | null = null
 function changeColor(hexStyle: `#${string}`) {
-  const color = Color.fromHexStyle(hexStyle)
-
   if (changeColorAnimationFrame !== null) {
     cancelAnimationFrame(changeColorAnimationFrame)
     changeColorAnimationFrame = null
@@ -107,6 +113,7 @@ function changeColor(hexStyle: `#${string}`) {
   changeColorAnimationFrame = requestAnimationFrame(() => {
     changeColorAnimationFrame = null
 
+    const color = Color.fromHexStyle(hexStyle)
     vm$.vm!.plugin.managers.structure.component.applyTheme(
       {
         action: { name: 'color', params: { color } },
@@ -159,7 +166,33 @@ function changeColor(hexStyle: `#${string}`) {
 }
 
 function colorBySecondaryType() {
-  console.log('TODO')
+  const residues = getVoraProteinNucleicResidues()
+
+  if (residues.length === 0) return
+
+  // reset color first
+  // because color by secondary structure is transform param for cartoon repr that overpainted by theme
+  // so if not reset first, color by secondary structure may not be applied properly
+  vm$.vm!.plugin.managers.structure.component.applyTheme(
+    {
+      action: { name: 'resetColor', params: {} },
+      representations: ['cartoon'],
+      selection: getSelection(),
+    },
+    getTargets(),
+  )
+
+  vm$.vm!.managers.camera.updateOnPaused(
+    (update) => {
+      for (const r of residues) {
+        r.buildCartoonSecondaryStructureRepr(update)
+      }
+    },
+    () => {
+      vm$.vm!.managers.structure.proteinNucleicCartoonReprAdded.next()
+      vm$.vm?.managers.interaction.clearEveryMarks()
+    },
+  )
 }
 const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
 </script>
@@ -246,6 +279,12 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
                 "
               />
             </div>
+
+            <div
+              v-for="n in 8 - recentColors.length"
+              :key="n"
+              class="size-6 relative shrink-0 bg-transparent border border-white/20"
+            ></div>
           </div>
         </div>
         <div>
