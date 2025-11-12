@@ -8,7 +8,11 @@ import {
   ColorPicker,
   IconButton,
 } from '@vrn-vora-front/components-base'
-import { BasicColors } from '@vrn-vora-front/components-molstar'
+import {
+  BasicColors,
+  VoraSSQOperators,
+  VoraStructureSelectionQueries,
+} from '@vrn-vora-front/components-molstar'
 import { useVoraMolstar } from '../voramolstar/store'
 
 const vm$ = useVoraMolstar()
@@ -125,7 +129,7 @@ const recentColors = useLocalStorage<
   }[]
 >('VGW_VORA_ATOMREPRS_RECENTCOLORS', [])
 
-const carbonAtomsOnly = ref(false)
+const carbonAtomsOnly = ref(true)
 
 let changeColorDebounceTimeoutId: number | null = null
 let changeColorAnimationFrame: number | null = null
@@ -138,12 +142,21 @@ function changeColor(hexStyle: `#${string}`) {
   changeColorAnimationFrame = requestAnimationFrame(() => {
     changeColorAnimationFrame = null
 
+    const selection = getSelection()
+
     const color = Color.fromHexStyle(hexStyle)
     vm$.vm!.plugin.managers.structure.component.applyTheme(
       {
         action: { name: 'color', params: { color } },
         representations: ['line', 'ball-and-stick', 'spacefill'],
-        selection: getSelection(),
+        selection: carbonAtomsOnly.value
+          ? selection === StructureSelectionQueries.all
+            ? VoraStructureSelectionQueries.Carbon
+            : VoraSSQOperators.Intersect(
+                selection,
+                VoraStructureSelectionQueries.Carbon,
+              )
+          : selection,
       },
       getTargets(),
     )

@@ -1,4 +1,5 @@
 import {
+  ElementSymbolQuery,
   StructureSelectionCategory,
   StructureSelectionQueries,
   StructureSelectionQuery,
@@ -52,15 +53,9 @@ export const VoraSSQOperators = {
 } as const
 
 export const VoraStructureSelectionQueries = {
-  CurrentProtein: StructureSelectionQuery(
-    'CurrentProtein',
-    MS.struct.modifier.intersectBy({
-      0: StructureSelectionQueries.current.expression,
-      by: StructureSelectionQueries.protein.expression,
-    }),
-  ),
   ProteinNucleic: VoraSSQOperators.Union(
     StructureSelectionQueries.protein,
     StructureSelectionQueries.nucleic,
   ),
+  Carbon: ElementSymbolQuery([['C'], 'Carbon'], 'Element Symbol', 0),
 } as const
