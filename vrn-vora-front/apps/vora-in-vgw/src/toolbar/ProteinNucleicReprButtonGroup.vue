@@ -19,7 +19,7 @@ const vm$ = useVoraMolstar()
 
 function getTargets() {
   const targets = (
-    vm$.vm!.managers.interaction.anySelection
+    vm$.vm!.managers.interaction.anySelection.value
       ? vm$.vm!.plugin.managers.structure.hierarchy.selection.structures
       : vm$.vm!.plugin.managers.structure.hierarchy.current.structures
   )
@@ -35,7 +35,7 @@ function getTargets() {
 }
 
 function getSelection() {
-  return vm$.vm!.managers.interaction.anySelection
+  return vm$.vm!.managers.interaction.anySelection.value
     ? VoraSSQOperators.Intersect(
         StructureSelectionQueries.current,
         VoraStructureSelectionQueries.ProteinNucleic,
@@ -53,7 +53,7 @@ function getVoraProteinNucleicResidues() {
     ])
     .flatMap((c) => c.residues.values().toArray())
 
-  return vm$.vm!.managers.interaction.anySelection
+  return vm$.vm!.managers.interaction.anySelection.value
     ? allProteinNucleicResidues.filter((r) => r.selection.state !== 'none')
     : allProteinNucleicResidues
 }

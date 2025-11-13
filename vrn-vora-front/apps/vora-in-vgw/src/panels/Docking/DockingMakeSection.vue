@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch, watchEffect } from 'vue'
 import { watchDebounced } from '@vueuse/core'
-import { useSubscription } from '@vueuse/rxjs'
+import { useSubject, useSubscription } from '@vueuse/rxjs'
 import {
   IconButton,
   IconifyIcon,
@@ -25,10 +25,7 @@ const emit = defineEmits<{
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
 
-const anySelection = computedObservable(
-  vm.managers.interaction.selectionChanged,
-  () => vm.managers.interaction.anySelection,
-)
+const anySelection = useSubject(vm.managers.interaction.anySelection)
 
 const user = useUser()
 const noti$ = useNotificationStore()

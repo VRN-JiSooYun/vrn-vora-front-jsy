@@ -92,6 +92,7 @@ function openNewVora() {
           preset="default"
           category="codicon"
           name="layout"
+          class="text-[18px]"
         />
         <IconButton
           preset="default"
@@ -101,12 +102,14 @@ function openNewVora() {
               ? 'layout-sidebar-left'
               : 'layout-sidebar-left-off'
           "
+          class="text-[18px]"
           @click="state.leftPanel.open = !state.leftPanel.open"
         />
         <IconButton
           preset="default"
           category="codicon"
           :name="state.bottomPanel.open ? 'layout-panel' : 'layout-panel-off'"
+          class="text-[18px]"
           @click="state.bottomPanel.open = !state.bottomPanel.open"
         />
         <IconButton
@@ -126,12 +129,14 @@ function openNewVora() {
           preset="default"
           category="codicon"
           name="add"
+          class="text-[18px]"
           @click="openNewVora"
         />
         <IconButton
           preset="default"
           category="codicon"
           :name="isFullscreen ? 'chrome-restore' : 'chrome-maximize'"
+          class="text-[18px]"
           @click="isFullscreen ? exit() : enter()"
         />
         <IconButton
@@ -139,6 +144,7 @@ function openNewVora() {
           category="codicon"
           :name="noWindowOpener ? 'blank' : 'close'"
           :disabled="noWindowOpener ? true : undefined"
+          class="text-[18px]"
           @click="closeWindow"
         />
       </div>

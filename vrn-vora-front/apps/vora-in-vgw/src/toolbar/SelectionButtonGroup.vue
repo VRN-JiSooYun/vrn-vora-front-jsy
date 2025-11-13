@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
-import { computedObservable } from '../utils/composable/rxjs'
 import { isEmptyLoci } from 'molstar/lib/mol-model/loci'
 import { StructureElement } from 'molstar/lib/mol-model/structure'
+import { useSubject } from '@vueuse/rxjs'
 
 const vm$ = useVoraMolstar()
-const anySelection = computedObservable(
-  vm$.vm!.managers.interaction.selectionChanged,
-  () => vm$.vm!.managers.interaction.anySelection,
-)
+
+const anySelection = useSubject(vm$.vm!.managers.interaction.anySelection)
 
 function getVoraModelsIncluded() {
   return vm$

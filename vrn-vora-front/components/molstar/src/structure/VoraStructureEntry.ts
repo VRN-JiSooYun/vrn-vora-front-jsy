@@ -66,6 +66,15 @@ export class VoraStructureEntry {
     })
   }
 
+  get dataFile() {
+    if (typeof this.data.data !== 'string')
+      throw new Error('Data is not available as string')
+
+    const fileFormat = this.format === 'mmcif' ? 'cif' : this.format
+    const file = new File([this.data.data], this.label + '.' + fileFormat)
+    return file
+  }
+
   toggleCollapsed() {
     this.#vm.cmd.toggleCollapsed(this.data)
   }

@@ -16,4 +16,8 @@ urlpatterns = [
     path('api/docking/status/<str:job_id>', views.docking_get_status_job, name='docking_get_status_job'),
     path('api/docking/result/<str:job_id>', views.docking_get_result_job, name='docking_get_result_job'),
     path('api/docking/download/<str:job_id>/<path:filename>', views.docking_get_download_job_file, name='docking_get_download_job_file'),
+
+    # Superpose Server APIs
+    ## POST APIs
+    path('api/superpose/alignto', views.superpose_post_alignto, name='superpose_post_alignto'),
 ]

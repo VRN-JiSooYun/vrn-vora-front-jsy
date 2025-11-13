@@ -30,6 +30,10 @@ defineProps<{
       'toolbar-preset bg-black/10 text-white/50':
         preset === 'toolbar' && disabled,
 
+      'toolbar-preset text-[20px]':
+        preset === 'toolbar' &&
+        (category === 'codicon' || category === 'fluent'),
+
       // DEFAULT PRESET
       'default-preset w-[22px] h-[22px] rounded-md': preset === 'default',
       'default-preset hover:bg-black/10 hover:active:bg-black/30 text-white':
