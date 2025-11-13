@@ -666,43 +666,41 @@ export class VoraInteractionManager {
       .map((entry) => entry.selection)
       .toArray()
 
-    const residues = this.vm.managers.structure.entries.flatMap((entry) =>
-      entry.models.flatMap((model) =>
-        (
-          [
-            model.protein,
-            model.nucleic,
-            model.ligand,
-            model.lipid,
-            model.ion,
-            model.water,
-          ] as const
-        ).flatMap((entity) =>
-          entity.chains
-            .values()
-            .flatMap((chain) => chain.residues)
-            .toArray(),
-        ),
-      ),
-    )
+    const models = this.vm.managers.structure.entries
+      .flatMap((entry) => entry.models)
+      .filter((model) => model.modelVisible)
 
-    const surroundings = new Set<VoraResidue>()
+    for (const model of models) {
+      const residues = [
+        model.protein,
+        model.nucleic,
+        model.ligand,
+        model.lipid,
+        model.ion,
+        model.water,
+      ].flatMap((entity) =>
+        entity.chains
+          .values()
+          .flatMap((chain) => chain.residues)
+          .toArray(),
+      )
 
-    for (const ref of refs) {
-      const surroundingsPerRef = new Set<VoraResidue>()
+      const surroundings = new Set<VoraResidue>()
+
       for (const residue of residues) {
         if (residue.selection.state === 'all') continue
         if (surroundings.has(residue)) continue
 
-        if (
-          this.vm.managers.structure.isComponentWithinDistance(
-            ref,
-            residue.component,
-            distanceInAngstrom,
-          )
-        ) {
-          surroundings.add(residue)
-          surroundingsPerRef.add(residue)
+        for (const ref of refs) {
+          if (
+            this.vm.managers.structure.isComponentWithinDistance(
+              ref,
+              residue.component,
+              distanceInAngstrom,
+            )
+          ) {
+            surroundings.add(residue)
+          }
         }
       }
 
@@ -723,16 +721,17 @@ export class VoraInteractionManager {
         .toArray()
 
       if (locis.length > 0) {
-        const loci = locis.reduce((acc, cur) =>
-          StructureElement.Loci.union(acc, cur),
-        )
-        this.vm.plugin.managers.interactivity.lociSelects.select({ loci })
+        this.vm.plugin.managers.interactivity.lociSelects.select({
+          loci: locis.reduce((acc, cur) =>
+            StructureElement.Loci.union(acc, cur),
+          ),
+        })
       }
     }
 
     // deselect original selection
-    for (const ref of refs) {
-      this.vm.plugin.managers.interactivity.lociSelects.deselect({ loci: ref })
+    for (const loci of refs) {
+      this.vm.plugin.managers.interactivity.lociSelects.deselect({ loci })
     }
   }
 
