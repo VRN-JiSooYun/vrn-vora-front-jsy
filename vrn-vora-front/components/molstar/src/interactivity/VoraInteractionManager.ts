@@ -17,7 +17,7 @@ import {
 import { EveryLoci, isEmptyLoci, Loci } from 'molstar/lib/mol-model/loci'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
-import { Subject } from 'rxjs'
+import { BehaviorSubject, Subject } from 'rxjs'
 import type { UnitIndex } from 'molstar/lib/mol-model/structure/structure/element/util'
 import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
 import type { VoraResidue } from '../structure/entities/VoraResidue'
@@ -49,9 +49,7 @@ export class VoraInteractionManager {
 
   readonly selectionChanged = new Subject<unknown>()
 
-  get anySelection() {
-    return this.#plugin.managers.structure.selection.elementCount() > 0
-  }
+  readonly anySelection = new BehaviorSubject<boolean>(false)
 
   constructor(vm: VoraMolstar) {
     this.vm = vm
@@ -595,6 +593,10 @@ export class VoraInteractionManager {
     // )
   }
   #onChanged = (params: unknown) => {
+    this.anySelection.next(
+      this.#plugin.managers.structure.selection.elementCount() > 0,
+    )
+
     this.selectionChanged.next(null)
 
     // console.debug(
@@ -618,7 +620,7 @@ export class VoraInteractionManager {
 
     if (this.vm.managers.camera.autofitEnabled.value) {
       // move camera with zoom
-      if (this.anySelection) {
+      if (this.anySelection.value) {
         const boundary = this.#plugin.managers.structure.selection.getBoundary()
 
         this.#plugin.managers.camera.focusSphere(boundary.sphere, {
@@ -632,7 +634,7 @@ export class VoraInteractionManager {
     } else {
       // move camera without changing zoom level
       let center: Vec3
-      if (this.anySelection) {
+      if (this.anySelection.value) {
         center =
           this.#plugin.managers.structure.selection.getBoundary().sphere.center
       } else {

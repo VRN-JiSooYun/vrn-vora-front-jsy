@@ -21,7 +21,7 @@ function getResidues() {
     ])
     .flatMap((c) => c.residues.values().toArray())
 
-  return vm$.vm!.managers.interaction.anySelection
+  return vm$.vm!.managers.interaction.anySelection.value
     ? allResidues.filter((r) => r.selection.state !== 'none')
     : allResidues
 }
@@ -43,7 +43,7 @@ function turnOnStick(
 }
 
 function interact() {
-  if (vm$.vm?.managers.interaction.anySelection === false) {
+  if (vm$.vm?.managers.interaction.anySelection.value === false) {
     vm$.vm?.managers.structure.entries
       .flatMap((e) => e.models)
       .map((m) => m.ligand)

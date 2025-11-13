@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { superposeClient } from '../clients/SuperposeClient'
+import { useVoraMolstar } from '../voramolstar/store'
+import { useSubject } from '@vueuse/rxjs'
+import { readonly } from 'vue'
+
+const vm$ = useVoraMolstar()
+
+const anySelection = readonly(
+  useSubject(vm$.vm!.managers.interaction.anySelection),
+)
 
 let referenceFile: File | null = null
 
