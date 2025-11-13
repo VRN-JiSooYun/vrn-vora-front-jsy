@@ -114,15 +114,12 @@ def docking_get_download_job_file(request: HttpRequest, job_id: str, filename: s
 
 
 
-# @login_required(login_url='/security/login/')
+@login_required(login_url='/security/login/')
 @csrf_exempt
 def superpose_post_alignto(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
     if(request.content_type is None): return HttpResponse(status=400)
     if(not request.content_type.startswith('multipart/form-data')): return HttpResponse(status=400)
-
-    print(request.FILES.get('reference'))
-    print(request.FILES.getlist('mobiles'))
 
     url = f'{superpose_server_origin}/alignto'
 

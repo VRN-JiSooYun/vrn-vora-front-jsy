@@ -11,6 +11,9 @@ import { Subject, type Subscription } from 'rxjs'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { StateBuilder, StateObjectRef } from 'molstar/lib/mol-state'
 import { getChainEntries } from '../chain'
+import { Mat4 } from 'molstar/lib/mol-math/linear-algebra'
+import type { SymmetryOperator } from 'molstar/lib/mol-math/geometry'
+import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
 
 export class VoraModel {
   static async create(
@@ -175,6 +178,48 @@ export class VoraModel {
   setStars(stars: 0 | 1 | 2 | 3) {
     this.metadata.stars = stars
     this.#vm.managers.structure.changed.next(null)
+  }
+
+  /**
+   * modified from
+   * src/mol-plugin-ui/structure/superposition.tsx transform async function
+   */
+  async transform(matrix: Mat4, coordinateSystem?: SymmetryOperator) {
+    const p = this.#vm.plugin
+    const s = this.structure
+
+    const r = StateObjectRef.resolveAndCheck(p.state.data, s)
+    if (!r) return
+
+    const o = p.state.data.selectQ((q) =>
+      q
+        .byRef(r.transform.ref)
+        .subtree()
+        .withTransformer(StateTransforms.Model.TransformStructureConformation),
+    )[0]
+
+    const transform =
+      coordinateSystem && !Mat4.isIdentity(coordinateSystem.matrix)
+        ? Mat4.mul(Mat4(), coordinateSystem.matrix, matrix)
+        : matrix
+
+    const params = {
+      transform: {
+        name: 'matrix' as const,
+        params: { data: transform, transpose: false },
+      },
+    }
+    const b = o
+      ? p.state.data.build().to(o).update(params)
+      : p.state.data
+          .build()
+          .to(s)
+          .insert(
+            StateTransforms.Model.TransformStructureConformation,
+            params,
+            { tags: 'SuperpositionTransform' },
+          )
+    await p.runTask(p.state.data.updateTree(b))
   }
 
   async #initializeEntities() {

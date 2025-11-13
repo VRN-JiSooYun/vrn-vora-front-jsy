@@ -31,7 +31,8 @@ defineProps<{
         preset === 'toolbar' && disabled,
 
       'toolbar-preset text-[20px]':
-        preset === 'toolbar' && category === 'codicon',
+        preset === 'toolbar' &&
+        (category === 'codicon' || category === 'fluent'),
 
       // DEFAULT PRESET
       'default-preset w-[22px] h-[22px] rounded-md': preset === 'default',
