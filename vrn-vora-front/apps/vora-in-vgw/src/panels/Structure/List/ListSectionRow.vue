@@ -131,8 +131,7 @@ function setStars(stars: 1 | 2 | 3) {
 
 function download(entry: VoraStructureEntry) {
   if (typeof entry.data.data === 'string') {
-    const fileFormat = entry.format === 'mmcif' ? 'cif' : entry.format
-    const file = new File([entry.data.data], entry.label + '.' + fileFormat)
+    const file = entry.dataFile
 
     const tempUrl = URL.createObjectURL(file)
     try {
