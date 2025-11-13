@@ -4,7 +4,6 @@ import { computed, onMounted, useTemplateRef } from 'vue'
 import { useDropZone, useEventListener, useFullscreen } from '@vueuse/core'
 
 import {
-  ButtonGroup,
   IconifyIcon,
   IconButton,
   RootLayout,
@@ -39,6 +38,7 @@ import SuperposeButtonGroup from './toolbar/SuperposeButtonGroup.vue'
 import LoadDataButtonGroup from './toolbar/LoadDataButtonGroup.vue'
 import InteractButtonGroup from './toolbar/InteractButtonGroup.vue'
 import MeasurementButtonGroup from './toolbar/MeasurementButtonGroup.vue'
+import ServiceStatus from './status/ServiceStatus.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -396,6 +396,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
       <MemoryStatus />
     </template>
     <template #statusbar-right>
+      <ServiceStatus />
       <JobStatus />
     </template>
     <!-- >>>>STATUS BAR<<<< -->

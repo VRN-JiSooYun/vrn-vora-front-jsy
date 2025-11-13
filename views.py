@@ -112,7 +112,13 @@ def docking_get_download_job_file(request: HttpRequest, job_id: str, filename: s
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
+def docking_get_health(request: HttpRequest):
+    if(request.method != "GET"): return HttpResponse(status=400)
 
+    url = f'{docking_server_origin}/health'
+    superpose_res = requests.get(url)
+
+    return __wrap_reponse_to_httpresponse(superpose_res)
 
 @login_required(login_url='/security/login/')
 @csrf_exempt
@@ -140,6 +146,14 @@ def superpose_post_alignto(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(superpose_res)
 
+
+def superpose_get_health(request: HttpRequest):
+    if(request.method != "GET"): return HttpResponse(status=400)
+
+    url = f'{superpose_server_origin}/health'
+    superpose_res = requests.get(url)
+
+    return __wrap_reponse_to_httpresponse(superpose_res)
 
 ################################################### 
 ################################################### 

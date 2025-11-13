@@ -13,6 +13,7 @@ urlpatterns = [
     path('api/docking/dock', views.docking_post_dock, name='docking_post_dock'),
     path('api/docking/query_db', views.docking_post_query_db, name='docking_post_query_db'),
     ## GET APIs
+    path('api/docking/health', views.docking_get_health, name='docking_get_health'),
     path('api/docking/status/<str:job_id>', views.docking_get_status_job, name='docking_get_status_job'),
     path('api/docking/result/<str:job_id>', views.docking_get_result_job, name='docking_get_result_job'),
     path('api/docking/download/<str:job_id>/<path:filename>', views.docking_get_download_job_file, name='docking_get_download_job_file'),
@@ -20,4 +21,6 @@ urlpatterns = [
     # Superpose Server APIs
     ## POST APIs
     path('api/superpose/alignto', views.superpose_post_alignto, name='superpose_post_alignto'),
+    ## GET APIs
+    path('api/superpose/health', views.superpose_get_health, name='superpose_get_health'),
 ]
