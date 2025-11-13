@@ -218,10 +218,6 @@ function colorByElement() {
     getTargets(),
   )
 }
-
-defineExpose({
-  turnOnStick,
-})
 </script>
 
 <template>

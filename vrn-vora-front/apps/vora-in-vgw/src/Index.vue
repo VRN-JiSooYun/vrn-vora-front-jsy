@@ -12,11 +12,8 @@ import {
 import { VoraMolstarComponent } from '@vrn-vora-front/components-molstar'
 
 import { useGlobalShortcut } from './shortcuts'
-import { loadFile } from './utils/functions/file'
 import { useLayoutStore } from './layout/store'
 import { DefaultCommander, EmptyCommander } from './commanders/DefaultCommander'
-import { LoadMinkysPickCommander } from './commanders/LoadMinkysPickCommander'
-import { LoadRCSBCommander } from './commanders/LoadRCSBCommander'
 import StructurePanel from './panels/Structure/StructurePanel.vue'
 import DockingPanel from './panels/Docking/DockingPanel.vue'
 import HelpPanel from './panels/HelpPanel.vue'
@@ -39,6 +36,9 @@ import CameraButtonGroup from './toolbar/CameraButtonGroup.vue'
 import SelectionButtonGroup from './toolbar/SelectionButtonGroup.vue'
 import AtomReprButtonGroup from './toolbar/AtomReprButtonGroup.vue'
 import SuperposeButtonGroup from './toolbar/SuperposeButtonGroup.vue'
+import LoadDataButtonGroup from './toolbar/LoadDataButtonGroup.vue'
+import InteractButtonGroup from './toolbar/InteractButtonGroup.vue'
+import MeasurementButtonGroup from './toolbar/MeasurementButtonGroup.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -172,42 +172,6 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     panel.active = menu
   }
 }
-
-function loadFileFromToolbar() {
-  loadFile().then(async (files) => {
-    for (const file of files) {
-      await vm$.addDataFromFile(file)
-    }
-  })
-}
-
-const atomReprButtonGroup = useTemplateRef('atomReprButtonGroup')
-function interact() {
-  if (vm$.vm?.managers.interaction.anySelection === false) {
-    vm$.vm?.managers.structure.entries
-      .flatMap((e) => e.models)
-      .map((m) => m.ligand)
-      .forEach((ligand) =>
-        vm$.vm?.managers.interaction.select(ligand.component),
-      )
-  }
-
-  vm$.vm?.managers.interaction.selectSurroundingResidues(4)
-
-  requestAnimationFrame(() => {
-    atomReprButtonGroup.value?.turnOnStick('very-thin')?.then(() => {
-      vm$.vm?.managers.interaction.clearSelections()
-    })
-  })
-}
-
-function openPDBSummary() {
-  window.open(
-    '/structure/pdb-summary?wasm=1&popup=1',
-    '_blank',
-    'width=1400,height=750',
-  )
-}
 </script>
 
 <template>
@@ -230,51 +194,15 @@ function openPDBSummary() {
       v-if="vm$.vm"
       #activitybar-toolbar
     >
-      <ButtonGroup>
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="file-code"
-          title="Load files"
-          @click="loadFileFromToolbar"
-        />
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="symbol-key"
-          title="Load from RCSB"
-          @click="setCommander(LoadRCSBCommander)"
-        />
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="bookmark"
-          title="Load from Minky's Pick"
-          @click="setCommander(LoadMinkysPickCommander)"
-        />
-        <IconButton
-          preset="toolbar"
-          category="codicon"
-          name="search"
-          title="Load from PDB Summary"
-          @click="openPDBSummary"
-        />
-      </ButtonGroup>
+      <LoadDataButtonGroup />
 
       <ScreenshotButtonGroup />
 
-      <IconButton
-        preset="toolbar"
-        category="string"
-        name="Interact"
-        class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
-        title="Select Interacting Residues"
-        @click="interact"
-      />
+      <InteractButtonGroup />
 
       <SelectionButtonGroup />
 
-      <AtomReprButtonGroup ref="atomReprButtonGroup" />
+      <AtomReprButtonGroup />
 
       <ProteinNucleicReprButtonGroup />
 
@@ -282,46 +210,7 @@ function openPDBSummary() {
 
       <CameraButtonGroup />
 
-      <ButtonGroup>
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="google-circles-extended"
-          title="View interaction"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="eraser-variant"
-          title="Clear interaction"
-          disabled
-        />
-      </ButtonGroup>
-
-      <ButtonGroup>
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="map-marker-distance"
-          title="Measure distance between 2 entities"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="angle-acute"
-          title="Measure angle between 3 entities"
-          disabled
-        />
-        <IconButton
-          preset="toolbar"
-          category="mdi"
-          name="triangle-wave"
-          title="Measure dihedral angle between entities"
-          disabled
-        />
-      </ButtonGroup>
+      <MeasurementButtonGroup />
     </template>
 
     <template #activitybar-favorite>
