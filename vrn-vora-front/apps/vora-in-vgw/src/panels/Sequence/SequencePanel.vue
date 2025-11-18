@@ -2,12 +2,12 @@
 import { computed } from 'vue'
 import { useLayoutStore } from '../../layout/store'
 import { useVoraMolstar } from '../../voramolstar/store'
-import SequenceRowPerProteinChain from './SequenceRowPerProteinChain.vue'
+import SequencePanelRow from './SequencePanelRow.vue'
 
 const layout$ = useLayoutStore()
 const vm$ = useVoraMolstar()
 
-const proteinChains = computed(() => {
+const proteinsPerChain = computed(() => {
   return vm$.entries
     .filter((e) => e.format === 'pdb' || e.format === 'mmcif')
     .flatMap((e) => e.models)
@@ -17,28 +17,31 @@ const proteinChains = computed(() => {
 
 // scrollIntoView when hovering
 const containerHeight = computed(() => {
-  if (layout$.layout.topPanel.open === false) return '0px'
+  if (!layout$.layout.topPanel.open) return '0px'
 
-  switch (proteinChains.value.length) {
+  switch (proteinsPerChain.value.length) {
     case 0:
     case 1:
-      return `calc(2em * ${1} + 10px)`
+      return `calc(2em * 1 + 12px)`
     case 2:
-      return `calc(2em * ${2} + 10px + 4px)`
+      return `calc(2em * 2 + 12px)`
     default:
-      return `calc(2em * ${3} + 10px + 10px)`
+      return `calc(2em * 3 + 12px)`
   }
 })
 </script>
 
 <template>
   <div
-    class="panel bg-black text-white google-sans-code leading-none text-[1em] flex flex-col gap-0 overflow-y-auto transition-all duration-300"
-    :style="{ height: containerHeight }"
+    class="panel shrink-0 bg-black text-white google-sans-code leading-none text-[1em] grid grid-cols-[70px_auto] auto-rows-max gap-0 w-full overflow-auto transition-all duration-300"
+    :style="{
+      height: containerHeight,
+    }"
   >
-    <SequenceRowPerProteinChain
-      v-for="n in proteinChains"
-      :key="`${n.model.model.ref}_protein_chain_${n.chain}`"
+    <SequencePanelRow
+      v-for="protein in proteinsPerChain"
+      :key="protein.component.ref"
+      :protein="protein"
     />
   </div>
 </template>
@@ -47,23 +50,21 @@ const containerHeight = computed(() => {
 .panel {
   &::-webkit-scrollbar {
     background-color: transparent;
-    height: 4px;
-    width: 4px;
+    height: 10px;
+    width: 10px;
   }
   &:hover::-webkit-scrollbar {
-    height: 8px;
-    width: 8px;
+    height: 10px;
+    width: 10px;
   }
   &::-webkit-scrollbar-corner {
     background-color: transparent;
   }
   &::-webkit-scrollbar-thumb {
-    height: 2px;
     background-color: rgba(255, 255, 255, 0.8);
   }
   &::-webkit-scrollbar-button {
-    width: 0;
-    height: 0;
+    display: none;
   }
 }
 </style>
