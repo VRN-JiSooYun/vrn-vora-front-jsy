@@ -33,7 +33,7 @@ const containerHeight = computed(() => {
 
 <template>
   <div
-    class="panel shrink-0 bg-black text-white google-sans-code leading-none text-[1em] grid grid-cols-[70px_auto] auto-rows-max gap-0 w-full overflow-auto transition-all duration-300"
+    class="panel shrink-0 bg-[#283136] text-white google-sans-code leading-none text-[1em] grid grid-cols-[80px_auto] auto-rows-max gap-0 w-full overflow-auto transition-all duration-300"
     :style="{
       height: containerHeight,
     }"
@@ -41,6 +41,7 @@ const containerHeight = computed(() => {
     <SequencePanelRow
       v-for="protein in proteinsPerChain"
       :key="protein.component.ref"
+      :vm="vm$.vm!"
       :protein="protein"
     />
   </div>
