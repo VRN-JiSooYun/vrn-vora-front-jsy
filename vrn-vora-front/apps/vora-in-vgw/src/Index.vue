@@ -39,6 +39,7 @@ import LoadDataButtonGroup from './toolbar/LoadDataButtonGroup.vue'
 import InteractButtonGroup from './toolbar/InteractButtonGroup.vue'
 import MeasurementButtonGroup from './toolbar/MeasurementButtonGroup.vue'
 import ServiceStatus from './status/ServiceStatus.vue'
+import SequencePanel from './panels/Sequence/SequencePanel.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -251,6 +252,12 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
       <StructurePanel />
     </template>
     <!-- >>>>LEFT PANEL<<<< -->
+
+    <!-- >>>>SEQUENCE AREA<<<< -->
+    <template #sequence-panel>
+      <SequencePanel v-if="vm$.vm" />
+    </template>
+    <!-- >>>>SEQUENCE AREA<<<< -->
 
     <!-- >>>>EDITOR AREA<<<< -->
     <template #editorarea>
