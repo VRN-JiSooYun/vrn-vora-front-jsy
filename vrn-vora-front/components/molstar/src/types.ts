@@ -28,6 +28,10 @@ export type Residue = {
    */
   authSeqId: number
   /**
+   * @example 3
+   */
+  labelSeqId: number
+  /**
    * @example 'GLY'
    */
   labelCompId: string

@@ -19,6 +19,10 @@ export function getResidues(component: Component, chain: string): Residue[] {
       .entries()
       .map(([rIdx, elems]) => {
         const authSeqId = model.atomicHierarchy.residues.auth_seq_id.value(rIdx)
+
+        const labelSeqId =
+          model.atomicHierarchy.residues.label_seq_id.value(rIdx)
+
         const labelCompId = model.atomicHierarchy.atoms.label_comp_id.value(
           elems[0]!.eIdx,
         )
@@ -35,6 +39,7 @@ export function getResidues(component: Component, chain: string): Residue[] {
           chain: chain,
           authSeqId,
           labelCompId,
+          labelSeqId,
           elements,
         }
       })
