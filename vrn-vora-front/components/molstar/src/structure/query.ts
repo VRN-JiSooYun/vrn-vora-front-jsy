@@ -8,6 +8,9 @@ import { MolScriptBuilder as MS } from 'molstar/lib/mol-script/language/builder'
 import { specificChain } from './chain'
 import type { Residue } from '../types'
 
+/**
+ * @param chain - auth_asym_id
+ */
 export function inChain(chain: string) {
   const label = 'Chain ' + chain
 

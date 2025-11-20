@@ -1,6 +1,12 @@
 import type { ElementIndex, Unit } from 'molstar/lib/mol-model/structure'
 import type { Component, Residue, Element } from '../types'
 
+/**
+ *
+ * @param component
+ * @param chain - auth_asym_id
+ * @returns
+ */
 export function getResidues(component: Component, chain: string): Residue[] {
   const structure = component.data!
   const model = structure.model

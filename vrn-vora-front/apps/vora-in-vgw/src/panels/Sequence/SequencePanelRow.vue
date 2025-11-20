@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { getProteinOneLetterCode } from 'molstar/lib/mol-model/sequence/constants'
-import type {
-  VoraMolstar,
-  VoraProteinChain,
-  VoraResidue,
+import {
+  // getResiduesInludeMissing2,
+  type VoraMolstar,
+  type VoraProteinChain,
+  type VoraResidue,
 } from '@vrn-vora-front/components-molstar'
+
+export interface MissingResidueInfo {
+  label_seq_id: number
+  label_comp_id: string
+}
 
 const props = defineProps<{
   vm: VoraMolstar
@@ -14,21 +20,23 @@ const props = defineProps<{
 
 const entryLabel = computed(() => props.protein.model.entry.label)
 const multiModels = computed(() => props.protein.model.entry.models.length > 1)
-const modelIndexForHuman = computed(() => props.protein.model.modelIndex + 1)
+const modelIndex = computed(() => props.protein.model.modelIndex)
+const modelIndexForHuman = computed(
+  () => props.protein.model.model.data!.modelNum,
+)
 const chainId = computed(() => props.protein.chain)
 
 function* getResidues() {
   if (props.protein.residues.length === 0) return
 
-  console.log(
-    'protein data',
-    props.protein.model.protein.component.data?.polymerGapCount,
-  )
+  const component = props.protein.model.protein.component.data!
+  const model = props.protein.model.model.data!
 
-  console.log(
-    'missing',
-    props.protein.model.model.data?.properties.missingResidues,
-  )
+  // const b2 = getResiduesInludeMissing2(props.protein.component, 'A')
+
+  console.log('SEQ', props.protein.chain, props.protein.sequence)
+
+  // console.log('Missing residues', b2)
 
   const residues = props.protein.residues.values()
 
