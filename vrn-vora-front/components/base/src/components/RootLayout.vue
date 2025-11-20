@@ -92,6 +92,7 @@ onMounted(() => {
       <!-- overflow-x-hidden for left right panel resize -->
       <!-- overflow-y-hidden for bottomPanel size:0 & open: true -->
       <div class="flex-1 flex flex-col overflow-hidden">
+        <slot name="sequence-panel" />
         <main
           class="overflow-hidden z-100 relative"
           :style="{ height: editorAreaHeight }"

@@ -9,6 +9,18 @@ export function getChainEntries(model: Model) {
 
   return new Set(chains).values().toArray().sort()
 }
+// export function getChainEntries(model: Model): Chain[] {
+//   return model
+//     .data!.properties.structAsymMap.entries()
+//     .map(([label_asym_id, { auth_id, entity_id, id }]) => ({
+//       labelAsymId: label_asym_id,
+//       authAsymId: auth_id,
+//       entityId: entity_id,
+//       asymId: id,
+//     }))
+//     .toArray()
+//     .sort((a, b) => a.authAsymId.localeCompare(b.authAsymId))
+// }
 
 export function specificChain(chain: string) {
   return MS.core.rel.eq([

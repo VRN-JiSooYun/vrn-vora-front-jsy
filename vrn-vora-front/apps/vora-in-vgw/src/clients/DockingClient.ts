@@ -68,6 +68,10 @@ type JobResult = {
 class DockingClient {
   readonly base = mande('/vora/api/docking')
 
+  async health() {
+    return await this.base.get('health')
+  }
+
   async adjustSMILES(smiles: string, ph: number) {
     type Response = { smiles: string }
     return await this.base.post<Response>('pka', { smiles, ph })

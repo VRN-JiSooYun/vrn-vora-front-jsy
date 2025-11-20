@@ -1,6 +1,12 @@
 import type { ElementIndex, Unit } from 'molstar/lib/mol-model/structure'
 import type { Component, Residue, Element } from '../types'
 
+/**
+ *
+ * @param component
+ * @param chain - auth_asym_id
+ * @returns
+ */
 export function getResidues(component: Component, chain: string): Residue[] {
   const structure = component.data!
   const model = structure.model
@@ -19,6 +25,10 @@ export function getResidues(component: Component, chain: string): Residue[] {
       .entries()
       .map(([rIdx, elems]) => {
         const authSeqId = model.atomicHierarchy.residues.auth_seq_id.value(rIdx)
+
+        const labelSeqId =
+          model.atomicHierarchy.residues.label_seq_id.value(rIdx)
+
         const labelCompId = model.atomicHierarchy.atoms.label_comp_id.value(
           elems[0]!.eIdx,
         )
@@ -35,6 +45,7 @@ export function getResidues(component: Component, chain: string): Residue[] {
           chain: chain,
           authSeqId,
           labelCompId,
+          labelSeqId,
           elements,
         }
       })

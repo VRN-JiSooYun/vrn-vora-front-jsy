@@ -115,6 +115,13 @@ function openNewVora() {
         <IconButton
           preset="default"
           category="codicon"
+          :name="state.topPanel.open ? 'layout-panel' : 'layout-panel-off'"
+          class="text-[18px] *:rotate-180"
+          @click="state.topPanel.open = !state.topPanel.open"
+        />
+        <IconButton
+          preset="default"
+          category="codicon"
           :name="
             state.rightPanel.open
               ? 'layout-sidebar-right'

@@ -14,6 +14,13 @@ export type Component =
 export type Representation =
   StateObjectSelector<PluginStateObject.Molecule.Structure.Representation3D>
 
+export type Chain = {
+  labelAsymId: string
+  authAsymId: string
+  entityId: string
+  asymId: string
+}
+
 export type Residue = {
   /**
    * molstar residueIndex, 0-based index
@@ -27,6 +34,10 @@ export type Residue = {
    * @example 696
    */
   authSeqId: number
+  /**
+   * @example 3
+   */
+  labelSeqId: number
   /**
    * @example 'GLY'
    */

@@ -6,6 +6,10 @@ class SuperposeClient {
   // readonly base = mande('http://172.16.1.203:8100')
   readonly base = mande('/vora/api/superpose')
 
+  async health() {
+    return await this.base.get('health')
+  }
+
   /**
    * returns transformation matrices for each mobile file to align to the reference file
    * order of mobiles in the response matches the order of mobiles in the request
