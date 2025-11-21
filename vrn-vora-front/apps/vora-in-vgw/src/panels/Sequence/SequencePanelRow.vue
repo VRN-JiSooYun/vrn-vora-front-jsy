@@ -4,10 +4,18 @@ import type {
   VoraMolstar,
   VoraProteinChain,
 } from '@vrn-vora-front/components-molstar'
+import { vClickOrDblclick } from '../../utils/directives/clickOrDblclick'
 
 const props = defineProps<{
   vm: VoraMolstar
   protein: VoraProteinChain
+}>()
+
+const emit = defineEmits<{
+  selectionctrlclick: [index: number]
+  selectionshiftclick: [index: number]
+  selectiondblclick: [event: PointerEvent, index: number]
+  selectionclick: [index: number]
 }>()
 
 const entryLabel = computed(() => props.protein.model.entry.label)
@@ -26,6 +34,12 @@ const chainId = computed(() => props.protein.chain)
           ? `${entryLabel}\nModel Num: ${modelNum}\nChain: ${chainId}`
           : `${entryLabel}\nChain: ${chainId}`
       "
+      @mouseenter="vm.managers.interaction.highlightOnly(protein.component)"
+      @mouseleave="vm.managers.interaction.clearHighlights()"
+      @click.ctrl.exact="
+        vm.managers.interaction.selectToggle(protein.component)
+      "
+      @click.exact="vm.managers.interaction.selectOnly(protein.component)"
     >
       <span class="inline-block">{{ entryLabel }}</span>
 
@@ -53,6 +67,21 @@ const chainId = computed(() => props.protein.chain)
 
       <ruby
         v-else
+        v-click-or-dblclick="{
+          click: (event) => {
+            switch (true) {
+              case event.ctrlKey && event.shiftKey:
+                return
+              case event.ctrlKey:
+                return emit('selectionctrlclick', index)
+              case event.shiftKey:
+                return emit('selectionshiftclick', index)
+              default:
+                return emit('selectionclick', index)
+            }
+          },
+          dblclick: (event) => emit('selectiondblclick', event, index),
+        }"
         :data-code="part.code"
         :title="`${props.protein.chain}: ${part.labelCompId} ${part.authSeqId}`"
         @mouseenter="
@@ -61,7 +90,7 @@ const chainId = computed(() => props.protein.chain)
         @mouseleave="vm.managers.interaction.clearHighlights()"
         ><rt
           v-if="index % 10 === 0"
-          class="absolute left-0 bottom-full text-[1em] leading-none font-medium border-l-2 pl-px"
+          class="auth-seq-id"
           >{{ part.authSeqId }}</rt
         ></ruby
       >
@@ -94,6 +123,20 @@ ruby.missing {
   & rt {
     color: gray;
   }
+
+  cursor: not-allowed;
+}
+
+ruby rt.auth-seq-id {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  font-size: 1em;
+  line-height: 1;
+  font-weight: 500;
+  border-left-style: solid;
+  border-left-width: 2px;
+  padding-left: 1px;
 }
 
 /* Plan A: Maestro Color Palette */
