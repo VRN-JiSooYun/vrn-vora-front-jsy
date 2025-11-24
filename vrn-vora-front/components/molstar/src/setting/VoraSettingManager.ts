@@ -4,6 +4,7 @@ import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import { PostprocessingParams } from 'molstar/lib/mol-canvas3d/passes/postprocessing'
 import { ParamDefinition as PD } from 'molstar/lib/mol-util/param-definition'
 import { Subject } from 'rxjs'
+import { VoraMolstarSpec } from '../VoraMolstarSpec'
 
 export class VoraSettingManager {
   readonly vm: VoraMolstar
@@ -331,6 +332,23 @@ export class VoraSettingManager {
         },
       })
     }
+  }
+
+  setCameraAxis(visible: boolean) {
+    const AXES_OFF = {
+      name: 'off',
+    } as const
+    const AXES_ON = structuredClone(
+      VoraMolstarSpec.canvas3d!.camera!.helper!.axes!,
+    )
+
+    this.#plugin.canvas3d?.setProps({
+      camera: {
+        helper: {
+          axes: visible ? AXES_ON : AXES_OFF,
+        },
+      },
+    })
   }
 
   setDebug(debug: {

@@ -128,4 +128,4 @@ export const VoraMolstarSpec: PluginSpec = {
     // src/mol-plugin/config.ts
     [PluginConfig.VolumeStreaming.Enabled, false],
   ],
-}
+} as const
