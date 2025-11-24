@@ -8,6 +8,7 @@ import { useNotificationStore } from '../../../notification/store'
 import { vClickOrDblclick } from '../../../utils/directives/clickOrDblclick'
 import { vFocus } from '../../../utils/directives/focus'
 import type { VoraStructureEntry } from '@vrn-vora-front/components-molstar'
+import { Color } from 'molstar/lib/mol-util/color'
 
 const props = defineProps<{
   row: Row
@@ -238,10 +239,16 @@ function download(entry: VoraStructureEntry) {
         />
 
         <span
-          v-if="isRenaming === false"
-          class="w-full inline-block truncate"
+          v-if="isRenaming === false && row.type === 'entry-singlemodel'"
+          class="w-full inline-flex flex-row items-center truncate"
           @dblclick="enterRename"
         >
+          <div
+            class="size-[1em] bg-amber-500 mr-1 shrink-0"
+            :style="{
+              backgroundColor: Color.toHexStyle(row.entry.color),
+            }"
+          />
           {{ row.title }}
         </span>
         <input
