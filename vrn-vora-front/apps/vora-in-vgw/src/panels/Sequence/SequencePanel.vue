@@ -69,7 +69,10 @@ function handleSelectionShiftClick(protein: VoraProteinChain, index: number) {
     return
   }
 
-  if (lastPart.residue.component.ref === part.residue.component.ref) {
+  if (
+    lastPart.residue.model.structure.ref === part.residue.model.structure.ref &&
+    lastPart.labelAsymId === part.labelAsymId
+  ) {
     // range in same protein chain
     const [start, end] = [lastClickedSelected.index, index].sort(
       (a, b) => a - b,
@@ -223,6 +226,13 @@ function handleSelectionDblClick(
         (index) => handleSelectionShiftClick(protein, index)
       "
     />
+
+    <div
+      v-if="proteinsPerChain.length === 0"
+      class="col-span-2 w-full h-[calc(2em+14px)] flex justify-center items-center text-white"
+    >
+      No Protein Chain
+    </div>
   </div>
 </template>
 
