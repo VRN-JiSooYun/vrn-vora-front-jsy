@@ -120,48 +120,50 @@ function handleSelectionShiftClick(protein: VoraProteinChain, index: number) {
           : lastClickedSelected.index,
     } as const
 
-    proteinsPerChain.value
-      .slice(start.proteinIndex, end.proteinIndex + 1)
-      .forEach((p, i, arr) => {
-        const remapBase = p.component.data!
-        switch (i) {
-          case 0:
-            // first protein chain
-            const startRange = p.sequence
-              .slice(start.residueIndex)
-              .filter((part) => part.missing === false)
-              .reduce((acc, cur) => {
-                const curLoci = StructureElement.Loci.all(
-                  cur.residue.component.data!,
-                )
-                const remapped = StructureElement.Loci.remap(curLoci, remapBase)
-                return StructureElement.Loci.union(acc, remapped)
-              }, StructureElement.Loci.none(remapBase))
+    Map.groupBy(
+      proteinsPerChain.value
+        .slice(start.proteinIndex, end.proteinIndex + 1)
+        .flatMap((p, i, arr) => {
+          const structure = protein.model.structure
+          switch (i) {
+            case 0:
+              // first protein chain
+              return p.sequence
+                .slice(start.residueIndex)
+                .filter((part) => part.missing === false)
+                .map((part) => ({
+                  structure,
+                  comp: part.residue.component,
+                }))
 
-            vm.managers.interaction.select(startRange)
+            case arr.length - 1:
+              // last protein chain
+              return p.sequence
+                .slice(0, end.residueIndex + 1)
+                .filter((part) => part.missing === false)
+                .map((part) => ({
+                  structure,
+                  comp: part.residue.component,
+                }))
 
-            break
-          case arr.length - 1:
-            // last protein chain
-            const lastRange = p.sequence
-              .slice(0, end.residueIndex + 1)
-              .filter((part) => part.missing === false)
-              .reduce((acc, cur) => {
-                const curLoci = StructureElement.Loci.all(
-                  cur.residue.component.data!,
-                )
-                const remapped = StructureElement.Loci.remap(curLoci, remapBase)
-                return StructureElement.Loci.union(acc, remapped)
-              }, StructureElement.Loci.none(remapBase))
+            // middle protein chains
+            default:
+              return { structure, comp: p.component }
+          }
+        }),
+      (part) => part.structure.ref,
+    ).forEach((parts) => {
+      const remapBase = parts.at(0)!.structure.data!
+      const emptyLoci = StructureElement.Loci.none(remapBase)
 
-            vm.managers.interaction.select(lastRange)
-            break
-          // middle protein chains
-          default:
-            vm.managers.interaction.select(p.component)
-            break
-        }
-      })
+      const loci = parts.reduce((acc, cur) => {
+        const curLoci = StructureElement.Loci.all(cur.comp.data!)
+        const remapped = StructureElement.Loci.remap(curLoci, remapBase)
+        return StructureElement.Loci.union(acc, remapped)
+      }, emptyLoci)
+
+      vm.managers.interaction.select(loci)
+    })
   }
 
   lastClickedSelected = { proteinRef: protein.component.ref, index }
