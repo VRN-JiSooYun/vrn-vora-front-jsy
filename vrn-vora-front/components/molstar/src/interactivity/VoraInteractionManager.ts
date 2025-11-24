@@ -130,6 +130,10 @@ export class VoraInteractionManager {
   }
 
   selectOnly(selector: StateObjectSelector) {
+    // you should call clearSelections
+    // because selectOnly just clear structure that loci based on
+    this.clearSelections()
+
     const structure = selector?.data
     if (!structure) return
 

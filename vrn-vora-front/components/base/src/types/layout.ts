@@ -23,7 +23,9 @@ export type Layout = {
     active: string | null
   }
   topPanel: {
+    height: number
     open: boolean
+    active: string | null
   }
   bottomPanel: {
     height: number
@@ -61,7 +63,9 @@ export const DefaultLayout: Layout = {
     active: 'navigator',
   },
   topPanel: {
+    height: 46,
     open: true,
+    active: 'sequence',
   },
   bottomPanel: {
     height: 160,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useLayoutStore } from '../../layout/store'
 import { useVoraMolstar } from '../../voramolstar/store'
 import SequencePanelRow from './SequencePanelRow.vue'
@@ -18,20 +18,18 @@ const proteinsPerChain = computed(() => {
     .flatMap((m) => m.protein.chains.values().toArray())
 })
 
-// scrollIntoView when hovering
-const containerHeight = computed(() => {
-  if (!layout$.layout.topPanel.open) return '0px'
-
-  switch (proteinsPerChain.value.length) {
-    case 0:
-    case 1:
-      return `calc(2em * 1 + 12px)`
-    case 2:
-      return `calc(2em * 2 + 12px)`
-    default:
-      return `calc(2em * 3 + 12px)`
-  }
-})
+watch(
+  () => proteinsPerChain.value.length,
+  (length, prevLength) => {
+    const rowHeight = 16 * 2 // 1em to px in sequence panel
+    if (length > prevLength) {
+      const contentHeight = length * rowHeight + 14
+      if (layout$.layout.topPanel.height < contentHeight) {
+        layout$.layout.topPanel.height = Math.min(contentHeight, 300)
+      }
+    }
+  },
+)
 
 let lastClickedSelected: { proteinRef: string; index: number } | null = null
 
@@ -124,7 +122,7 @@ function handleSelectionShiftClick(protein: VoraProteinChain, index: number) {
       proteinsPerChain.value
         .slice(start.proteinIndex, end.proteinIndex + 1)
         .flatMap((p, i, arr) => {
-          const structure = protein.model.structure
+          const structure = p.model.structure
           switch (i) {
             case 0:
               // first protein chain
@@ -209,10 +207,7 @@ function handleSelectionDblClick(
 
 <template>
   <div
-    class="panel shrink-0 bg-[#283136] text-white google-sans-code leading-none text-[1em] grid grid-cols-[80px_auto] auto-rows-max gap-0 w-full overflow-auto transition-all duration-300"
-    :style="{
-      height: containerHeight,
-    }"
+    class="panel shrink-0 bg-[#283136] text-white google-sans-code leading-none text-[1em] grid grid-cols-[80px_auto] auto-rows-max gap-0 w-full h-full overflow-auto"
   >
     <SequencePanelRow
       v-for="protein in proteinsPerChain"
