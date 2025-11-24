@@ -43,13 +43,13 @@ class VoraProteinResidue extends VoraResidue {
   }
 }
 
-const SequencePDBMissingPart = {
+const SequenceMissingPartCannotGuess = {
   missing: true,
   code: '_',
   title: 'Missing _',
 } as const
 
-type SequencePDBMissingPart = typeof SequencePDBMissingPart
+type SequenceMissingPartCannotGuess = typeof SequenceMissingPartCannotGuess
 
 type SequenceCIFMissingPart = {
   missing: {
@@ -74,7 +74,7 @@ type SequencePresentPart = {
 
 type Sequence = (
   | SequencePresentPart
-  | SequencePDBMissingPart
+  | SequenceMissingPartCannotGuess
   | SequenceCIFMissingPart
 )[]
 
@@ -95,7 +95,7 @@ class VoraProteinChain extends VoraChain<VoraProteinResidue> {
   #buildSequence(): Sequence {
     const model = this.model.model.data!
 
-    if (this.model.entry.format === 'mmcif') {
+    if (this.model.entry.format === 'mmcif' && this.model.hasEntityPolySeq) {
       const sequence =
         Array.from(model.atomicHierarchy.chains.auth_asym_id.toArray())
           .map((id, idx) => {
@@ -114,6 +114,12 @@ class VoraProteinChain extends VoraChain<VoraProteinResidue> {
             const entitySeq = model.sequence.byEntityKey[entityKey]
             if (!entitySeq || entitySeq.sequence.kind !== 'protein') return []
 
+            // https://mmcif.wwpdb.org/dictionaries/mmcif_pdbx_v40.dic/Items/_entity_poly_seq.num.html
+            //
+            // The value of _entity_poly_seq.num must uniquely and sequentially identify a record in the ENTITY_POLY_SEQ list.
+            // Note that this item must be a number and that the sequence numbers **must progress in increasing numerical order.**
+            //
+            // so, we can assume that _entity_poly_seq.num increases by 1
             return Array.from({ length: entitySeq.sequence.length })
               .map((_, i) => {
                 const labelSeqId = entitySeq.sequence.seqId.value(i) // label_seq_id
@@ -142,24 +148,32 @@ class VoraProteinChain extends VoraChain<VoraProteinResidue> {
                 } else {
                   const residue = this.residues.find(
                     (r) => r.residue.labelSeqId === labelSeqId,
-                  )!
+                  )
 
-                  return {
-                    missing: false,
-                    code: oneLetterCode,
-                    labelAsymId: c.label_asym_id,
-                    labelCompId,
-                    labelSeqId,
-                    authSeqId: residue.residue.authSeqId,
-                    residue,
-                  } as SequencePresentPart
+                  return residue
+                    ? ({
+                        missing: false,
+                        code: oneLetterCode,
+                        labelAsymId: c.label_asym_id,
+                        labelCompId,
+                        labelSeqId,
+                        authSeqId: residue.residue.authSeqId,
+                        residue,
+                      } as SequencePresentPart)
+                    : // spcified on _entity_poly_seq & not specified as missing residue
+                      // but not found in residues -> should not happen! (see above comment)
+                      // then we fill this part with just '_'
+                      SequenceMissingPartCannotGuess
                 }
               })
               .filter((c) => c !== undefined)
           })
           .find((list) => list.length > 0) ?? []
       return sequence
-    } else if (this.model.entry.format === 'pdb') {
+    } else if (
+      this.model.entry.format === 'pdb' ||
+      this.model.entry.format === 'mmcif'
+    ) {
       const first = this.residues.at(0)
       if (!first) return []
 
@@ -174,7 +188,7 @@ class VoraProteinChain extends VoraChain<VoraProteinResidue> {
 
         const residue = r.value
         while (residue.residue.authSeqId > index) {
-          sequence.push(SequencePDBMissingPart)
+          sequence.push(SequenceMissingPartCannotGuess)
           index++
         }
 

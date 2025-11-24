@@ -7,7 +7,7 @@ import {
 import type { Representation } from 'molstar/lib/mol-repr/representation'
 import { MarkerAction } from 'molstar/lib/mol-util/marker-action'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
-import { type StateObjectSelector } from 'molstar/lib/mol-state'
+import { StateObjectSelector } from 'molstar/lib/mol-state'
 import {
   Bond,
   Structure,
@@ -120,15 +120,20 @@ export class VoraInteractionManager {
     this.#plugin.managers.interactivity.lociSelects.deselect({ loci })
   }
 
-  select(selector: StateObjectSelector) {
-    const structure = selector?.data
-    if (!structure) return
+  select(selector: StateObjectSelector): void
+  select(loci: Loci): void
+  select(arg: StateObjectSelector | Loci): void {
+    const loci = this.#toLoci(arg)
+    if (loci == null) return
 
-    const loci = StructureElement.Loci.all(structure)
     this.#plugin.managers.interactivity.lociSelects.select({ loci })
   }
 
   selectOnly(selector: StateObjectSelector) {
+    // you should call clearSelections
+    // because selectOnly just clear structure that loci based on
+    this.clearSelections()
+
     const structure = selector?.data
     if (!structure) return
 
@@ -732,6 +737,17 @@ export class VoraInteractionManager {
     // deselect original selection
     for (const loci of refs) {
       this.vm.plugin.managers.interactivity.lociSelects.deselect({ loci })
+    }
+  }
+
+  #toLoci = (selectorOrLoci: StateObjectSelector | Loci) => {
+    if (selectorOrLoci instanceof StateObjectSelector) {
+      const structure = selectorOrLoci?.data
+      if (!structure) return null
+
+      return StructureElement.Loci.all(structure)
+    } else {
+      return selectorOrLoci
     }
   }
 

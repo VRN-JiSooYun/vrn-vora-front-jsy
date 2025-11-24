@@ -4,6 +4,7 @@ import { getTreeRows, type Row } from './TreeRowMaker'
 import { PanelSection } from '@vrn-vora-front/components-base'
 import TreeSectionRow from './TreeSectionRow.vue'
 import { useVoraMolstar } from '../../../voramolstar/store'
+import { StructureElement } from 'molstar/lib/mol-model/structure'
 
 const vm$ = useVoraMolstar()
 const props = {
@@ -127,8 +128,19 @@ function handleSelectionShiftClick(row: Row) {
   // GOLDEN RULE: current row whenever
   chunks.push([row])
 
-  for (const row of chunks.flat())
-    props.vm.managers.interaction.select(row.target)
+  Map.groupBy(chunks.flat(), (row) => row.entryTarget.ref)
+    .values()
+    .forEach((rows) => {
+      if (rows.length === 0) return
+      const remappedBase = rows.at(0)!.entryTarget.data!
+
+      const loci = rows.reduce((acc, cur) => {
+        const curLoci = StructureElement.Loci.all(cur.target.data!)
+        const remapped = StructureElement.Loci.remap(curLoci, remappedBase)
+        return StructureElement.Loci.union(acc, remapped)
+      }, StructureElement.Loci.none(remappedBase))
+      props.vm.managers.interaction.select(loci)
+    })
 
   lastClickedSelected = row
 }

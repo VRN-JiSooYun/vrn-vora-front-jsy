@@ -254,7 +254,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     <!-- >>>>LEFT PANEL<<<< -->
 
     <!-- >>>>SEQUENCE AREA<<<< -->
-    <template #sequence-panel>
+    <template #toppanel>
       <SequencePanel v-if="vm$.vm" />
     </template>
     <!-- >>>>SEQUENCE AREA<<<< -->

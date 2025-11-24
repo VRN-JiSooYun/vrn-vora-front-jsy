@@ -4,16 +4,32 @@ import type {
   VoraMolstar,
   VoraProteinChain,
 } from '@vrn-vora-front/components-molstar'
+import { vClickOrDblclick } from '../../utils/directives/clickOrDblclick'
+import { computedObservable } from '../../utils/composable/rxjs'
 
 const props = defineProps<{
   vm: VoraMolstar
   protein: VoraProteinChain
 }>()
 
+const emit = defineEmits<{
+  selectionctrlclick: [index: number]
+  selectionshiftclick: [index: number]
+  selectiondblclick: [event: PointerEvent, index: number]
+  selectionclick: [index: number]
+}>()
+
 const entryLabel = computed(() => props.protein.model.entry.label)
 const multiModels = computed(() => props.protein.model.entry.models.length > 1)
 const modelNum = computed(() => props.protein.model.model.data!.modelNum)
 const chainId = computed(() => props.protein.chain)
+
+const parts = computedObservable(props.vm.managers.structure.changed, () => {
+  return props.protein.sequence.map((part) => ({
+    ...part,
+    selected: part.missing ? false : part.residue.selection.state !== 'none',
+  }))
+})
 </script>
 
 <template>
@@ -26,6 +42,12 @@ const chainId = computed(() => props.protein.chain)
           ? `${entryLabel}\nModel Num: ${modelNum}\nChain: ${chainId}`
           : `${entryLabel}\nChain: ${chainId}`
       "
+      @mouseenter="vm.managers.interaction.highlightOnly(protein.component)"
+      @mouseleave="vm.managers.interaction.clearHighlights()"
+      @click.ctrl.exact="
+        vm.managers.interaction.selectToggle(protein.component)
+      "
+      @click.exact="vm.managers.interaction.selectOnly(protein.component)"
     >
       <span class="inline-block">{{ entryLabel }}</span>
 
@@ -41,7 +63,7 @@ const chainId = computed(() => props.protein.chain)
   <!-- Sequence Column -->
   <div class="h-[2em] flex flex-row flex-nowrap items-end">
     <template
-      v-for="(part, index) in props.protein.sequence"
+      v-for="(part, index) in parts"
       :key="part.missing ? `${part.code}|${index}` : part.labelSeqId"
     >
       <ruby
@@ -53,6 +75,24 @@ const chainId = computed(() => props.protein.chain)
 
       <ruby
         v-else
+        v-click-or-dblclick="{
+          click: (event) => {
+            switch (true) {
+              case event.ctrlKey && event.shiftKey:
+                return
+              case event.ctrlKey:
+                return emit('selectionctrlclick', index)
+              case event.shiftKey:
+                return emit('selectionshiftclick', index)
+              default:
+                return emit('selectionclick', index)
+            }
+          },
+          dblclick: (event) => emit('selectiondblclick', event, index),
+        }"
+        :class="{
+          selected: part.residue.selection.state !== 'none',
+        }"
         :data-code="part.code"
         :title="`${props.protein.chain}: ${part.labelCompId} ${part.authSeqId}`"
         @mouseenter="
@@ -61,7 +101,7 @@ const chainId = computed(() => props.protein.chain)
         @mouseleave="vm.managers.interaction.clearHighlights()"
         ><rt
           v-if="index % 10 === 0"
-          class="absolute left-0 bottom-full text-[1em] leading-none font-medium border-l-2 pl-px"
+          class="auth-seq-id"
           >{{ part.authSeqId }}</rt
         ></ruby
       >
@@ -88,131 +128,112 @@ ruby {
 
   background-color: black;
 }
+/*
+ruby.selected[data-code='D' i] {
+  background-color: black;
+} */
 
 ruby.missing {
   color: gray;
   & rt {
     color: gray;
   }
+
+  cursor: not-allowed;
 }
 
-/* Plan A: Maestro Color Palette */
+ruby rt.auth-seq-id {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  font-size: 1em;
+  line-height: 1;
+  font-weight: 500;
+  border-left-style: solid;
+  border-left-width: 2px;
+  padding-left: 1px;
+}
+
 ruby[data-code='D' i],
 ruby[data-code='E' i] {
-  background-color: lch(from red 65 C H);
-
-  &:hover {
-    background-color: lch(from red 35 C H);
-  }
-
-  &.missing {
-    background-color: lch(from red 20 C H);
-
-    &:hover {
-      background-color: lch(from red 10 C H);
-    }
-  }
+  /* acidic, hydrophilic */
+  --seq-color-base: red;
 }
+
 ruby[data-code='H' i],
 ruby[data-code='K' i],
 ruby[data-code='R' i] {
-  background-color: lch(from blue 65 C H);
-
-  &:hover {
-    background-color: lch(from blue 35 C H);
-  }
-
-  &.missing {
-    background-color: lch(from blue 20 C H);
-
-    &:hover {
-      background-color: lch(from blue 10 C H);
-    }
-  }
+  /* basic, hydrophilic */
+  --seq-color-base: blue;
 }
+
 ruby[data-code='A' i],
 ruby[data-code='G' i],
 ruby[data-code='I' i],
 ruby[data-code='L' i],
 ruby[data-code='M' i],
 ruby[data-code='V' i] {
-  background-color: lch(from green 65 C H);
-
-  &:hover {
-    background-color: lch(from green 35 C H);
-  }
-
-  &.missing {
-    background-color: lch(from green 20 C H);
-
-    &:hover {
-      background-color: lch(from green 10 C H);
-    }
-  }
+  /* neutral, hydrophobic, aliphatic */
+  --seq-color-base: green;
 }
 
 ruby[data-code='F' i],
 ruby[data-code='W' i],
 ruby[data-code='Y' i] {
-  background-color: lch(from orange 65 C H);
-
-  &:hover {
-    background-color: lch(from orange 35 C H);
-  }
-
-  &.missing {
-    background-color: lch(from orange 20 C H);
-
-    &:hover {
-      background-color: lch(from orange 10 C H);
-    }
-  }
+  /* neutral, hydrophobic, aromatic */
+  --seq-color-base: orange;
 }
+
 ruby[data-code='N' i],
 ruby[data-code='S' i],
 ruby[data-code='T' i],
 ruby[data-code='Q' i] {
-  background-color: lch(from cyan 65 C H);
-
-  &:hover {
-    background-color: lch(from cyan 35 C H);
-  }
-
-  &.missing {
-    background-color: lch(from cyan 20 C H);
-
-    &:hover {
-      background-color: lch(from cyan 10 C H);
-    }
-  }
+  /* neutral, hydrophilic */
+  --seq-color-base: cyan;
 }
+
 ruby[data-code='C' i] {
-  background-color: lch(from yellow 65 C H);
+  /* primary thiol */
+  --seq-color-base: yellow;
+}
 
-  &:hover {
-    background-color: lch(from yellow 35 C H);
-  }
+ruby[data-code='P' i] {
+  /* imino acid */
+  --seq-color-base: darkgray;
+}
 
-  &.missing {
-    background-color: lch(from yellow 20 C H);
+ruby[data-code] {
+  &:not(.selected) {
+    background-color: hsl(
+      from var(--seq-color-base, black) h calc(s * 0.75) calc(l * 0.9)
+    );
 
     &:hover {
-      background-color: lch(from yellow 10 C H);
+      background-color: hsl(
+        from var(--seq-color-base, black) h calc(s * 0.75) calc(l * 0.5)
+      );
+    }
+
+    &.missing {
+      background-color: hsl(
+        from var(--seq-color-base, black) h calc(s * 0.75) calc(l * 0.3)
+      );
+
+      &:hover {
+        background-color: hsl(
+          from var(--seq-color-base, black) h calc(s * 0.75) calc(l * 0.1)
+        );
+      }
     }
   }
-}
-ruby[data-code='P' i] {
-  background-color: lch(from darkgray 65 C H);
 
-  &:hover {
-    background-color: lch(from darkgray 35 C H);
-  }
-
-  &.missing {
-    background-color: lch(from darkgray 20 C H);
+  &.selected {
+    color: hsl(from var(--seq-color-base, black) h calc(s * 3) l);
+    background-color: color-mix(in srgb, blue 70%, black 30%);
 
     &:hover {
-      background-color: lch(from darkgray 10 C H);
+      color: white;
+      background-color: black;
     }
   }
 }

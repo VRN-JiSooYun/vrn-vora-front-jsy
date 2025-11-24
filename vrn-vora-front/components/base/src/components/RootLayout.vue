@@ -7,8 +7,9 @@ import type { Layout } from '../types/layout'
 import ActivityBar from './ActivityBar/ActivityBar.vue'
 import StatusBar from './StatusBar.vue'
 import LeftPanel from './Panel/LeftPanel.vue'
+import TopPanel from './Panel/TopPanel.vue'
+import BottomPanel from './Panel/BottomPanel.vue'
 import RightPanel from './Panel/RightPanel.vue'
-import BottomPanel from './BottomPanel.vue'
 
 const state = defineModel<Layout>({
   required: true,
@@ -40,12 +41,14 @@ onMounted(() => {
   )
 })
 
+const topPanelRef = useTemplateRef('topPanel')
 const bottomPanelRef = useTemplateRef('bottomPanel')
 const editorAreaHeight = ref<string>()
 onMounted(() => {
+  const topPanelRootEl = topPanelRef.value!.$el as HTMLElement
   const bottomPanelRootEl = bottomPanelRef.value!.$el as HTMLElement
-  useResizeObserver([bottomPanelRootEl], () => {
-    editorAreaHeight.value = `calc(100% - ${bottomPanelRootEl.offsetHeight}px)`
+  useResizeObserver([topPanelRootEl, bottomPanelRootEl], () => {
+    editorAreaHeight.value = `calc(100% - ${topPanelRootEl.offsetHeight}px - ${bottomPanelRootEl.offsetHeight}px)`
   })
 })
 </script>
@@ -76,7 +79,7 @@ onMounted(() => {
         maxHeight: middleRowMaxHeight,
       }"
     >
-      <LeftPanel>
+      <LeftPanel class="shrink-0">
         <!-- <template #menu-top>
           <slot name="leftpanel-menu-top" />
         </template>
@@ -92,14 +95,22 @@ onMounted(() => {
       <!-- overflow-x-hidden for left right panel resize -->
       <!-- overflow-y-hidden for bottomPanel size:0 & open: true -->
       <div class="flex-1 flex flex-col overflow-hidden">
-        <slot name="sequence-panel" />
+        <TopPanel
+          ref="topPanel"
+          class="shrink-0"
+        >
+          <slot name="toppanel" />
+        </TopPanel>
         <main
           class="overflow-hidden z-100 relative"
           :style="{ height: editorAreaHeight }"
         >
           <slot name="editorarea" />
         </main>
-        <BottomPanel ref="bottomPanel">
+        <BottomPanel
+          ref="bottomPanel"
+          class="shrink-0"
+        >
           <template #menu>
             <slot name="bottompanel-menu" />
           </template>
@@ -114,7 +125,7 @@ onMounted(() => {
         </BottomPanel>
       </div>
 
-      <RightPanel>
+      <RightPanel class="shrink-0">
         <template #detail>
           <slot name="rightpanel-detail" />
         </template>

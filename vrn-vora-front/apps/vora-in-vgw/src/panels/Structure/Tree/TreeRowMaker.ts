@@ -20,6 +20,7 @@ import type {
   VoraWaterEntity,
   VoraWaterResidue,
 } from '@vrn-vora-front/components-molstar'
+import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import type { StateObjectSelector } from 'molstar/lib/mol-state'
 
 export type Row = ModelRow | EntityRow | ChainRow | ResidueRow
@@ -27,6 +28,7 @@ export type Row = ModelRow | EntityRow | ChainRow | ResidueRow
 type RowCommon = {
   id: string
   target: StateObjectSelector
+  entryTarget: StateObjectSelector<PluginStateObject.Molecule.Structure>
   entryLast?: true
 }
 export type ModelRow = {
@@ -93,10 +95,13 @@ function getRowsFromModel(model: VoraModel): Row[] {
   const modelVisible = model.modelVisible
   if (modelVisible === false) return []
 
+  const entryTarget = model.structure
+
   const modelRow: ModelRow = {
     type: 'model',
     id: model.structure.cell!.transform.ref,
     target: model.structure,
+    entryTarget: entryTarget,
     isCollapsed: !!model.structure.cell?.state.isCollapsed,
     model: model,
   }
@@ -104,12 +109,12 @@ function getRowsFromModel(model: VoraModel): Row[] {
     return [modelRow]
   } else {
     const rowsFromEntity = [
-      ...getRowsFromEntity(model.protein),
-      ...getRowsFromEntity(model.nucleic),
-      ...getRowsFromEntity(model.ligand),
-      ...getRowsFromEntity(model.lipid),
-      ...getRowsFromEntity(model.ion),
-      ...getRowsFromEntity(model.water),
+      ...getRowsFromEntity(model.protein, entryTarget),
+      ...getRowsFromEntity(model.nucleic, entryTarget),
+      ...getRowsFromEntity(model.ligand, entryTarget),
+      ...getRowsFromEntity(model.lipid, entryTarget),
+      ...getRowsFromEntity(model.ion, entryTarget),
+      ...getRowsFromEntity(model.water, entryTarget),
     ]
 
     rowsFromEntity.unshift(modelRow)
@@ -125,6 +130,7 @@ function getRowsFromEntity(
     | VoraLipidEntity
     | VoraIonEntity
     | VoraWaterEntity,
+  entryTarget: StateObjectSelector<PluginStateObject.Molecule.Structure>,
 ): Row[] {
   if (entity.component == null) {
     return []
@@ -134,6 +140,7 @@ function getRowsFromEntity(
     type: 'entity',
     id: entity.component.cell!.transform.ref,
     target: entity.component,
+    entryTarget: entryTarget,
     isCollapsed: !!entity.component.cell?.state.isCollapsed,
     entity,
   }
@@ -145,7 +152,7 @@ function getRowsFromEntity(
       .entries()
       .toArray()
       .sort((a, b) => a[0].localeCompare(b[0]))
-      .flatMap(([, chain]) => getRowsFromChain(chain))
+      .flatMap(([, chain]) => getRowsFromChain(chain, entryTarget))
 
     rowsFromChains.unshift(entityRow)
     return rowsFromChains
@@ -160,6 +167,7 @@ function getRowsFromChain(
     | VoraLipidChain
     | VoraIonChain
     | VoraWaterChain,
+  entryTarget: StateObjectSelector<PluginStateObject.Molecule.Structure>,
 ): Row[] {
   if (chain.component == null) {
     return []
@@ -169,6 +177,7 @@ function getRowsFromChain(
     type: 'chain',
     id: chain.component.cell!.transform.ref,
     target: chain.component,
+    entryTarget: entryTarget,
     isCollapsed: !!chain.component.cell?.state.isCollapsed,
     chain,
   }
@@ -176,7 +185,9 @@ function getRowsFromChain(
   if (chainRow.isCollapsed) {
     return [chainRow]
   } else {
-    const rowsFromResidue = chain.residues.flatMap(getRowsFromResidue)
+    const rowsFromResidue = chain.residues.flatMap((r) =>
+      getRowsFromResidue(r, entryTarget),
+    )
     rowsFromResidue.unshift(chainRow)
     return rowsFromResidue
   }
@@ -190,6 +201,7 @@ function getRowsFromResidue(
     | VoraLipidResidue
     | VoraIonResidue
     | VoraWaterResidue,
+  entryTarget: StateObjectSelector<PluginStateObject.Molecule.Structure>,
 ): Row[] {
   if (residue.component == null) {
     return []
@@ -199,6 +211,7 @@ function getRowsFromResidue(
     type: 'residue',
     id: residue.component.cell!.transform.ref,
     target: residue.component,
+    entryTarget: entryTarget,
     isCollapsed: !!residue.component.cell?.state.isCollapsed,
     residue,
   }

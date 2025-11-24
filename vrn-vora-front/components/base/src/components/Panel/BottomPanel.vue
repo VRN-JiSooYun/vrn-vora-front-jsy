@@ -6,11 +6,11 @@ import {
   type Ref,
   type ShallowRef,
 } from 'vue'
-import { DefaultLayout, type Layout } from '../types/layout'
+import { DefaultLayout, type Layout } from '../../types/layout'
 
-import { ResizeHandle, useResize } from '../components/Resize'
-import IconButton from './Button/IconButton.vue'
-import { hasSlotContent } from '../utils/vue-slot'
+import { ResizeHandle, useResize } from '../Resize'
+import IconButton from '../Button/IconButton.vue'
+import { hasSlotContent } from '../../utils/vue-slot'
 import { useElementBounding } from '@vueuse/core'
 
 const layoutDetails = inject<Ref<Layout>>('layoutDetail')!

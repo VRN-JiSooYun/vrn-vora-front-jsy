@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useLayoutStore } from '../../layout/store'
 import { useVoraMolstar } from '../../voramolstar/store'
 import SequencePanelRow from './SequencePanelRow.vue'
+import type { VoraProteinChain } from '@vrn-vora-front/components-molstar'
+import { StructureElement } from 'molstar/lib/mol-model/structure'
 
 const layout$ = useLayoutStore()
 const vm$ = useVoraMolstar()
+const vm = vm$.vm!
 
 const proteinsPerChain = computed(() => {
   return vm$.entries
@@ -15,35 +18,221 @@ const proteinsPerChain = computed(() => {
     .flatMap((m) => m.protein.chains.values().toArray())
 })
 
-// scrollIntoView when hovering
-const containerHeight = computed(() => {
-  if (!layout$.layout.topPanel.open) return '0px'
+watch(
+  () => proteinsPerChain.value.length,
+  (length, prevLength) => {
+    const rowHeight = 16 * 2 // 1em to px in sequence panel
+    if (length > prevLength) {
+      const contentHeight = length * rowHeight + 14
+      if (layout$.layout.topPanel.height < contentHeight) {
+        layout$.layout.topPanel.height = Math.min(contentHeight, 300)
+      }
+    }
+  },
+)
 
-  switch (proteinsPerChain.value.length) {
-    case 0:
-    case 1:
-      return `calc(2em * 1 + 12px)`
-    case 2:
-      return `calc(2em * 2 + 12px)`
-    default:
-      return `calc(2em * 3 + 12px)`
+let lastClickedSelected: { proteinRef: string; index: number } | null = null
+
+function handleSelectionClick(protein: VoraProteinChain, index: number) {
+  const part = protein.sequence.at(index)
+  if (part == null || part.missing) return
+
+  vm.managers.interaction.selectOnly(part.residue.component)
+
+  lastClickedSelected = { proteinRef: protein.component.ref, index }
+}
+
+function handleSelectionCtrlClick(protein: VoraProteinChain, index: number) {
+  const part = protein.sequence.at(index)
+  if (part == null || part.missing) return
+
+  vm.managers.interaction.selectToggle(part.residue.component)
+
+  lastClickedSelected = { proteinRef: protein.component.ref, index }
+}
+
+function handleSelectionShiftClick(protein: VoraProteinChain, index: number) {
+  if (lastClickedSelected == null) {
+    handleSelectionClick(protein, index)
+    return
   }
-})
+
+  const part = protein.sequence.at(index)
+  if (part == null || part.missing) return
+
+  const lastPart = proteinsPerChain.value
+    .find((p) => p.component.ref === lastClickedSelected!.proteinRef)
+    ?.sequence.at(lastClickedSelected!.index)
+
+  if (lastPart == null || lastPart.missing || part == null) {
+    handleSelectionClick(protein, index)
+    return
+  }
+
+  if (
+    lastPart.residue.model.structure.ref === part.residue.model.structure.ref &&
+    lastPart.labelAsymId === part.labelAsymId
+  ) {
+    // range in same protein chain
+    const [start, end] = [lastClickedSelected.index, index].sort(
+      (a, b) => a - b,
+    ) as [number, number]
+
+    const remappedBase = protein.component.data!
+
+    const loci = protein.sequence
+      .slice(start, end + 1)
+      .filter((p) => p.missing === false)
+      .reduce((acc, cur) => {
+        const curLoci = StructureElement.Loci.all(cur.residue.component.data!)
+        const remapped = StructureElement.Loci.remap(curLoci, remappedBase)
+        return StructureElement.Loci.union(acc, remapped)
+      }, StructureElement.Loci.none(remappedBase))
+
+    vm.managers.interaction.select(loci)
+  } else {
+    // range across different protein chains
+    const lastPartProteinIndex = proteinsPerChain.value.findIndex(
+      (p) => p.component.ref === lastClickedSelected!.proteinRef,
+    )
+    const partProteinIndex = proteinsPerChain.value.findIndex(
+      (p) => p.component.ref === protein.component.ref,
+    )
+
+    const start = {
+      proteinIndex:
+        partProteinIndex < lastPartProteinIndex
+          ? partProteinIndex
+          : lastPartProteinIndex,
+      residueIndex:
+        partProteinIndex < lastPartProteinIndex
+          ? index
+          : lastClickedSelected.index,
+    } as const
+
+    const end = {
+      proteinIndex:
+        partProteinIndex > lastPartProteinIndex
+          ? partProteinIndex
+          : lastPartProteinIndex,
+      residueIndex:
+        partProteinIndex > lastPartProteinIndex
+          ? index
+          : lastClickedSelected.index,
+    } as const
+
+    Map.groupBy(
+      proteinsPerChain.value
+        .slice(start.proteinIndex, end.proteinIndex + 1)
+        .flatMap((p, i, arr) => {
+          const structure = p.model.structure
+          switch (i) {
+            case 0:
+              // first protein chain
+              return p.sequence
+                .slice(start.residueIndex)
+                .filter((part) => part.missing === false)
+                .map((part) => ({
+                  structure,
+                  comp: part.residue.component,
+                }))
+
+            case arr.length - 1:
+              // last protein chain
+              return p.sequence
+                .slice(0, end.residueIndex + 1)
+                .filter((part) => part.missing === false)
+                .map((part) => ({
+                  structure,
+                  comp: part.residue.component,
+                }))
+
+            // middle protein chains
+            default:
+              return { structure, comp: p.component }
+          }
+        }),
+      (part) => part.structure.ref,
+    ).forEach((parts) => {
+      const remapBase = parts.at(0)!.structure.data!
+      const emptyLoci = StructureElement.Loci.none(remapBase)
+
+      const loci = parts.reduce((acc, cur) => {
+        const curLoci = StructureElement.Loci.all(cur.comp.data!)
+        const remapped = StructureElement.Loci.remap(curLoci, remapBase)
+        return StructureElement.Loci.union(acc, remapped)
+      }, emptyLoci)
+
+      vm.managers.interaction.select(loci)
+    })
+  }
+
+  lastClickedSelected = { proteinRef: protein.component.ref, index }
+}
+
+function handleSelectionDblClick(
+  event: PointerEvent,
+  protein: VoraProteinChain,
+  index: number,
+) {
+  const part = protein.sequence.at(index)
+  if (part == null || part.missing) return
+
+  // logic copied from TreeSection.vue
+  vm.managers.camera.focusObject({
+    targets: [
+      {
+        targetRef: part.residue.component.ref,
+      },
+    ],
+    // default value for focusObject
+    durationMs: 250,
+  })
+  setTimeout(() => {
+    vm.managers.setting.setClipping()
+  }, 260)
+
+  switch (true) {
+    case event.ctrlKey && event.shiftKey:
+      return
+    case event.ctrlKey:
+      handleSelectionCtrlClick(protein, index)
+      break
+    case event.shiftKey:
+      handleSelectionShiftClick(protein, index)
+      break
+    default:
+      handleSelectionClick(protein, index)
+      break
+  }
+}
 </script>
 
 <template>
   <div
-    class="panel shrink-0 bg-[#283136] text-white google-sans-code leading-none text-[1em] grid grid-cols-[80px_auto] auto-rows-max gap-0 w-full overflow-auto transition-all duration-300"
-    :style="{
-      height: containerHeight,
-    }"
+    class="panel shrink-0 bg-[#283136] text-white google-sans-code leading-none text-[1em] grid grid-cols-[80px_auto] auto-rows-max gap-0 w-full h-full overflow-auto"
   >
     <SequencePanelRow
       v-for="protein in proteinsPerChain"
       :key="protein.component.ref"
-      :vm="vm$.vm!"
+      :vm="vm"
       :protein="protein"
+      @selectiondblclick="
+        (event, index) => handleSelectionDblClick(event, protein, index)
+      "
+      @selectionclick="(index) => handleSelectionClick(protein, index)"
+      @selectionctrlclick="(index) => handleSelectionCtrlClick(protein, index)"
+      @selectionshiftclick="
+        (index) => handleSelectionShiftClick(protein, index)
+      "
     />
+
+    <div
+      v-if="proteinsPerChain.length === 0"
+      class="col-span-2 w-full h-[calc(2em+14px)] flex justify-center items-center text-white"
+    >
+      No Protein Chain
+    </div>
   </div>
 </template>
 

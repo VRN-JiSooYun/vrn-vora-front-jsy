@@ -14,6 +14,7 @@ import { getChainEntries } from '../chain'
 import { Mat4 } from 'molstar/lib/mol-math/linear-algebra'
 import type { SymmetryOperator } from 'molstar/lib/mol-math/geometry'
 import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
+import { MmcifFormat } from 'molstar/lib/mol-model-formats/structure/mmcif'
 
 export class VoraModel {
   static async create(
@@ -61,6 +62,23 @@ export class VoraModel {
 
   get label() {
     return this.model.obj?.label ?? 'ERROR'
+  }
+
+  get hasEntityPolySeq() {
+    if (this.entry.format !== 'mmcif') return false
+    if (this.model.data == null) return false
+
+    // Check if the model was created from an mmCIF file
+    if (MmcifFormat.is(this.model.data.sourceData)) {
+      // Access the entity_poly_seq category from the mmCIF database
+      const { entity_poly_seq } = this.model.data.sourceData.data.db
+
+      // Check if the category exists and has rows
+      return !!entity_poly_seq && entity_poly_seq._rowCount > 0
+    }
+
+    // If not mmCIF, it doesn't have entity_poly_seq
+    return false
   }
 
   get #allEntities() {
