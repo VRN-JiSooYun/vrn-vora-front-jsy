@@ -239,11 +239,15 @@ function download(entry: VoraStructureEntry) {
         />
 
         <span
-          v-if="isRenaming === false && row.type === 'entry-singlemodel'"
+          v-if="isRenaming === false"
           class="w-full inline-flex flex-row items-center truncate"
           @dblclick="enterRename"
         >
           <div
+            v-if="
+              row.type === 'entry-singlemodel' ||
+              row.type === 'entry-multimodel'
+            "
             class="size-[1em] bg-amber-500 mr-1 shrink-0"
             :style="{
               backgroundColor: Color.toHexStyle(row.entry.color),
