@@ -14,6 +14,7 @@ export const VoraMolstarSpec: PluginSpec = {
     // ),
     // PluginSpec.Behavior(PluginBehaviors.Representation.SelectLoci),
     PluginSpec.Behavior(PluginBehaviors.Camera.CameraAxisHelper),
+    PluginSpec.Behavior(PluginBehaviors.CustomProps.Interactions),
   ],
   animations: [],
   // src/mol-canvas3d/canvas3d.ts
