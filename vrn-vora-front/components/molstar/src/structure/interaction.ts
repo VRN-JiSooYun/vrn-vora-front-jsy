@@ -28,12 +28,36 @@ import {
   InteractionsShape,
 } from 'molstar/lib/extensions/interactions/transforms'
 
+import {
+  IonicProvider,
+  PiStackingProvider,
+  CationPiProvider,
+} from 'molstar/lib/mol-model-props/computed/interactions/charged'
+import { HalogenBondsProvider } from 'molstar/lib/mol-model-props/computed/interactions/halogen-bonds'
+import {
+  HydrogenBondsProvider,
+  WeakHydrogenBondsProvider,
+} from 'molstar/lib/mol-model-props/computed/interactions/hydrogen-bonds'
+import { HydrophobicProvider } from 'molstar/lib/mol-model-props/computed/interactions/hydrophobic'
+import { MetalCoordinationProvider } from 'molstar/lib/mol-model-props/computed/interactions/metal'
+import { ParamDefinition as PD } from 'molstar/lib/mol-util/param-definition'
+
 /**
  *  Methods are heavily copied from molstar's Interaction extension & example.
  *
  * - `src/examples/interactions/index.tsx`
  * - `src/extensions/interactions/transforms.ts`
  */
+const DefaultValues = {
+  ionic: PD.getDefaultValues(IonicProvider.params),
+  piStacking: PD.getDefaultValues(PiStackingProvider.params),
+  cationPi: PD.getDefaultValues(CationPiProvider.params),
+  halogenBonds: PD.getDefaultValues(HalogenBondsProvider.params),
+  hydrogenBonds: PD.getDefaultValues(HydrogenBondsProvider.params),
+  weakHydrogenBonds: PD.getDefaultValues(WeakHydrogenBondsProvider.params),
+  hydrophobic: PD.getDefaultValues(HydrophobicProvider.params),
+  metalCoordination: PD.getDefaultValues(MetalCoordinationProvider.params),
+} as const
 
 /**
  * Create interaction representation between two structures
@@ -59,7 +83,30 @@ export async function createInteraction(
     },
     { dependsOn: structures.map((s) => s.ref) },
   )
-  const interactionsRef = structure.apply(ComputeContacts)
+
+  // src/mol-model-props/computed/interactions/interactions.ts:189
+  // export async function computeInteractions(ctx: CustomProperty.Context, structure: Structure, props: Partial<InteractionsProps>, options?: ComputeInterctionsOptions): Promise<Interactions> {
+  //   const p = { ...PD.getDefaultValues(InteractionsParams), ...props };
+  const interactionsRef = structure.apply(ComputeContacts, {
+    interactions: {
+      providers: {
+        ionic: { name: 'on', params: DefaultValues.ionic },
+        piStacking: { name: 'on', params: DefaultValues.piStacking },
+        cationPi: { name: 'on', params: DefaultValues.cationPi },
+        halogenBonds: { name: 'on', params: DefaultValues.halogenBonds },
+        hydrogenBonds: { name: 'on', params: DefaultValues.hydrogenBonds },
+        weakHydrogenBonds: {
+          name: 'on',
+          params: DefaultValues.weakHydrogenBonds,
+        },
+        hydrophobic: { name: 'on', params: DefaultValues.hydrophobic },
+        metalCoordination: {
+          name: 'on',
+          params: DefaultValues.metalCoordination,
+        },
+      },
+    },
+  })
   interactionsRef.apply(InteractionsShape).apply(ShapeRepresentation3D)
   await update.commit()
 
