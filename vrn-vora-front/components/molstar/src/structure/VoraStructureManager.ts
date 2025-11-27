@@ -19,7 +19,6 @@ import {
   createBindingSiteRepresentation,
   createInteraction,
 } from './interaction'
-import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
