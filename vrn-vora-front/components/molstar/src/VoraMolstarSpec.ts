@@ -1,7 +1,10 @@
 import { CameraHelperParams } from 'molstar/lib/mol-canvas3d/helper/camera-helper'
 import { PluginBehaviors } from 'molstar/lib/mol-plugin/behavior'
 import { PluginConfig } from 'molstar/lib/mol-plugin/config'
-import { DefaultPluginSpec, PluginSpec } from 'molstar/lib/mol-plugin/spec'
+import {
+  // DefaultPluginSpec,
+  PluginSpec,
+} from 'molstar/lib/mol-plugin/spec'
 import { ColorNames } from 'molstar/lib/mol-util/color/names'
 
 export const VoraMolstarSpec: PluginSpec = {

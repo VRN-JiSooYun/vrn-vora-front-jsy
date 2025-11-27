@@ -12,7 +12,7 @@ import {
   Bond,
   Structure,
   StructureElement,
-  Unit,
+  type Unit,
 } from 'molstar/lib/mol-model/structure'
 import { EveryLoci, isEmptyLoci, Loci } from 'molstar/lib/mol-model/loci'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
