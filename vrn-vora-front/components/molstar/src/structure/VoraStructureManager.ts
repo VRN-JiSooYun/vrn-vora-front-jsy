@@ -15,6 +15,11 @@ import {
   to_mmCIF,
 } from 'molstar/lib/mol-model/structure'
 import { VoraStructureSelectionQueries } from './query'
+import {
+  createBindingSiteRepresentation,
+  createInteraction,
+} from './interaction'
+import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
@@ -199,6 +204,30 @@ export class VoraStructureManager {
     }
 
     return false
+  }
+
+  async createNonCovalentInteractions(
+    structures: StateObjectSelector<PluginStateObject.Molecule.Structure>[],
+  ) {
+    const { structure, interactionsRef } = await createInteraction(
+      this.#plugin,
+      structures,
+    )
+
+    const bindingSiteSelections = await createBindingSiteRepresentation(
+      this.#plugin,
+      [interactionsRef.selector.data!.interactions!],
+      new Map(structures.map((s) => [s.ref, s.data!])),
+    )
+
+    const dispose = async () => {
+      const update = this.#plugin.build()
+      update.delete(structure.selector)
+      for (const b of bindingSiteSelections) update.delete(b.selector)
+      await update.commit()
+    }
+
+    return { structure, interactionsRef, bindingSiteSelections, dispose }
   }
 }
 

@@ -1,0 +1,162 @@
+import {
+  Structure,
+  StructureElement,
+  StructureProperties,
+  StructureQuery,
+  type ResidueIndex,
+} from 'molstar/lib/mol-model/structure'
+import { atoms } from 'molstar/lib/mol-model/structure/query/queries/generators'
+import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
+import {
+  MultiStructureSelectionFromBundle,
+  StructureSelectionFromBundle,
+} from 'molstar/lib/mol-plugin-state/transforms/model'
+import {
+  ShapeRepresentation3D,
+  StructureRepresentation3D,
+} from 'molstar/lib/mol-plugin-state/transforms/representation'
+import type { PluginContext } from 'molstar/lib/mol-plugin/context'
+import type { StateObjectSelector } from 'molstar/lib/mol-state'
+
+import type {
+  StructureInteractionElement,
+  StructureInteractions,
+} from 'molstar/lib/extensions/interactions/model'
+
+import {
+  ComputeContacts,
+  InteractionsShape,
+} from 'molstar/lib/extensions/interactions/transforms'
+
+/**
+ *  Methods are heavily copied from molstar's Interaction extension & example.
+ *
+ * - `src/examples/interactions/index.tsx`
+ * - `src/extensions/interactions/transforms.ts`
+ */
+
+/**
+ * Create interaction representation between two structures
+ *
+ * @param p
+ * @param structures
+ * @returns
+ */
+export async function createInteraction(
+  p: PluginContext,
+  structures: StateObjectSelector<PluginStateObject.Molecule.Structure>[],
+) {
+  const update = p.build()
+
+  const structure = update.toRoot().apply(
+    MultiStructureSelectionFromBundle,
+    {
+      selections: structures.map((s) => ({
+        key: s.ref + 'interaction',
+        ref: s.ref,
+        bundle: StructureElement.Schema.toBundle(s.data!, {}),
+      })),
+    },
+    { dependsOn: structures.map((s) => s.ref) },
+  )
+  const interactionsRef = structure.apply(ComputeContacts)
+  interactionsRef.apply(InteractionsShape).apply(ShapeRepresentation3D)
+  await update.commit()
+
+  return { structure, interactionsRef }
+}
+
+/**
+ * Display interaction participants
+ *
+ *
+ * @param plugin
+ * @param interactions
+ * @param structures - Structures include receptor and ligand (all).
+ *                     Different from original molstar's interaction example.
+ *                     To make sure represent binding site work properly whether they have ball-and-stick representation or not.
+ * @returns
+ */
+export async function createBindingSiteRepresentation(
+  plugin: PluginContext,
+  interactions: StructureInteractions[],
+  structures: Map<string, Structure>,
+) {
+  const contactBundles = getBindingSiteBundles(
+    interactions.flatMap((e) => e.elements),
+    structures,
+  )
+  const update = plugin.build()
+
+  const bindingSiteSelections = []
+
+  for (const [ref, bundle] of contactBundles) {
+    const bindingSiteSelection = update
+      .to(ref)
+      .apply(StructureSelectionFromBundle, { bundle, label: 'Binding Site' })
+
+    bindingSiteSelection.apply(StructureRepresentation3D, {
+      type: { name: 'ball-and-stick', params: { sizeFactor: 0.2 } },
+      colorTheme: {
+        name: 'element-symbol',
+        params: { carbonColor: { name: 'element-symbol', params: {} } },
+      },
+    })
+
+    bindingSiteSelections.push(bindingSiteSelection)
+  }
+
+  await update.commit()
+
+  return bindingSiteSelections
+}
+
+function getBindingSiteBundles(
+  interactions: StructureInteractionElement[],
+  structures: Map<string, Structure>,
+) {
+  const residueIndices = new Map<string, Set<ResidueIndex>>()
+
+  const loc = StructureElement.Location.create()
+  const add = (ref: string, loci: StructureElement.Loci) => {
+    if (!structures.has(ref)) return
+
+    let set: Set<ResidueIndex>
+    if (residueIndices.has(ref)) {
+      set = residueIndices.get(ref)!
+    } else {
+      set = new Set<ResidueIndex>()
+      residueIndices.set(ref, set)
+    }
+    StructureElement.Loci.forEachLocation(
+      loci,
+      (l) => {
+        set.add(StructureProperties.residue.key(l))
+      },
+      loc,
+    )
+  }
+
+  for (const e of interactions) {
+    add(e.aStructureRef!, e.a)
+    add(e.bStructureRef!, e.b)
+  }
+
+  const bundles: [ref: string, bundle: StructureElement.Bundle][] = []
+
+  for (const [ref, indices] of Array.from(residueIndices.entries())) {
+    if (indices.size === 0) continue
+
+    const loci = StructureQuery.loci(
+      atoms({
+        residueTest: (e) =>
+          indices.has(StructureProperties.residue.key(e.element)),
+      }),
+      structures.get(ref)!,
+    )
+    if (StructureElement.Loci.isEmpty(loci)) continue
+    bundles.push([ref, StructureElement.Bundle.fromLoci(loci)])
+  }
+
+  return bundles
+}
