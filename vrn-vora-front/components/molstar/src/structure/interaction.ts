@@ -95,11 +95,11 @@ export async function createInteraction(
         cationPi: { name: 'on', params: DefaultValues.cationPi },
         halogenBonds: { name: 'on', params: DefaultValues.halogenBonds },
         hydrogenBonds: { name: 'on', params: DefaultValues.hydrogenBonds },
-        weakHydrogenBonds: {
-          name: 'on',
-          params: DefaultValues.weakHydrogenBonds,
-        },
-        hydrophobic: { name: 'on', params: DefaultValues.hydrophobic },
+        // weakHydrogenBonds: {
+        //   name: 'on',
+        //   params: DefaultValues.weakHydrogenBonds,
+        // },
+        // hydrophobic: { name: 'on', params: DefaultValues.hydrophobic },
         metalCoordination: {
           name: 'on',
           params: DefaultValues.metalCoordination,
