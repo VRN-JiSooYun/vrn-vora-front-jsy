@@ -17,7 +17,7 @@ const state = defineModel<Layout>({
 
 defineEmits<{
   openCommandCenter: []
-  contextmenuLogo: []
+  contextmenuLogo: [event: PointerEvent]
 }>()
 
 provide('layoutDetail', state)
@@ -58,7 +58,7 @@ onMounted(() => {
     <ActivityBar
       ref="activityBar"
       @open-command-center="$emit('openCommandCenter')"
-      @contextmenu-logo="$emit('contextmenuLogo')"
+      @contextmenu-logo="$emit('contextmenuLogo', $event)"
     >
       <template #banner>
         <slot name="activitybar-banner" />

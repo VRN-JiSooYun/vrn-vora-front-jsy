@@ -13,7 +13,7 @@ const props = defineProps<{
 
 defineEmits<{
   openCommandCenter: []
-  contextmenuLogo: []
+  contextmenuLogo: [event: PointerEvent]
 }>()
 
 const { state } = props
@@ -35,7 +35,7 @@ function openNewVora() {
   <div class="h-[35px] bg-[#433a79] relative z-700 shadow-sm/10">
     <div
       class="logo flex flex-row items-center h-full absolute left-[5px] gap-1"
-      @contextmenu="$emit('contextmenuLogo')"
+      @contextmenu="$emit('contextmenuLogo', $event)"
     >
       <CompanyLogo class="fill-white" />
       <span class="hubot-sans text-white font-bold uppercase">vora</span>
