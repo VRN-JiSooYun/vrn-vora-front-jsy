@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import ContextMenu from '../contextmenu/ContextMenu.vue'
-import SBOM from './SBOM.vue'
+import DependsOn from './DependsOn.vue'
 import { useDialog } from '../dialog/useDialog'
 import { IconifyIcon } from '@vrn-vora-front/components-base'
+import VoraContributors from './VoraContributors.vue'
 
 const reference = ref({ clientX: NaN, clientY: NaN })
 const isFloatingOpened = ref(false)
@@ -16,7 +17,8 @@ function close() {
   isFloatingOpened.value = false
 }
 
-const sbomDialog = useDialog()
+const dependsOnDialog = useDialog()
+const voraContributorsOnDialog = useDialog()
 
 defineExpose({
   open,
@@ -34,6 +36,7 @@ defineExpose({
     <button
       type="button"
       class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
+      @click="voraContributorsOnDialog.reveal()"
     >
       <IconifyIcon
         collection="codicon"
@@ -45,7 +48,7 @@ defineExpose({
     <button
       type="button"
       class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
-      @click="sbomDialog.reveal()"
+      @click="dependsOnDialog.reveal()"
     >
       <IconifyIcon
         collection="codicon"
@@ -56,5 +59,6 @@ defineExpose({
     </button>
   </ContextMenu>
 
-  <SBOM :dialog="sbomDialog" />
+  <VoraContributors :dialog="voraContributorsOnDialog" />
+  <DependsOn :dialog="dependsOnDialog" />
 </template>

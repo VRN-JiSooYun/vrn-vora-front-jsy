@@ -37,6 +37,8 @@ import Codicon_LayoutSidebarRight from '~icons/codicon/layout-sidebar-right'
 import Codicon_LayoutSidebarRightOff from '~icons/codicon/layout-sidebar-right-off'
 import Codicon_Lightbulb from '~icons/codicon/lightbulb'
 import Codicon_Lock from '~icons/codicon/lock'
+import Codicon_Mail from '~icons/codicon/mail'
+import Codicon_Person from '~icons/codicon/person'
 import Codicon_Question from '~icons/codicon/question'
 import Codicon_Redo from '~icons/codicon/redo'
 import Codicon_Refresh from '~icons/codicon/refresh'
@@ -53,7 +55,6 @@ import Codicon_TriangleDown from '~icons/codicon/triangle-down'
 import Codicon_TriangleLeft from '~icons/codicon/triangle-left'
 import Codicon_TriangleRight from '~icons/codicon/triangle-right'
 import Codicon_Unlock from '~icons/codicon/unlock'
-import Codicon_Person from '~icons/codicon/person'
 import Codicon_Wand from '~icons/codicon/wand'
 
 /**
@@ -109,13 +110,14 @@ export const Codicon = {
   layout: Codicon_Layout,
   lightbulb: Codicon_Lightbulb,
   lock: Codicon_Lock,
+  mail: Codicon_Mail,
+  person: Codicon_Person,
   question: Codicon_Question,
   redo: Codicon_Redo,
   refresh: Codicon_Refresh,
   search: Codicon_Search,
   trash: Codicon_Trash,
   unlock: Codicon_Unlock,
-  person: Codicon_Person,
   wand: Codicon_Wand,
 } as const
 

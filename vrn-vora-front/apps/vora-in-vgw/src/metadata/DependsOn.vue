@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import Dialog from '../dialog/Dialog.vue'
 import type { useDialog } from '../dialog/useDialog'
@@ -10,7 +9,7 @@ defineProps<{
 
 <template>
   <Dialog
-    title="SBOM"
+    title="Depends On"
     :dialog="dialog"
 
   >
