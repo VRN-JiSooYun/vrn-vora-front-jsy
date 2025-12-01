@@ -6,6 +6,7 @@ import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { VoraStructureEntry } from './VoraStructureEntry'
 import { BehaviorSubject, merge, Subject } from 'rxjs'
 import { VoraStructureMeasurementManager } from './VoraStructureMeasurementManager'
+import { VoraStructureInteractionManager } from './interaction/VoraStructureInteractionManager'
 import { EntryColors } from './Color'
 import { Color } from 'molstar/lib/mol-util/color'
 import type { Component } from '../types'
@@ -15,14 +16,11 @@ import {
   to_mmCIF,
 } from 'molstar/lib/mol-model/structure'
 import { VoraStructureSelectionQueries } from './query'
-import {
-  createBindingSiteRepresentation,
-  createInteraction,
-} from './interaction'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
   readonly measurement: VoraStructureMeasurementManager
+  readonly interaction: VoraStructureInteractionManager
   readonly entries: VoraStructureEntry[] = []
 
   get entriesIsPdbOrCif() {
@@ -44,6 +42,7 @@ export class VoraStructureManager {
   constructor(vm: VoraMolstar) {
     this.vm = vm
     this.measurement = new VoraStructureMeasurementManager(this.vm)
+    this.interaction = new VoraStructureInteractionManager(this.vm)
 
     this.vm.plugin.managers.structure.selection.events.changed.subscribe(() => {
       for (const entry of this.entries) {
@@ -203,30 +202,6 @@ export class VoraStructureManager {
     }
 
     return false
-  }
-
-  async createNonCovalentInteractions(
-    structures: StateObjectSelector<PluginStateObject.Molecule.Structure>[],
-  ) {
-    const { structure, interactionsRef } = await createInteraction(
-      this.#plugin,
-      structures,
-    )
-
-    const bindingSiteSelections = await createBindingSiteRepresentation(
-      this.#plugin,
-      [interactionsRef.selector.data!.interactions!],
-      new Map(structures.map((s) => [s.ref, s.data!])),
-    )
-
-    const dispose = async () => {
-      const update = this.#plugin.build()
-      update.delete(structure.selector)
-      for (const b of bindingSiteSelections) update.delete(b.selector)
-      await update.commit()
-    }
-
-    return { structure, interactionsRef, bindingSiteSelections, dispose }
   }
 }
 

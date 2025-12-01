@@ -6,7 +6,6 @@ import {
   type ResidueIndex,
 } from 'molstar/lib/mol-model/structure'
 import { atoms } from 'molstar/lib/mol-model/structure/query/queries/generators'
-import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import {
   MultiStructureSelectionFromBundle,
   StructureSelectionFromBundle,
@@ -15,8 +14,7 @@ import {
   ShapeRepresentation3D,
   StructureRepresentation3D,
 } from 'molstar/lib/mol-plugin-state/transforms/representation'
-import type { PluginContext } from 'molstar/lib/mol-plugin/context'
-import type { StateObjectSelector } from 'molstar/lib/mol-state'
+import type { StateBuilder } from 'molstar/lib/mol-state'
 
 import type {
   StructureInteractionElement,
@@ -42,6 +40,8 @@ import { HydrophobicProvider } from 'molstar/lib/mol-model-props/computed/intera
 import { MetalCoordinationProvider } from 'molstar/lib/mol-model-props/computed/interactions/metal'
 import { ParamDefinition as PD } from 'molstar/lib/mol-util/param-definition'
 import { Color } from 'molstar/lib/mol-util/color'
+import type { Bundle } from 'molstar/lib/mol-model/structure/structure/element/bundle'
+import { ReprProps } from '../entities/VoraResidue'
 
 /**
  *  Methods are heavily copied from molstar's Interaction extension & example.
@@ -185,23 +185,17 @@ const VoraInteractionsShapeParams = {
  * @param structures
  * @returns
  */
-export async function createInteraction(
-  p: PluginContext,
-  structures: StateObjectSelector<PluginStateObject.Molecule.Structure>[],
+export function createInteraction(
+  update: StateBuilder.Root,
+  selections: { key: string; ref: string; bundle: Bundle }[],
 ) {
-  const update = p.build()
-
-  const structure = update.toRoot().apply(
-    MultiStructureSelectionFromBundle,
-    {
-      selections: structures.map((s) => ({
-        key: s.ref + 'interaction',
-        ref: s.ref,
-        bundle: StructureElement.Schema.toBundle(s.data!, {}),
-      })),
-    },
-    { dependsOn: structures.map((s) => s.ref) },
-  )
+  const structure = update
+    .toRoot()
+    .apply(
+      MultiStructureSelectionFromBundle,
+      { selections },
+      { dependsOn: selections.map((s) => s.ref) },
+    )
 
   // src/mol-model-props/computed/interactions/interactions.ts:189
   // export async function computeInteractions(ctx: CustomProperty.Context, structure: Structure, props: Partial<InteractionsProps>, options?: ComputeInterctionsOptions): Promise<Interactions> {
@@ -213,9 +207,8 @@ export async function createInteraction(
     // params for InteractionsShape -> src/extensions/interactions/visuals.ts
     .apply(InteractionsShape, VoraInteractionsShapeParams)
     .apply(ShapeRepresentation3D)
-  await update.commit()
 
-  return { structure, interactionsRef }
+  return { structure, interactionsRef, selections }
 }
 
 /**
@@ -229,8 +222,8 @@ export async function createInteraction(
  *                     To make sure represent binding site work properly whether they have ball-and-stick representation or not.
  * @returns
  */
-export async function createBindingSiteRepresentation(
-  plugin: PluginContext,
+export function createBindingSiteRepresentation(
+  update: StateBuilder.Root,
   interactions: StructureInteractions[],
   structures: Map<string, Structure>,
 ) {
@@ -238,27 +231,29 @@ export async function createBindingSiteRepresentation(
     interactions.flatMap((e) => e.elements),
     structures,
   )
-  const update = plugin.build()
 
   const bindingSiteSelections = []
+
+  const BindingSiteReprParam = {
+    type: {
+      name: ReprProps.BallAndStick.type!,
+      params: ReprProps.BallAndStick.typeParams,
+    },
+    colorTheme: {
+      name: ReprProps.BallAndStick.color!,
+      params: ReprProps.BallAndStick.colorParams,
+    },
+  } as const
 
   for (const [ref, bundle] of contactBundles) {
     const bindingSiteSelection = update
       .to(ref)
       .apply(StructureSelectionFromBundle, { bundle, label: 'Binding Site' })
 
-    bindingSiteSelection.apply(StructureRepresentation3D, {
-      type: { name: 'ball-and-stick', params: { sizeFactor: 0.2 } },
-      colorTheme: {
-        name: 'element-symbol',
-        params: { carbonColor: { name: 'element-symbol', params: {} } },
-      },
-    })
+    bindingSiteSelection.apply(StructureRepresentation3D, BindingSiteReprParam)
 
     bindingSiteSelections.push(bindingSiteSelection)
   }
-
-  await update.commit()
 
   return bindingSiteSelections
 }

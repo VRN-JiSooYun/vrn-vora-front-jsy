@@ -1,91 +1,129 @@
 <script setup lang="ts">
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
+import { Structure, StructureElement } from 'molstar/lib/mol-model/structure'
 
 const vm$ = useVoraMolstar()
 
-/**
- * copied from AtomReprButtonGroup.vue
- */
-function getResidues() {
-  const allResidues = vm$
-    .vm!.managers.structure.entries.flatMap((e) => e.models)
+const vm = vm$.vm!
+
+function handleInteraction() {
+  if (vm.managers.interaction.anySelection.value) {
+    handleSelectedInteractions()
+  } else {
+    handleAllLigandsInteractions()
+  }
+}
+
+// called on no selection
+async function handleAllLigandsInteractions() {
+  const ins = vm.managers.structure.entries
+    .flatMap((e) => e.models)
     .filter((m) => m.modelVisible) // included only
-    .flatMap((m) => [
-      ...m.protein.chains.values().toArray(),
-      ...m.nucleic.chains.values().toArray(),
-      ...m.ligand.chains.values().toArray(),
-      ...m.lipid.chains.values().toArray(),
-      ...m.ion.chains.values().toArray(),
-      ...m.water.chains.values().toArray(),
-    ])
-    .flatMap((c) => c.residues.values().toArray())
+    .map((m) => {
+      const ligand = m.ligand.component?.data
 
-  return vm$.vm!.managers.interaction.anySelection.value
-    ? allResidues.filter((r) => r.selection.state !== 'none')
-    : allResidues
+      if (ligand) {
+        const ligandLoci = StructureElement.Loci.remap(
+          Structure.toStructureElementLoci(ligand),
+          m.structure.data!,
+        )
+
+        const allLoci = Structure.toStructureElementLoci(m.structure.data!)
+        const othersLoci = StructureElement.Loci.subtract(allLoci, ligandLoci)
+
+        return {
+          ligandLoci,
+          othersLoci,
+        }
+      } else {
+        const ligandLoci = null
+        const othersLoci = Structure.toStructureElementLoci(m.structure.data!)
+
+        return {
+          ligandLoci,
+          othersLoci,
+        }
+      }
+    })
+
+  const ligandLocis = ins.map((i) => i.ligandLoci).filter((l) => l != null)
+  const othersLocis = ins.map((i) => i.othersLoci)
+
+  for (const ligandLoci of ligandLocis) {
+    await vm.managers.structure.interaction.createNonCovalentInteractions(
+      ligandLoci,
+      othersLocis,
+    )
+  }
 }
 
-/**
- * copied from AtomReprButtonGroup.vue
- */
-function turnOnStick(
-  thickness: 'very-thin' | 'thin' | 'medium' | 'thick' | 'very-thick',
-) {
-  const residues = getResidues()
-  if (residues.length === 0) return
+// called on selected residues
+async function handleSelectedInteractions() {
+  const includes = vm.managers.structure.entries
+    .flatMap((e) => e.models)
+    .filter((m) => m.modelVisible) // included only
 
-  return vm$.vm!.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildStickRepr(update, thickness)
-    }
-  })
-}
+  const selecteds: StructureElement.Loci[] = []
+  const others: StructureElement.Loci[] = []
 
-function interact() {
-  if (vm$.vm?.managers.interaction.anySelection.value === false) {
-    vm$.vm?.managers.structure.entries
-      .flatMap((e) => e.models)
-      .map((m) => m.ligand)
-      .forEach((ligand) =>
-        vm$.vm?.managers.interaction.select(ligand.component),
+  for (const inc of includes) {
+    if (inc.selection.state !== 'none') {
+      const entry = vm.plugin.managers.structure.selection.entries.get(
+        inc.structure.ref,
       )
+      if (entry == null) continue
+
+      const selectedLoci = StructureElement.Loci.remap(
+        entry.selection,
+        inc.structure.data!,
+      )
+
+      const allLoci = Structure.toStructureElementLoci(inc.structure.data!)
+      const othersLoci = StructureElement.Loci.subtract(allLoci, selectedLoci)
+
+      selecteds.push(selectedLoci)
+      others.push(othersLoci)
+    } else {
+      const allLoci = Structure.toStructureElementLoci(inc.structure.data!)
+      others.push(allLoci)
+    }
   }
 
-  vm$.vm?.managers.interaction.selectSurroundingResidues(4)
+  for (const selected of selecteds) {
+    await vm.managers.structure.interaction.createNonCovalentInteractions(
+      selected,
+      others,
+    )
+  }
 
-  requestAnimationFrame(() => {
-    turnOnStick('very-thin')?.then(() => {
-      vm$.vm?.managers.interaction.clearSelections()
-    })
-  })
+  vm.managers.interaction.clearSelections()
 }
 </script>
 
 <template>
   <ButtonGroup>
-    <IconButton
-      preset="toolbar"
-      category="string"
-      name="Interact"
-      class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
-      title="Select Interacting Residues"
-      @click="interact"
-    />
-
-    <!-- <IconButton
-      preset="toolbar"
-      category="mdi"
-      name="google-circles-extended"
-      title="View interaction"
-      disabled
-    />
-    <IconButton
-      preset="toolbar"
-      category="mdi"
-      name="eraser-variant"
-      title="Clear interaction"
-      disabled
-    /> -->
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="string"
+        name="Interact"
+        class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
+        title="Select Interacting Residues"
+        @click="handleInteraction"
+      />
+      <div
+        class="hidden group-hover:flex absolute left-0 top-full w-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <IconButton
+          preset="toolbar"
+          category="string"
+          name="CLEAR"
+          class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
+          title="Select Interacting Residues"
+          @click="vm.managers.structure.interaction.clearInteractions()"
+        />
+      </div>
+    </div>
   </ButtonGroup>
 </template>
