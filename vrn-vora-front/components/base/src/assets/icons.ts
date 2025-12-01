@@ -53,6 +53,8 @@ import Codicon_TriangleDown from '~icons/codicon/triangle-down'
 import Codicon_TriangleLeft from '~icons/codicon/triangle-left'
 import Codicon_TriangleRight from '~icons/codicon/triangle-right'
 import Codicon_Unlock from '~icons/codicon/unlock'
+import Codicon_Person from '~icons/codicon/person'
+import Codicon_Wand from '~icons/codicon/wand'
 
 /**
  * https://icones.js.org/collection/codicon
@@ -113,6 +115,8 @@ export const Codicon = {
   search: Codicon_Search,
   trash: Codicon_Trash,
   unlock: Codicon_Unlock,
+  person: Codicon_Person,
+  wand: Codicon_Wand,
 } as const
 
 import MDI_AngleAcute from '~icons/mdi/angle-acute'

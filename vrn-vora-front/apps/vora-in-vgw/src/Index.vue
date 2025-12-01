@@ -40,6 +40,7 @@ import InteractButtonGroup from './toolbar/InteractButtonGroup.vue'
 import MeasurementButtonGroup from './toolbar/MeasurementButtonGroup.vue'
 import ServiceStatus from './status/ServiceStatus.vue'
 import SequencePanel from './panels/Sequence/SequencePanel.vue'
+import LogoContextMenu from './metadata/LogoContextMenu.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -56,6 +57,7 @@ const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
 
 const { layout, setCommander } = useLayoutStore()
 const noti$ = useNotificationStore()
+const logoContextMenu = useTemplateRef('logoContextMenu')
 
 if (import.meta.env.PROD) {
   onMounted(function set_double_checking_on_leaving_window() {
@@ -179,7 +181,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
   <RootLayout
     v-model="layout"
     @open-command-center="setCommander(EmptyCommander)"
-    @contextmenu-logo="console.debug('ContextMenu on VORA LOGO')"
+    @contextmenu-logo="logoContextMenu?.open($event)"
   >
     <template #activitybar-banner>
       <div class="ml-[5px] flex flex-row items-center gap-[5px]">
@@ -408,6 +410,8 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     </template>
     <!-- >>>>STATUS BAR<<<< -->
   </RootLayout>
+
+  <LogoContextMenu ref="logoContextMenu" />
 
   <ContextMenuArea class="z-2200" />
   <NotificationArea class="z-2300" />
