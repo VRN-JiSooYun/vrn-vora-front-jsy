@@ -10,7 +10,7 @@ import { useEventListener } from '@vueuse/core'
 
 defineEmits<{
   openCommandCenter: []
-  contextmenuLogo: []
+  contextmenuLogo: [event: PointerEvent]
 }>()
 
 const state = inject<Ref<Layout>>('layoutDetail')!
@@ -37,7 +37,7 @@ useEventListener(containerRef, 'contextmenu', (event) => {
     <MainBar
       :state="state"
       @open-command-center="$emit('openCommandCenter')"
-      @contextmenu-logo="$emit('contextmenuLogo')"
+      @contextmenu-logo="$emit('contextmenuLogo', $event)"
     />
     <ToolBar v-show="state.activityBar.tool.visible">
       <slot name="toolbar" />

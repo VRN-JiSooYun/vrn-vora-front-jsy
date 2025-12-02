@@ -12,15 +12,13 @@ import {
   Bond,
   Structure,
   StructureElement,
-  Unit,
 } from 'molstar/lib/mol-model/structure'
 import { EveryLoci, isEmptyLoci, Loci } from 'molstar/lib/mol-model/loci'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
-import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { BehaviorSubject, Subject } from 'rxjs'
-import type { UnitIndex } from 'molstar/lib/mol-model/structure/structure/element/util'
 import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
 import type { VoraResidue } from '../structure/entities/VoraResidue'
+import { VoraInteractionHighlightLabelManager } from './VoraInteractionHighlightLabelManager'
 
 export class VoraInteractionManager {
   readonly vm: VoraMolstar
@@ -45,48 +43,50 @@ export class VoraInteractionManager {
     this.#plugin.canvas3d.mark({ loci: reprLoci.loci }, action)
   }
 
-  readonly highlightLabelChanged = new Subject<HighlightLabelChangedEvent>()
-
   readonly selectionChanged = new Subject<unknown>()
 
   readonly anySelection = new BehaviorSubject<boolean>(false)
 
+  readonly highlightLabelManager: VoraInteractionHighlightLabelManager
+
   constructor(vm: VoraMolstar) {
     this.vm = vm
-  }
+    this.highlightLabelManager = new VoraInteractionHighlightLabelManager(vm)
 
-  /**
-   * initialize method must be called after plugin init
-   *
-   * so this method is called in #initialize by VoraMolstar instance
-   */
-  initialize() {
-    const bi = this.#plugin.behaviors.interaction
-    bi.click.subscribe(this.#handleClickRaw)
-    bi.hover.subscribe(this.#handleHover)
-    bi.drag.subscribe(this.#handleDrag)
-    bi.key.subscribe(this.#handleKey)
-    bi.keyReleased.subscribe(this.#handleKeyReleased)
-    bi.selectionMode.subscribe(this.#handleSelectionMode)
+    this.#plugin.initialized.then(() => {
+      const bi = this.#plugin.behaviors.interaction
+      // highlightLociMarkProvider handle highlighting hover target
+      // HighlightLabelManager handle hover event
+      // bi.hover.subscribe(this.#handleHover)
 
-    const sse = this.#plugin.managers.structure.selection.events
-    sse.loci.add.subscribe(this.#onLociAdded)
-    sse.loci.remove.subscribe(this.#onLociRemoved)
-    sse.loci.clear.subscribe(this.#onLociCleared)
-    sse.changed.subscribe(this.#onChanged)
-    sse.additionsHistoryUpdated.subscribe(this.#onAdditionsHistoryUpdated)
+      bi.click.subscribe(this.#handleClickRaw)
+      bi.drag.subscribe(this.#handleDrag)
+      bi.key.subscribe(this.#handleKey)
+      bi.keyReleased.subscribe(this.#handleKeyReleased)
+      bi.selectionMode.subscribe(this.#handleSelectionMode)
 
-    // src/mol-plugin/behavior/dynamic/representation.ts
-    // export const HighlightLoci = PluginBehavior.create({
-    this.#plugin.managers.interactivity.lociHighlights.addProvider(
-      this.#highlightLociMarkProvider,
-    )
+      const sse = this.#plugin.managers.structure.selection.events
+      sse.loci.add.subscribe(this.#onLociAdded)
+      sse.loci.remove.subscribe(this.#onLociRemoved)
+      sse.loci.clear.subscribe(this.#onLociCleared)
+      sse.changed.subscribe(this.#onChanged)
+      sse.additionsHistoryUpdated.subscribe(this.#onAdditionsHistoryUpdated)
 
-    // src/mol-plugin/behavior/dynamic/representation.ts >
-    // export const SelectLoci = PluginBehavior.create({
-    this.#plugin.managers.interactivity.lociSelects.addProvider(
-      this.#selectLociMarkProvider,
-    )
+      // src/mol-plugin/behavior/dynamic/representation.ts
+      // export const HighlightLoci = PluginBehavior.create({
+      this.#plugin.managers.interactivity.lociHighlights.addProvider(
+        this.#highlightLociMarkProvider,
+      )
+
+      // src/mol-plugin/behavior/dynamic/representation.ts >
+      // export const SelectLoci = PluginBehavior.create({
+      this.#plugin.managers.interactivity.lociSelects.addProvider(
+        this.#selectLociMarkProvider,
+      )
+
+      this.setSelectionMode(true)
+      this.setGranularity('element')
+    })
   }
 
   setSelectionMode(enabled: boolean) {
@@ -371,174 +371,6 @@ export class VoraInteractionManager {
       })
     }
   }
-  #handleHover = (e: InteractivityManager.HoverEvent) => {
-    const lh = this.#plugin.managers.interactivity.lociHighlights
-
-    const {
-      //
-      current,
-      position,
-      //
-      modifiers,
-      button,
-      buttons,
-      page,
-    } = e
-
-    const loci = current.loci
-
-    if (loci.kind === 'empty-loci') {
-      lh.clearHighlights()
-      this.highlightLabelChanged.next({ kind: loci.kind })
-      return
-    }
-
-    lh.highlightOnly(current)
-
-    switch (loci.kind) {
-      case 'element-loci':
-        {
-          const elements = loci.elements.flatMap((elementsPerUnit) => {
-            const { indices, unit } = elementsPerUnit
-            return OrderedSet.toArray(indices).map((i) => unit.elements[i]!)
-          })
-
-          const model = loci.structure.model
-
-          const entry = this.vm.managers.structure.entries.find((entry) =>
-            entry.models.some((m) => m.model.data?.id === model.id),
-          )
-          if (entry == null) break
-
-          if (elements.length > 0) {
-            // Case 1: One Atom Only
-            const eIdx = elements.at(0)!
-            const rIdx = model.atomicHierarchy.residueAtomSegments.index[eIdx]!
-            const cIdx = model.atomicHierarchy.chainAtomSegments.index[eIdx]!
-
-            const formalCharge = elements.reduce((acc, currEIdx) => {
-              const fc =
-                model.atomicHierarchy.atoms.pdbx_formal_charge.value(
-                  currEIdx,
-                ) ?? 0
-              return acc + fc
-            }, 0)
-
-            this.highlightLabelChanged.next({
-              kind: loci.kind,
-              entryName: entry.data.cell?.obj?.label ?? '',
-              chain: model.atomicHierarchy.chains.auth_asym_id.value(cIdx),
-              formalCharge,
-              residue: {
-                labelCompId:
-                  model.atomicHierarchy.atoms.label_comp_id.value(eIdx),
-                authSeqId:
-                  model.atomicHierarchy.residues.auth_seq_id.value(rIdx),
-              },
-              atom:
-                elements.length === 1
-                  ? // Case 1-1: only one atom
-                    {
-                      id: model.atomicConformation.atomId.value(eIdx),
-                      typeSymbol:
-                        model.atomicHierarchy.atoms.type_symbol.value(eIdx),
-                      authAtomId:
-                        model.atomicHierarchy.atoms.auth_atom_id.value(eIdx),
-                      x: model.atomicConformation.x[eIdx]!,
-                      y: model.atomicConformation.y[eIdx]!,
-                      z: model.atomicConformation.z[eIdx]!,
-                    }
-                  : // Case 1-2: multiple atoms in one residue
-                    undefined,
-            })
-          }
-        }
-        break
-      case 'bond-loci':
-        {
-          const [bond] = loci.bonds!
-          if (bond == null) break
-
-          const getInfo = (
-            index: UnitIndex,
-            structure: Structure,
-            unit: Unit,
-          ) => {
-            const model = structure.model
-            const entry = this.vm.managers.structure.entries.find((entry) =>
-              entry.models.some((m) => m.model.data?.id === model.id),
-            )
-            if (entry == null) return null
-
-            const eIdx = unit.elements[index]!
-            const rIdx = model.atomicHierarchy.residueAtomSegments.index[eIdx]!
-            const cIdx = model.atomicHierarchy.chainAtomSegments.index[eIdx]!
-
-            const entryName = entry.data.cell?.obj?.label ?? ''
-            const chain = model.atomicHierarchy.chains.auth_asym_id.value(cIdx)
-            const residue = {
-              labelCompId:
-                model.atomicHierarchy.atoms.label_comp_id.value(eIdx),
-              authSeqId: model.atomicHierarchy.residues.auth_seq_id.value(rIdx),
-            }
-            const atom = {
-              id: model.atomicConformation.atomId.value(eIdx),
-              typeSymbol: model.atomicHierarchy.atoms.type_symbol.value(eIdx),
-              authAtomId: model.atomicHierarchy.atoms.auth_atom_id.value(eIdx),
-              x: model.atomicConformation.x[eIdx]!,
-              y: model.atomicConformation.y[eIdx]!,
-              z: model.atomicConformation.z[eIdx]!,
-            }
-
-            const formalCharge =
-              model.atomicHierarchy.atoms.pdbx_formal_charge.value(eIdx)
-
-            return {
-              entryName,
-              chain,
-              residue,
-              formalCharge,
-              atom,
-            }
-          }
-
-          const fst = getInfo(bond.aIndex, loci.structure, bond.aUnit)
-          const snd = getInfo(bond.bIndex, loci.structure, bond.bUnit)
-          if (fst == null || snd == null) break
-
-          this.highlightLabelChanged.next({
-            kind: loci.kind,
-            pair: [fst, snd].sort((a, b) => a.atom.id - b.atom.id) as [
-              typeof fst,
-              typeof snd,
-            ],
-          })
-        }
-        break
-
-      // case 'structure-loci':
-      //   break
-
-      // // shape-related
-      // case 'shape-loci':
-      // case 'group-loci':
-      //   break
-
-      // // volume-related
-      // case 'volume-loci':
-      // case 'isosurface-loci':
-      // case 'cell-loci':
-      // case 'segment-loci':
-      //   break
-
-      // // others
-      // case 'every-loci':
-      // case 'empty-loci':
-      // case 'data-loci':
-      default:
-        break
-    }
-  }
   #handleDrag = (e: InteractivityManager.DragEvent) => {
     // console.debug('VIM - Drag', e.current.loci, e.current.repr)
   }
@@ -788,64 +620,4 @@ export class VoraInteractionManager {
 
     return extended
   }
-}
-
-type HighlightLabelChangedEvent =
-  | { kind: 'empty-loci' }
-  | {
-      kind: 'element-loci'
-      entryName: string
-      chain: string
-      residue: HighlightResidue
-      formalCharge: number
-      atom?: HighlightAtom
-    }
-  | {
-      kind: 'bond-loci'
-      pair: [
-        {
-          entryName: string
-          chain: string
-          residue: HighlightResidue
-          formalCharge: number
-          atom: HighlightAtom
-        },
-        {
-          entryName: string
-          chain: string
-          residue: HighlightResidue
-          formalCharge: number
-          atom: HighlightAtom
-        },
-      ]
-    }
-
-type HighlightResidue = {
-  /**
-   * @example 'ASP'
-   */
-  labelCompId: string
-  /**
-   * @example 800
-   */
-  authSeqId: number
-}
-
-type HighlightAtom = {
-  /**
-   * 732
-   */
-  id: number
-  /**
-   * @example 'C'
-   */
-  typeSymbol: string
-  /**
-   * @example 'CA'
-   */
-  authAtomId: string
-
-  x: number
-  y: number
-  z: number
 }

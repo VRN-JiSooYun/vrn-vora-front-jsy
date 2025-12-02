@@ -6,6 +6,7 @@ import type {
 } from '@vrn-vora-front/components-molstar'
 import { vClickOrDblclick } from '../../utils/directives/clickOrDblclick'
 import { computedObservable } from '../../utils/composable/rxjs'
+import { Color } from 'molstar/lib/mol-util/color'
 
 const props = defineProps<{
   vm: VoraMolstar
@@ -34,9 +35,9 @@ const parts = computedObservable(props.vm.managers.structure.changed, () => {
 
 <template>
   <!-- Header Column -->
-  <div class="h-[2em] sticky left-0 z-1 flex flex-row pl-1 bg-[#283136]">
+  <div class="h-[2em] sticky left-0 z-1 flex flex-row px-1 bg-[#283136]">
     <span
-      class="self-end font-semibold leading-none"
+      class="self-end font-semibold leading-none w-full flex flex-row items-center justify-between"
       :title="
         multiModels
           ? `${entryLabel}\nModel Num: ${modelNum}\nChain: ${chainId}`
@@ -49,13 +50,19 @@ const parts = computedObservable(props.vm.managers.structure.changed, () => {
       "
       @click.exact="vm.managers.interaction.selectOnly(protein.component)"
     >
-      <span class="inline-block">{{ entryLabel }}</span>
-
       <span
-        v-if="props.protein.model.entry.models.length > 1"
-        class="inline-block ml-1"
-        >{{ modelNum }}</span
+        class="inline-block truncate max-w-[60px]"
+        :style="{
+          color: Color.toHexStyle(props.protein.model.entry.color),
+        }"
+        >{{ entryLabel
+        }}<span
+          v-if="props.protein.model.entry.models.length > 1"
+          class="inline-block ml-1"
+          >{{ modelNum }}</span
+        ></span
       >
+
       <span class="inline-block ml-1">{{ chainId }}</span>
     </span>
   </div>

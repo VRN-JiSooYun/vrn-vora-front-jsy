@@ -28,13 +28,13 @@
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-only-warn": "^1.1.0",
-    "eslint-plugin-storybook": "^10.0.8",
-    "eslint-plugin-vue": "^10.6.0",
+    "eslint-plugin-storybook": "^10.1.0",
+    "eslint-plugin-vue": "^10.6.1",
     "globals": "^16.5.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "prettier": "3.6.2",
-    "typescript-eslint": "^8.47.0"
+    "typescript-eslint": "^8.48.0"
   },
   "lint-staged": {
     "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue,css,scss,sass,less,styl,md}": [

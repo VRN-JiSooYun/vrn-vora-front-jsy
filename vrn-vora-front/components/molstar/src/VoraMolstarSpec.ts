@@ -1,7 +1,10 @@
 import { CameraHelperParams } from 'molstar/lib/mol-canvas3d/helper/camera-helper'
 import { PluginBehaviors } from 'molstar/lib/mol-plugin/behavior'
 import { PluginConfig } from 'molstar/lib/mol-plugin/config'
-import { DefaultPluginSpec, PluginSpec } from 'molstar/lib/mol-plugin/spec'
+import {
+  // DefaultPluginSpec,
+  PluginSpec,
+} from 'molstar/lib/mol-plugin/spec'
 import { ColorNames } from 'molstar/lib/mol-util/color/names'
 
 export const VoraMolstarSpec: PluginSpec = {
@@ -14,6 +17,7 @@ export const VoraMolstarSpec: PluginSpec = {
     // ),
     // PluginSpec.Behavior(PluginBehaviors.Representation.SelectLoci),
     PluginSpec.Behavior(PluginBehaviors.Camera.CameraAxisHelper),
+    PluginSpec.Behavior(PluginBehaviors.CustomProps.Interactions),
   ],
   animations: [],
   // src/mol-canvas3d/canvas3d.ts
@@ -128,4 +132,4 @@ export const VoraMolstarSpec: PluginSpec = {
     // src/mol-plugin/config.ts
     [PluginConfig.VolumeStreaming.Enabled, false],
   ],
-}
+} as const

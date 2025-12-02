@@ -46,10 +46,6 @@ export class VoraMolstar {
     await this.plugin.initViewerAsync(this.#canvas, this.#container)
 
     this.plugin.handleResize()
-
-    this.managers.interaction.initialize()
-    this.managers.interaction.setSelectionMode(true)
-    this.managers.interaction.setGranularity('element')
   }
 
   cmd = {
