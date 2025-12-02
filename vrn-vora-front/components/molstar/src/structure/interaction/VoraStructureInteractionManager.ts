@@ -3,7 +3,7 @@ import type { VoraMolstar } from '../../VoraMolstar'
 import {
   createBindingSiteRepresentation,
   createInteraction,
-} from './interaction'
+} from './createFunctions'
 import type { StateBuilder } from 'molstar/lib/mol-state'
 
 export class VoraStructureInteractionManager {

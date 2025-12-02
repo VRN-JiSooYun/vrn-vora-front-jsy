@@ -15,6 +15,13 @@ export type { VoraEntity } from './structure/entities/VoraEntity'
 export type { VoraModel } from './structure/entities/VoraModel'
 
 export type {
+  EmptyLabel,
+  TargetLabel,
+  BondLabel,
+  InteractionLabel,
+} from './interactivity/VoraInteractionHighlightLabelManager'
+
+export type {
   VoraProteinChain,
   VoraProteinEntity,
   VoraProteinResidue,

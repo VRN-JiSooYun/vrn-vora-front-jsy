@@ -18,7 +18,7 @@ import DockingPanel from './panels/Docking/DockingPanel.vue'
 import HelpPanel from './panels/HelpPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
 import { useVoraMolstar } from './voramolstar/store'
-import HighlightLabel from './voramolstar/HighlightLabel.vue'
+import HighlightLabelContainer from './highlightlabel/Container.vue'
 import NotificationArea from './notification/Area.vue'
 import { useNotificationStore } from './notification/store'
 import ContextMenuArea from './contextmenu/Area.vue'
@@ -269,7 +269,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
         @init="(event) => vm$.setVM(event)"
       />
 
-      <HighlightLabel
+      <HighlightLabelContainer
         v-if="vm$.vm"
         :vm="vm$.vm"
       />
