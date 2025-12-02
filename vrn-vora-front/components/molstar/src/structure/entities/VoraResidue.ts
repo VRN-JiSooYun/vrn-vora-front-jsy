@@ -123,6 +123,20 @@ abstract class VoraResidue {
     this.representations.set(props.type!, repr)
   }
 
+  buildLabelRepr(builder: StateBuilder.Root, level: 'element' | 'residue') {
+    let reprProps: StructureRepresentationBuiltInProps
+    switch (level) {
+      case 'element':
+        reprProps = ReprProps.LabelElement
+        break
+      case 'residue':
+        reprProps = ReprProps.LabelResidue
+        break
+    }
+
+    return this.buildRepr(builder, reprProps)
+  }
+
   buildLineRepr(builder: StateBuilder.Root) {
     return this.buildRepr(builder, ReprProps.Line)
   }
@@ -167,6 +181,8 @@ abstract class VoraResidue {
 const AtomReprKeys = ['line', 'stick', 'ball-and-stick', 'spacefill'] as const
 
 const ReprProps: Record<
+  | 'LabelElement'
+  | 'LabelResidue'
   | 'Line'
   | 'StickVeryThin'
   | 'StickThin'
@@ -177,6 +193,20 @@ const ReprProps: Record<
   | 'CPK',
   StructureRepresentationBuiltInProps
 > = {
+  LabelElement: {
+    type: 'label',
+    typeParams: {
+      level: 'element',
+    },
+  },
+
+  LabelResidue: {
+    type: 'label',
+    typeParams: {
+      level: 'residue',
+    },
+  },
+
   Line: {
     type: 'line',
 
