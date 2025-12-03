@@ -231,6 +231,7 @@ import BI_Box from '~icons/bi/box'
 import BI_DropletFill from '~icons/bi/droplet-fill'
 import BI_PinFill from '~icons/bi/pin-fill'
 import BI_SquareFill from '~icons/bi/square-fill'
+import BI_BookmarkFill from '~icons/bi/bookmark-fill'
 /**
  * https://icones.js.org/collection/bi
  */
@@ -238,28 +239,29 @@ export const BI = {
   'droplet-fill': BI_DropletFill,
   'pin-fill': BI_PinFill,
   'square-fill': BI_SquareFill,
+  'bookmark-fill': BI_BookmarkFill,
   box: BI_Box,
 } as const
 
 import Fluent_ArrowReset24Filled from '~icons/fluent/arrow-reset-24-filled'
 import Fluent_ArrowSync12Filled from '~icons/fluent/arrow-sync-12-filled'
 import Fluent_ChevronDown12Filled from '~icons/fluent/chevron-down-12-filled'
+import Fluent_Color24Filled from '~icons/fluent/color-24-filled'
 import Fluent_Eyedropper16Filled from '~icons/fluent/eyedropper-16-filled'
 import Fluent_Info32Regular from '~icons/fluent/info-32-regular'
-import Fluent_Star12Filled from '~icons/fluent/star-12-filled'
-import Fluent_Color24Filled from '~icons/fluent/color-24-filled'
 import Fluent_Stack24Filled from '~icons/fluent/stack-24-filled'
+import Fluent_Star12Filled from '~icons/fluent/star-12-filled'
 import Fluent_TransparencySquare24Regular from '~icons/fluent/transparency-square-24-regular'
 
 export const Fluent = {
   'arrow-reset-24-filled': Fluent_ArrowReset24Filled,
   'arrow-sync-12-filled': Fluent_ArrowSync12Filled,
   'chevron-down-12-filled': Fluent_ChevronDown12Filled,
+  'color-24-filled': Fluent_Color24Filled,
   'eyedropper-16-filled': Fluent_Eyedropper16Filled,
   'info-32-regular': Fluent_Info32Regular,
-  'star-12-filled': Fluent_Star12Filled,
-  'color-24-filled': Fluent_Color24Filled,
   'stack-24-filled': Fluent_Stack24Filled,
+  'star-12-filled': Fluent_Star12Filled,
   'transparency-square-24-regular': Fluent_TransparencySquare24Regular,
 } as const
 

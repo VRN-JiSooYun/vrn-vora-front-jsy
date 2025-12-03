@@ -47,7 +47,7 @@ function turnOnResidueLabel() {
   })
 }
 
-function turnOnElementLabel() {
+function turnOnAtomLabel() {
   const residues = getResidues()
   if (residues.length === 0) return
 
@@ -71,18 +71,31 @@ function turnOnElementLabel() {
     />
     <IconButton
       preset="toolbar"
-      category="custom"
-      name="residue"
-      class="*:scale-[60%]"
+      category="bi"
+      name="bookmark-fill"
       title="Label Level: Residue"
+      class="relative"
       @click="turnOnResidueLabel"
-    />
+    >
+      <div
+        class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center pl-px text-sm text-[#6659a9] font-bold"
+      >
+        R
+      </div>
+    </IconButton>
     <IconButton
       preset="toolbar"
-      category="mdi"
-      name="atom"
-      title="Label Level: Element"
-      @click="turnOnElementLabel"
-    />
+      category="bi"
+      name="bookmark-fill"
+      title="Label Level: Atom"
+      class="relative"
+      @click="turnOnAtomLabel"
+    >
+      <div
+        class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center pl-px text-sm text-[#6659a9] font-bold"
+      >
+        A
+      </div>
+    </IconButton>
   </ButtonGroup>
 </template>
