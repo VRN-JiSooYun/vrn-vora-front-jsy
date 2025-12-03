@@ -115,7 +115,9 @@ export const VoraMolstarSpec: PluginSpec = {
     // src/mol-gl/renderer.ts
     // export const RendererParams
     renderer: {
-      pickingAlphaThreshold: 0.01,
+      // 'The minimum opacity value needed for an object to be pickable.'
+      // default 0.5, min 0.0, max 1.0, step 0.01
+      pickingAlphaThreshold: 0.05,
 
       backgroundColor: ColorNames.white, // default black
 
