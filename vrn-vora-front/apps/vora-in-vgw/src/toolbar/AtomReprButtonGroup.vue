@@ -64,9 +64,7 @@ function off() {
   if (residues.length === 0) return
 
   for (const r of residues) {
-    r.offRepr('line')
-    r.offRepr('ball-and-stick')
-    r.offRepr('spacefill')
+    r.offRepr('vora-atom-reprs')
   }
 }
 

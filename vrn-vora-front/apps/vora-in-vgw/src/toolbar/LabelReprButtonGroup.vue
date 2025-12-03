@@ -30,8 +30,9 @@ function turnOffLabel() {
   if (residues.length === 0) return
 
   for (const r of residues) {
-    // TODO
-    r.offRepr('label')
+    r.offRepr('vora-label-chain')
+    r.offRepr('vora-label-residue')
+    r.offRepr('vora-label-element')
   }
 }
 

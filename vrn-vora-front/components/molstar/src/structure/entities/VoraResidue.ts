@@ -5,6 +5,12 @@ import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin
 import { inResidue } from '../query'
 import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { VoraModel } from './VoraModel'
+import type { StructureRepresentationRegistry } from 'molstar/lib/mol-repr/structure/registry'
+
+type RepresentationKey =
+  | StructureRepresentationRegistry.BuiltIn
+  | 'vora-atom-reprs'
+  | `vora-label-${'element' | 'residue' | 'chain'}`
 
 abstract class VoraResidue {
   readonly residue: Residue
@@ -15,7 +21,7 @@ abstract class VoraResidue {
     elements: new Set<ElementIndex>(),
   }
 
-  readonly representations = new Map<string, Representation>()
+  readonly representations = new Map<RepresentationKey, Representation>()
 
   protected readonly vm: VoraMolstar
   readonly model: VoraModel
@@ -76,7 +82,7 @@ abstract class VoraResidue {
       idxs.size === 0 ? 'none' : idxs.size === es.size ? 'all' : 'partial'
   }
 
-  offRepr(reprType: string) {
+  offRepr(reprType: RepresentationKey) {
     const repr = this.representations.get(reprType)
     if (repr) {
       // doesn't delete, just hide
@@ -91,17 +97,23 @@ abstract class VoraResidue {
     props: StructureRepresentationBuiltInProps,
     retainIsHidden = false,
   ) {
-    const tag = (() => {
-      const isAtomRepr = AtomReprKeys.includes(
-        props.type as (typeof AtomReprKeys)[number],
-      )
+    const key: RepresentationKey = (() => {
+      switch (props.type) {
+        // AtomReprKeys
+        case 'line':
+        case 'ball-and-stick':
+        case 'spacefill':
+          // case 'stick': stick is implemented with ball-and-stick
+          return 'vora-atom-reprs'
 
-      if (isAtomRepr) {
-        AtomReprKeys.forEach((type) => this.representations.delete(type))
-        return 'vora-atom-reprs'
-      } else {
-        this.representations.delete(props.type!)
-        return props.type!
+        case 'label':
+          type TypeParams =
+            StructureRepresentationRegistry.BuiltInParams<'label'>
+
+          const level = (props.typeParams as TypeParams)?.level ?? 'residue'
+          return `vora-label-${level}`
+        default:
+          return props.type! as StructureRepresentationRegistry.BuiltIn
       }
     })()
 
@@ -114,13 +126,13 @@ abstract class VoraResidue {
         // if tag exists, molstar use applyOrUpdateTagged method to update exists repr
         // useful for vora specific repr group control
         // and retaining theme (color or transparency) when change repr
-        { tag, initialState: { isHidden: false } },
+        { tag: key, initialState: { isHidden: false } },
       )
 
     if (!retainIsHidden)
       this.vm.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
 
-    this.representations.set(props.type!, repr)
+    this.representations.set(key, repr)
   }
 
   buildLabelRepr(builder: StateBuilder.Root, level: 'element' | 'residue') {
@@ -178,8 +190,6 @@ abstract class VoraResidue {
   protected abstract get defaultReprProps(): StructureRepresentationBuiltInProps
 }
 
-const AtomReprKeys = ['line', 'stick', 'ball-and-stick', 'spacefill'] as const
-
 const ReprProps: Record<
   | 'LabelElement'
   | 'LabelResidue'
@@ -197,14 +207,26 @@ const ReprProps: Record<
     type: 'label',
     typeParams: {
       level: 'element',
+      // borderWidth: 0.2,
+      // borderColor: Color.fromHexStyle('#000000'),
     },
+    // color: 'uniform',
+    // colorParams: {
+    //   value: Color.fromHexStyle('#00ff00'),
+    // },
   },
 
   LabelResidue: {
     type: 'label',
     typeParams: {
       level: 'residue',
+      // borderWidth: 0.2,
+      // borderColor: Color.fromHexStyle('#000000'),
     },
+    // color: 'uniform',
+    // colorParams: {
+    //   value: Color.fromHexStyle('#00ff00'),
+    // },
   },
 
   Line: {
