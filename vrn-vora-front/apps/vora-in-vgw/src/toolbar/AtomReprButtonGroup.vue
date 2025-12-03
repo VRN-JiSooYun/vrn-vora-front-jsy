@@ -14,7 +14,7 @@ import {
   VoraStructureSelectionQueries,
 } from '@vrn-vora-front/components-molstar'
 import { useVoraMolstar } from '../voramolstar/store'
-import { StructureElement } from 'molstar/lib/mol-model/structure'
+import { clearStructureTransparency } from 'molstar/lib/mol-plugin-state/helpers/structure-transparency'
 
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
@@ -70,6 +70,41 @@ function off() {
   }
 }
 
+function hideNonPolarHydrogen() {
+  const nonPolarHydrogenWithCurrentSelection = VoraSSQOperators.Intersect(
+    VoraStructureSelectionQueries.NonPolarHydrogen,
+    getSelection(),
+  )
+
+  vm.plugin.managers.structure.component.applyTheme(
+    {
+      // src/mol-plugin-state/manager/structure/component.ts
+      // PD.Numeric(0.5, { min: 0, max: 1, step: 0.01 })
+      // 1 is fully transparent, 0 is opaque.
+      action: { name: 'transparency', params: { value: 0.99 } },
+      representations: ['line', 'ball-and-stick', 'spacefill'],
+      selection: nonPolarHydrogenWithCurrentSelection,
+    },
+    getTargets(),
+  )
+}
+
+function showAllHydrogen() {
+  // src/mol-plugin-state/manager/structure/component.ts - applyTheme()
+  // src/mol-plugin-state/helpers/structure-transparency.ts - clearStructureTransparency()
+  vm.plugin.dataTransaction(
+    () => {
+      for (const target of getTargets())
+        clearStructureTransparency(vm.plugin, target.components, [
+          'line',
+          'ball-and-stick',
+          'spacefill',
+        ])
+    },
+    { canUndo: 'Apply Theme' },
+  )
+}
+
 function turnOnLine() {
   const residues = getResidues()
   if (residues.length === 0) return
@@ -114,34 +149,6 @@ function turnOnCPK() {
       r.buildCPKRepr(update)
     }
   })
-}
-
-function hideNonPolarHydrogen() {
-  const nonHydrogenWithCurrentSelection = VoraSSQOperators.Intersect(
-    VoraStructureSelectionQueries.NonPolarHydrogen,
-    getSelection(),
-  )
-
-  const lociTest = StructureElement.Loci.fromExpression(
-    vm.managers.structure.entries[0]!.firstModel.structure.data!,
-    VoraStructureSelectionQueries.NonPolarHydrogen.expression,
-  )
-
-  console.log('lociTest', lociTest)
-
-  vm.managers.interaction.select(lociTest)
-  // vm.managers.interaction.select(lociNonPolarHydrogen)
-
-  return
-  vm.plugin.managers.structure.component.applyTheme(
-    {
-      action: { name: 'transparency', params: { value: 0.8 } },
-      representations: ['line', 'ball-and-stick', 'spacefill'],
-      // selection: StructureSelectionQueries.all,
-      selection: nonHydrogenWithCurrentSelection,
-    },
-    getTargets(),
-  )
 }
 
 const [show, toggle] = useToggle()
@@ -253,18 +260,26 @@ function colorByElement() {
     <IconButton
       preset="toolbar"
       category="string"
-      name="TEST"
-      class="noto-sans-kr text-[14px] w-fit p-2 font-extrabold"
-      title="POLAR"
+      name="Off"
+      class="noto-sans-kr text-[14px] font-extrabold"
+      title="Off"
+      @click="off"
+    />
+    <IconButton
+      preset="toolbar"
+      category="string"
+      name="P"
+      class="noto-sans-kr text-[16px] font-extrabold w-fit p-2"
+      title="Show Polar Hydrogens Only"
       @click="hideNonPolarHydrogen"
     />
     <IconButton
       preset="toolbar"
       category="string"
-      name="Off"
-      class="noto-sans-kr text-[14px] font-extrabold"
-      title="Off"
-      @click="off"
+      name="PNP"
+      class="noto-sans-kr text-[16px] font-extrabold w-fit p-2"
+      title="Show Polar Hydrogens Only"
+      @click="showAllHydrogen"
     />
     <IconButton
       preset="toolbar"

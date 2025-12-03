@@ -109,7 +109,19 @@ const NonPolarHydrogenSelectionQuery = (function () {
     by: polarHydrogens,
   })
 
-  return StructureSelectionQuery('NonPolarHydrogen', nonPolarHydrogens)
+  // // 4. [핵심] 비극성 수소 + 그와 연결된 원자(Elem) 포함하기
+  // // 이것이 "H-Elem 결합"을 선택하는 논리적 표현입니다.
+  // // src/mol-model/structure/query/queries/modifiers.ts
+  // const nonPolarBonds = MS.struct.modifier.includeConnected({
+  //   0: nonPolarHydrogens, // 기준: 비극성 수소들
+  //   'layer-count': 0, // 연결 깊이: 바로 옆에 붙은 원자 1개까지만 확장
+  //   'as-whole-residues': false, // 중요: 잔기 전체(Whole Residue)가 아니라, 연결된 '원자'만 가져옴
+  // })
+
+  // 5. 최종 사용을 위해 하나로 묶기 (UI나 Representation에 넘길 때)
+  const finalQuery = MS.struct.modifier.union([nonPolarHydrogens])
+
+  return StructureSelectionQuery('NonPolarHydrogen', finalQuery)
 })()
 
 export const VoraStructureSelectionQueries = {
