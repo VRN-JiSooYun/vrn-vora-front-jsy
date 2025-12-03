@@ -84,9 +84,9 @@ const HydrogenSelectionQuery = ElementSymbolQuery(
   0,
 )
 
-// Union of 질소(Nitrogen), 산소(Oxygen), 황(Sulfur), 셀레늄(Selenium)
+// Union of 질소(Nitrogen), 산소(Oxygen), 황(Sulfur), 셀레늄(Selenium), 플루오린(Fluorine), 염소(Chlorine)
 const NitrogenOxygenSulfurSelectionQuery = ElementSymbolQuery(
-  [['N', 'O', 'S', 'SE'], 'NitrogenOxygenSulfurSelenium'],
+  [['N', 'O', 'S', 'SE', 'F', 'CL'], 'NitrogenOxygenSulfurSelenium'],
   'Element Symbol',
   0,
 )
