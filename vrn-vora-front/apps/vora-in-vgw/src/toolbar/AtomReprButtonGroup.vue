@@ -14,19 +14,21 @@ import {
   VoraStructureSelectionQueries,
 } from '@vrn-vora-front/components-molstar'
 import { useVoraMolstar } from '../voramolstar/store'
+import { StructureElement } from 'molstar/lib/mol-model/structure'
 
 const vm$ = useVoraMolstar()
+const vm = vm$.vm!
 
 function getTargets() {
   const targets = (
-    vm$.vm!.managers.interaction.anySelection.value
-      ? vm$.vm!.plugin.managers.structure.hierarchy.selection.structures
-      : vm$.vm!.plugin.managers.structure.hierarchy.current.structures
+    vm.managers.interaction.anySelection.value
+      ? vm.plugin.managers.structure.hierarchy.selection.structures
+      : vm.plugin.managers.structure.hierarchy.current.structures
   )
-    .filter((s) => vm$.vm!.plugin.state.data.cells.has(s.cell.transform.ref))
+    .filter((s) => vm.plugin.state.data.cells.has(s.cell.transform.ref))
     .filter((s) =>
-      vm$
-        .vm!.managers.structure.entries.flatMap((e) => e.models)
+      vm.managers.structure.entries
+        .flatMap((e) => e.models)
         .filter((m) => m.modelVisible)
         .some((m) => m.structure.ref === s.cell.transform.ref),
     ) // included only
@@ -35,14 +37,14 @@ function getTargets() {
 }
 
 function getSelection() {
-  return vm$.vm!.managers.interaction.anySelection.value
+  return vm.managers.interaction.anySelection.value
     ? StructureSelectionQueries.current
     : StructureSelectionQueries.all
 }
 
 function getResidues() {
-  const allResidues = vm$
-    .vm!.managers.structure.entries.flatMap((e) => e.models)
+  const allResidues = vm.managers.structure.entries
+    .flatMap((e) => e.models)
     .filter((m) => m.modelVisible) // included only
     .flatMap((m) => [
       ...m.protein.chains.values().toArray(),
@@ -54,7 +56,7 @@ function getResidues() {
     ])
     .flatMap((c) => c.residues.values().toArray())
 
-  return vm$.vm!.managers.interaction.anySelection.value
+  return vm.managers.interaction.anySelection.value
     ? allResidues.filter((r) => r.selection.state !== 'none')
     : allResidues
 }
@@ -72,7 +74,7 @@ function turnOnLine() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
+  vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildLineRepr(update)
     }
@@ -85,7 +87,7 @@ function turnOnStick(
   const residues = getResidues()
   if (residues.length === 0) return
 
-  return vm$.vm!.managers.camera.updateOnPaused((update) => {
+  return vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildStickRepr(update, thickness)
     }
@@ -96,7 +98,7 @@ function turnOnBallAndStick() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
+  vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildBallAndStickRepr(update)
     }
@@ -107,16 +109,44 @@ function turnOnCPK() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
+  vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildCPKRepr(update)
     }
   })
 }
 
+function hideNonPolarHydrogen() {
+  const nonHydrogenWithCurrentSelection = VoraSSQOperators.Intersect(
+    VoraStructureSelectionQueries.NonPolarHydrogen,
+    getSelection(),
+  )
+
+  const lociTest = StructureElement.Loci.fromExpression(
+    vm.managers.structure.entries[0]!.firstModel.structure.data!,
+    VoraStructureSelectionQueries.NonPolarHydrogen.expression,
+  )
+
+  console.log('lociTest', lociTest)
+
+  vm.managers.interaction.select(lociTest)
+  // vm.managers.interaction.select(lociNonPolarHydrogen)
+
+  return
+  vm.plugin.managers.structure.component.applyTheme(
+    {
+      action: { name: 'transparency', params: { value: 0.8 } },
+      representations: ['line', 'ball-and-stick', 'spacefill'],
+      // selection: StructureSelectionQueries.all,
+      selection: nonHydrogenWithCurrentSelection,
+    },
+    getTargets(),
+  )
+}
+
 const [show, toggle] = useToggle()
 function offColorDialog() {
-  vm$.vm?.managers.interaction.reapplySelectionMarks()
+  vm.managers.interaction.reapplySelectionMarks()
   toggle(false)
 }
 
@@ -143,7 +173,7 @@ function changeColor(hexStyle: `#${string}`) {
     const selection = getSelection()
 
     const color = Color.fromHexStyle(hexStyle)
-    vm$.vm!.plugin.managers.structure.component.applyTheme(
+    vm.plugin.managers.structure.component.applyTheme(
       {
         action: { name: 'color', params: { color } },
         representations: ['line', 'ball-and-stick', 'spacefill'],
@@ -159,7 +189,7 @@ function changeColor(hexStyle: `#${string}`) {
       getTargets(),
     )
 
-    vm$.vm?.managers.interaction.clearEveryMarks()
+    vm.managers.interaction.clearEveryMarks()
 
     if (changeColorDebounceTimeoutId) clearTimeout(changeColorDebounceTimeoutId)
 
@@ -204,7 +234,7 @@ function changeColor(hexStyle: `#${string}`) {
 // currently, this function does resetting color only
 // because repr is already colored by element when created
 function colorByElement() {
-  vm$.vm!.plugin.managers.structure.component.applyTheme(
+  vm.plugin.managers.structure.component.applyTheme(
     {
       action: {
         name: 'resetColor',
@@ -220,6 +250,14 @@ function colorByElement() {
 
 <template>
   <ButtonGroup>
+    <IconButton
+      preset="toolbar"
+      category="string"
+      name="TEST"
+      class="noto-sans-kr text-[14px] w-fit p-2 font-extrabold"
+      title="POLAR"
+      @click="hideNonPolarHydrogen"
+    />
     <IconButton
       preset="toolbar"
       category="string"

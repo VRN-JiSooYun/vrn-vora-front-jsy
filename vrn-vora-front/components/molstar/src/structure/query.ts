@@ -78,39 +78,39 @@ const CarbonSelectionQuery = ElementSymbolQuery(
   0,
 )
 
-const HydrogenSelectionQuery = ElementSymbolQuery(
-  [['H'], 'Hydrogen'],
-  'Element Symbol',
-  0,
-)
+const NonPolarHydrogenSelectionQuery = (function () {
+  // !!!!!!!!!!!!!!!!!!!IMPORTANT!!!!!!!!!!!!!!!!!!!
+  //
+  // NOTE: Unlike standard queries (e.g., ElementSymbolQuery), do not wrap this in `MS.struct.modifier.union`.
+  // We need atom-level granularity so `isConnectedTo` can filter each hydrogen individually.
+  // Using `union` merges them into a single set, causing the filter to select *all* hydrogens
+  // if *any* single one is connected (all-or-nothing behavior).
+  //
+  // if using `union`, the result -> [{ h1, h2, ..., h1000 }] -> all-or-nothing
+  // if not using `union`, the result -> [h1], [h2], ..., [h1000] -> good
+  //
+  const allHydrogens = MS.struct.generator.atomGroups({
+    'atom-test': MS.core.set.has([MS.set('H'), MS.acp('elementSymbol')]),
+  })
 
-// Union of 질소(Nitrogen), 산소(Oxygen), 황(Sulfur), 셀레늄(Selenium), 플루오린(Fluorine), 염소(Chlorine)
-const NitrogenOxygenSulfurSelectionQuery = ElementSymbolQuery(
-  [['N', 'O', 'S', 'SE', 'F', 'CL'], 'NitrogenOxygenSulfurSelenium'],
-  'Element Symbol',
-  0,
-)
+  const polarHydrogens = MS.struct.filter.isConnectedTo({
+    0: allHydrogens,
+    target: MS.struct.generator.atomGroups({
+      'atom-test': MS.core.set.has([
+        MS.set(MS.es('N'), MS.es('O'), MS.es('S'), MS.es('SE')),
+        MS.acp('elementSymbol'),
+      ]),
+    }),
+  })
 
-// 극성 수소
-const PolarHydrogen = StructureSelectionQuery(
-  'PolarHydrogen',
-  MS.struct.filter.isConnectedTo({
-    0: HydrogenSelectionQuery.expression,
-    target: NitrogenOxygenSulfurSelectionQuery.expression,
-  }),
-)
+  // 3. 비극성 수소 (차집합)
+  const nonPolarHydrogens = MS.struct.modifier.exceptBy({
+    0: allHydrogens,
+    by: polarHydrogens,
+  })
 
-// 비극성 수소: (전체 수소 - 극성 수소)
-const NonPolarHydrogenSelectionQuery = VoraSSQOperators.ExceptBy(
-  HydrogenSelectionQuery,
-  PolarHydrogen,
-)
-
-// const NonPolarHydrogensSelectionQuery =
-// MS.struct.modifier.exceptBy({
-//   0: HydrogenSelectionQuery.expression, // 기준: 전체 수소
-//   by: PolarHydrogen.expression, // 뺄 것: 극성 수소
-// })
+  return StructureSelectionQuery('NonPolarHydrogen', nonPolarHydrogens)
+})()
 
 export const VoraStructureSelectionQueries = {
   ProteinNucleic: ProteinNucleicSelectionQuery,
