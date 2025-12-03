@@ -39,6 +39,11 @@ class VoraLigandResidue extends VoraResidue {
         break
     }
 
+    reprProps = structuredClone(reprProps)
+    reprProps.colorParams = {
+      value: this.model.entry.color,
+    }
+
     return this.buildRepr(builder, reprProps)
   }
 }
@@ -80,7 +85,8 @@ const LigandResidueLabelProps: StructureRepresentationBuiltInProps = {
   },
   color: 'uniform',
   colorParams: {
-    value: Color.fromHexStyle('#00ff00'),
+    // fill with entry color
+    // value: Color.fromHexStyle('#00ff00'),
   },
 }
 const LigandElementLabelProps: StructureRepresentationBuiltInProps = {
@@ -92,7 +98,8 @@ const LigandElementLabelProps: StructureRepresentationBuiltInProps = {
   },
   color: 'uniform',
   colorParams: {
-    value: Color.fromHexStyle('#00ff00'),
+    // fill with entry color
+    // value: Color.fromHexStyle('#00ff00'),
   },
 }
 
