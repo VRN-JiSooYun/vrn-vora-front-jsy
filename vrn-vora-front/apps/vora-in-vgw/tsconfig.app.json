@@ -8,6 +8,7 @@
 
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
+    "noImplicitOverride": true,
 
     /* override default options */
     "lib": ["DOM", "DOM.Iterable", "ESNext"],
