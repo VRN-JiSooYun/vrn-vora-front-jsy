@@ -113,7 +113,7 @@ async function handleSelectedInteractions() {
         @click="handleInteraction"
       />
       <div
-        class="hidden group-hover:flex absolute left-0 top-full w-full bg-[#7f6fd3] flex-col items-stretch"
+        class="hidden group-hover:z-1 group-hover:flex absolute left-0 top-full w-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
           preset="toolbar"

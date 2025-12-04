@@ -119,7 +119,7 @@ function selectInvertFromAllIncludes() {
         @click="selectAllIncludes"
       />
       <div
-        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+        class="hidden group-hover:z-1 group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
           preset="toolbar"
@@ -142,7 +142,7 @@ function selectInvertFromAllIncludes() {
         @click="selectAllIncludesProteins"
       />
       <div
-        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+        class="hidden group-hover:z-1 group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
           preset="toolbar"
@@ -165,7 +165,7 @@ function selectInvertFromAllIncludes() {
         @click="selectAllIncludesLigands"
       />
       <div
-        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+        class="hidden group-hover:z-1 group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
           preset="toolbar"
@@ -188,7 +188,7 @@ function selectInvertFromAllIncludes() {
         @click="selectAllIncludesNucleic"
       />
       <div
-        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+        class="hidden group-hover:z-1 group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
           preset="toolbar"
@@ -211,7 +211,7 @@ function selectInvertFromAllIncludes() {
         @click="selectAllIncludesIons"
       />
       <div
-        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+        class="hidden group-hover:z-1 group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
           preset="toolbar"
@@ -234,7 +234,7 @@ function selectInvertFromAllIncludes() {
         @click="selectAllIncludesWaters"
       />
       <div
-        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+        class="hidden group-hover:z-1 group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
           preset="toolbar"
@@ -264,7 +264,7 @@ function selectInvertFromAllIncludes() {
       </IconButton>
 
       <div
-        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+        class="hidden group-hover:z-1 group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
           v-for="n in 10"
