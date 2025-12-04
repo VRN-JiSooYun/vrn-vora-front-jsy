@@ -1,9 +1,9 @@
 import { Color } from 'molstar/lib/mol-util/color'
-import type { VoraMolstar } from '../VoraMolstar'
+import { VoraMolstar } from '../VoraMolstar'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import { PostprocessingParams } from 'molstar/lib/mol-canvas3d/passes/postprocessing'
 import { ParamDefinition as PD } from 'molstar/lib/mol-util/param-definition'
-import { Subject } from 'rxjs'
+import { BehaviorSubject } from 'rxjs'
 import { VoraMolstarSpec } from '../VoraMolstarSpec'
 
 export class VoraSettingManager {
@@ -13,13 +13,65 @@ export class VoraSettingManager {
     return this.vm.plugin
   }
 
-  readonly changed = new Subject<unknown>()
+  readonly backgroundColor = new BehaviorSubject<Color>(
+    VoraMolstarSpec.canvas3d!.renderer!.backgroundColor!,
+  )
+
+  readonly cameraMode = new BehaviorSubject<'perspective' | 'orthographic'>(
+    VoraMolstarSpec.canvas3d!.camera!.mode!,
+  )
+
+  readonly occlusion = new BehaviorSubject<'on' | 'off'>(
+    VoraMolstarSpec.canvas3d!.postprocessing!.occlusion!.name,
+  )
+
+  readonly shadow = new BehaviorSubject<'on' | 'off'>(
+    VoraMolstarSpec.canvas3d!.postprocessing!.shadow!.name,
+  )
+
+  readonly outline = new BehaviorSubject<'on' | 'off'>(
+    VoraMolstarSpec.canvas3d!.postprocessing!.outline!.name,
+  )
+
+  readonly depthOfField = new BehaviorSubject<'on' | 'off'>(
+    VoraMolstarSpec.canvas3d!.postprocessing!.dof!.name,
+  )
+
+  readonly cameraAxisVisible = new BehaviorSubject<'on' | 'off'>(
+    VoraMolstarSpec.canvas3d!.camera!.helper!.axes!.name,
+  )
+
+  // chek VoraMolstarSpec.config
+  readonly pixelScale = new BehaviorSubject<number>(1)
 
   constructor(vm: VoraMolstar) {
     this.vm = vm
 
-    this.#plugin.events.canvas3d.settingsUpdated.subscribe((e) => {
-      this.changed.next(e)
+    this.#plugin.events.canvas3d.settingsUpdated.subscribe(() => {
+      this.backgroundColor.next(
+        this.#plugin.canvas3d!.props.renderer.backgroundColor,
+      )
+      this.cameraMode.next(this.#plugin.canvas3d!.props.camera.mode)
+      this.occlusion.next(
+        this.#plugin.canvas3d!.props.postprocessing.occlusion.name,
+      )
+      this.shadow.next(this.#plugin.canvas3d!.props.postprocessing.shadow.name)
+      this.outline.next(
+        this.#plugin.canvas3d!.props.postprocessing.outline.name,
+      )
+      this.depthOfField.next(
+        this.#plugin.canvas3d!.props.postprocessing.dof.name,
+      )
+
+      this.cameraAxisVisible.next(
+        this.#plugin.canvas3d!.props.camera.helper.axes.name,
+      )
+    })
+
+    this.#plugin.canvas3dInitialized.then(() => {
+      this.#plugin.canvas3dContext!.changed!.subscribe(() => {
+        this.pixelScale.next(this.#plugin.canvas3dContext!.props.pixelScale)
+      })
     })
   }
 
@@ -40,16 +92,6 @@ export class VoraSettingManager {
       })
       this.#changeBackgroundDispachted = NaN
     })
-  }
-
-  // TODO: remove this, replace with settingUpdated subscription
-  get backgroundColor() {
-    const plugin = this.vm.plugin
-
-    const colorInNumber = plugin.canvas3d!.props.renderer.backgroundColor
-    const colorInHexString = Color.toHexStyle(colorInNumber)
-
-    return colorInHexString
   }
 
   setCameraMode(mode: 'perspective' | 'orthographic') {
@@ -106,23 +148,9 @@ export class VoraSettingManager {
 
   setOcclusion(enable: boolean) {
     const occlusion = enable
-      ? ({
-          name: 'on',
-          params: {
-            samples: 32,
-            multiScale: false,
-            radius: 5,
-            bias: 0.8,
-            blurKernelSize: 15,
-            blurDepthBias: 0.5,
-            resolutionScale: 1,
-            color: 0x000000,
-          },
-        } as const)
-      : ({
-          name: 'off',
-          params: {},
-        } as const)
+      ? VoraMolstarSpec.canvas3d!.postprocessing!.occlusion!
+      : ({ name: 'off', params: {} } as const)
+
     this.#plugin.commands.dispatch(PluginCommands.Canvas3D.SetSettings, {
       settings: {
         postprocessing: {
@@ -332,6 +360,8 @@ export class VoraSettingManager {
         },
       })
     }
+
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
   }
 
   setCameraAxis(visible: boolean) {

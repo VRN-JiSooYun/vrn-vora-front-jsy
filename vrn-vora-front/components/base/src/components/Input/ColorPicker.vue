@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { useResizeObserver } from '@vueuse/core'
 import { ref, onMounted, watch, computed, useTemplateRef } from 'vue'
-import { hsvToHex } from './Color'
+import { useResizeObserver } from '@vueuse/core'
+import { hexToHsv, hsvToHex } from './Color'
+
+const props = defineProps<{
+  color?: `#${string}`
+}>()
 
 // const model = defineModel<string>()
 const emit = defineEmits<{
@@ -15,6 +19,23 @@ const svCanvasRef = useTemplateRef('svCanvas')
 const hue = ref(0) // 0-360
 const saturation = ref(100) // 0-100 (x)
 const value = ref(100) // 0-100 (y, 밝기)
+
+watch(
+  () => props.color,
+  () => {
+    if (props.color == null) return
+
+    const hsv = hexToHsv(props.color)
+    if (hsv == null) return
+
+    hue.value = hsv.h
+    saturation.value = hsv.s
+    value.value = hsv.v
+
+    drawSVCanvas()
+  },
+  { immediate: true },
+)
 
 watch(hue, () => drawSVCanvas())
 const hexColor = computed(() =>

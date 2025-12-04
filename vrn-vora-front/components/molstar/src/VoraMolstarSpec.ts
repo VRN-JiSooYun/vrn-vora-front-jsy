@@ -20,6 +20,7 @@ export const VoraMolstarSpec: PluginSpec = {
     PluginSpec.Behavior(PluginBehaviors.CustomProps.Interactions),
   ],
   animations: [],
+
   // src/mol-canvas3d/canvas3d.ts
   canvas3d: {
     /*
@@ -86,6 +87,7 @@ export const VoraMolstarSpec: PluginSpec = {
      */
     pickPadding: 10,
     camera: {
+      mode: 'perspective',
       helper: {
         // src/mol-canvas3d/helper/camera-helper.ts
         // const AxesParams
@@ -98,6 +100,33 @@ export const VoraMolstarSpec: PluginSpec = {
             locationOffsetY: 8,
           },
         },
+      },
+    },
+    postprocessing: {
+      occlusion: {
+        name: 'on',
+        params: {
+          samples: 32,
+          multiScale: false,
+          radius: 5,
+          bias: 0.8,
+          blurKernelSize: 15,
+          blurDepthBias: 0.5,
+          resolutionScale: 1,
+          color: 0x000000,
+        },
+      },
+      shadow: {
+        name: 'off',
+        params: {},
+      },
+      outline: {
+        name: 'off',
+        params: {},
+      },
+      dof: {
+        name: 'off',
+        params: {},
       },
     },
     // src/mol-canvas3d/passes/marking.ts
@@ -133,5 +162,10 @@ export const VoraMolstarSpec: PluginSpec = {
   config: [
     // src/mol-plugin/config.ts
     [PluginConfig.VolumeStreaming.Enabled, false],
+    //  * @min 0.1
+    //  * @max 2
+    //  * @step 0.05
+    //  * @default 1
+    [PluginConfig.General.PixelScale, 1],
   ],
 } as const
