@@ -6,7 +6,7 @@
 @import 'tailwindcss';
 
 @theme {
-  --default-font-family: 'Noto Color Emoji', 'Mona Sans', sans-serif;
+  --default-font-family: 'Mona Sans', 'Noto Color Emoji', sans-serif;
 }
 
 @source '../../node_modules/@vrn-vora-front/components-base';
