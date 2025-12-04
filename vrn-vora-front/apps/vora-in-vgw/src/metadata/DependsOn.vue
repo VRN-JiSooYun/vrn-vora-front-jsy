@@ -1122,7 +1122,7 @@ SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
           <li>
             <details>
               <summary>
-                <a href="https://fonts.google.com/specimen/Hubot+Sans" target="_blank">Hubot Sans</a>
+                <a href="https://github.com/github/hubot-sans" target="_blank">Hubot Sans</a>
               </summary>
               <pre>
 Copyright 2021 The Hubot Sans Project Authors (https://github.com/github/hubot-sans), with Reserved Font Name "Hubot"
@@ -1135,7 +1135,7 @@ SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
           <li>
             <details>
               <summary>
-                <a href="https://fonts.google.com/specimen/Mona+Sans" target="_blank">Mona Sans</a>
+                <a href="https://github.com/github/mona-sans" target="_blank">Mona Sans</a>
               </summary>
               <pre>
 Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
@@ -1152,6 +1152,19 @@ SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
               </summary>
               <pre>
 Copyright 2025 The Google Sans Code Project Authors (github.com/googlefonts/googlesans-code)
+This Font Software is licensed under the SIL Open Font License, Version 1.1 . This license is copied below, and is also available with a FAQ at: https://openfontlicense.org
+
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+              </pre>
+            </details>
+           </li>
+          <li>
+            <details>
+              <summary>
+                <a href="https://fonts.google.com/noto/specimen/Noto+Color+Emoji" target="_blank">Noto Color Emoji</a>
+              </summary>
+              <pre>
+Copyright 2021 Google Inc. All Rights Reserved.
 This Font Software is licensed under the SIL Open Font License, Version 1.1 . This license is copied below, and is also available with a FAQ at: https://openfontlicense.org
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -1185,5 +1198,6 @@ pre {
   margin-bottom: 10px;
   padding: 10px;
   background-color: whitesmoke;
+  white-space: pre-wrap;
 }
 </style>
