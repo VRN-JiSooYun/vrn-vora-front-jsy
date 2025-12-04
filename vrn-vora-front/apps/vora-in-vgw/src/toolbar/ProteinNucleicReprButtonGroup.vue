@@ -233,7 +233,7 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
       />
       <div
         v-show="show"
-        class="flex flex-col gap-2 w-[240px] p-2 absolute right-0 top-full bg-[#7f6fd3]"
+        class="z-1 flex flex-col gap-2 w-[240px] p-2 absolute right-0 top-full bg-[#7f6fd3]"
       >
         <div>
           <span class="text-base font-bold text-white block mb-1"
@@ -322,7 +322,7 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
       />
 
       <div
-        class="hidden group-hover:flex absolute w-[60px] left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+        class="hidden group-hover:z-1 group-hover:flex absolute w-[60px] left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
           v-for="n of [0.8, 0.6, 0.4, 0.2]"

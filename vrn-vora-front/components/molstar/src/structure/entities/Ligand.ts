@@ -6,6 +6,9 @@ import {
   VoraResidue,
   type VoraResidueCtorParams,
 } from './VoraResidue'
+import type { StateBuilder } from 'molstar/lib/mol-state'
+import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
+import { Color } from 'molstar/lib/mol-util/color'
 
 class VoraLigandResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
@@ -20,6 +23,28 @@ class VoraLigandResidue extends VoraResidue {
   }
   get defaultReprProps() {
     return ReprProps.StickMedium
+  }
+
+  override buildLabelRepr(
+    builder: StateBuilder.Root,
+    level: 'element' | 'residue',
+  ): void {
+    let reprProps: StructureRepresentationBuiltInProps
+    switch (level) {
+      case 'element':
+        reprProps = LigandElementLabelProps
+        break
+      case 'residue':
+        reprProps = LigandResidueLabelProps
+        break
+    }
+
+    reprProps = structuredClone(reprProps)
+    reprProps.colorParams = {
+      value: this.model.entry.color,
+    }
+
+    return this.buildRepr(builder, reprProps)
   }
 }
 
@@ -49,6 +74,33 @@ class VoraLigandEntity extends VoraEntity<VoraLigandChain, VoraLigandResidue> {
   protected createChain(...params: VoraChainCtorParams) {
     return VoraLigandChain.create(...params)
   }
+}
+
+const LigandResidueLabelProps: StructureRepresentationBuiltInProps = {
+  type: 'label',
+  typeParams: {
+    level: 'residue',
+    borderWidth: 0.2,
+    borderColor: Color.fromHexStyle('#000000'),
+  },
+  color: 'uniform',
+  colorParams: {
+    // fill with entry color
+    // value: Color.fromHexStyle('#00ff00'),
+  },
+}
+const LigandElementLabelProps: StructureRepresentationBuiltInProps = {
+  type: 'label',
+  typeParams: {
+    level: 'element',
+    borderWidth: 0.2,
+    borderColor: Color.fromHexStyle('#000000'),
+  },
+  color: 'uniform',
+  colorParams: {
+    // fill with entry color
+    // value: Color.fromHexStyle('#00ff00'),
+  },
 }
 
 export { VoraLigandResidue, VoraLigandChain, VoraLigandEntity }

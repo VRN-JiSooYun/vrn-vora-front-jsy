@@ -12,6 +12,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
+    "noImplicitOverride": true,
 
     /* Override */
     "lib": ["ESNext", "DOM"],

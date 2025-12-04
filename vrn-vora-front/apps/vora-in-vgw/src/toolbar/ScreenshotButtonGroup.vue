@@ -80,7 +80,7 @@ async function downloadImage() {
         title="Take a screenshot"
       />
       <div
-        class="hidden group-hover:flex absolute left-0 top-full w-50 bg-[#7f6fd3] flex-col items-stretch text-xs text-white"
+        class="hidden group-hover:z-1 group-hover:flex absolute left-0 top-full w-50 bg-[#7f6fd3] flex-col items-stretch text-xs text-white"
       >
         <div class="flex flex-row">
           <button

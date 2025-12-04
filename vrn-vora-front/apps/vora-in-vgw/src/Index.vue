@@ -41,6 +41,7 @@ import MeasurementButtonGroup from './toolbar/MeasurementButtonGroup.vue'
 import ServiceStatus from './status/ServiceStatus.vue'
 import SequencePanel from './panels/Sequence/SequencePanel.vue'
 import LogoContextMenu from './metadata/LogoContextMenu.vue'
+import LabelReprButtonGroup from './toolbar/LabelReprButtonGroup.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -204,6 +205,8 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
       <InteractButtonGroup />
 
       <SelectionButtonGroup />
+
+      <LabelReprButtonGroup />
 
       <AtomReprButtonGroup />
 

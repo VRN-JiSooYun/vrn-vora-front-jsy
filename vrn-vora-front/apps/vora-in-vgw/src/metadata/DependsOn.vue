@@ -1026,6 +1026,39 @@ SOFTWARE.
           <li>
             <details>
               <summary>
+                <a href="https://github.com/iconoir-icons/iconoir" target="_blank">
+                  iconoir
+                </a>
+              </summary>
+              <pre>
+MIT License
+
+Copyright (c) 2021 Luca Burgio
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+              </pre>
+            </details>
+          </li>
+
+          <li>
+            <details>
+              <summary>
                 <a href="https://github.com/Templarian/MaterialDesign" target="_blank">Material Design Icons</a>
               </summary>
               <pre>
@@ -1089,7 +1122,7 @@ SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
           <li>
             <details>
               <summary>
-                <a href="https://fonts.google.com/specimen/Hubot+Sans" target="_blank">Hubot Sans</a>
+                <a href="https://github.com/github/hubot-sans" target="_blank">Hubot Sans</a>
               </summary>
               <pre>
 Copyright 2021 The Hubot Sans Project Authors (https://github.com/github/hubot-sans), with Reserved Font Name "Hubot"
@@ -1102,7 +1135,7 @@ SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
           <li>
             <details>
               <summary>
-                <a href="https://fonts.google.com/specimen/Mona+Sans" target="_blank">Mona Sans</a>
+                <a href="https://github.com/github/mona-sans" target="_blank">Mona Sans</a>
               </summary>
               <pre>
 Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
@@ -1119,6 +1152,19 @@ SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
               </summary>
               <pre>
 Copyright 2025 The Google Sans Code Project Authors (github.com/googlefonts/googlesans-code)
+This Font Software is licensed under the SIL Open Font License, Version 1.1 . This license is copied below, and is also available with a FAQ at: https://openfontlicense.org
+
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+              </pre>
+            </details>
+           </li>
+          <li>
+            <details>
+              <summary>
+                <a href="https://fonts.google.com/noto/specimen/Noto+Color+Emoji" target="_blank">Noto Color Emoji</a>
+              </summary>
+              <pre>
+Copyright 2021 Google Inc. All Rights Reserved.
 This Font Software is licensed under the SIL Open Font License, Version 1.1 . This license is copied below, and is also available with a FAQ at: https://openfontlicense.org
 
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -1152,5 +1198,6 @@ pre {
   margin-bottom: 10px;
   padding: 10px;
   background-color: whitesmoke;
+  white-space: pre-wrap;
 }
 </style>

@@ -1,10 +1,8 @@
 # Dependencies Licenses
 
-**Last Updated: 2025-10-31**
+**Last Updated: 2025-12-04**
 
 ## Libraries
-
-### MIT
 
 - [@floating-ui/vue](https://github.com/floating-ui/floating-ui)
 - [@pinia/colada](https://github.com/posva/pinia-colada)
@@ -22,23 +20,21 @@
 - [tailwindcss](https://github.com/tailwindlabs/tailwindcss)
 - [vue-router](https://github.com/vuejs/router)
 - [vue](https://github.com/vuejs/core)
-
-### Apache-2.0
-
 - [fuse.js](https://github.com/krisk/fuse)
 - [rxjs](https://github.com/ReactiveX/rxjs)
 
 ## Icons
 
-### MIT
-
 - [Bootstrap Icons](https://github.com/twbs/icons)
 - [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons)
-
-### Apache-2.0
-
+- [iconoir](https://github.com/iconoir-icons/iconoir)
 - [Material Design Icons](https://github.com/Templarian/MaterialDesign)
-
-### CC BY 4.0
-
 - [Codicon](https://github.com/microsoft/vscode-codicons)
+
+## Fonts
+
+- [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR)
+- [Hubot Sans](https://github.com/github/hubot-sans)
+- [Mona Sans](https://github.com/github/mona-sans)
+- [Google Sans Code](https://fonts.google.com/specimen/Google+Sans+Code)
+- [Noto Color Emoji](https://fonts.google.com/noto/specimen/Noto+Color+Emoji)

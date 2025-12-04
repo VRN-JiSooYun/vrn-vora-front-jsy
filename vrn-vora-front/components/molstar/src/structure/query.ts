@@ -42,23 +42,90 @@ export function inResidue(residue: Residue) {
 }
 
 export const VoraSSQOperators = {
+  // 교집합
   Intersect: (a: StructureSelectionQuery, b: StructureSelectionQuery) =>
     StructureSelectionQuery(
       `(${a.label} AND ${b.label})`,
       MS.struct.modifier.intersectBy({ 0: a.expression, by: b.expression }),
     ),
 
+  // 합집합
   Union: (a: StructureSelectionQuery, b: StructureSelectionQuery) =>
     StructureSelectionQuery(
       `(${a.label} OR ${b.label})`,
       MS.struct.combinator.merge([a.expression, b.expression]),
     ),
+
+  // 차집합
+  ExceptBy: (a: StructureSelectionQuery, b: StructureSelectionQuery) =>
+    StructureSelectionQuery(
+      `(${a.label} NOT ${b.label})`,
+      MS.struct.modifier.exceptBy({ 0: a.expression, by: b.expression }),
+    ),
 } as const
 
+const ProteinNucleicSelectionQuery = VoraSSQOperators.Union(
+  StructureSelectionQueries.protein,
+  StructureSelectionQueries.nucleic,
+)
+
+// Check Mol* AtomicTypes
+// src/mol-model/structure/model/properties/atomic/types.ts
+
+const CarbonSelectionQuery = ElementSymbolQuery(
+  [['C'], 'Carbon'],
+  'Element Symbol',
+  0,
+)
+
+const NonPolarHydrogenSelectionQuery = (function () {
+  // !!!!!!!!!!!!!!!!!!!IMPORTANT!!!!!!!!!!!!!!!!!!!
+  //
+  // NOTE: Unlike standard queries (e.g., ElementSymbolQuery), do not wrap this in `MS.struct.modifier.union`.
+  // We need atom-level granularity so `isConnectedTo` can filter each hydrogen individually.
+  // Using `union` merges them into a single set, causing the filter to select *all* hydrogens
+  // if *any* single one is connected (all-or-nothing behavior).
+  //
+  // if using `union`, the result -> [{ h1, h2, ..., h1000 }] -> all-or-nothing
+  // if not using `union`, the result -> [h1], [h2], ..., [h1000] -> good
+  //
+  const allHydrogens = MS.struct.generator.atomGroups({
+    'atom-test': MS.core.set.has([MS.set('H'), MS.acp('elementSymbol')]),
+  })
+
+  const polarHydrogens = MS.struct.filter.isConnectedTo({
+    0: allHydrogens,
+    target: MS.struct.generator.atomGroups({
+      'atom-test': MS.core.set.has([
+        MS.set(MS.es('N'), MS.es('O'), MS.es('S'), MS.es('SE')),
+        MS.acp('elementSymbol'),
+      ]),
+    }),
+  })
+
+  // 3. 비극성 수소 (차집합)
+  const nonPolarHydrogens = MS.struct.modifier.exceptBy({
+    0: allHydrogens,
+    by: polarHydrogens,
+  })
+
+  // // 4. [핵심] 비극성 수소 + 그와 연결된 원자(Elem) 포함하기
+  // // 이것이 "H-Elem 결합"을 선택하는 논리적 표현입니다.
+  // // src/mol-model/structure/query/queries/modifiers.ts
+  // const nonPolarBonds = MS.struct.modifier.includeConnected({
+  //   0: nonPolarHydrogens, // 기준: 비극성 수소들
+  //   'layer-count': 0, // 연결 깊이: 바로 옆에 붙은 원자 1개까지만 확장
+  //   'as-whole-residues': false, // 중요: 잔기 전체(Whole Residue)가 아니라, 연결된 '원자'만 가져옴
+  // })
+
+  // 5. 최종 사용을 위해 하나로 묶기 (UI나 Representation에 넘길 때)
+  const finalQuery = MS.struct.modifier.union([nonPolarHydrogens])
+
+  return StructureSelectionQuery('NonPolarHydrogen', finalQuery)
+})()
+
 export const VoraStructureSelectionQueries = {
-  ProteinNucleic: VoraSSQOperators.Union(
-    StructureSelectionQueries.protein,
-    StructureSelectionQueries.nucleic,
-  ),
-  Carbon: ElementSymbolQuery([['C'], 'Carbon'], 'Element Symbol', 0),
+  ProteinNucleic: ProteinNucleicSelectionQuery,
+  Carbon: CarbonSelectionQuery,
+  NonPolarHydrogen: NonPolarHydrogenSelectionQuery,
 } as const

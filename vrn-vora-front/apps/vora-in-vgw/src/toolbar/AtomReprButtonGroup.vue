@@ -14,19 +14,21 @@ import {
   VoraStructureSelectionQueries,
 } from '@vrn-vora-front/components-molstar'
 import { useVoraMolstar } from '../voramolstar/store'
+import { clearStructureTransparency } from 'molstar/lib/mol-plugin-state/helpers/structure-transparency'
 
 const vm$ = useVoraMolstar()
+const vm = vm$.vm!
 
 function getTargets() {
   const targets = (
-    vm$.vm!.managers.interaction.anySelection.value
-      ? vm$.vm!.plugin.managers.structure.hierarchy.selection.structures
-      : vm$.vm!.plugin.managers.structure.hierarchy.current.structures
+    vm.managers.interaction.anySelection.value
+      ? vm.plugin.managers.structure.hierarchy.selection.structures
+      : vm.plugin.managers.structure.hierarchy.current.structures
   )
-    .filter((s) => vm$.vm!.plugin.state.data.cells.has(s.cell.transform.ref))
+    .filter((s) => vm.plugin.state.data.cells.has(s.cell.transform.ref))
     .filter((s) =>
-      vm$
-        .vm!.managers.structure.entries.flatMap((e) => e.models)
+      vm.managers.structure.entries
+        .flatMap((e) => e.models)
         .filter((m) => m.modelVisible)
         .some((m) => m.structure.ref === s.cell.transform.ref),
     ) // included only
@@ -35,14 +37,14 @@ function getTargets() {
 }
 
 function getSelection() {
-  return vm$.vm!.managers.interaction.anySelection.value
+  return vm.managers.interaction.anySelection.value
     ? StructureSelectionQueries.current
     : StructureSelectionQueries.all
 }
 
 function getResidues() {
-  const allResidues = vm$
-    .vm!.managers.structure.entries.flatMap((e) => e.models)
+  const allResidues = vm.managers.structure.entries
+    .flatMap((e) => e.models)
     .filter((m) => m.modelVisible) // included only
     .flatMap((m) => [
       ...m.protein.chains.values().toArray(),
@@ -54,7 +56,7 @@ function getResidues() {
     ])
     .flatMap((c) => c.residues.values().toArray())
 
-  return vm$.vm!.managers.interaction.anySelection.value
+  return vm.managers.interaction.anySelection.value
     ? allResidues.filter((r) => r.selection.state !== 'none')
     : allResidues
 }
@@ -64,17 +66,50 @@ function off() {
   if (residues.length === 0) return
 
   for (const r of residues) {
-    r.offRepr('line')
-    r.offRepr('ball-and-stick')
-    r.offRepr('spacefill')
+    r.offRepr('vora-atom-reprs')
   }
+}
+
+function hideNonPolarHydrogen() {
+  const nonPolarHydrogenWithCurrentSelection = VoraSSQOperators.Intersect(
+    VoraStructureSelectionQueries.NonPolarHydrogen,
+    getSelection(),
+  )
+
+  vm.plugin.managers.structure.component.applyTheme(
+    {
+      // src/mol-plugin-state/manager/structure/component.ts
+      // PD.Numeric(0.5, { min: 0, max: 1, step: 0.01 })
+      // 1 is fully transparent, 0 is opaque.
+      action: { name: 'transparency', params: { value: 0.99 } },
+      representations: ['line', 'ball-and-stick', 'spacefill'],
+      selection: nonPolarHydrogenWithCurrentSelection,
+    },
+    getTargets(),
+  )
+}
+
+function showAllHydrogen() {
+  // src/mol-plugin-state/manager/structure/component.ts - applyTheme()
+  // src/mol-plugin-state/helpers/structure-transparency.ts - clearStructureTransparency()
+  vm.plugin.dataTransaction(
+    () => {
+      for (const target of getTargets())
+        clearStructureTransparency(vm.plugin, target.components, [
+          'line',
+          'ball-and-stick',
+          'spacefill',
+        ])
+    },
+    { canUndo: 'Apply Theme' },
+  )
 }
 
 function turnOnLine() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
+  vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildLineRepr(update)
     }
@@ -87,7 +122,7 @@ function turnOnStick(
   const residues = getResidues()
   if (residues.length === 0) return
 
-  return vm$.vm!.managers.camera.updateOnPaused((update) => {
+  return vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildStickRepr(update, thickness)
     }
@@ -98,7 +133,7 @@ function turnOnBallAndStick() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
+  vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildBallAndStickRepr(update)
     }
@@ -109,7 +144,7 @@ function turnOnCPK() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
+  vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildCPKRepr(update)
     }
@@ -118,7 +153,7 @@ function turnOnCPK() {
 
 const [show, toggle] = useToggle()
 function offColorDialog() {
-  vm$.vm?.managers.interaction.reapplySelectionMarks()
+  vm.managers.interaction.reapplySelectionMarks()
   toggle(false)
 }
 
@@ -145,7 +180,7 @@ function changeColor(hexStyle: `#${string}`) {
     const selection = getSelection()
 
     const color = Color.fromHexStyle(hexStyle)
-    vm$.vm!.plugin.managers.structure.component.applyTheme(
+    vm.plugin.managers.structure.component.applyTheme(
       {
         action: { name: 'color', params: { color } },
         representations: ['line', 'ball-and-stick', 'spacefill'],
@@ -161,7 +196,7 @@ function changeColor(hexStyle: `#${string}`) {
       getTargets(),
     )
 
-    vm$.vm?.managers.interaction.clearEveryMarks()
+    vm.managers.interaction.clearEveryMarks()
 
     if (changeColorDebounceTimeoutId) clearTimeout(changeColorDebounceTimeoutId)
 
@@ -206,7 +241,7 @@ function changeColor(hexStyle: `#${string}`) {
 // currently, this function does resetting color only
 // because repr is already colored by element when created
 function colorByElement() {
-  vm$.vm!.plugin.managers.structure.component.applyTheme(
+  vm.plugin.managers.structure.component.applyTheme(
     {
       action: {
         name: 'resetColor',
@@ -232,6 +267,22 @@ function colorByElement() {
     />
     <IconButton
       preset="toolbar"
+      category="string"
+      name="P"
+      class="noto-sans-kr text-[16px] font-extrabold w-fit p-2"
+      title="Show Polar Hydrogens Only"
+      @click="hideNonPolarHydrogen"
+    />
+    <IconButton
+      preset="toolbar"
+      category="string"
+      name="PNP"
+      class="noto-sans-kr text-[16px] font-extrabold w-fit p-2"
+      title="Show Polar Hydrogens Only"
+      @click="showAllHydrogen"
+    />
+    <IconButton
+      preset="toolbar"
       category="custom"
       name="atomLine"
       class="*:scale-[65%]"
@@ -249,7 +300,7 @@ function colorByElement() {
       />
 
       <div
-        class="hidden group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+        class="hidden group-hover:z-1 group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
       >
         <IconButton
           preset="toolbar"
@@ -327,7 +378,7 @@ function colorByElement() {
       />
       <div
         v-show="show"
-        class="flex flex-col gap-2 w-[240px] p-2 absolute right-0 top-full bg-[#7f6fd3]"
+        class="z-1 flex flex-col gap-2 w-[240px] p-2 absolute right-0 top-full bg-[#7f6fd3]"
       >
         <div>
           <span class="text-base font-bold text-white block mb-1"
