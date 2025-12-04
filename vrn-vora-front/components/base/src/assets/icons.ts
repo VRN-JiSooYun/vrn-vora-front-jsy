@@ -132,15 +132,17 @@ import MDI_AtomVariant from '~icons/mdi/atom-variant'
 import MDI_CameraFocus from '~icons/mdi/camera-focus'
 import MDI_CameraLock from '~icons/mdi/camera-lock'
 import MDI_CameraLockOpen from '~icons/mdi/camera-lock-open'
-import MDI_ChevronDown from '~icons/mdi/chevron-down'
 import MDI_CheckBold from '~icons/mdi/check-bold'
+import MDI_ChevronDown from '~icons/mdi/chevron-down'
 import MDI_Dna from '~icons/mdi/dna'
 import MDI_DotsVertical from '~icons/mdi/dots-vertical'
 import MDI_EraserVariant from '~icons/mdi/eraser-variant'
 import MDI_EyeSettings from '~icons/mdi/eye-settings'
+import MDI_FitToScreenOutline from '~icons/mdi/fit-to-screen-outline'
 import MDI_GoogleCirclesExtended from '~icons/mdi/google-circles-extended'
 import MDI_GradientVertical from '~icons/mdi/gradient-vertical'
 import MDI_Help from '~icons/mdi/help'
+import MDI_ImageFilterCenterFocus from '~icons/mdi/image-filter-center-focus'
 import MDI_ImageFilterCenterFocusStrong from '~icons/mdi/image-filter-center-focus-strong'
 import MDI_ImageFilterCenterFocusStrongOutline from '~icons/mdi/image-filter-center-focus-strong-outline'
 import MDI_ImageFilterCenterFocusWeak from '~icons/mdi/image-filter-center-focus-weak'
@@ -149,27 +151,14 @@ import MDI_LanDisconnect from '~icons/mdi/lan-disconnect'
 import MDI_LinkVariant from '~icons/mdi/link-variant'
 import MDI_LinkVariantOff from '~icons/mdi/link-variant-off'
 import MDI_MapMarkerDistance from '~icons/mdi/map-marker-distance'
+import MDI_MouseLeftClickOutline from '~icons/mdi/mouse-left-click-outline'
+import MDI_MouseRightClickOutline from '~icons/mdi/mouse-right-click-outline'
+import MDI_MouseScrollWheel from '~icons/mdi/mouse-scroll-wheel'
 import MDI_Rename from '~icons/mdi/rename'
+import MDI_TransitConnection from '~icons/mdi/transit-connection'
 import MDI_TriangleWave from '~icons/mdi/triangle-wave'
 import MDI_VectorLink from '~icons/mdi/vector-link'
 import MDI_Vote from '~icons/mdi/vote'
-import MDI_FitToScreenOutline from '~icons/mdi/fit-to-screen-outline'
-import MDI_AlphaP from '~icons/mdi/alpha-p'
-import MDI_AlphaL from '~icons/mdi/alpha-l'
-import MDI_AlphaI from '~icons/mdi/alpha-i'
-import MDI_AlphaS from '~icons/mdi/alpha-s'
-import MDI_ImageFilterCenterFocus from '~icons/mdi/image-filter-center-focus'
-import MDI_TransitConnection from '~icons/mdi/transit-connection'
-import MDI_Numeric1 from '~icons/mdi/numeric-1'
-import MDI_Numeric2 from '~icons/mdi/numeric-2'
-import MDI_Numeric3 from '~icons/mdi/numeric-3'
-import MDI_Numeric4 from '~icons/mdi/numeric-4'
-import MDI_Numeric5 from '~icons/mdi/numeric-5'
-import MDI_Numeric6 from '~icons/mdi/numeric-6'
-import MDI_Numeric7 from '~icons/mdi/numeric-7'
-import MDI_Numeric8 from '~icons/mdi/numeric-8'
-import MDI_Numeric9 from '~icons/mdi/numeric-9'
-import MDI_Numeric10 from '~icons/mdi/numeric-10'
 
 /**
  * https://icones.js.org/collection/mdi
@@ -185,23 +174,28 @@ export const MDI = {
   'camera-focus': MDI_CameraFocus,
   'camera-lock-open': MDI_CameraLockOpen,
   'camera-lock': MDI_CameraLock,
-  'chevron-down': MDI_ChevronDown,
   'check-bold': MDI_CheckBold,
+  'chevron-down': MDI_ChevronDown,
   'dots-vertical': MDI_DotsVertical,
   'eraser-variant': MDI_EraserVariant,
   'eye-settings': MDI_EyeSettings,
+  'fit-to-screen-outline': MDI_FitToScreenOutline,
   'google-circles-extended': MDI_GoogleCirclesExtended,
   'gradient-vertical': MDI_GradientVertical,
-  'image-filter-center-focus-strong': MDI_ImageFilterCenterFocusStrong,
   'image-filter-center-focus-strong-outline':
     MDI_ImageFilterCenterFocusStrongOutline,
+  'image-filter-center-focus-strong': MDI_ImageFilterCenterFocusStrong,
   'image-filter-center-focus-weak': MDI_ImageFilterCenterFocusWeak,
-  'fit-to-screen-outline': MDI_FitToScreenOutline,
+  'image-filter-center-focus': MDI_ImageFilterCenterFocus,
   'lan-connect': MDI_LanConnect,
   'lan-disconnect': MDI_LanDisconnect,
   'link-variant-off': MDI_LinkVariantOff,
   'link-variant': MDI_LinkVariant,
   'map-marker-distance': MDI_MapMarkerDistance,
+  'mouse-left-click-outline': MDI_MouseLeftClickOutline,
+  'mouse-right-click-outline': MDI_MouseRightClickOutline,
+  'mouse-scroll-wheel': MDI_MouseScrollWheel,
+  'transit-connection': MDI_TransitConnection,
   'triangle-wave': MDI_TriangleWave,
   'vector-link': MDI_VectorLink,
   atom: MDI_Atom,
@@ -209,22 +203,6 @@ export const MDI = {
   help: MDI_Help,
   rename: MDI_Rename,
   vote: MDI_Vote,
-  'alpha-p': MDI_AlphaP,
-  'alpha-l': MDI_AlphaL,
-  'alpha-i': MDI_AlphaI,
-  'alpha-s': MDI_AlphaS,
-  'image-filter-center-focus': MDI_ImageFilterCenterFocus,
-  'transit-connection': MDI_TransitConnection,
-  'numeric-1': MDI_Numeric1,
-  'numeric-2': MDI_Numeric2,
-  'numeric-3': MDI_Numeric3,
-  'numeric-4': MDI_Numeric4,
-  'numeric-5': MDI_Numeric5,
-  'numeric-6': MDI_Numeric6,
-  'numeric-7': MDI_Numeric7,
-  'numeric-8': MDI_Numeric8,
-  'numeric-9': MDI_Numeric9,
-  'numeric-10': MDI_Numeric10,
 } as const
 
 import BI_Box from '~icons/bi/box'
@@ -252,6 +230,7 @@ import Fluent_Info32Regular from '~icons/fluent/info-32-regular'
 import Fluent_Stack24Filled from '~icons/fluent/stack-24-filled'
 import Fluent_Star12Filled from '~icons/fluent/star-12-filled'
 import Fluent_TransparencySquare24Regular from '~icons/fluent/transparency-square-24-regular'
+import Fluent_XboxController16Filled from '~icons/fluent/xbox-controller-16-filled'
 
 export const Fluent = {
   'arrow-reset-24-filled': Fluent_ArrowReset24Filled,
@@ -263,7 +242,13 @@ export const Fluent = {
   'stack-24-filled': Fluent_Stack24Filled,
   'star-12-filled': Fluent_Star12Filled,
   'transparency-square-24-regular': Fluent_TransparencySquare24Regular,
+  'xbox-controller-16-filled': Fluent_XboxController16Filled,
 } as const
+
+import Iconoir_MouseScrollWheel from '~icons/iconoir/mouse-scroll-wheel'
+export const Iconoir = {
+  'mouse-scroll-wheel': Iconoir_MouseScrollWheel,
+}
 
 import VoraCustom_Ligand from './ligand.webp'
 import VoraCustom_Protein from './protein.webp'

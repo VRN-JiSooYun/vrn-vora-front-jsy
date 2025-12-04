@@ -4,7 +4,14 @@ import IconifyIcon from '../IconifyIcon.vue'
 
 defineProps<{
   preset: 'default' | 'toolbar' | 'panel' | 'section-header'
-  category: 'codicon' | 'mdi' | 'bi' | 'fluent' | 'custom' | 'string'
+  category:
+    | 'codicon'
+    | 'mdi'
+    | 'bi'
+    | 'fluent'
+    | 'iconoir'
+    | 'custom'
+    | 'string'
   name: string
   disabled?: boolean
   title?: string

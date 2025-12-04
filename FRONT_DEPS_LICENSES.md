@@ -34,6 +34,7 @@
 
 - [Bootstrap Icons](https://github.com/twbs/icons)
 - [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons)
+- [iconoir](https://github.com/iconoir-icons/iconoir)
 
 ### Apache-2.0
 
