@@ -15,7 +15,7 @@ import {
         height: 500,
       }"
     >
-      <div class="p-1.5">
+      <div class="p-2.5 pt-2 pb-4">
         <ul>
           <li>
             <strong>🔄 Rotate</strong>
@@ -242,7 +242,7 @@ import {
         height: 500,
       }"
     >
-      <div class="p-1.5">
+      <div class="p-2.5 pt-2 pb-4">
         <ul>
           <li>
             <strong>🔦 Highlight</strong>

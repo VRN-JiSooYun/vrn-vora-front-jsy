@@ -25,7 +25,7 @@ const pixelScale = useSubject(vm.managers.setting.pixelScale)
 <template>
   <PanelBase title="Settings">
     <PanelSection title="Rendering">
-      <div class="p-2.5 pt-2 flex flex-col gap-4">
+      <div class="p-2.5 pt-2 pb-4 flex flex-col gap-4">
         <fieldset>
           <legend>Background Color</legend>
           <ColorPicker
