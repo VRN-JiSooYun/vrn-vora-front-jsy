@@ -248,21 +248,6 @@ export class VoraInteractionManager {
 
     // rightclick
     if (e.button === ButtonsType.Flag.Secondary) {
-      if (this.vm.managers.camera.autofitEnabled.value) {
-        // move camera with zoom
-        this.vm.managers.camera.focusLoci(e.current.loci)
-      } else {
-        // move camera without changing zoom level
-        const loci = this.#normalizeLoci(e.current.loci)
-        if (loci.kind !== 'element-loci') {
-          console.warn('rightclick normalize loci is not element-loci', loci)
-          return
-        }
-        const center = StructureElement.Loci.getBoundary(loci).sphere.center
-
-        this.#plugin.canvas3d?.camera.center(center, 200)
-      }
-
       return // TERMINATED
     }
 
@@ -292,6 +277,21 @@ export class VoraInteractionManager {
 
     // middleclick
     if (e.button === ButtonsType.Flag.Auxilary) {
+      if (this.vm.managers.camera.autofitEnabled.value) {
+        // move camera with zoom
+        this.vm.managers.camera.focusLoci(e.current.loci)
+      } else {
+        // move camera without changing zoom level
+        const loci = this.#normalizeLoci(e.current.loci)
+        if (loci.kind !== 'element-loci') {
+          console.warn('rightclick normalize loci is not element-loci', loci)
+          return
+        }
+        const center = StructureElement.Loci.getBoundary(loci).sphere.center
+
+        this.#plugin.canvas3d?.camera.center(center, 200)
+      }
+
       return // TERMINATED
     }
 
