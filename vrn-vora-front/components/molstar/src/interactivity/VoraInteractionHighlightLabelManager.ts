@@ -3,7 +3,6 @@ import type { VoraMolstar } from '../VoraMolstar'
 import type { InteractivityManager } from 'molstar/lib/mol-plugin-state/manager/interactivity'
 import { isStructureInteractions } from '../structure/interaction/utils'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
-import { lociLabel } from 'molstar/lib/mol-theme/label'
 import type {
   Bond,
   Structure,
