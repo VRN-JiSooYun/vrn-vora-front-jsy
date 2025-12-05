@@ -27,10 +27,7 @@ function getTargets() {
   )
     .filter((s) => vm.plugin.state.data.cells.has(s.cell.transform.ref))
     .filter((s) =>
-      vm.managers.structure.entries
-        .flatMap((e) => e.models)
-        .filter((m) => m.modelVisible)
-        .some((m) => m.structure.ref === s.cell.transform.ref),
+      vm$.includedModels.some((m) => m.structure.ref === s.cell.transform.ref),
     ) // included only
 
   return targets
@@ -43,9 +40,7 @@ function getSelection() {
 }
 
 function getResidues() {
-  const allResidues = vm.managers.structure.entries
-    .flatMap((e) => e.models)
-    .filter((m) => m.modelVisible) // included only
+  const allResidues = vm$.includedModels // included only
     .flatMap((m) => [
       ...m.protein.chains.values().toArray(),
       ...m.nucleic.chains.values().toArray(),
@@ -265,22 +260,35 @@ function colorByElement() {
       title="Off"
       @click="off"
     />
-    <IconButton
-      preset="toolbar"
-      category="string"
-      name="P"
-      class="noto-sans-kr text-[16px] font-extrabold w-fit p-2"
-      title="Show Polar Hydrogens Only"
-      @click="hideNonPolarHydrogen"
-    />
-    <IconButton
-      preset="toolbar"
-      category="string"
-      name="PNP"
-      class="noto-sans-kr text-[16px] font-extrabold w-fit p-2"
-      title="Show Polar Hydrogens Only"
-      @click="showAllHydrogen"
-    />
+    <div class="group relative">
+      <IconButton
+        preset="toolbar"
+        category="codicon"
+        name="circle-large-filled"
+        title="Show Polar Hydrogens Only"
+        class="relative"
+        @click="hideNonPolarHydrogen"
+      >
+        <div
+          class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center pl-px text-[16px] text-[#6659a9]! font-extrabold"
+        >
+          H
+        </div>
+      </IconButton>
+      <div
+        class="hidden group-hover:z-1 group-hover:flex absolute left-0 top-full bg-[#7f6fd3] flex-col items-stretch"
+      >
+        <IconButton
+          preset="toolbar"
+          category="string"
+          name="All"
+          class="noto-sans-kr text-[16px] font-extrabold w-fit p-2"
+          title="Show Polar Hydrogens Only"
+          @click="showAllHydrogen"
+        />
+      </div>
+    </div>
+
     <IconButton
       preset="toolbar"
       category="custom"

@@ -42,8 +42,36 @@ defineProps<{
               />
             </a>
           </li>
-          <li>이준규: v1</li>
-          <li>김도현: Docking, Superpose</li>
+          <li class="flex flex-row items-center">
+            이준규: v1
+            <a
+              href="mailto:junkyulee@voronoi.io?subject=VORA%20Feedback"
+              target="_blank"
+              class="ml-1"
+            >
+              <IconButton
+                preset="default"
+                category="codicon"
+                name="mail"
+                class="text-gray-600!"
+              />
+            </a>
+          </li>
+          <li class="flex flex-row items-center">
+            김도현: Docking, Superpose
+            <a
+              href="mailto:dohyeonkim@voronoi.io?subject=VORA%20Feedback"
+              target="_blank"
+              class="ml-1"
+            >
+              <IconButton
+                preset="default"
+                category="codicon"
+                name="mail"
+                class="text-gray-600!"
+              />
+            </a>
+          </li>
         </ul>
       </div>
 

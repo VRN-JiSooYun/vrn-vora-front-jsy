@@ -1,13 +1,16 @@
-import { StructureElement } from 'molstar/lib/mol-model/structure'
+import { Structure, StructureElement } from 'molstar/lib/mol-model/structure'
 import type { VoraMolstar } from '../../VoraMolstar'
 import {
   createBindingSiteRepresentation,
   createInteraction,
 } from './createFunctions'
 import type { StateBuilder } from 'molstar/lib/mol-state'
+import { BehaviorSubject } from 'rxjs'
 
 export class VoraStructureInteractionManager {
   readonly vm: VoraMolstar
+
+  readonly enabled = new BehaviorSubject<boolean>(false)
 
   interactions: { dispose: (update: StateBuilder.Root) => void }[] = []
 
@@ -17,6 +20,45 @@ export class VoraStructureInteractionManager {
 
   constructor(vm: VoraMolstar) {
     this.vm = vm
+  }
+
+  async showIncludedLigandsInteractions() {
+    const ins = this.vm.managers.structure.entries
+      .flatMap((e) => e.models)
+      .filter((m) => m.modelVisible) // included only
+      .map((m) => {
+        const ligand = m.ligand.component?.data
+
+        if (ligand) {
+          const ligandLoci = StructureElement.Loci.remap(
+            Structure.toStructureElementLoci(ligand),
+            m.structure.data!,
+          )
+
+          const allLoci = Structure.toStructureElementLoci(m.structure.data!)
+          const othersLoci = StructureElement.Loci.subtract(allLoci, ligandLoci)
+
+          return {
+            ligandLoci,
+            othersLoci,
+          }
+        } else {
+          const ligandLoci = null
+          const othersLoci = Structure.toStructureElementLoci(m.structure.data!)
+
+          return {
+            ligandLoci,
+            othersLoci,
+          }
+        }
+      })
+
+    const ligandLocis = ins.map((i) => i.ligandLoci).filter((l) => l != null)
+    const othersLocis = ins.map((i) => i.othersLoci)
+
+    for (const ligandLoci of ligandLocis) {
+      await this.createNonCovalentInteractions(ligandLoci, othersLocis)
+    }
   }
 
   async createNonCovalentInteractions(
@@ -76,7 +118,10 @@ export class VoraStructureInteractionManager {
         )
 
         const dispose = async (update: StateBuilder.Root) => {
+          // remove interaction structure (dashed lines)
           update.delete(structure.selector)
+
+          // remove binding site selections (ball-and-stick)
           for (const b of bindingSiteSelections) update.delete(b.selector)
         }
 

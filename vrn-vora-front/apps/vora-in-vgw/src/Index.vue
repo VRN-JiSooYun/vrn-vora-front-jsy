@@ -42,6 +42,7 @@ import ServiceStatus from './status/ServiceStatus.vue'
 import SequencePanel from './panels/Sequence/SequencePanel.vue'
 import LogoContextMenu from './metadata/LogoContextMenu.vue'
 import LabelReprButtonGroup from './toolbar/LabelReprButtonGroup.vue'
+import { loadFile } from './utils/functions/file'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -107,6 +108,14 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
       break
     case ctrl && code === 'KeyB':
       layout.leftPanel.open = !layout.leftPanel.open
+      break
+
+    case ctrl && code === 'KeyO':
+      loadFile().then(async (files) => {
+        for (const file of files) {
+          await vm$.addDataFromFile(file)
+        }
+      })
       break
 
     case ctrl && code === 'KeyJ':

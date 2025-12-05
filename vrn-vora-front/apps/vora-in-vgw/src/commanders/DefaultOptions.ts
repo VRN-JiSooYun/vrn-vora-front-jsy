@@ -36,44 +36,13 @@ const LoadMinkysPickOption: ICommanderOption = {
     useLayoutStore().setCommander(LoadMinkysPickCommander)
   },
 } as const
-const LoadVoronoiInternalOption: ICommanderOption = {
-  title: 'Load from Voronoi Intenal',
-  disabled: true,
-  onSelect() {
-    // TODO
-    // NOT_IMPLEMENTED
-  },
-} as const
-const LoadPDBSummaryOption: ICommanderOption = {
-  title: 'Load from PDB Summary',
-  disabled: true,
-  onSelect() {
-    // TODO
-    // NOT_IMPLEMENTED
-  },
-} as const
 const FitViewAllEntriesOption: ICommanderOption = {
-  title: 'Fit View to All Entries',
-  disabled: true,
+  title: 'Fit View to All Structures',
   onSelect() {
-    // TODO
-    // NOT_IMPLEMENTED
-  },
-} as const
-const FitViewEntryOption: ICommanderOption = {
-  title: 'Fit View to an Entry',
-  disabled: true,
-  onSelect() {
-    // TODO
-    // NOT_IMPLEMENTED
-  },
-} as const
-const FitViewSelectedEntityOption: ICommanderOption = {
-  title: 'Fit View to Selected Entity',
-  disabled: true,
-  onSelect() {
-    // TODO
-    // NOT_IMPLEMENTED
+    const p = useVoraMolstar().vm!.plugin
+    // TODO refactor (code duplication, make toCenter(in VoraInteractionManager) method optional)
+    p.managers.camera.focusSphere(p.canvas3d!.boundingSphereVisible)
+    useLayoutStore().setCommander(undefined)
   },
 } as const
 
@@ -82,9 +51,5 @@ export const options: ICommanderOption[] = [
   LoadFileOption,
   LoadCodeOption,
   LoadMinkysPickOption,
-  LoadVoronoiInternalOption,
-  LoadPDBSummaryOption,
   FitViewAllEntriesOption,
-  FitViewEntryOption,
-  FitViewSelectedEntityOption,
 ]

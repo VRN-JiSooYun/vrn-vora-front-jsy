@@ -25,11 +25,8 @@ function getTargets() {
   )
     .filter((s) => vm$.vm!.plugin.state.data.cells.has(s.cell.transform.ref))
     .filter((s) =>
-      vm$
-        .vm!.managers.structure.entries.flatMap((e) => e.models)
-        .filter((m) => m.modelVisible)
-        .some((m) => m.structure.ref === s.cell.transform.ref),
-    ) // included only
+      vm$.includedModels.some((m) => m.structure.ref === s.cell.transform.ref),
+    )
 
   return targets
 }
@@ -44,9 +41,7 @@ function getSelection() {
 }
 
 function getVoraProteinNucleicResidues() {
-  const allProteinNucleicResidues = vm$
-    .vm!.managers.structure.entries.flatMap((e) => e.models)
-    .filter((m) => m.modelVisible) // included only
+  const allProteinNucleicResidues = vm$.includedModels
     .flatMap((m) => [
       ...m.protein.chains.values().toArray(),
       ...m.nucleic.chains.values().toArray(),
@@ -312,8 +307,8 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
         category="fluent"
         name="transparency-square-24-regular"
         title="Transparency Toggle (80% <-> 0%)"
-        class="w-auto px-1 text-[22px]"
         :pressed="alpha !== 1"
+        class="w-auto px-1 text-[22px]"
         :class="{
           'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
             alpha !== 1,

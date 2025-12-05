@@ -9,14 +9,8 @@ const vm$ = useVoraMolstar()
 
 const anySelection = useSubject(vm$.vm!.managers.interaction.anySelection)
 
-function getVoraModelsIncluded() {
-  return vm$
-    .vm!.managers.structure.entries.flatMap((e) => e.models)
-    .filter((m) => m.modelVisible)
-}
-
 function selectAllIncludes() {
-  for (const model of getVoraModelsIncluded()) {
+  for (const model of vm$.includedModels) {
     vm$.vm!.managers.interaction.select(model.structure)
   }
 }
@@ -27,12 +21,12 @@ function deselectAllIncludes() {
 function selectAllIncludesProteins(event: PointerEvent) {
   if (!event.ctrlKey) vm$.vm!.managers.interaction.clearSelections()
 
-  for (const protein of getVoraModelsIncluded().map((m) => m.protein)) {
+  for (const protein of vm$.includedModels.map((m) => m.protein)) {
     vm$.vm!.managers.interaction.select(protein.component)
   }
 }
 function deselectAllIncludesProteins() {
-  for (const protein of getVoraModelsIncluded().map((m) => m.protein)) {
+  for (const protein of vm$.includedModels.map((m) => m.protein)) {
     vm$.vm!.managers.interaction.deselect(protein.component)
   }
 }
@@ -40,12 +34,12 @@ function deselectAllIncludesProteins() {
 function selectAllIncludesLigands(event: PointerEvent) {
   if (!event.ctrlKey) vm$.vm!.managers.interaction.clearSelections()
 
-  for (const ligand of getVoraModelsIncluded().map((m) => m.ligand)) {
+  for (const ligand of vm$.includedModels.map((m) => m.ligand)) {
     vm$.vm!.managers.interaction.select(ligand.component)
   }
 }
 function deselectAllIncludesLigands() {
-  for (const ligand of getVoraModelsIncluded().map((m) => m.ligand)) {
+  for (const ligand of vm$.includedModels.map((m) => m.ligand)) {
     vm$.vm!.managers.interaction.deselect(ligand.component)
   }
 }
@@ -53,12 +47,12 @@ function deselectAllIncludesLigands() {
 function selectAllIncludesNucleic(event: PointerEvent) {
   if (!event.ctrlKey) vm$.vm!.managers.interaction.clearSelections()
 
-  for (const nucleic of getVoraModelsIncluded().map((m) => m.nucleic)) {
+  for (const nucleic of vm$.includedModels.map((m) => m.nucleic)) {
     vm$.vm!.managers.interaction.select(nucleic.component)
   }
 }
 function deselectAllIncludesNucleic() {
-  for (const nucleic of getVoraModelsIncluded().map((m) => m.nucleic)) {
+  for (const nucleic of vm$.includedModels.map((m) => m.nucleic)) {
     vm$.vm!.managers.interaction.deselect(nucleic.component)
   }
 }
@@ -66,12 +60,12 @@ function deselectAllIncludesNucleic() {
 function selectAllIncludesIons(event: PointerEvent) {
   if (!event.ctrlKey) vm$.vm!.managers.interaction.clearSelections()
 
-  for (const ion of getVoraModelsIncluded().map((m) => m.ion)) {
+  for (const ion of vm$.includedModels.map((m) => m.ion)) {
     vm$.vm!.managers.interaction.select(ion.component)
   }
 }
 function deselectAllIncludesIons() {
-  for (const ion of getVoraModelsIncluded().map((m) => m.ion)) {
+  for (const ion of vm$.includedModels.map((m) => m.ion)) {
     vm$.vm!.managers.interaction.deselect(ion.component)
   }
 }
@@ -79,18 +73,18 @@ function deselectAllIncludesIons() {
 function selectAllIncludesWaters(event: PointerEvent) {
   if (!event.ctrlKey) vm$.vm!.managers.interaction.clearSelections()
 
-  for (const water of getVoraModelsIncluded().map((m) => m.water)) {
+  for (const water of vm$.includedModels.map((m) => m.water)) {
     vm$.vm!.managers.interaction.select(water.component)
   }
 }
 function deselectAllIncludesWaters() {
-  for (const water of getVoraModelsIncluded().map((m) => m.water)) {
+  for (const water of vm$.includedModels.map((m) => m.water)) {
     vm$.vm!.managers.interaction.deselect(water.component)
   }
 }
 
 function selectInvertFromAllIncludes() {
-  const inverteds = getVoraModelsIncluded().map((model) => {
+  const inverteds = vm$.includedModels.map((model) => {
     const structure = model.structure.data!
     const loci = vm$.vm!.plugin.managers.structure.selection.getLoci(structure)
     const allLoci = StructureElement.Loci.all(structure)

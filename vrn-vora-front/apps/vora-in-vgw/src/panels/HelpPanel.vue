@@ -389,13 +389,16 @@ import {
       }"
     >
       <div class="p-1.5">
-        <ul>
-          <li>
-            For any inquiries, please contact
+        <p>For any inquiries, please contact</p>
+
+        <ul class="list-disc list-inside mt-4">
+          <li>18층 AI연구소 수리응용2팀 김주호</li>
+          <li class="mt-0!">
             <a
-              href="mailto:kimjuho@voronoi.io"
-              class="text-blue-600 underline"
-              >sef
+              href="mailto:kimjuho@voronoi.io?subject=VORA%20Feedback"
+              class="text-emerald-700 underline"
+            >
+              kimjuho@voronoi.io
             </a>
           </li>
         </ul>

@@ -4,7 +4,7 @@ import { getExtensionFromUrl, getNameFromUrl } from '../utils/url'
 import type { VoraMolstar } from '../VoraMolstar'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { VoraStructureEntry } from './VoraStructureEntry'
-import { BehaviorSubject, merge, Subject } from 'rxjs'
+import { BehaviorSubject, distinctUntilChanged, merge, Subject } from 'rxjs'
 import { VoraStructureMeasurementManager } from './VoraStructureMeasurementManager'
 import { VoraStructureInteractionManager } from './interaction/VoraStructureInteractionManager'
 import { EntryColors } from './Color'
@@ -56,15 +56,15 @@ export class VoraStructureManager {
 
     merge(
       this.changed,
-      this.proteinNucleicReprAlpha,
+      this.proteinNucleicReprAlpha.pipe(distinctUntilChanged()),
       this.proteinNucleicCartoonReprAdded,
-    ).subscribe(() => {
+      this.interaction.enabled.pipe(distinctUntilChanged()),
+    ).subscribe(async () => {
       const exists =
         this.#plugin.managers.structure.hierarchy.current.structures.filter(
           (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
         )
-
-      this.#plugin.managers.structure.component.applyTheme(
+      await this.#plugin.managers.structure.component.applyTheme(
         {
           action: {
             name: 'transparency',
@@ -77,6 +77,11 @@ export class VoraStructureManager {
         },
         exists,
       )
+
+      await this.interaction.clearInteractions().then(() => {
+        if (this.interaction.enabled.value)
+          return this.interaction.showIncludedLigandsInteractions()
+      })
     })
   }
 
