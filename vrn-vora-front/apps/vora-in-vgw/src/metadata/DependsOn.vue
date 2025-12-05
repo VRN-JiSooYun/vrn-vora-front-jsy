@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Dialog from '../dialog/Dialog.vue'
 import type { useDialog } from '../dialog/useDialog'
+import MolstarLogo from '../assets/molstar-logo.svg?inline'
 
 defineProps<{
   dialog: ReturnType<typeof useDialog<string, unknown, unknown>>
@@ -15,9 +16,13 @@ defineProps<{
   >
   <div class="p-4 pb-20 flex flex-col gap-8 max-h-[70vh] w-[80vw] max-w-[800px] overflow-auto select-text">
     <section>
-      <h1 class="font-extrabold text-4xl mb-2">Heavily depends on
-        <a href="https://molstar.org/" target="_blank">
-          Mol*
+      <h1 class="font-extrabold text-4xl mb-2 flex flex-row items-end">
+        <span>
+          Heavily depends on
+        </span>
+
+        <a href="https://molstar.org/" target="_blank" class="ml-4">
+          <img :src="MolstarLogo" class="w-28 inline" />
         </a>
       </h1>
 

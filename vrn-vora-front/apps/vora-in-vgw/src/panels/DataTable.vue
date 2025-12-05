@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch, watchEffect } from 'vue'
+import { computed, watch } from 'vue'
 import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
 import type { ModelFormat } from 'molstar/lib/mol-model-formats/format'
