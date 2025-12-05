@@ -7,9 +7,7 @@ const vm = vm$.vm!
 
 // copied from AtomReprButtonGroup.vue
 function getResidues() {
-  const allResidues = vm.managers.structure.entries
-    .flatMap((e) => e.models)
-    .filter((m) => m.modelVisible) // included only
+  const allResidues = vm$.includedModels // included only
     .flatMap((m) => [
       ...m.protein.chains.values().toArray(),
       ...m.nucleic.chains.values().toArray(),

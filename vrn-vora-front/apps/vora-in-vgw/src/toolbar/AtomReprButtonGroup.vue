@@ -27,10 +27,7 @@ function getTargets() {
   )
     .filter((s) => vm.plugin.state.data.cells.has(s.cell.transform.ref))
     .filter((s) =>
-      vm.managers.structure.entries
-        .flatMap((e) => e.models)
-        .filter((m) => m.modelVisible)
-        .some((m) => m.structure.ref === s.cell.transform.ref),
+      vm$.includedModels.some((m) => m.structure.ref === s.cell.transform.ref),
     ) // included only
 
   return targets
@@ -43,9 +40,7 @@ function getSelection() {
 }
 
 function getResidues() {
-  const allResidues = vm.managers.structure.entries
-    .flatMap((e) => e.models)
-    .filter((m) => m.modelVisible) // included only
+  const allResidues = vm$.includedModels // included only
     .flatMap((m) => [
       ...m.protein.chains.values().toArray(),
       ...m.nucleic.chains.values().toArray(),

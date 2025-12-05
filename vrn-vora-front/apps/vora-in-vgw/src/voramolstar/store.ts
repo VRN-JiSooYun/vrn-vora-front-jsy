@@ -1,4 +1,4 @@
-import { onScopeDispose, shallowRef } from 'vue'
+import { computed, onScopeDispose, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { defineStore } from 'pinia'
 import { useLocalStorage, whenever } from '@vueuse/core'
@@ -211,6 +211,10 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     }),
   )
 
+  const includedModels = computed(() =>
+    entries.value.flatMap((e) => e.models).filter((m) => m.modelVisible),
+  )
+
   return {
     vm: vmRef,
     setVM,
@@ -220,5 +224,6 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     addDataFromRCSB,
     recents,
     entries,
+    includedModels,
   }
 })
