@@ -149,7 +149,7 @@ function download(entry: VoraStructureEntry) {
 
 <template>
   <tr
-    class="divide-x divide-white/20 hover:bg-white/50 cursor-pointer"
+    class="list-section-row divide-x divide-white/20 hover:bg-white/50 cursor-pointer"
     :class="[
       row.type === 'entry-multimodel' &&
         selected === 1 &&
@@ -345,3 +345,10 @@ function download(entry: VoraStructureEntry) {
     </ContextMenu>
   </tr>
 </template>
+
+<style scoped>
+.list-section-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 20px;
+}
+</style>
