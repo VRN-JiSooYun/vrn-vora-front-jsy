@@ -58,7 +58,6 @@ const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
 })
 
 const { layout, setCommander } = useLayoutStore()
-const noti$ = useNotificationStore()
 const logoContextMenu = useTemplateRef('logoContextMenu')
 
 if (import.meta.env.PROD) {
@@ -87,8 +86,6 @@ if (import.meta.env.PROD) {
     })
   })
 }
-
-onMounted(() => noti$.checkAndRequestNotificationPermission())
 
 useEventListener(window, 'contextmenu', (event) => {
   // Prevent right-click context menu in the whole app.

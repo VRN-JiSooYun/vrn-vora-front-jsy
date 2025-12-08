@@ -7,6 +7,7 @@ import {
   PanelSection,
 } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
+import { useNotificationStore } from '../notification/store'
 
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
@@ -230,6 +231,28 @@ const pixelScale = useSubject(vm.managers.setting.pixelScale)
               illustrative
             </button>
           </div>
+        </fieldset>
+      </div>
+    </PanelSection>
+    <PanelSection
+      title="Advanced"
+      :initial="{
+        height: 100,
+        open: false,
+      }"
+    >
+      <div class="p-2.5 pt-2 pb-4 flex flex-col gap-4">
+        <fieldset>
+          <legend>Notification on OS</legend>
+          <button
+            type="button"
+            class="bg-gray-700 hover:bg-gray-800 text-white font-bold text-xs w-full px-2 py-1 mb-1.5 cursor-pointer disabled:cursor-not-allowed disabled:bg-black/50"
+            @click="
+              useNotificationStore().checkAndRequestNotificationPermission()
+            "
+          >
+            Allow
+          </button>
         </fieldset>
       </div>
     </PanelSection>
