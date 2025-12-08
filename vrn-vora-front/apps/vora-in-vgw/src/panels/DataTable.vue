@@ -243,7 +243,7 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
       />
     </div>
     <Simplebar class="flex-1 h-full max-h-full overflow-auto">
-      <table class="table-fixed border-collapse text-xs">
+      <table class="table-fixed border-collapse text-xs select-text">
         <thead class="sticky z-10 top-0 bg-gray-600 text-white font-normal">
           <tr class="divide-x divide-white/20">
             <!-- CATEGORY: LIST START -->
@@ -270,10 +270,16 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
               Rank
             </th>
             <th
-              class="w-16 py-1 font-normal bg-gray-500"
+              class="w-28 py-1 font-normal bg-gray-500"
               title="Docking Score"
             >
-              Score
+              Docking Score
+            </th>
+            <th
+              class="w-22 py-1 font-normal bg-gray-500"
+              title="Pose Score"
+            >
+              Pose Score
             </th>
             <th
               class="w-16 py-1 font-normal bg-gray-500"
@@ -386,11 +392,33 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
               }}
             </td>
             <td
-              data-target-header="score"
+              data-target-header="docking_score"
               class="text-right"
+              :title="
+                row.kvs.find((kv) => kv.key === 'docking_score')?.value ?? ''
+              "
             >
               {{
-                row.kvs.find((kv) => kv.key === 'docking_score')?.value ?? ''
+                row.kvs.find((kv) => kv.key === 'docking_score')?.value
+                  ? parseFloat(
+                      row.kvs.find((kv) => kv.key === 'docking_score')!.value!,
+                    ).toFixed(2)
+                  : ''
+              }}
+            </td>
+            <td
+              data-target-header="pose_score"
+              class="text-right"
+              :title="
+                row.kvs.find((kv) => kv.key === 'pose_score')?.value ?? ''
+              "
+            >
+              {{
+                row.kvs.find((kv) => kv.key === 'pose_score')?.value
+                  ? parseFloat(
+                      row.kvs.find((kv) => kv.key === 'pose_score')!.value!,
+                    ).toFixed(2)
+                  : ''
               }}
             </td>
             <td data-target-header="protein">

@@ -30,8 +30,10 @@ const anySelection = useSubject(vm.managers.interaction.anySelection)
 const user = useUser()
 const noti$ = useNotificationStore()
 
-// @ts-expect-error asfes
-window.dc = dockingClient
+const DefaultValues = {
+  program: 'autodock_gpu',
+  pose: 20,
+} as const
 
 const proteinChainOptions = computedObservable(
   vm.managers.structure.changed,
@@ -186,7 +188,7 @@ watchDebounced(
   { debounce: 500 },
 )
 
-const program = ref<'autodock_gpu' | 'glide'>('autodock_gpu')
+const program = ref<'autodock_gpu' | 'glide'>(DefaultValues.program)
 let cageRepr: ReturnType<typeof vm.managers.shape.createDockingCage> | null =
   null
 const dockingBoxCubeLock = ref<boolean>(false)
@@ -323,7 +325,7 @@ watch(
   },
 )
 
-const pose = ref<number>(10) // number of poses
+const pose = ref<number>(DefaultValues.pose) // number of poses
 const jobName = ref<string>('') // job name
 const jobNameAutoSuggest = computed(() => {
   if (user.id == null || user.id === '') return ''
@@ -450,11 +452,11 @@ async function tryMakeDockingJob() {
       })
 
       // reset form
-      program.value = 'autodock_gpu'
+      program.value = DefaultValues.program
       proteinChains.value = []
       ligands.value = []
       resetDockingBox()
-      pose.value = 10
+      pose.value = DefaultValues.pose
       jobName.value = ''
 
       emit('jobcreated')
