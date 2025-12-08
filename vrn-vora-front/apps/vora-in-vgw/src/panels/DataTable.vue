@@ -243,7 +243,7 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
       />
     </div>
     <Simplebar class="flex-1 h-full max-h-full overflow-auto">
-      <table class="table-fixed border-collapse text-xs">
+      <table class="table-fixed border-collapse text-xs select-text">
         <thead class="sticky z-10 top-0 bg-gray-600 text-white font-normal">
           <tr class="divide-x divide-white/20">
             <!-- CATEGORY: LIST START -->
