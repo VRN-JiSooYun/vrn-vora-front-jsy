@@ -273,7 +273,13 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
               class="w-16 py-1 font-normal bg-gray-500"
               title="Docking Score"
             >
-              Score
+              Docking Score
+            </th>
+            <th
+              class="w-16 py-1 font-normal bg-gray-500"
+              title="Pose Score"
+            >
+              Pose Score
             </th>
             <th
               class="w-16 py-1 font-normal bg-gray-500"
@@ -386,11 +392,33 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
               }}
             </td>
             <td
-              data-target-header="score"
+              data-target-header="docking_score"
               class="text-right"
+              :title="
+                row.kvs.find((kv) => kv.key === 'docking_score')?.value ?? ''
+              "
             >
               {{
-                row.kvs.find((kv) => kv.key === 'docking_score')?.value ?? ''
+                row.kvs.find((kv) => kv.key === 'docking_score')?.value
+                  ? parseFloat(
+                      row.kvs.find((kv) => kv.key === 'docking_score')!.value!,
+                    ).toFixed(2)
+                  : ''
+              }}
+            </td>
+            <td
+              data-target-header="pose_score"
+              class="text-right"
+              :title="
+                row.kvs.find((kv) => kv.key === 'pose_score')?.value ?? ''
+              "
+            >
+              {{
+                row.kvs.find((kv) => kv.key === 'pose_score')?.value
+                  ? parseFloat(
+                      row.kvs.find((kv) => kv.key === 'pose_score')!.value!,
+                    ).toFixed(2)
+                  : ''
               }}
             </td>
             <td data-target-header="protein">
