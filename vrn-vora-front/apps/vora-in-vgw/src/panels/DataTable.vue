@@ -270,13 +270,13 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
               Rank
             </th>
             <th
-              class="w-16 py-1 font-normal bg-gray-500"
+              class="w-28 py-1 font-normal bg-gray-500"
               title="Docking Score"
             >
               Docking Score
             </th>
             <th
-              class="w-16 py-1 font-normal bg-gray-500"
+              class="w-22 py-1 font-normal bg-gray-500"
               title="Pose Score"
             >
               Pose Score
