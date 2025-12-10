@@ -45,6 +45,7 @@ type JobResult = {
        * @example - http://172.16.1.203:8000/download/{job_id}/{ligand_name}/i001_rank01_pose17.sdf
        */
       docked_sdf: FileUrl
+      pose_score: number
       docking_score: number
       torsional_energy: number
       final_inter_energy: number

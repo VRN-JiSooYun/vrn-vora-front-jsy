@@ -140,6 +140,24 @@ function requestPkaAdjusting() {
     })
 }
 
+function requestSimplePkaAdjusting(ligand: LigandForDocking) {
+  const PHForSimpleAdjust = 7.4
+
+  dockingClient
+    .adjustSMILES(ligand.smiles, PHForSimpleAdjust)
+    .then((adjusted) => {
+      ligand.smiles = adjusted.smiles
+      ligand.pkaAdjust = true
+    })
+    .catch((error) => {
+      useNotificationStore().push({
+        service: 'docking',
+        type: 'error',
+        title: 'pKa Adjustment Failed',
+      })
+    })
+}
+
 function completeEdit() {
   if (editingDetails.originalSmiles == null) {
     if (
@@ -346,6 +364,16 @@ function handlePaste(event: ClipboardEvent) {
               <div
                 class="absolute top-1 right-1 invisible group-hover/element:visible flex flex-row items-center gap-1"
               >
+                <IconButton
+                  v-if="ligand.pkaAdjust !== true"
+                  category="string"
+                  name="H⁺"
+                  preset="toolbar"
+                  class="text-black font-extrabold text-[16px]"
+                  title="Adjust pKa"
+                  @click="requestSimplePkaAdjusting(ligand)"
+                />
+
                 <IconButton
                   category="codicon"
                   name="edit"

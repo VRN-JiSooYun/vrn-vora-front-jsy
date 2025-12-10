@@ -252,6 +252,7 @@ function handleSelectionDblClick(
   }
   &::-webkit-scrollbar-thumb {
     background-color: rgba(255, 255, 255, 0.8);
+    border-radius: 3px;
   }
   &::-webkit-scrollbar-button {
     display: none;
