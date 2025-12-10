@@ -197,6 +197,24 @@ watchEffect(() => {
               headerName: 'Docking Score',
               initialWidth: 110,
               cellClass: 'text-right',
+              valueFormatter: (params) => {
+                const parsed = Number(params.value)
+                if (isNaN(parsed)) return params.value
+
+                return parsed.toFixed(2)
+              },
+            },
+            {
+              field: 'pose_score',
+              headerName: 'Pose Score',
+              initialWidth: 110,
+              cellClass: 'text-right',
+              valueFormatter: (params) => {
+                const parsed = Number(params.value)
+                if (isNaN(parsed)) return params.value
+
+                return parsed.toFixed(2)
+              },
             },
             { field: 'cluster', headerName: 'Cluster', initialWidth: 70 },
 
