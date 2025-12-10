@@ -29,11 +29,11 @@
   },
   "devDependencies": {
     "@iconify/json": "^2.2.416",
-    "@storybook/vue3-vite": "^10.1.4",
+    "@storybook/vue3-vite": "^10.1.5",
     "@types/web-bluetooth": "^0.0.21",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/tsconfig": "catalog:",
-    "storybook": "^10.1.4",
+    "storybook": "^10.1.5",
     "typescript": "catalog:",
     "unplugin-icons": "^22.5.0",
     "unplugin-turbo-console": "catalog:",
