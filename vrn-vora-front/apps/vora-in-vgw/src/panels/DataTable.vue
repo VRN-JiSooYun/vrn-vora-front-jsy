@@ -271,13 +271,13 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
             </th>
             <th
               class="w-28 py-1 font-normal bg-gray-500"
-              title="Docking Score"
+              title="Docking Score: Smaller is better"
             >
               Docking Score
             </th>
             <th
               class="w-22 py-1 font-normal bg-gray-500"
-              title="Pose Score"
+              title="Pose Score: Bigger is better"
             >
               Pose Score
             </th>
