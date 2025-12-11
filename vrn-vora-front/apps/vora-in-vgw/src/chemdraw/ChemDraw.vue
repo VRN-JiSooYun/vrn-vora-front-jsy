@@ -9,6 +9,7 @@ import {
 import { initChemDrawDirect } from './init'
 import type { ChemDrawDirect } from './types/ChemDrawDirect'
 import { useResizeObserver } from '@vueuse/core'
+import { rdkit } from '../rdkit/rdkit'
 
 const props = defineProps<{
   smiles?: string | null | undefined // optional
@@ -35,7 +36,8 @@ onMounted(() => {
       cdd.fitToContainer()
       cdd.setContentChangedHandler(() => {
         cdd.getSMILES((content) => {
-          emit('smiles', content)
+          const sanitizedSmiles = rdkit.get_mol(content)?.get_smiles()
+          if (sanitizedSmiles) emit('smiles', sanitizedSmiles)
         })
       })
       cddRef.value = cdd
