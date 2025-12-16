@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@floating-ui/vue": "^1.1.9",
-    "@pinia/colada": "^0.18.0",
+    "@pinia/colada": "^0.18.1",
     "@tailwindcss/vite": "catalog:",
     "@vueuse/components": "catalog:",
     "@vueuse/core": "catalog:",
@@ -28,7 +28,7 @@
     "simplebar-vue": "catalog:",
     "tailwindcss": "catalog:",
     "vue": "catalog:",
-    "vue-router": "^4.6.3"
+    "vue-router": "^4.6.4"
   },
   "devDependencies": {
     "@rdkit/rdkit": "2025.3.4-1.0.0",
