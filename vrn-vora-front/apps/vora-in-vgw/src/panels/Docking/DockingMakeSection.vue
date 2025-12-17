@@ -223,6 +223,8 @@ const dockingBoxZ = ref<number>(0)
  */
 const dockingBoxDepth = ref<number>(0)
 
+const extractDockingBoxTrialCount = ref<number>(0)
+
 function resetDockingBox() {
   dockingBoxX.value = 0
   dockingBoxY.value = 0
@@ -245,8 +247,8 @@ function extractDockingBoxFromtSelection() {
 
   vm.managers.shape.remove(cageRepr)
 
-  const positions = vm$
-    .vm!.plugin.managers.structure.selection.entries.values()
+  const positions = vm.plugin.managers.structure.selection.entries
+    .values()
     .flatMap((entry) => {
       const model = entry.structure?.model
       if (model == null) return []
@@ -276,6 +278,8 @@ function extractDockingBoxFromtSelection() {
   dockingBoxHeight.value = size
   dockingBoxDepth.value = size
 
+  extractDockingBoxTrialCount.value++
+
   vm.managers.interaction.clearSelections()
 }
 
@@ -287,6 +291,7 @@ watchDebounced(
     dockingBoxWidth,
     dockingBoxHeight,
     dockingBoxDepth,
+    extractDockingBoxTrialCount,
   ],
   () => {
     const x = dockingBoxX.value,
