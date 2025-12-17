@@ -2,10 +2,7 @@
 import { ref } from 'vue'
 import { formatISO } from 'date-fns'
 
-const isDev = import.meta.env.DEV
-const appVersion = __APP_VERSION__
-  ? 'v' + __APP_VERSION__ + (isDev ? '-dev' : '')
-  : 'unknown'
+const appVersion = __APP_VERSION__ ? 'v' + __APP_VERSION__ : 'unknown'
 const buildDate = __APP_BUILD_DATE__
   ? formatISO(new Date(__APP_BUILD_DATE__))
   : 'unknown'
