@@ -223,7 +223,7 @@ const dockingBoxZ = ref<number>(0)
  */
 const dockingBoxDepth = ref<number>(0)
 
-const extractDockingBoxTrialCount = ref<number>(0)
+const dockingBoxForceDrawTrigger = ref<boolean>(false)
 
 function resetDockingBox() {
   dockingBoxX.value = 0
@@ -278,7 +278,7 @@ function extractDockingBoxFromtSelection() {
   dockingBoxHeight.value = size
   dockingBoxDepth.value = size
 
-  extractDockingBoxTrialCount.value++
+  dockingBoxForceDrawTrigger.value = !dockingBoxForceDrawTrigger.value // trigger redraw
 
   vm.managers.interaction.clearSelections()
 }
@@ -291,7 +291,7 @@ watchDebounced(
     dockingBoxWidth,
     dockingBoxHeight,
     dockingBoxDepth,
-    extractDockingBoxTrialCount,
+    dockingBoxForceDrawTrigger,
   ],
   () => {
     const x = dockingBoxX.value,
