@@ -343,7 +343,7 @@ const jobNameAutoSuggest = computed(() => {
 
   if (entryLabel == null || entryLabel === '') return ''
 
-  return `${format(new Date(), 'yyMMdd')}_${user.id}_${entryLabel}_${proteinChains.value.map((pc) => pc.chain).join('')}`
+  return `${format(new Date(), 'yyMMdd')}_${user.localPart}_${entryLabel}_${proteinChains.value.map((pc) => pc.chain).join('')}`
 })
 
 const isReadyToMakeDockingJob = computed<string | true>(() => {
