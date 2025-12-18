@@ -1,9 +1,10 @@
 import { Color } from 'molstar/lib/mol-util/color'
-import { VoraMolstar } from '../VoraMolstar'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
+import { is_iOS } from 'molstar/lib/mol-util/browser'
 import { PostprocessingParams } from 'molstar/lib/mol-canvas3d/passes/postprocessing'
 import { ParamDefinition as PD } from 'molstar/lib/mol-util/param-definition'
 import { BehaviorSubject } from 'rxjs'
+import { VoraMolstar } from '../VoraMolstar'
 import { VoraMolstarSpec } from '../VoraMolstarSpec'
 
 export class VoraSettingManager {
@@ -297,6 +298,35 @@ export class VoraSettingManager {
       pickScale,
       // resolutionMode,
       // transparency,
+    })
+  }
+
+  /**
+   * Selects the transparency rendering method.
+   *
+   * DPOIT (Depth Peeling OIT)
+   * provides high‑accuracy order‑independent transparency by peeling multiple depth layers
+   * but is significantly more expensive.
+   *
+   * WBOIT (Weighted Blended OIT)
+   * offers fast, single‑pass approximate transparency
+   * suitable for real‑time rendering, though with lower accuracy in complex overlaps.
+   */
+  setTransparencyMode(mode: 'blended' | 'wboit' | 'dpoit') {
+    if (is_iOS()) {
+      console.warn('Transparency mode change is disabled on iOS devices.')
+      return
+    }
+
+    this.#plugin.canvas3dContext!.setProps({
+      /**
+       * transparency
+       * @default 'wboit'
+       */
+      // pixelScale,
+      // pickScale,
+      // resolutionMode,
+      transparency: mode,
     })
   }
 
