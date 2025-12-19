@@ -1,10 +1,10 @@
-import requests
-# import os, json, io, time, aiohttp, asyncio, shutil, logging
-# from datetime import datetime
-# from concurrent.futures import ThreadPoolExecutor
+from typing import Callable, Any, TypeVar, cast
 
-from django.http import HttpRequest
-from django.shortcuts import render, HttpResponse
+from functools import wraps
+import requests
+
+from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
 
@@ -12,19 +12,28 @@ from django.views.decorators.csrf import csrf_exempt
 
 @login_required(login_url='/security/login/')
 def vora_molstar_home(request: HttpRequest):
-    # user_name = request.user
-    # try:
-    #     VoraUserSettings.objects.get(user = user_name)
-    # except ObjectDoesNotExist as error: # 처음 접속하는 유저는
-    #     data = {'user': user_name}  
-    #     VoraUserSettings.objects.create(**data) # VoraUserSettings 기본 값을 만들어준다
     return render(request, 'vora/vora_base_molstar.html') 
-
 
 docking_server_origin = "http://172.16.1.203:8000"
 superpose_server_origin = "http://172.16.1.203:8100"
 
-@login_required(login_url='/security/login/')
+# 제네릭 타입을 선언하여 원래 뷰 함수의 타입을 보존합니다.
+F = TypeVar('F', bound=Callable[..., Any])
+
+def api_login_required(view_func: F) -> F:
+    @wraps(view_func)
+    def _wrapped_view(request: HttpRequest, *args: Any, **kwargs: Any) -> JsonResponse:
+        if not request.user.is_authenticated: # type: ignore
+            return JsonResponse(
+                data={'error': 'Authentication required'},
+                status=401
+            )
+        
+        return view_func(request, *args, **kwargs)
+    
+    return cast(F, _wrapped_view)
+
+@api_login_required
 @csrf_exempt
 def docking_post_pka(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -35,7 +44,7 @@ def docking_post_pka(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
 @csrf_exempt
 def docking_post_smiles_validate(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -46,7 +55,7 @@ def docking_post_smiles_validate(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
 @csrf_exempt
 def docking_post_3dconformer(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -57,7 +66,7 @@ def docking_post_3dconformer(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
 @csrf_exempt
 def docking_post_dock(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -67,11 +76,12 @@ def docking_post_dock(request: HttpRequest):
     url = f'{docking_server_origin}/dock'
     docking_req_files = {"file": request.FILES.get('file')}
     docking_req_data = {"request": request.POST.get('request')}
-    docking_res = requests.post(url, files=docking_req_files, data=docking_req_data)
+    docking_res = requests.post(url, files=docking_req_files, data=docking_req_data) # type: ignore
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
+@login_required
 @csrf_exempt
 def docking_post_query_db(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -82,7 +92,7 @@ def docking_post_query_db(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
 @csrf_exempt
 def docking_get_status_job(request: HttpRequest, job_id: str):
     if(request.method != "GET"): return HttpResponse(status=400)
@@ -92,7 +102,7 @@ def docking_get_status_job(request: HttpRequest, job_id: str):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
 @csrf_exempt
 def docking_get_download_job_file(request: HttpRequest, job_id: str, filename: str):
     if(request.method != "GET"): return HttpResponse(status=400)
@@ -110,7 +120,7 @@ def docking_get_health(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(superpose_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
 @csrf_exempt
 def superpose_post_alignto(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
