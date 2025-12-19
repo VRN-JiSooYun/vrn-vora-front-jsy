@@ -1,4 +1,4 @@
-from typing import Callable, Any, TypeVar, cast
+from typing import Callable, Any, TypeVar, Union, Optional, cast
 
 from functools import wraps
 import requests
@@ -91,6 +91,39 @@ def docking_post_query_db(request: HttpRequest):
     docking_res = requests.post(url, body)
 
     return __wrap_reponse_to_httpresponse(docking_res)
+
+def docking_query_db(
+        sql: str,
+        params: dict[str, Union[str, int]],
+        limit: Optional[int] = None,
+        offset: Optional[int] = None,
+        ):
+    url = f'{docking_server_origin}/query_db'
+
+    body: dict[str, Any] = {
+        "sql": sql,
+        "params": params,
+    }
+    if limit is not None:
+        body["limit"] = limit
+    if offset is not None:
+        body["offset"] = offset
+
+    docking_res = requests.post(url, json=body) 
+
+    return __wrap_reponse_to_httpresponse(docking_res)
+
+@api_login_required
+@csrf_exempt
+def docking_get_my_job(request: HttpRequest, job_id: str):
+    if(request.method != "GET"): return HttpResponse(status=400)
+
+    return docking_query_db(
+        sql = "SELECT * FROM docking_jobs WHERE user_id = :uid and id = :jid",
+        params = { "uid": request.user.username, "jid": job_id }, # type: ignore
+        limit = 1,
+        offset = 0,
+    )
 
 @api_login_required
 @csrf_exempt

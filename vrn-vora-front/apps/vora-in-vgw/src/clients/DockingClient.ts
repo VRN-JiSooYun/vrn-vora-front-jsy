@@ -220,13 +220,7 @@ class DockingClient {
     return this.#queryDB<Row>(sql, params)
   }
 
-  async getJob(jobId: string, userId: string) {
-    const sql = 'SELECT * FROM docking_jobs WHERE user_id = :uid and id = :jid'
-    const params = {
-      uid: userId,
-      jid: jobId,
-    }
-
+  async getMyJob(jobId: string) {
     type Row = {
       id: string
       name: string
@@ -261,7 +255,12 @@ class DockingClient {
        */
       ended_at?: string | null
     }
-    return this.#queryDB<Row>(sql, params, 1, 0).then((res) => res.rows[0])
+    return await this.base
+      .get<{
+        row_count: number
+        rows: Row[]
+      }>(`my-jobs/${jobId}`)
+      .then((res) => res.rows[0])
   }
   /**
    * param 사용할 때는 sql에 :paramName 형태로 사용
