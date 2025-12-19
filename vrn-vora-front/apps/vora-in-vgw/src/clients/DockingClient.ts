@@ -170,15 +170,7 @@ class DockingClient {
     }
     return await this.base.get<Response>(`status/${jobId}`)
   }
-  async getJobResult(jobId: string) {
-    type Response = {
-      job_id: string
-      job_info: JobInfo
-      job_status: JobStatus
-      job_result: JobResult
-    }
-    return await this.base.get<Response>(`result/${jobId}`)
-  }
+
   async getJobFile(jobId: string, filename: string) {
     return await this.base
       .get<unknown, 'response'>(`download/${jobId}/${filename}`, {

@@ -94,16 +94,6 @@ def docking_get_status_job(request: HttpRequest, job_id: str):
 
 @login_required(login_url='/security/login/')
 @csrf_exempt
-def docking_get_result_job(request: HttpRequest, job_id: str):
-    if(request.method != "GET"): return HttpResponse(status=400)
-
-    url = f'{docking_server_origin}/result/{job_id}'
-    docking_res = requests.get(url)
-
-    return __wrap_reponse_to_httpresponse(docking_res)
-
-@login_required(login_url='/security/login/')
-@csrf_exempt
 def docking_get_download_job_file(request: HttpRequest, job_id: str, filename: str):
     if(request.method != "GET"): return HttpResponse(status=400)
 
