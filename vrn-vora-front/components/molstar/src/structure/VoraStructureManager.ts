@@ -16,6 +16,7 @@ import {
   to_mmCIF,
 } from 'molstar/lib/mol-model/structure'
 import { VoraStructureSelectionQueries } from './query'
+import { PromiseQueue } from '../utils/PromiseQueue'
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
@@ -54,33 +55,41 @@ export class VoraStructureManager {
       this.changed.next(null)
     })
 
+    const pg = new PromiseQueue()
+
     merge(
       this.changed,
       this.proteinNucleicReprAlpha.pipe(distinctUntilChanged()),
       this.proteinNucleicCartoonReprAdded,
       this.interaction.enabled.pipe(distinctUntilChanged()),
-    ).subscribe(async () => {
-      const exists =
-        this.#plugin.managers.structure.hierarchy.current.structures.filter(
-          (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
-        )
-      await this.#plugin.managers.structure.component.applyTheme(
-        {
-          action: {
-            name: 'transparency',
-            params: {
-              value: 1 - this.proteinNucleicReprAlpha.value,
-            },
-          },
-          representations: ['cartoon'],
-          selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
-        },
-        exists,
-      )
+    ).subscribe(() => {
+      pg.clear()
 
-      await this.interaction.clearInteractions().then(() => {
-        if (this.interaction.enabled.value)
-          return this.interaction.showIncludedLigandsInteractions()
+      pg.enqueue(async () => {
+        const exists =
+          this.#plugin.managers.structure.hierarchy.current.structures.filter(
+            (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
+          )
+        await this.#plugin.managers.structure.component.applyTheme(
+          {
+            action: {
+              name: 'transparency',
+              params: {
+                value: 1 - this.proteinNucleicReprAlpha.value,
+              },
+            },
+            representations: ['cartoon'],
+            selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
+          },
+          exists,
+        )
+
+        await this.interaction.clearInteractions().then(() => {
+          if (this.interaction.enabled.value)
+            return this.interaction.showIncludedLigandsInteractions()
+        })
+      }).catch(() => {
+        // rejected by queue cleared
       })
     })
   }
