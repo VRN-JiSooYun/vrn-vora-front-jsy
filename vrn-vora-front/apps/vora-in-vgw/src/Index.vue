@@ -15,6 +15,7 @@ import { useLayoutStore } from './layout/store'
 import { DefaultCommander, EmptyCommander } from './commanders/DefaultCommander'
 import StructurePanel from './panels/Structure/StructurePanel.vue'
 import DockingPanel from './panels/Docking/DockingPanel.vue'
+import FMOPanel from './panels/FMO/FMOPanel.vue'
 import HelpPanel from './panels/HelpPanel.vue'
 import SettingsPanel from './panels/SettingsPanel.vue'
 import { useVoraMolstar } from './voramolstar/store'
@@ -89,8 +90,6 @@ if (import.meta.env.PROD) {
 
 useEventListener(window, 'contextmenu', (event) => {
   // Prevent right-click context menu in the whole app.
-  // This is to prevent accidental opening of the context menu.
-  // Note: This will not prevent the context menu in the editor area.
   event.preventDefault()
 })
 
@@ -341,15 +340,22 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
       <KeepAlive v-if="vm$.vm">
         <component
           :is="
-            layout.rightPanel.active === 'docking'
-              ? DockingPanel
-              : layout.rightPanel.active === 'help'
-                ? HelpPanel
-                : layout.rightPanel.active === 'history'
-                  ? HistoryPanel
-                  : layout.rightPanel.active === 'settings'
-                    ? SettingsPanel
-                    : null
+            (() => {
+              switch (layout.rightPanel.active) {
+                case 'docking':
+                  return DockingPanel
+                case 'fmo':
+                  return FMOPanel
+                case 'help':
+                  return HelpPanel
+                case 'history':
+                  return HistoryPanel
+                case 'settings':
+                  return SettingsPanel
+                default:
+                  return null
+              }
+            })()
           "
           class=""
         />
@@ -366,6 +372,18 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
         name="vector-link"
         title="Docking"
         @click="openPanelMenu('right', 'docking')"
+      />
+      <IconButton
+        preset="panel"
+        :class="{
+          'text-white!':
+            layout.rightPanel.open && layout.rightPanel.active === 'fmo',
+        }"
+        category="mdi"
+        name="atom"
+        title="FMO"
+        class="scale-[1.2]"
+        @click="openPanelMenu('right', 'fmo')"
       />
     </template>
     <template #rightpanel-menu-bottom>
