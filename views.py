@@ -81,18 +81,6 @@ def docking_post_dock(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@api_login_required
-@login_required
-@csrf_exempt
-def docking_post_query_db(request: HttpRequest):
-    if(request.method != "POST"): return HttpResponse(status=400)
-
-    url = f'{docking_server_origin}/query_db'
-    body = request.body
-    docking_res = requests.post(url, body)
-
-    return __wrap_reponse_to_httpresponse(docking_res)
-
 def docking_query_db(
         sql: str,
         params: dict[str, Union[str, int]],
@@ -124,6 +112,16 @@ def docking_get_my_job(request: HttpRequest, job_id: str):
         params = { "uid": request.user.username, "jid": job_id }, # type: ignore
         limit = 1,
         offset = 0,
+    )
+
+@api_login_required
+@csrf_exempt
+def docking_get_my_jobs_on_running(request: HttpRequest):
+    if(request.method != "GET"): return HttpResponse(status=400)
+
+    return docking_query_db(
+        sql = "SELECT id, name, created_at, status FROM docking_jobs WHERE user_id = :uid AND status NOT IN ('failed', 'completed') AND created_at >= now() - interval '7 days'",
+        params = { "uid": request.user.username } # type: ignore
     )
 
 # @api_login_required

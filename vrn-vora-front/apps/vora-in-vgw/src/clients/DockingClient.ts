@@ -179,21 +179,33 @@ class DockingClient {
       .then((blob) => new File([blob], filename, { type: blob.type }))
   }
 
-  async getRunningJobs(userId: string) {
-    const sql =
-      "SELECT id, name, created_at, status FROM docking_jobs WHERE user_id = :uid AND status NOT IN ('failed', 'completed') AND created_at >= now() - interval '7 days'"
-    const params = { uid: userId }
-
-    type Response = {
+  /**
+   * This endpoint has a cookie-based AuthN check. (Django session auth)
+   *
+   * And using userinfo to retrieve running jobs of the logged-in user.
+   */
+  async getMyJobsOnRunning() {
+    type Row = {
       id: string
       name: string
+      /**
+       * Etc/UTC based local time string
+       */
       created_at: string
       status: JobStatus
     }
-    return this.#queryDB<Response>(sql, params)
+    return this.base.get<{
+      row_count: number
+      rows: Row[]
+    }>('my-jobs/running')
   }
 
-  async listJobsOnMonth(month: Date) {
+  /**
+   * This endpoint has a cookie-based AuthN check. (Django session auth)
+   *
+   * And using userinfo to retrieve jobs of the logged-in user.
+   */
+  async listMyJobsOnMonth(month: Date) {
     type Row = {
       id: string
       name: string
@@ -214,6 +226,11 @@ class DockingClient {
     }>(`my-jobs/on-month/${month.getFullYear()}/${month.getMonth() + 1}`)
   }
 
+  /**
+   * This endpoint has a cookie-based AuthN check. (Django session auth)
+   *
+   * And using userinfo to retrieve the job of the logged-in user.
+   */
   async getMyJob(jobId: string) {
     type Row = {
       id: string

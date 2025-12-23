@@ -11,10 +11,10 @@ urlpatterns = [
     path('api/docking/smiles/validate', views.docking_post_smiles_validate, name='docking_post_smiles_validate'),
     path('api/docking/3dconformer', views.docking_post_3dconformer, name='docking_post_3dconformer'),
     path('api/docking/dock', views.docking_post_dock, name='docking_post_dock'),
-    path('api/docking/query_db', views.docking_post_query_db, name='docking_post_query_db'),
     ## GET APIs
     path('api/docking/health', views.docking_get_health, name='docking_get_health'),
     path('api/docking/my-jobs/<str:job_id>', views.docking_get_my_job, name='docking_get_my_job'),
+    path('api/docking/my-jobs/running', views.docking_get_my_jobs_on_running, name='docking_get_my_jobs_on_running'),
     path('api/docking/my-jobs/on-month/<int:year>/<int:month>', views.docking_get_my_jobs_on_month, name='docking_get_my_jobs_on_month'),
     path('api/docking/status/<str:job_id>', views.docking_get_status_job, name='docking_get_status_job'),
     path('api/docking/download/<str:job_id>/<path:filename>', views.docking_get_download_job_file, name='docking_get_download_job_file'),
