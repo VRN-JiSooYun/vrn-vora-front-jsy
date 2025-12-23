@@ -7,6 +7,7 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
+from datetime import datetime, timezone
 
 # from .models import VoraUserSettings
 
@@ -123,6 +124,27 @@ def docking_get_my_job(request: HttpRequest, job_id: str):
         params = { "uid": request.user.username, "jid": job_id }, # type: ignore
         limit = 1,
         offset = 0,
+    )
+
+# @api_login_required
+@csrf_exempt
+def docking_get_my_jobs_on_month(request: HttpRequest, year: int, month: int):
+    if(request.method != "GET"): return HttpResponse(status=400)
+
+    print(year, month)
+    first_of_month = datetime(year=year, month=month, day=1)
+    if month == 12:
+      first_of_next_month = datetime(year=year + 1, month=1, day=1)
+    else:
+      first_of_next_month = datetime(year=year, month=month + 1, day=1)
+
+    return docking_query_db(
+        sql = "SELECT id, name, created_at, ended_at, status FROM docking_jobs WHERE user_id = :uid AND created_at >= :sd AND created_at < :ed ORDER BY created_at DESC",
+        params = { 
+          "uid": request.user.username, # type: ignore
+          "sd": first_of_month.astimezone(timezone.utc).isoformat(), 
+          "ed": first_of_next_month.astimezone(timezone.utc).isoformat()
+        }
     )
 
 @api_login_required

@@ -15,6 +15,7 @@ urlpatterns = [
     ## GET APIs
     path('api/docking/health', views.docking_get_health, name='docking_get_health'),
     path('api/docking/my-jobs/<str:job_id>', views.docking_get_my_job, name='docking_get_my_job'),
+    path('api/docking/my-jobs/on-month/<int:year>/<int:month>', views.docking_get_my_jobs_on_month, name='docking_get_my_jobs_on_month'),
     path('api/docking/status/<str:job_id>', views.docking_get_status_job, name='docking_get_status_job'),
     path('api/docking/download/<str:job_id>/<path:filename>', views.docking_get_download_job_file, name='docking_get_download_job_file'),
 

@@ -24,7 +24,7 @@ const query = useQuery({
   ],
   query: () => {
     if (user.id == null) return Promise.reject('no user id')
-    return dockingClient.listJobsOnMonth(user.id, date.value)
+    return dockingClient.listJobsOnMonth(date.value)
   },
 })
 

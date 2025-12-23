@@ -1,4 +1,3 @@
-import { addMonths, startOfMonth } from 'date-fns'
 import { mande } from 'mande'
 
 type FileUrl = string
@@ -194,16 +193,7 @@ class DockingClient {
     return this.#queryDB<Response>(sql, params)
   }
 
-  async listJobsOnMonth(userId: string, month: Date) {
-    const sql =
-      'SELECT id, name, created_at, ended_at, status FROM docking_jobs WHERE user_id = :uid AND created_at >= :sd AND created_at < :ed ORDER BY created_at DESC'
-
-    const params = {
-      uid: userId,
-      sd: startOfMonth(month).toISOString(),
-      ed: startOfMonth(addMonths(month, 1)).toISOString(),
-    }
-
+  async listJobsOnMonth(month: Date) {
     type Row = {
       id: string
       name: string
@@ -217,7 +207,11 @@ class DockingClient {
       ended_at?: string | null
       status: JobStatus
     }
-    return this.#queryDB<Row>(sql, params)
+
+    return this.base.get<{
+      row_count: number
+      rows: Row[]
+    }>(`my-jobs/on-month/${month.getFullYear()}/${month.getMonth() + 1}`)
   }
 
   async getMyJob(jobId: string) {
