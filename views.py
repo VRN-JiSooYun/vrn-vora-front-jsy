@@ -129,7 +129,6 @@ def docking_get_my_jobs_on_running(request: HttpRequest):
 def docking_get_my_jobs_on_month(request: HttpRequest, year: int, month: int):
     if(request.method != "GET"): return HttpResponse(status=400)
 
-    print(year, month)
     first_of_month = datetime(year=year, month=month, day=1)
     if month == 12:
       first_of_next_month = datetime(year=year + 1, month=1, day=1)
