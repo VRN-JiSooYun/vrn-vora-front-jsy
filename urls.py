@@ -1,6 +1,14 @@
 from django.urls import path # type: ignore
 from . import views
 
+# https://docs.djangoproject.com/en/3.2/topics/http/urls/#how-django-processes-a-request
+# 
+# >>>>>> ORDER MATTERS! <<<<<<
+# 
+# Django runs through each URL pattern, in order, 
+# and stops at the **first one** that matches the requested URL, 
+# matching against path_info.
+
 urlpatterns = [
     # Static HTML
     path('', views.vora_molstar_home, name = 'vora_molstar_home'),
@@ -13,9 +21,9 @@ urlpatterns = [
     path('api/docking/dock', views.docking_post_dock, name='docking_post_dock'),
     ## GET APIs
     path('api/docking/health', views.docking_get_health, name='docking_get_health'),
-    path('api/docking/my-jobs/<str:job_id>', views.docking_get_my_job, name='docking_get_my_job'),
     path('api/docking/my-jobs/running', views.docking_get_my_jobs_on_running, name='docking_get_my_jobs_on_running'),
     path('api/docking/my-jobs/on-month/<int:year>/<int:month>', views.docking_get_my_jobs_on_month, name='docking_get_my_jobs_on_month'),
+    path('api/docking/my-jobs/<str:job_id>', views.docking_get_my_job, name='docking_get_my_job'),
     path('api/docking/status/<str:job_id>', views.docking_get_status_job, name='docking_get_status_job'),
     path('api/docking/download/<str:job_id>/<path:filename>', views.docking_get_download_job_file, name='docking_get_download_job_file'),
 
