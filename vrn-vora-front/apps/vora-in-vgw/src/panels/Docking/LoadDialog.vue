@@ -31,7 +31,7 @@ const query = useQuery({
   query: () => {
     if (user.id == null) return Promise.reject('no user id')
     if (jobId.value == null) return Promise.reject('no job id')
-    return dockingClient.getJob(jobId.value, user.id)
+    return dockingClient.getMyJob(jobId.value)
   },
   refetchOnWindowFocus: false,
 })

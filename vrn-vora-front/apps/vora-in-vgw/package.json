@@ -1,6 +1,6 @@
 {
   "name": "@vrn-vora-front/apps-vora-in-vgw",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,13 +11,13 @@
   },
   "dependencies": {
     "@floating-ui/vue": "^1.1.9",
-    "@pinia/colada": "^0.18.0",
+    "@pinia/colada": "^0.20.0",
     "@tailwindcss/vite": "catalog:",
     "@vueuse/components": "catalog:",
     "@vueuse/core": "catalog:",
     "@vueuse/rxjs": "catalog:",
-    "ag-grid-community": "^34.3.1",
-    "ag-grid-vue3": "^34.3.1",
+    "ag-grid-community": "^35.0.0",
+    "ag-grid-vue3": "^35.0.0",
     "date-fns": "^4.1.0",
     "driver.js": "^1.4.0",
     "fuse.js": "^7.1.0",
@@ -28,14 +28,14 @@
     "simplebar-vue": "catalog:",
     "tailwindcss": "catalog:",
     "vue": "catalog:",
-    "vue-router": "^4.6.3"
+    "vue-router": "^4.6.4"
   },
   "devDependencies": {
     "@rdkit/rdkit": "2025.3.4-1.0.0",
     "@types/node": "catalog:",
     "@vitejs/plugin-basic-ssl": "^2.1.0",
     "@vitejs/plugin-vue": "catalog:",
-    "@vitest/ui": "^4.0.15",
+    "@vitest/ui": "^4.0.16",
     "@vrn-vora-front/components-base": "workspace:*",
     "@vrn-vora-front/components-molstar": "workspace:*",
     "@vue/tsconfig": "catalog:",
@@ -43,7 +43,7 @@
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "^8.0.5",
-    "vitest": "^4.0.15",
+    "vitest": "^4.0.16",
     "vue-tsc": "catalog:"
   },
   "volta": {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
 import type { ModelFormat } from 'molstar/lib/mol-model-formats/format'
@@ -38,6 +38,8 @@ const rows = computed(() =>
       }),
     ),
 )
+
+const tableRef = useTemplateRef('tableRef')
 
 let lastClickedInclude = null as VoraModel | null
 watch(rows, () => {
@@ -105,19 +107,41 @@ function handleIncludeClick(model: VoraModel) {
   lastClickedInclude = model
 }
 
-function handleMoveIncludeToTop() {
-  // 끈다
-  if (lastClickedInclude) {
-    if (list$.pinneds.has(lastClickedInclude.model.ref) === false) {
-      lastClickedInclude.setModelVisibility(false)
-    }
-  }
+function scrollIntoModelRef(modelRef: string) {
+  if (tableRef.value == null) return
 
+  const targetRow = tableRef.value.querySelector(
+    `tr.datatable-row[data-model-ref="${modelRef}"]`,
+  ) as HTMLTableRowElement | null
+
+  if (targetRow == null) return
+
+  targetRow.scrollIntoView({
+    block: 'center',
+    // @ts-expect-error contaienr option is not yet in TS defs
+    // https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView#container
+    container: 'nearest',
+  })
+}
+
+function handleMoveIncludeToTop() {
   if (rows.value.length === 0) return
-  // 켠다
+
+  rows.value
+    .filter(
+      (r, i) =>
+        r.model.modelVisible &&
+        !list$.pinneds.has(r.model.model.ref) &&
+        i !== 0,
+    )
+    .forEach((r) => {
+      r.model.setModelVisibility(false)
+    })
 
   const first = rows.value.at(0)!
+
   first.model.setModelVisibility(true)
+  scrollIntoModelRef(first.model.model.ref)
 
   lastClickedInclude = first.model
 }
@@ -147,6 +171,7 @@ function handleMoveIncludeUp() {
   // 켠다
   const nextInRow = rows.value.at(rowIndex - 1)!
   nextInRow.model.setModelVisibility(true)
+  scrollIntoModelRef(nextInRow.model.model.ref)
 
   lastClickedInclude = nextInRow.model
 }
@@ -176,23 +201,30 @@ function handleMoveIncludeDown() {
   // 켠다
   const nextInRow = rows.value.at((rowIndex + 1) % rows.value.length)!
   nextInRow.model.setModelVisibility(true)
+  scrollIntoModelRef(nextInRow.model.model.ref)
 
   lastClickedInclude = nextInRow.model
 }
 function handleMoveIncludeToBottom() {
-  // 끈다
-  if (lastClickedInclude) {
-    if (list$.pinneds.has(lastClickedInclude.model.ref) === false) {
-      lastClickedInclude.setModelVisibility(false)
-    }
-  }
-
   if (rows.value.length === 0) return
-  // 켠다
-  const lastRow = rows.value.at(-1)!
-  lastRow.model.setModelVisibility(true)
 
-  lastClickedInclude = lastRow.model
+  rows.value
+    .filter(
+      (r, i) =>
+        r.model.modelVisible &&
+        !list$.pinneds.has(r.model.model.ref) &&
+        i !== rows.value.length - 1,
+    )
+    .forEach((r) => {
+      r.model.setModelVisibility(false)
+    })
+
+  const last = rows.value.at(-1)!
+
+  last.model.setModelVisibility(true)
+  scrollIntoModelRef(last.model.model.ref)
+
+  lastClickedInclude = last.model
 }
 
 function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
@@ -207,7 +239,15 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
 </script>
 
 <template>
-  <div class="w-full h-full flex flex-row google-sans-code">
+  <div
+    class="w-full h-full flex flex-row google-sans-code"
+    @keyup.up.ctrl.exact="handleMoveIncludeToTop"
+    @keyup.up.exact="handleMoveIncludeUp"
+    @keydown.up.prevent
+    @keyup.down.exact="handleMoveIncludeDown"
+    @keydown.down.prevent
+    @keyup.down.ctrl.exact="handleMoveIncludeToBottom"
+  >
     <div class="flex flex-col items-stretch mt-6">
       <IconButton
         class="bg-gray-300 py-1 rounded-none! text-black!"
@@ -243,7 +283,10 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
       />
     </div>
     <Simplebar class="flex-1 h-full max-h-full overflow-auto">
-      <table class="table-fixed border-collapse text-xs select-text">
+      <table
+        ref="tableRef"
+        class="table-fixed border-collapse text-xs select-text"
+      >
         <thead class="sticky z-10 top-0 bg-gray-600 text-white font-normal">
           <tr class="divide-x divide-white/20">
             <!-- CATEGORY: LIST START -->
@@ -300,7 +343,8 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
           <tr
             v-for="(row, i) in rows"
             :key="row.model.model.ref"
-            class="h-5 max-h-5 odd:bg-white/10 even:bg-white/30 hover:bg-white/50 *:px-2 *:overflow-clip"
+            :data-model-ref="row.model.model.ref"
+            class="datatable-row h-5 max-h-5 odd:bg-white/10 even:bg-white/30 hover:bg-white/50 *:px-2 *:overflow-clip"
           >
             <td
               data-target-header="row"
