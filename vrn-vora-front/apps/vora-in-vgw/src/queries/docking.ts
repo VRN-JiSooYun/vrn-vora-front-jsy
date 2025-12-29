@@ -12,7 +12,7 @@ export const useDockingRunning = defineQuery(() => {
     key: ['docking', 'jobs', 'running'],
     query: () => {
       if (user.id == null) return Promise.reject('no user id')
-      return dockingClient.getRunningJobs(user.id!)
+      return dockingClient.getMyJobsOnRunning()
     },
     refetchOnReconnect: true,
     refetchOnMount: true,

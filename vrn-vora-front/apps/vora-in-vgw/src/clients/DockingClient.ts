@@ -1,4 +1,3 @@
-import { addMonths, startOfMonth } from 'date-fns'
 import { mande } from 'mande'
 
 type FileUrl = string
@@ -170,15 +169,7 @@ class DockingClient {
     }
     return await this.base.get<Response>(`status/${jobId}`)
   }
-  async getJobResult(jobId: string) {
-    type Response = {
-      job_id: string
-      job_info: JobInfo
-      job_status: JobStatus
-      job_result: JobResult
-    }
-    return await this.base.get<Response>(`result/${jobId}`)
-  }
+
   async getJobFile(jobId: string, filename: string) {
     return await this.base
       .get<unknown, 'response'>(`download/${jobId}/${filename}`, {
@@ -188,30 +179,33 @@ class DockingClient {
       .then((blob) => new File([blob], filename, { type: blob.type }))
   }
 
-  async getRunningJobs(userId: string) {
-    const sql =
-      "SELECT id, name, created_at, status FROM docking_jobs WHERE user_id = :uid AND status NOT IN ('failed', 'completed') AND created_at >= now() - interval '7 days'"
-    const params = { uid: userId }
-
-    type Response = {
+  /**
+   * This endpoint has a cookie-based AuthN check. (Django session auth)
+   *
+   * And using userinfo to retrieve running jobs of the logged-in user.
+   */
+  async getMyJobsOnRunning() {
+    type Row = {
       id: string
       name: string
+      /**
+       * Etc/UTC based local time string
+       */
       created_at: string
       status: JobStatus
     }
-    return this.#queryDB<Response>(sql, params)
+    return this.base.get<{
+      row_count: number
+      rows: Row[]
+    }>('my-jobs/running')
   }
 
-  async listJobsOnMonth(userId: string, month: Date) {
-    const sql =
-      'SELECT id, name, created_at, ended_at, status FROM docking_jobs WHERE user_id = :uid AND created_at >= :sd AND created_at < :ed ORDER BY created_at DESC'
-
-    const params = {
-      uid: userId,
-      sd: startOfMonth(month).toISOString(),
-      ed: startOfMonth(addMonths(month, 1)).toISOString(),
-    }
-
+  /**
+   * This endpoint has a cookie-based AuthN check. (Django session auth)
+   *
+   * And using userinfo to retrieve jobs of the logged-in user.
+   */
+  async listMyJobsOnMonth(month: Date) {
     type Row = {
       id: string
       name: string
@@ -225,16 +219,19 @@ class DockingClient {
       ended_at?: string | null
       status: JobStatus
     }
-    return this.#queryDB<Row>(sql, params)
+
+    return this.base.get<{
+      row_count: number
+      rows: Row[]
+    }>(`my-jobs/on-month/${month.getFullYear()}/${month.getMonth() + 1}`)
   }
 
-  async getJob(jobId: string, userId: string) {
-    const sql = 'SELECT * FROM docking_jobs WHERE user_id = :uid and id = :jid'
-    const params = {
-      uid: userId,
-      jid: jobId,
-    }
-
+  /**
+   * This endpoint has a cookie-based AuthN check. (Django session auth)
+   *
+   * And using userinfo to retrieve the job of the logged-in user.
+   */
+  async getMyJob(jobId: string) {
     type Row = {
       id: string
       name: string
@@ -269,7 +266,12 @@ class DockingClient {
        */
       ended_at?: string | null
     }
-    return this.#queryDB<Row>(sql, params, 1, 0).then((res) => res.rows[0])
+    return await this.base
+      .get<{
+        row_count: number
+        rows: Row[]
+      }>(`my-jobs/${jobId}`)
+      .then((res) => res.rows[0])
   }
   /**
    * param 사용할 때는 sql에 :paramName 형태로 사용

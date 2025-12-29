@@ -1,30 +1,40 @@
-import requests
-# import os, json, io, time, aiohttp, asyncio, shutil, logging
-# from datetime import datetime
-# from concurrent.futures import ThreadPoolExecutor
+from typing import Callable, Any, TypeVar, Union, Optional, cast
 
-from django.http import HttpRequest
-from django.shortcuts import render, HttpResponse
+from functools import wraps
+import requests
+
+from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
+from datetime import datetime, timezone
 
 # from .models import VoraUserSettings
 
 @login_required(login_url='/security/login/')
 def vora_molstar_home(request: HttpRequest):
-    # user_name = request.user
-    # try:
-    #     VoraUserSettings.objects.get(user = user_name)
-    # except ObjectDoesNotExist as error: # 처음 접속하는 유저는
-    #     data = {'user': user_name}  
-    #     VoraUserSettings.objects.create(**data) # VoraUserSettings 기본 값을 만들어준다
     return render(request, 'vora/vora_base_molstar.html') 
-
 
 docking_server_origin = "http://172.16.1.203:8000"
 superpose_server_origin = "http://172.16.1.203:8100"
 
-@login_required(login_url='/security/login/')
+# 제네릭 타입을 선언하여 원래 뷰 함수의 타입을 보존합니다.
+F = TypeVar('F', bound=Callable[..., Any])
+
+def api_login_required(view_func: F) -> F:
+    @wraps(view_func)
+    def _wrapped_view(request: HttpRequest, *args: Any, **kwargs: Any) -> JsonResponse:
+        if not request.user.is_authenticated: # type: ignore
+            return JsonResponse(
+                data={'error': 'Authentication required'},
+                status=401
+            )
+        
+        return view_func(request, *args, **kwargs)
+    
+    return cast(F, _wrapped_view)
+
+@api_login_required
 @csrf_exempt
 def docking_post_pka(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -35,7 +45,7 @@ def docking_post_pka(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
 @csrf_exempt
 def docking_post_smiles_validate(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -46,7 +56,7 @@ def docking_post_smiles_validate(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
 @csrf_exempt
 def docking_post_3dconformer(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -57,7 +67,7 @@ def docking_post_3dconformer(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
 @csrf_exempt
 def docking_post_dock(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
@@ -67,22 +77,74 @@ def docking_post_dock(request: HttpRequest):
     url = f'{docking_server_origin}/dock'
     docking_req_files = {"file": request.FILES.get('file')}
     docking_req_data = {"request": request.POST.get('request')}
-    docking_res = requests.post(url, files=docking_req_files, data=docking_req_data)
+    docking_res = requests.post(url, files=docking_req_files, data=docking_req_data) # type: ignore
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
-@csrf_exempt
-def docking_post_query_db(request: HttpRequest):
-    if(request.method != "POST"): return HttpResponse(status=400)
-
+def docking_query_db(
+        sql: str,
+        params: dict[str, Union[str, int]],
+        limit: Optional[int] = None,
+        offset: Optional[int] = None,
+        ):
     url = f'{docking_server_origin}/query_db'
-    body = request.body
-    docking_res = requests.post(url, body)
+
+    body: dict[str, Any] = {
+        "sql": sql,
+        "params": params,
+    }
+    if limit is not None:
+        body["limit"] = limit
+    if offset is not None:
+        body["offset"] = offset
+
+    docking_res = requests.post(url, json=body) 
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
+@csrf_exempt
+def docking_get_my_job(request: HttpRequest, job_id: str):
+    if(request.method != "GET"): return HttpResponse(status=400)
+
+    return docking_query_db(
+        sql = "SELECT * FROM docking_jobs WHERE user_id = :uid and id = :jid",
+        params = { "uid": request.user.username, "jid": job_id }, # type: ignore
+        limit = 1,
+        offset = 0,
+    )
+
+@api_login_required
+@csrf_exempt
+def docking_get_my_jobs_on_running(request: HttpRequest):
+    if(request.method != "GET"): return HttpResponse(status=400)
+
+    return docking_query_db(
+        sql = "SELECT id, name, created_at, status FROM docking_jobs WHERE user_id = :uid AND status NOT IN ('failed', 'completed') AND created_at >= now() - interval '7 days'",
+        params = { "uid": request.user.username } # type: ignore
+    )
+
+# @api_login_required
+@csrf_exempt
+def docking_get_my_jobs_on_month(request: HttpRequest, year: int, month: int):
+    if(request.method != "GET"): return HttpResponse(status=400)
+
+    first_of_month = datetime(year=year, month=month, day=1)
+    if month == 12:
+      first_of_next_month = datetime(year=year + 1, month=1, day=1)
+    else:
+      first_of_next_month = datetime(year=year, month=month + 1, day=1)
+
+    return docking_query_db(
+        sql = "SELECT id, name, created_at, ended_at, status FROM docking_jobs WHERE user_id = :uid AND created_at >= :sd AND created_at < :ed ORDER BY created_at DESC",
+        params = { 
+          "uid": request.user.username, # type: ignore
+          "sd": first_of_month.astimezone(timezone.utc).isoformat(), 
+          "ed": first_of_next_month.astimezone(timezone.utc).isoformat()
+        }
+    )
+
+@api_login_required
 @csrf_exempt
 def docking_get_status_job(request: HttpRequest, job_id: str):
     if(request.method != "GET"): return HttpResponse(status=400)
@@ -92,17 +154,7 @@ def docking_get_status_job(request: HttpRequest, job_id: str):
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
-@login_required(login_url='/security/login/')
-@csrf_exempt
-def docking_get_result_job(request: HttpRequest, job_id: str):
-    if(request.method != "GET"): return HttpResponse(status=400)
-
-    url = f'{docking_server_origin}/result/{job_id}'
-    docking_res = requests.get(url)
-
-    return __wrap_reponse_to_httpresponse(docking_res)
-
-@login_required(login_url='/security/login/')
+@api_login_required
 @csrf_exempt
 def docking_get_download_job_file(request: HttpRequest, job_id: str, filename: str):
     if(request.method != "GET"): return HttpResponse(status=400)
@@ -120,7 +172,7 @@ def docking_get_health(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(superpose_res)
 
-@login_required(login_url='/security/login/')
+@api_login_required
 @csrf_exempt
 def superpose_post_alignto(request: HttpRequest):
     if(request.method != "POST"): return HttpResponse(status=400)
