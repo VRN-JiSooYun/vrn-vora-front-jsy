@@ -41,7 +41,7 @@ const OpenBabel = {
   },
   cif2sdf: async (cif: File): Promise<File> => {
     const input = await cif.text();
-    const result = await $`echo ${input} | obabel -icif -osdf`.text();
+    const result = await $`echo ${input} | obabel -icif -osdf -x3`.text();
     const file = new File([result], "output.sdf", {
       type: "chemical/x-mdl-sdfile",
     });
