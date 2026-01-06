@@ -19,7 +19,7 @@ catalog:
   vite: ^8.0.0-beta.5
   vite-plugin-dts: ^4.5.4
   vue: ^3.5.26
-  vue-tsc: ^3.2.1
+  vue-tsc: ^3.2.2
 
 onlyBuiltDependencies:
   - '@tailwindcss/oxide'
