@@ -19,17 +19,19 @@
       "@vueuse/components": "^14.1.0",
       "molstar": "5.5.0",
       "rxjs": "^7.8.2",
-      "simplebar-vue": "^2.4.2",
       "tailwindcss": "^4.1.18",
       "typescript": "~5.9.3",
       "unplugin-turbo-console": "^2.3.0",
       "vite": "^8.0.0-beta.5",
       "vite-plugin-dts": "^4.5.4",
       "vue": "^3.5.26",
-      "vue-tsc": "^3.2.2"
+      "vue-tsc": "^3.2.2",
+      "overlayscrollbars": "^2.13.0",
+      "overlayscrollbars-vue": "^0.5.9"
     }
   },
   "scripts": {
+    "check-outdated": "bun outdated --filter=\"*\"",
     "check-lint-staged-if-error-occurs": "echo \"===>>> START LINTING <<<===\" ",
     "prepare-husky": "cd .. && husky ./vrn-vora-front/.husky",
     "prepare": "bun run prepare-husky",

@@ -23,7 +23,8 @@
     "@tailwindcss/vite": "catalog:",
     "@vueuse/core": "catalog:",
     "@vueuse/components": "catalog:",
-    "simplebar-vue": "catalog:",
+    "overlayscrollbars": "catalog:",
+    "overlayscrollbars-vue": "catalog:",
     "tailwindcss": "catalog:",
     "vue": "catalog:"
   },

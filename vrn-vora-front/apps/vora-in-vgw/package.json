@@ -25,10 +25,11 @@
     "molstar": "catalog:",
     "pinia": "^3.0.4",
     "rxjs": "catalog:",
-    "simplebar-vue": "catalog:",
     "tailwindcss": "catalog:",
     "vue": "catalog:",
-    "vue-router": "^4.6.4"
+    "vue-router": "^4.6.4",
+    "overlayscrollbars": "catalog:",
+    "overlayscrollbars-vue": "catalog:"
   },
   "devDependencies": {
     "@rdkit/rdkit": "2025.3.4-1.0.0",

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, watchEffect } from 'vue'
-import Simplebar from 'simplebar-vue'
+import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
 import MoleculeStructure from '../../rdkit/MoleculeStructure.vue'
 import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
 import { virtualCDD } from '../../chemdraw/init'
@@ -296,8 +296,14 @@ function handlePaste(event: ClipboardEvent) {
 
     <!-- Horizontal List -->
     <div class="relative">
-      <Simplebar
+      <OverlayScrollbarsComponent
         v-show="!editingDetails.isOpen"
+        :defer="true"
+        :options="{
+          scrollbars: {
+            autoHide: 'never',
+          },
+        }"
         class="mb-1 relative h-[170px] bg-white rounded-sm overflow-x-auto select-auto"
         @paste="handlePaste"
       >
@@ -402,7 +408,7 @@ function handlePaste(event: ClipboardEvent) {
             Paste from ChemDraw or SMILES
           </p>
         </div>
-      </Simplebar>
+      </OverlayScrollbarsComponent>
 
       <div
         v-if="editingDetails.isOpen"

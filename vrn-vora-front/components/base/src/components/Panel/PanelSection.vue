@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { inject, useId } from 'vue'
-import SimpleBar from 'simplebar-vue'
+import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
 import IconifyIcon from '../IconifyIcon.vue'
 import ResizeHandle from '../Resize/ResizeHandle.vue'
 import type { Upstream } from './PanelBase.vue'
@@ -79,7 +79,7 @@ function handleResizeEnd() {
     </div>
 
     <!-- SECTION BODY -->
-    <SimpleBar
+    <!-- <SimpleBar
       class="overflow-auto overflow-x-clip transition-all duration-200 ease-in-out"
       :autoHide="false"
       :class="{
@@ -88,7 +88,23 @@ function handleResizeEnd() {
       :style="{ height: props.isOpen ? `${props.bodyHeight}px` : '0px' }"
     >
       <slot />
-    </SimpleBar>
+    </SimpleBar> -->
+    <!-- SECTION BODY -->
+    <OverlayScrollbarsComponent
+      :defer="true"
+      :options="{
+        scrollbars: {
+          autoHide: 'never',
+        },
+      }"
+      class="overflow-auto overflow-x-clip transition-all duration-200 ease-in-out"
+      :class="{
+        'transition-none': props.isResizing,
+      }"
+      :style="{ height: props.isOpen ? `${props.bodyHeight}px` : '0px' }"
+    >
+      <slot />
+    </OverlayScrollbarsComponent>
   </div>
 
   <!-- resize -->

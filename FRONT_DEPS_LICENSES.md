@@ -16,7 +16,7 @@
 - [mande](https://github.com/posva/mande)
 - [molstar](https://github.com/molstar/molstar)
 - [pinia](https://github.com/vuejs/pinia)
-- [simplebar-vue](https://github.com/Grsmto/simplebar)
+- [overlayscrollbars-vue](https://github.com/KingSora/OverlayScrollbars)
 - [tailwindcss](https://github.com/tailwindlabs/tailwindcss)
 - [vue-router](https://github.com/vuejs/router)
 - [vue](https://github.com/vuejs/core)
