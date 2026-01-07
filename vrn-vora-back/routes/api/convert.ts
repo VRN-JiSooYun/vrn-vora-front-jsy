@@ -1,35 +1,49 @@
 import { $ } from "bun";
+
+import { Hono } from "hono";
+import { validator } from "hono/validator";
+
 import z from "zod";
 
-export async function apiConvertPost(req: Request): Promise<Response> {
-  const formData = await req.formData();
+const convert = new Hono();
 
-  let inputType: "cif";
-  let inputFile: File;
-  let outputType: "pdb" | "sdf";
-
-  try {
-    inputType = z.literal(["cif"]).parse(formData.get("inputType"));
-    inputFile = z.file().parse(formData.get("inputFile"));
-    outputType = z.literal(["pdb", "sdf"]).parse(formData.get("outputType"));
-  } catch (e) {
-    return new Response("Bad Request: " + (e as Error).message, {
-      status: 400,
+convert.post(
+  "/",
+  validator("form", (value, c) => {
+    const scheme = z.object({
+      inputType: z.literal(["cif"]),
+      inputFile: z.instanceof(File),
+      outputType: z.literal(["pdb", "sdf"]),
     });
-  }
 
-  switch (`${inputType}2${outputType}`) {
-    case "cif2pdb":
-      return Maxit.cif2pdb(inputFile).then((result) => new Response(result));
-    case "cif2sdf":
-      return OpenBabel.cif2sdf(inputFile).then(
-        (result) => new Response(result),
+    const parsed = scheme.safeParse(value);
+
+    if (!parsed.success) {
+      return c.json(
+        { error: "Bad Request", details: JSON.parse(parsed.error.message) },
+        400,
       );
+    }
 
-    default:
-      return new Response("Not Implemented Conversion", { status: 501 });
-  }
-}
+    return parsed.data;
+  }),
+  async (c) => {
+    const parsed = c.req.valid("form");
+    const { inputType, inputFile, outputType } = parsed;
+
+    switch (`${inputType}2${outputType}`) {
+      case "cif2pdb":
+        return Maxit.cif2pdb(inputFile).then((result) => new Response(result));
+      case "cif2sdf":
+        return OpenBabel.cif2sdf(inputFile).then(
+          (result) => new Response(result),
+        );
+
+      default:
+        return new Response("Not Implemented Conversion", { status: 501 });
+    }
+  },
+);
 
 const OpenBabel = {
   cif2pdb: async (cif: File): Promise<File> => {
@@ -92,3 +106,5 @@ const Maxit = {
     }
   },
 } as const;
+
+export { convert as convertRoutes };

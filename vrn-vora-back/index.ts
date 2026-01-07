@@ -3,23 +3,28 @@ import { cors } from "hono/cors";
 
 import { honoLogger, logger } from "./logger";
 
-import { apiConvertPost } from "./routes/api/convert";
+import { convertRoutes } from "./routes/api/convert";
 
 logger.info("envvar applied");
 logger.info(import.meta.env);
 
-const app = new Hono();
-
+// https://hono.dev/
+const app = new Hono().basePath("/api");
 app.use(honoLogger());
 app.use(cors());
 
-app.get("/api/health", async (c) =>
+// https://hono.dev/docs/api/routing#grouping
+app.route("/convert", convertRoutes);
+
+app.get("/health", async (c) =>
   c.json({ status: "ok", time: new Date().toISOString() }),
 );
 
-app.post("/api/convert", async (c) => {
-  return await apiConvertPost(c.req.raw);
-});
+// https://hono.dev/docs/getting-started/bun#change-port-number
+export default {
+  port: 20261,
+  fetch: app.fetch,
+};
 
 logger.info("Server started on port 20261");
 
@@ -27,8 +32,3 @@ process.on("SIGINT", () => {
   logger.info("SIGINT received. Shutting down server...");
   process.exit();
 });
-
-export default {
-  port: 20261,
-  fetch: app.fetch,
-};
