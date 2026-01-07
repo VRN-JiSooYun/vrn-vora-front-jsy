@@ -14,7 +14,6 @@ import {
   VoraStructureSelectionQueries,
 } from '@vrn-vora-front/components-molstar'
 import { useVoraMolstar } from '../voramolstar/store'
-import { clearStructureTransparency } from 'molstar/lib/mol-plugin-state/helpers/structure-transparency'
 
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
@@ -65,39 +64,20 @@ function off() {
   }
 }
 
-function hideNonPolarHydrogen() {
-  const nonPolarHydrogenWithCurrentSelection = VoraSSQOperators.Intersect(
-    VoraStructureSelectionQueries.NonPolarHydrogen,
-    getSelection(),
-  )
+async function hideNonPolarHydrogen() {
+  const residues = getResidues()
 
-  vm.plugin.managers.structure.component.applyTheme(
-    {
-      // src/mol-plugin-state/manager/structure/component.ts
-      // PD.Numeric(0.5, { min: 0, max: 1, step: 0.01 })
-      // 1 is fully transparent, 0 is opaque.
-      action: { name: 'transparency', params: { value: 0.99 } },
-      representations: ['line', 'ball-and-stick', 'spacefill'],
-      selection: nonPolarHydrogenWithCurrentSelection,
-    },
-    getTargets(),
-  )
+  const update = vm.plugin.build()
+  for (const r of residues) r.hideNonPolarHydrogens(update)
+  await update.commit()
 }
 
-function showAllHydrogen() {
-  // src/mol-plugin-state/manager/structure/component.ts - applyTheme()
-  // src/mol-plugin-state/helpers/structure-transparency.ts - clearStructureTransparency()
-  vm.plugin.dataTransaction(
-    () => {
-      for (const target of getTargets())
-        clearStructureTransparency(vm.plugin, target.components, [
-          'line',
-          'ball-and-stick',
-          'spacefill',
-        ])
-    },
-    { canUndo: 'Apply Theme' },
-  )
+async function showAllHydrogen() {
+  const residues = getResidues()
+
+  const update = vm.plugin.build()
+  for (const r of residues) r.showAllHydrogens(update)
+  await update.commit()
 }
 
 function turnOnLine() {
