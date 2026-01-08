@@ -150,6 +150,8 @@ export class VoraStructureManager {
       }
     } = {},
   ) {
+    filename = filename.trim().replaceAll(' ', '_')
+
     const str = to_mmCIF(
       filename,
       structures.map((s) => s.data!),
