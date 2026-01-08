@@ -344,8 +344,8 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
               switch (layout.rightPanel.active) {
                 case 'docking':
                   return DockingPanel
-                case 'fmo':
-                  return FMOPanel
+                // case 'fmo':
+                //   return FMOPanel
                 case 'help':
                   return HelpPanel
                 case 'history':
@@ -373,7 +373,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
         title="Docking"
         @click="openPanelMenu('right', 'docking')"
       />
-      <IconButton
+      <!-- <IconButton
         preset="panel"
         :class="{
           'text-white!':
@@ -384,7 +384,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
         title="FMO"
         class="scale-[1.2]"
         @click="openPanelMenu('right', 'fmo')"
-      />
+      /> -->
     </template>
     <template #rightpanel-menu-bottom>
       <IconButton
