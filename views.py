@@ -92,6 +92,15 @@ def docking_query_db(
         limit: Optional[int] = None,
         offset: Optional[int] = None,
         ):
+    """
+    param 사용할 때는 sql에 :paramName 형태로 사용
+
+    params 없을때는 빈 obj === {}
+
+    결과 값은 SQL query에 따라 달라짐
+    
+    PostgreSQL 문법을 따름
+    """
     url = f'{docking_server_origin}/query_db'
 
     body: dict[str, Any] = {
@@ -141,7 +150,7 @@ def docking_get_my_jobs_on_month(request: HttpRequest, year: int, month: int):
       first_of_next_month = datetime(year=year, month=month + 1, day=1)
 
     return docking_query_db(
-        sql = "SELECT id, name, created_at, ended_at, status FROM docking_jobs WHERE user_id = :uid AND created_at >= :sd AND created_at < :ed ORDER BY created_at DESC",
+        sql = "SELECT id, name, created_at, ended_at, status, result FROM docking_jobs WHERE user_id = :uid AND created_at >= :sd AND created_at < :ed ORDER BY created_at DESC",
         params = { 
           "uid": request.user.username, # type: ignore
           "sd": first_of_month.astimezone(timezone.utc).isoformat(), 

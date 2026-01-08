@@ -23,7 +23,7 @@ type JobInfo = {
 
 type JobStatus = 'running' | 'completed' | 'failed'
 
-type JobResult = {
+type SuccessJobResult = {
   /**
    * 수소가 추가된 단백질 체인이 들어있음 이거도 결과로 제공됨 (input protein + hydrogen)
    *
@@ -63,6 +63,11 @@ type JobResult = {
      */
     docked_poses_sdf: FileUrl
   }[]
+}
+
+type FailJobResult = {
+  error_message: string
+  error_type: string
 }
 
 class DockingClient {
@@ -218,6 +223,7 @@ class DockingClient {
        */
       ended_at?: string | null
       status: JobStatus
+      result?: SuccessJobResult | FailJobResult
     }
 
     return this.base.get<{
@@ -256,7 +262,7 @@ class DockingClient {
       }
       user_id: string
       status: JobStatus | null
-      result: JobResult
+      result: SuccessJobResult
       /**
        * Etc/UTC based local time string
        */
@@ -272,29 +278,6 @@ class DockingClient {
         rows: Row[]
       }>(`my-jobs/${jobId}`)
       .then((res) => res.rows[0])
-  }
-  /**
-   * param 사용할 때는 sql에 :paramName 형태로 사용
-   *
-   * params 없을때는 빈 obj === {}
-   *
-   * 결과 값은 SQL query에 따라 달라짐
-   *
-   * PostgreSQL 문법을 따름
-   */
-  async #queryDB<Row = unknown>(
-    sql: string,
-    params: Record<string, string | number>,
-    limit?: number,
-    offset?: number,
-  ) {
-    type Response = { row_count: number; rows: Row[] }
-    return await this.base.post<Response>('query_db', {
-      sql,
-      params,
-      limit,
-      offset,
-    })
   }
 }
 
