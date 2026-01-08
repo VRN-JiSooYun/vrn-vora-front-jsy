@@ -27,7 +27,7 @@ const isAlignToAble = computed(
 )
 
 async function alignTo() {
-  const reference = vm.managers.structure.entries
+  const reference = vm.managers.structure.entriesIsPdbOrCif
     .flatMap((e) => e.models)
     .filter((m) => m.selection.state !== 'none')
     .map((model) => ({
@@ -36,7 +36,7 @@ async function alignTo() {
     }))
     .at(0)!
 
-  const mobiles = vm.managers.structure.entries
+  const mobiles = vm.managers.structure.entriesIsPdbOrCif
     .flatMap((e) => e.models)
     .filter((m) => m.modelVisible && m !== reference.model)
     .map((model, index) => ({

@@ -11,6 +11,8 @@ class SuperposeClient {
   }
 
   /**
+   * aligns reference file and mobile files must be pdb or cif format! not sdf!
+   *
    * returns transformation matrices for each mobile file to align to the reference file
    * order of mobiles in the response matches the order of mobiles in the request
    */
