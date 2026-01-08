@@ -211,20 +211,48 @@ class DockingClient {
    * And using userinfo to retrieve jobs of the logged-in user.
    */
   async listMyJobsOnMonth(month: Date) {
-    type Row = {
-      id: string
-      name: string
-      /**
-       * Etc/UTC based local time string
-       */
-      created_at: string
-      /**
-       * Etc/UTC based local time string
-       */
-      ended_at?: string | null
-      status: JobStatus
-      result?: SuccessJobResult | FailJobResult
-    }
+    type Row =
+      | {
+          id: string
+          name: string
+          /**
+           * Etc/UTC based local time string
+           */
+          created_at: string
+          /**
+           * Etc/UTC based local time string
+           */
+          ended_at?: string | null
+          status: 'completed'
+          result: SuccessJobResult
+        }
+      | {
+          id: string
+          name: string
+          /**
+           * Etc/UTC based local time string
+           */
+          created_at: string
+          /**
+           * Etc/UTC based local time string
+           */
+          ended_at?: string | null
+          status: 'failed'
+          result?: FailJobResult
+        }
+      | {
+          id: string
+          name: string
+          /**
+           * Etc/UTC based local time string
+           */
+          created_at: string
+          /**
+           * Etc/UTC based local time string
+           */
+          ended_at?: string | null
+          status: 'running'
+        }
 
     return this.base.get<{
       row_count: number
