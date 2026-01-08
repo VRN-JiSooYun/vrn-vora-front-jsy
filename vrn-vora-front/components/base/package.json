@@ -23,17 +23,18 @@
     "@tailwindcss/vite": "catalog:",
     "@vueuse/core": "catalog:",
     "@vueuse/components": "catalog:",
-    "simplebar-vue": "catalog:",
+    "overlayscrollbars": "catalog:",
+    "overlayscrollbars-vue": "catalog:",
     "tailwindcss": "catalog:",
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@iconify/json": "^2.2.421",
+    "@iconify/json": "^2.2.425",
     "@storybook/vue3-vite": "^10.1.10",
     "@types/web-bluetooth": "^0.0.21",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/tsconfig": "catalog:",
-    "storybook": "^10.1.10",
+    "storybook": "^10.1.11",
     "typescript": "catalog:",
     "unplugin-icons": "^22.5.0",
     "unplugin-turbo-console": "catalog:",
@@ -41,11 +42,7 @@
     "vite-plugin-dts": "catalog:",
     "vue-tsc": "catalog:"
   },
-  "volta": {
-    "node": "24.11.1"
-  },
   "engines": {
-    "node": ">=24.11.1",
-    "pnpm": ">=10.22.0"
+    "bun": ">=1.3.5"
   }
 }

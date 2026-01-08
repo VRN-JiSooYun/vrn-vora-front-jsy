@@ -211,8 +211,10 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     }),
   )
 
+  const models = computed(() => entries.value.flatMap((e) => e.models))
+
   const includedModels = computed(() =>
-    entries.value.flatMap((e) => e.models).filter((m) => m.modelVisible),
+    models.value.filter((m) => m.modelVisible),
   )
 
   return {
@@ -224,6 +226,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     addDataFromRCSB,
     recents,
     entries,
+    models,
     includedModels,
   }
 })

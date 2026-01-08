@@ -8,6 +8,8 @@ import basicSsl from '@vitejs/plugin-basic-ssl'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import pkg from './package.json' with { type: 'json' }
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url)) + '/'
 
 // https://vite.dev/config/
@@ -80,7 +82,7 @@ export default defineConfig({
   ],
 
   define: {
-    __APP_VERSION__: JSON.stringify(process.env.npm_package_version),
+    __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_BUILD_DATE__: JSON.stringify(new Date().toISOString()),
   },
   build: {

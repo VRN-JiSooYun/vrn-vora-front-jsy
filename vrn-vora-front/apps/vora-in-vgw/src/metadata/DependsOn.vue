@@ -409,12 +409,12 @@ SOFTWARE.
           <li>
             <details>
               <summary>
-                <a href="https://github.com/Grsmto/simplebar" target="_blank">simplebar-vue</a>
+                <a href="https://github.com/KingSora/OverlayScrollbars" target="_blank">overlayscrollbars-vue</a>
               </summary>
               <pre>
-The MIT License (MIT)
+MIT License
 
-Copyright (c) 2015 Jonathan Nicol
+Copyright (c) 2022 Rene Haas
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

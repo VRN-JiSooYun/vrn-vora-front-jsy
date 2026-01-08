@@ -5,6 +5,10 @@
       "path": "..",
     },
     {
+      "name": "Backend",
+      "path": "../vrn-vora-back",
+    },
+    {
       "name": "Frontend-Monorepo Root",
       "path": "../vrn-vora-front",
     },

@@ -12,6 +12,7 @@
   - 🗁 **components**
     - 🗁 **base** - Common & Layout Components (`@vrn-vora-front/components-base`)
     - 🗁 **molstar** - Mol\* Wrapper for VORA (`@vrn-vora-front/components-molstar`)
+- 🗁 **vrn-vora-back** - VORA Backend with bun
 
 ## Etcs
 

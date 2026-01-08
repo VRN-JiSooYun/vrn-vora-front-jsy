@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 def vora_molstar_home(request: HttpRequest):
     return render(request, 'vora/vora_base_molstar.html') 
 
+vora_server_origin = "http://172.16.1.182:20261"
 docking_server_origin = "http://172.16.1.203:8000"
 superpose_server_origin = "http://172.16.1.203:8100"
 
@@ -33,6 +34,10 @@ def api_login_required(view_func: F) -> F:
         return view_func(request, *args, **kwargs)
     
     return cast(F, _wrapped_view)
+
+################################################### 
+##############        DOCKING       ############### 
+################################################### 
 
 @api_login_required
 @csrf_exempt
@@ -172,6 +177,10 @@ def docking_get_health(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(superpose_res)
 
+################################################### 
+##############       SUPERPOSE      ############### 
+################################################### 
+
 @api_login_required
 @csrf_exempt
 def superpose_post_alignto(request: HttpRequest):
@@ -203,9 +212,45 @@ def superpose_get_health(request: HttpRequest):
     if(request.method != "GET"): return HttpResponse(status=400)
 
     url = f'{superpose_server_origin}/health'
-    superpose_res = requests.get(url)
+    health_res = requests.get(url)
 
-    return __wrap_reponse_to_httpresponse(superpose_res)
+    return __wrap_reponse_to_httpresponse(health_res)
+
+################################################### 
+##############         VORA         ############### 
+################################################### 
+
+@api_login_required
+@csrf_exempt
+def vora_post_convert(request: HttpRequest):
+    if(request.method != "POST"): return HttpResponse(status=400)
+    if(request.content_type is None): return HttpResponse(status=400)
+    if(not request.content_type.startswith('multipart/form-data')): return HttpResponse(status=400)
+
+    url = f'{vora_server_origin}/api/convert'
+
+    input_file = request.FILES.get('inputFile')
+    if not input_file:
+        return HttpResponse(status=400)
+    
+    input_type = request.POST.get('inputType')
+    output_type = request.POST.get('outputType')
+
+    req_data = { 'inputType': input_type, 'outputType': output_type }
+    req_files = [('inputFile', input_file)]
+
+    convert_res = requests.post(url, files=req_files, data=req_data)
+
+    return __wrap_reponse_to_httpresponse(convert_res)
+
+def vora_get_health(request: HttpRequest):
+    if(request.method != "GET"): return HttpResponse(status=400)
+
+    url = f'{vora_server_origin}/api/health'
+    health_res = requests.get(url)
+
+    return __wrap_reponse_to_httpresponse(health_res)
+
 
 ################################################### 
 ################################################### 

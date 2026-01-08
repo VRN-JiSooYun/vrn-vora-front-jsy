@@ -6,6 +6,7 @@ import { inResidue } from '../query'
 import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { VoraModel } from './VoraModel'
 import type { StructureRepresentationRegistry } from 'molstar/lib/mol-repr/structure/registry'
+import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
 
 type RepresentationKey =
   | StructureRepresentationRegistry.BuiltIn
@@ -184,6 +185,38 @@ abstract class VoraResidue {
   }
   buildDefaultRepr(builder: StateBuilder.Root) {
     return this.buildRepr(builder, this.defaultReprProps)
+  }
+
+  hideNonPolarHydrogens(builder: StateBuilder.Root) {
+    for (const [, repr] of this.representations
+      .entries()
+      .filter(([key]) => key === 'vora-atom-reprs')) {
+      builder
+        .to(repr.cell!)
+        .update(
+          StateTransforms.Representation.StructureRepresentation3D,
+          (old) => {
+            old.type.params.ignoreHydrogens = true
+            old.type.params.ignoreHydrogensVariant = 'non-polar'
+          },
+        )
+    }
+  }
+
+  showAllHydrogens(builder: StateBuilder.Root) {
+    for (const [, repr] of this.representations
+      .entries()
+      .filter(([key]) => key === 'vora-atom-reprs')) {
+      builder
+        .to(repr.cell!)
+        .update(
+          StateTransforms.Representation.StructureRepresentation3D,
+          (old) => {
+            old.type.params.ignoreHydrogens = false
+            old.type.params.ignoreHydrogensVariant = 'all'
+          },
+        )
+    }
   }
 
   protected abstract get tag(): string
