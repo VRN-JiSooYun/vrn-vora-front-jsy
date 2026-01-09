@@ -116,6 +116,19 @@ export class VoraModel {
     return visibleCount > 0
   }
 
+  get transformedStructure() {
+    return this.structure.cell == null
+      ? undefined
+      : this.#vm.plugin.state.data.selectQ((q) =>
+          q
+            .byRef(this.structure.cell!.transform.ref)
+            .subtree()
+            .withTransformer(
+              StateTransforms.Model.TransformStructureConformation,
+            ),
+        )[0]
+  }
+
   #snapshotForModelVisibilityToggle:
     | (readonly [ref: string, isHidden: boolean])[]
     | undefined = []
@@ -205,16 +218,7 @@ export class VoraModel {
   async transform(matrix: Mat4, coordinateSystem?: SymmetryOperator) {
     const p = this.#vm.plugin
     const s = this.structure
-
-    const r = StateObjectRef.resolveAndCheck(p.state.data, s)
-    if (!r) return
-
-    const o = p.state.data.selectQ((q) =>
-      q
-        .byRef(r.transform.ref)
-        .subtree()
-        .withTransformer(StateTransforms.Model.TransformStructureConformation),
-    )[0]
+    const o = this.transformedStructure
 
     const transform =
       coordinateSystem && !Mat4.isIdentity(coordinateSystem.matrix)
@@ -227,6 +231,7 @@ export class VoraModel {
         params: { data: transform, transpose: false },
       },
     }
+
     const b = o
       ? p.state.data.build().to(o).update(params)
       : p.state.data
@@ -237,6 +242,7 @@ export class VoraModel {
             params,
             { tags: 'SuperpositionTransform' },
           )
+
     await p.runTask(p.state.data.updateTree(b))
   }
 

@@ -269,10 +269,10 @@ function extractDockingBoxFromtSelection() {
         : entry.selection
 
       return loci.elements.flatMap(({ unit, indices }) => {
+        const vec = Vec3()
         return OrderedSet.toArray(indices)
           .map((i) => unit.elements[i]!)
           .map((eIdx) => {
-            const vec = Vec3()
             unit.conformation.position(eIdx, vec)
             return {
               x: vec[0]!,
