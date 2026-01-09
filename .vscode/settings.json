@@ -3,5 +3,8 @@
     "**/__pycache__": true,
     "**/migrations": true,
     "vrn-vora-front": true
+  },
+  "[bat]": {
+    "files.eol": "\r\n"
   }
 }
