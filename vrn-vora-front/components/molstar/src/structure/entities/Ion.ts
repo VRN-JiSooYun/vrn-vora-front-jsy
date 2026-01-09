@@ -23,7 +23,7 @@ class VoraIonResidue extends VoraResidue {
   }
 }
 class VoraIonChain extends VoraChain<VoraIonResidue> {
-  static async create(...params: VoraChainCtorParams) {
+  static async create(...params: VoraChainCtorParams<VoraIonResidue>) {
     return await new VoraIonChain(...params).initialized
   }
 
@@ -45,7 +45,7 @@ class VoraIonEntity extends VoraEntity<VoraIonChain, VoraIonResidue> {
     return StructureSelectionQueries.ion
   }
 
-  protected createChain(...params: VoraChainCtorParams) {
+  protected createChain(...params: VoraChainCtorParams<VoraIonResidue>) {
     return VoraIonChain.create(...params)
   }
 }

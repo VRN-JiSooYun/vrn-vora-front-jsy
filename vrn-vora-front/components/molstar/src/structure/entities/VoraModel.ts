@@ -129,6 +129,10 @@ export class VoraModel {
         )[0]
   }
 
+  get exportName() {
+    return `${this.entry.label}_model${this.modelIndex + 1}`
+  }
+
   #snapshotForModelVisibilityToggle:
     | (readonly [ref: string, isHidden: boolean])[]
     | undefined = []

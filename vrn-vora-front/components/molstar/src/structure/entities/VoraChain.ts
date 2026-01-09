@@ -6,6 +6,7 @@ import { inChain } from '../query'
 import { getResidues } from '../residue'
 import { type VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
 import type { VoraModel } from './VoraModel'
+import type { VoraEntity } from './VoraEntity'
 
 abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
   readonly chain: string
@@ -18,16 +19,22 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
 
   protected readonly vm: VoraMolstar
   readonly model: VoraModel
+  readonly entity: VoraEntity<
+    VoraChain<VoraResidueWithType>,
+    VoraResidueWithType
+  >
   protected readonly initialized: Promise<this | undefined>
 
   constructor(
     vm: VoraMolstar,
     model: VoraModel,
     structure: Structure,
+    entity: VoraEntity<VoraChain<VoraResidueWithType>, VoraResidueWithType>,
     chain: string,
   ) {
     this.vm = vm
     this.model = model
+    this.entity = entity
     this.chain = chain
     this.initialized = this.#initialize(structure, chain)
   }
@@ -55,8 +62,7 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
 
     const residues = await mapAsync(
       getResidues(this.component, chain),
-      (residue) =>
-        this.createResidue(this.vm, this.model, this.component, residue),
+      (residue) => this.createResidue(this.vm, this.model, this, residue),
     )
 
     // @ts-expect-error asyncronous component creation
@@ -77,6 +83,11 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
         return 'indeterminate'
     }
   }
+
+  get exportName() {
+    return `${this.entity.exportName}_${this.chain}`
+  }
+
   setSubtreeVisibility(visible: boolean) {
     this.vm.cmd.setSubtreeVisibility(this.component, visible)
   }
@@ -118,6 +129,7 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
   ): Promise<VoraResidueWithType>
 }
 
-type VoraChainCtorParams = ConstructorParameters<typeof VoraChain>
+type VoraChainCtorParams<VoraResidueWithType extends VoraResidue> =
+  ConstructorParameters<typeof VoraChain<VoraResidueWithType>>
 
 export { VoraChain, type VoraChainCtorParams }

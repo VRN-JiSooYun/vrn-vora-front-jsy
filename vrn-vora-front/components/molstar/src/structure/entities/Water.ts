@@ -23,7 +23,7 @@ class VoraWaterResidue extends VoraResidue {
   }
 }
 class VoraWaterChain extends VoraChain<VoraWaterResidue> {
-  static async create(...params: VoraChainCtorParams) {
+  static async create(...params: VoraChainCtorParams<VoraWaterResidue>) {
     return await new VoraWaterChain(...params).initialized
   }
 
@@ -45,7 +45,7 @@ class VoraWaterEntity extends VoraEntity<VoraWaterChain, VoraWaterResidue> {
     return StructureSelectionQueries.water
   }
 
-  protected createChain(...params: VoraChainCtorParams) {
+  protected createChain(...params: VoraChainCtorParams<VoraWaterResidue>) {
     return VoraWaterChain.create(...params)
   }
 }
