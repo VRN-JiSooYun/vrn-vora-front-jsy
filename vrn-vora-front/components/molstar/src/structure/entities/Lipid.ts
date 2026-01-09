@@ -24,7 +24,7 @@ class VoraLipidResidue extends VoraResidue {
 }
 
 class VoraLipidChain extends VoraChain<VoraLipidResidue> {
-  static async create(...params: VoraChainCtorParams) {
+  static async create(...params: VoraChainCtorParams<VoraLipidResidue>) {
     return await new VoraLipidChain(...params).initialized
   }
 
@@ -46,7 +46,7 @@ class VoraLipidEntity extends VoraEntity<VoraLipidChain, VoraLipidResidue> {
     return StructureSelectionQueries.lipid
   }
 
-  protected createChain(...params: VoraChainCtorParams) {
+  protected createChain(...params: VoraChainCtorParams<VoraLipidResidue>) {
     return VoraLipidChain.create(...params)
   }
 }

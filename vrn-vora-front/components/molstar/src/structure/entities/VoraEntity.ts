@@ -43,7 +43,7 @@ abstract class VoraEntity<
     this.component = component
 
     await mapAndExistsAsync(chains, (chain) =>
-      this.createChain(this.vm, this.model, this.component, chain),
+      this.createChain(this.vm, this.model, this.component, this, chain),
     ).then((comps) => comps.forEach((c) => this.chains.set(c.chain, c)))
 
     return this
@@ -70,6 +70,11 @@ abstract class VoraEntity<
 
     return visibleCount > 0
   }
+
+  get exportName() {
+    return `${this.model.exportName}_${this.type}`
+  }
+
   setSubtreeVisibility(visible: boolean) {
     this.vm.cmd.setSubtreeVisibility(this.component, visible)
   }
@@ -109,7 +114,7 @@ abstract class VoraEntity<
   abstract get type(): string
   protected abstract get query(): StructureSelectionQuery
   protected abstract createChain(
-    ...params: VoraChainCtorParams
+    ...params: VoraChainCtorParams<VoraResidueWithType>
   ): Promise<VoraChainWithType | undefined>
 }
 

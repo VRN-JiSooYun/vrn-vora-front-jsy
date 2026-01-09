@@ -79,7 +79,7 @@ type Sequence = (
 )[]
 
 class VoraProteinChain extends VoraChain<VoraProteinResidue> {
-  static async create(...params: VoraChainCtorParams) {
+  static async create(...params: VoraChainCtorParams<VoraProteinResidue>) {
     return await new VoraProteinChain(...params).initialized
   }
   protected createResidue(...params: VoraResidueCtorParams) {
@@ -228,7 +228,7 @@ class VoraProteinEntity extends VoraEntity<
     return StructureSelectionQueries.protein
   }
 
-  protected createChain(...params: VoraChainCtorParams) {
+  protected createChain(...params: VoraChainCtorParams<VoraProteinResidue>) {
     return VoraProteinChain.create(...params)
   }
 }

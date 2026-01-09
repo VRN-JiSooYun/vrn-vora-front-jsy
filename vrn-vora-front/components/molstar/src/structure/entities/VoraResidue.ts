@@ -7,6 +7,7 @@ import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { VoraModel } from './VoraModel'
 import type { StructureRepresentationRegistry } from 'molstar/lib/mol-repr/structure/registry'
 import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
+import type { VoraChain } from './VoraChain'
 
 type RepresentationKey =
   | StructureRepresentationRegistry.BuiltIn
@@ -26,18 +27,20 @@ abstract class VoraResidue {
 
   protected readonly vm: VoraMolstar
   readonly model: VoraModel
+  readonly chain: VoraChain<VoraResidue>
   protected readonly initialized: Promise<this>
 
   constructor(
     vm: VoraMolstar,
     model: VoraModel,
-    chainComponent: Component,
+    chain: VoraChain<VoraResidue>,
     residue: Residue,
   ) {
     this.vm = vm
     this.model = model
+    this.chain = chain
     this.residue = residue
-    this.initialized = this.#initialize(chainComponent)
+    this.initialized = this.#initialize(chain.component)
   }
 
   async #initialize(chainComponent: Component) {
@@ -63,6 +66,11 @@ abstract class VoraResidue {
   get visible(): boolean {
     return !this.component.cell?.state.isHidden
   }
+
+  get exportName() {
+    return `${this.chain.exportName}_${this.residue.labelCompId}_${this.residue.authSeqId}`
+  }
+
   setSubtreeVisibility(visible: boolean) {
     this.vm.cmd.setSubtreeVisibility(this.component, visible)
   }
