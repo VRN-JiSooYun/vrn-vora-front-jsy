@@ -6,7 +6,6 @@ import type {
 } from '@vrn-vora-front/components-molstar'
 import { vClickOrDblclick } from '../../utils/directives/clickOrDblclick'
 import { computedObservable } from '../../utils/composable/rxjs'
-import { Color } from 'molstar/lib/mol-util/color'
 
 const props = defineProps<{
   vm: VoraMolstar
@@ -50,11 +49,7 @@ const parts = computedObservable(props.vm.managers.structure.changed, () => {
       "
       @click.exact="vm.managers.interaction.selectOnly(protein.component)"
     >
-      <span
-        class="inline-block truncate max-w-[60px]"
-        :style="{
-          color: Color.toHexStyle(props.protein.model.entry.color),
-        }"
+      <span class="inline-block truncate max-w-[60px]"
         >{{ entryLabel
         }}<span
           v-if="props.protein.model.entry.models.length > 1"

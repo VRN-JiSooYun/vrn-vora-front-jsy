@@ -202,6 +202,15 @@ export class VoraInteractionManager {
       },
     )
   }
+  addHighlight(selector: StateObjectSelector) {
+    const loci = this.#toLoci(selector)
+    if (loci == null) return
+
+    this.#plugin.managers.interactivity.lociHighlights.highlight({
+      loci,
+    })
+  }
+
   clearHighlights() {
     this.#plugin.commands.dispatch(
       PluginCommands.Interactivity.ClearHighlights,

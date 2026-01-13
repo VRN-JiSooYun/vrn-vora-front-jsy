@@ -8,13 +8,16 @@ import { useNotificationStore } from '../../../notification/store'
 import { vClickOrDblclick } from '../../../utils/directives/clickOrDblclick'
 import { vFocus } from '../../../utils/directives/focus'
 import type { VoraStructureEntry } from '@vrn-vora-front/components-molstar'
-import { Color } from 'molstar/lib/mol-util/color'
+import { useVoraMolstar } from '../../../voramolstar/store'
 
 const props = defineProps<{
   row: Row
   pinned: boolean
   selected: number
 }>()
+
+const vm$ = useVoraMolstar()
+const vm = vm$.vm!
 
 const emit = defineEmits<{
   // include
@@ -145,6 +148,25 @@ function download(entry: VoraStructureEntry) {
     }
   }
 }
+
+function highlightOnly(row: Row) {
+  switch (row.type) {
+    case 'entry-multimodel':
+      row.entry.models.forEach((model) => {
+        vm.managers.interaction.addHighlight(model.structure)
+      })
+      break
+    case 'entry-singlemodel':
+      vm.managers.interaction.addHighlight(row.entry.firstModel.structure)
+      break
+    case 'model':
+      vm.managers.interaction.addHighlight(row.model.structure)
+      break
+
+    default:
+      break
+  }
+}
 </script>
 
 <template>
@@ -167,6 +189,8 @@ function download(entry: VoraStructureEntry) {
     @click.shift.exact="emit('rowshiftclick')"
     @click.exact="emit('rowclick')"
     @contextmenu="openContextMenu($event, row)"
+    @mouseenter="highlightOnly(row)"
+    @mouseleave="vm.managers.interaction.clearHighlights()"
   >
     <!-- draggable="true"
     @dragend="console.log($event)" -->
@@ -243,16 +267,6 @@ function download(entry: VoraStructureEntry) {
           class="w-full inline-flex flex-row items-center truncate"
           @dblclick="enterRename"
         >
-          <div
-            v-if="
-              row.type === 'entry-singlemodel' ||
-              row.type === 'entry-multimodel'
-            "
-            class="size-[1em] bg-amber-500 mr-1 shrink-0"
-            :style="{
-              backgroundColor: Color.toHexStyle(row.entry.color),
-            }"
-          />
           {{ row.title }}
         </span>
         <input
