@@ -1,4 +1,6 @@
 from typing import Callable, Any, TypeVar, Union, Optional, cast
+from datetime import datetime, timezone
+import json
 
 from functools import wraps
 import requests
@@ -7,7 +9,6 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
-from datetime import datetime, timezone
 
 # from .models import VoraUserSettings
 
@@ -15,6 +16,7 @@ from datetime import datetime, timezone
 def vora_molstar_home(request: HttpRequest):
     return render(request, 'vora/vora_base_molstar.html') 
 
+vora_server_origin = "http://172.16.1.182:20261"
 docking_server_origin = "http://172.16.1.203:8000"
 superpose_server_origin = "http://172.16.1.203:8100"
 
@@ -33,6 +35,10 @@ def api_login_required(view_func: F) -> F:
         return view_func(request, *args, **kwargs)
     
     return cast(F, _wrapped_view)
+
+################################################### 
+##############        DOCKING       ############### 
+################################################### 
 
 @api_login_required
 @csrf_exempt
@@ -74,9 +80,12 @@ def docking_post_dock(request: HttpRequest):
     if(request.content_type is None): return HttpResponse(status=400)
     if(not request.content_type.startswith('multipart/form-data')): return HttpResponse(status=400)
 
+    req_temp = json.loads(request.POST.get('request')) # type: ignore 
+    req_temp["user_id"] = request.user.username # type: ignore
+
     url = f'{docking_server_origin}/dock'
     docking_req_files = {"file": request.FILES.get('file')}
-    docking_req_data = {"request": request.POST.get('request')}
+    docking_req_data = {"request": json.dumps(req_temp)}
     docking_res = requests.post(url, files=docking_req_files, data=docking_req_data) # type: ignore
 
     return __wrap_reponse_to_httpresponse(docking_res)
@@ -87,6 +96,15 @@ def docking_query_db(
         limit: Optional[int] = None,
         offset: Optional[int] = None,
         ):
+    """
+    param 사용할 때는 sql에 :paramName 형태로 사용
+
+    params 없을때는 빈 obj === {}
+
+    결과 값은 SQL query에 따라 달라짐
+    
+    PostgreSQL 문법을 따름
+    """
     url = f'{docking_server_origin}/query_db'
 
     body: dict[str, Any] = {
@@ -136,7 +154,7 @@ def docking_get_my_jobs_on_month(request: HttpRequest, year: int, month: int):
       first_of_next_month = datetime(year=year, month=month + 1, day=1)
 
     return docking_query_db(
-        sql = "SELECT id, name, created_at, ended_at, status FROM docking_jobs WHERE user_id = :uid AND created_at >= :sd AND created_at < :ed ORDER BY created_at DESC",
+        sql = "SELECT id, name, created_at, ended_at, status, result FROM docking_jobs WHERE user_id = :uid AND created_at >= :sd AND created_at < :ed ORDER BY created_at DESC",
         params = { 
           "uid": request.user.username, # type: ignore
           "sd": first_of_month.astimezone(timezone.utc).isoformat(), 
@@ -172,6 +190,10 @@ def docking_get_health(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(superpose_res)
 
+################################################### 
+##############       SUPERPOSE      ############### 
+################################################### 
+
 @api_login_required
 @csrf_exempt
 def superpose_post_alignto(request: HttpRequest):
@@ -203,9 +225,45 @@ def superpose_get_health(request: HttpRequest):
     if(request.method != "GET"): return HttpResponse(status=400)
 
     url = f'{superpose_server_origin}/health'
-    superpose_res = requests.get(url)
+    health_res = requests.get(url)
 
-    return __wrap_reponse_to_httpresponse(superpose_res)
+    return __wrap_reponse_to_httpresponse(health_res)
+
+################################################### 
+##############         VORA         ############### 
+################################################### 
+
+@api_login_required
+@csrf_exempt
+def vora_post_convert(request: HttpRequest):
+    if(request.method != "POST"): return HttpResponse(status=400)
+    if(request.content_type is None): return HttpResponse(status=400)
+    if(not request.content_type.startswith('multipart/form-data')): return HttpResponse(status=400)
+
+    url = f'{vora_server_origin}/api/convert'
+
+    input_file = request.FILES.get('inputFile')
+    if not input_file:
+        return HttpResponse(status=400)
+    
+    input_type = request.POST.get('inputType')
+    output_type = request.POST.get('outputType')
+
+    req_data = { 'inputType': input_type, 'outputType': output_type }
+    req_files = [('inputFile', input_file)]
+
+    convert_res = requests.post(url, files=req_files, data=req_data)
+
+    return __wrap_reponse_to_httpresponse(convert_res)
+
+def vora_get_health(request: HttpRequest):
+    if(request.method != "GET"): return HttpResponse(status=400)
+
+    url = f'{vora_server_origin}/api/health'
+    health_res = requests.get(url)
+
+    return __wrap_reponse_to_httpresponse(health_res)
+
 
 ################################################### 
 ################################################### 

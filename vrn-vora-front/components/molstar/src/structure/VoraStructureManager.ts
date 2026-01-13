@@ -126,19 +126,46 @@ export class VoraStructureManager {
     }
   }
 
-  exportToCif(filename: string, structures: Component[]) {
+  exportToCif(
+    filename: string,
+    structures: Component[],
+    categoriesParams: {
+      /** Skip provided categories */
+      skipCategoryNames?: Set<string>
+      /** If defined, include only specified categories */
+      includedCategoryNames?: Set<string>
+      /** If true, copy all categories present in an input mmCIF file */
+      copyAllCategories?: boolean
+      /** If enabled, keep atom_site.id from the input data, otherwise use 1-based index of atom */
+      doNotReindexAtomSiteId?: boolean
+      /** List of custom properties to include */
+
+      extensions?: {
+        /**
+         * If specified, includes molstar_bond_site category with explicit bonds based on atom_site.id.
+         * Forces doNotReindexAtomSiteId to true.
+         * Note: This is not a standard mmCIF category and is currently specific to Mol*.
+         */
+        molstar_bond_site?: boolean
+      }
+    } = {},
+  ) {
+    filename = filename.trim().replaceAll(' ', '_')
+
     const str = to_mmCIF(
       filename,
       structures.map((s) => s.data!),
       false,
       {
-        // copyAllCategories: true,
         doNotReindexAtomSiteId: true,
         skipCategoryNames: new Set(
           // TODO
+          // These categories cause issues.
+          // Only data for Chain A is exported from multi-chain structures to these categories.
           ['struct_conf', 'struct_conn', 'struct_sheet_range'],
         ),
         copyAllCategories: false,
+        ...categoriesParams,
       },
     ) as string
 
@@ -148,6 +175,23 @@ export class VoraStructureManager {
     })
 
     return file
+  }
+
+  exportToCifForConvert(filename: string, structures: Component[]) {
+    return this.exportToCif(filename, structures, {
+      skipCategoryNames: new Set([
+        'struct_conf',
+        'struct_conn',
+        'struct_sheet_range',
+        // categories duplicated when export to cif
+        // causing error in convert into pdb by maxit
+        //
+        // Using to_cif with copyAllCategories: false may result in duplicate categories.
+        //
+        // https://github.com/molstar/molstar/issues/1738
+        'chem_comp_bond',
+      ]),
+    })
   }
 
   async #createEntry(

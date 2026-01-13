@@ -1,7 +1,7 @@
 @import './fonts.css';
 @import '../ag-grid-vue/style.css';
 
-@import 'simplebar-vue/dist/simplebar.min.css';
+@import 'overlayscrollbars/overlayscrollbars.css';
 @import 'driver.js/dist/driver.css';
 
 @import 'tailwindcss';

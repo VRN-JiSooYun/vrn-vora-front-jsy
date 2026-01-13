@@ -4,37 +4,60 @@
   "description": "",
   "author": "KimJuho",
   "type": "module",
-  "workspaces": [
-    "components/*",
-    "apps/*"
-  ],
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "components/*"
+    ],
+    "catalog": {
+      "@tailwindcss/vite": "^4.1.18",
+      "@types/node": "^24.10.4",
+      "@vitejs/plugin-vue": "^6.0.3",
+      "@vue/tsconfig": "^0.8.1",
+      "@vueuse/core": "^14.1.0",
+      "@vueuse/rxjs": "^14.1.0",
+      "@vueuse/components": "^14.1.0",
+      "molstar": "5.5.0",
+      "rxjs": "^7.8.2",
+      "tailwindcss": "^4.1.18",
+      "typescript": "~5.9.3",
+      "unplugin-turbo-console": "^2.3.0",
+      "vite": "^8.0.0-beta.5",
+      "vite-plugin-dts": "^4.5.4",
+      "vue": "^3.5.26",
+      "vue-tsc": "^3.2.2",
+      "overlayscrollbars": "^2.13.0",
+      "overlayscrollbars-vue": "^0.5.9"
+    }
+  },
   "scripts": {
+    "check-outdated": "bun outdated --filter=\"*\"",
     "check-lint-staged-if-error-occurs": "echo \"===>>> START LINTING <<<===\" ",
     "prepare-husky": "cd .. && husky ./vrn-vora-front/.husky",
-    "prepare": "pnpm run prepare-husky",
+    "prepare": "bun run prepare-husky",
     "prettier": "prettier --write .",
     "eslint": "eslint",
-    "comp-base": "pnpm --filter @vrn-vora-front/components-base",
-    "comp-mol": "pnpm --filter @vrn-vora-front/components-molstar",
-    "comps": "pnpm --filter \"{./components/**}\" --parallel run",
-    "app-vgw": "pnpm --filter @vrn-vora-front/apps-vora-in-vgw",
-    "apps": "pnpm --filter \"{./apps/**}\" --parallel run",
-    "build": "pnpm comps build && pnpm apps build",
-    "devmod": "pnpm build && concurrently \"pnpm comps build --watch\" \"pnpm apps dev\"",
-    "devmod-full": "pnpm build && concurrently \"pnpm comps dev\" \"pnpm comps build --watch\" \"pnpm apps dev\" \"pnpm apps build --watch\""
+    "comp-base": "bun --filter '@vrn-vora-front/components-base'",
+    "comp-mol": "bun --filter '@vrn-vora-front/components-molstar'",
+    "comps": "bun --filter './components/**'",
+    "app-vgw": "bun --filter '@vrn-vora-front/apps-vora-in-vgw'",
+    "apps": "bun --filter './apps/**'",
+    "build": "bun run comps build && bun run apps build",
+    "devmod": "bun run build && concurrently \"bun run comps build --watch\" \"bun run apps dev\"",
+    "devmod-full": "bun run build && concurrently \"bun run comps dev\" \"bun run comps build --watch\" \"bun run apps dev\" \"bun run apps build --watch\""
   },
   "devDependencies": {
     "concurrently": "^9.2.1",
     "eslint": "^9.39.2",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-only-warn": "^1.1.0",
-    "eslint-plugin-storybook": "^10.1.10",
+    "eslint-plugin-storybook": "^10.1.11",
     "eslint-plugin-vue": "^10.6.2",
-    "globals": "^16.5.0",
+    "globals": "^17.0.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "prettier": "3.7.4",
-    "typescript-eslint": "^8.50.1"
+    "typescript-eslint": "^8.53.0"
   },
   "lint-staged": {
     "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue,css,scss,sass,less,styl,md}": [
@@ -42,13 +65,10 @@
     ],
     "**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,vue}": "eslint"
   },
-  "volta": {
-    "node": "24.11.1"
-  },
   "engines": {
-    "node": ">=24.11.1",
-    "pnpm": ">=10.22.0"
+    "bun": ">=1.3.5"
   },
+  "packageManager": "bun@1.3.5",
   "scarfSettings": {
     "enabled": false
   }

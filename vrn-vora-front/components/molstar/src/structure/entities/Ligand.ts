@@ -49,7 +49,7 @@ class VoraLigandResidue extends VoraResidue {
 }
 
 class VoraLigandChain extends VoraChain<VoraLigandResidue> {
-  static async create(...params: VoraChainCtorParams) {
+  static async create(...params: VoraChainCtorParams<VoraLigandResidue>) {
     return await new VoraLigandChain(...params).initialized
   }
 
@@ -71,7 +71,7 @@ class VoraLigandEntity extends VoraEntity<VoraLigandChain, VoraLigandResidue> {
     return StructureSelectionQueries.ligand
   }
 
-  protected createChain(...params: VoraChainCtorParams) {
+  protected createChain(...params: VoraChainCtorParams<VoraLigandResidue>) {
     return VoraLigandChain.create(...params)
   }
 }

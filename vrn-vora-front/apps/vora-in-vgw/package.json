@@ -1,6 +1,6 @@
 {
   "name": "@vrn-vora-front/apps-vora-in-vgw",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@floating-ui/vue": "^1.1.9",
-    "@pinia/colada": "^0.20.0",
+    "@pinia/colada": "^0.21.1",
     "@tailwindcss/vite": "catalog:",
     "@vueuse/components": "catalog:",
     "@vueuse/core": "catalog:",
@@ -25,17 +25,18 @@
     "molstar": "catalog:",
     "pinia": "^3.0.4",
     "rxjs": "catalog:",
-    "simplebar-vue": "catalog:",
     "tailwindcss": "catalog:",
     "vue": "catalog:",
-    "vue-router": "^4.6.4"
+    "vue-router": "^4.6.4",
+    "overlayscrollbars": "catalog:",
+    "overlayscrollbars-vue": "catalog:"
   },
   "devDependencies": {
     "@rdkit/rdkit": "2025.3.4-1.0.0",
     "@types/node": "catalog:",
-    "@vitejs/plugin-basic-ssl": "^2.1.0",
+    "@vitejs/plugin-basic-ssl": "^2.1.3",
     "@vitejs/plugin-vue": "catalog:",
-    "@vitest/ui": "^4.0.16",
+    "@vitest/ui": "^4.0.17",
     "@vrn-vora-front/components-base": "workspace:*",
     "@vrn-vora-front/components-molstar": "workspace:*",
     "@vue/tsconfig": "catalog:",
@@ -43,14 +44,10 @@
     "unplugin-turbo-console": "catalog:",
     "vite": "catalog:",
     "vite-plugin-vue-devtools": "^8.0.5",
-    "vitest": "^4.0.16",
+    "vitest": "^4.0.17",
     "vue-tsc": "catalog:"
   },
-  "volta": {
-    "node": "24.11.1"
-  },
   "engines": {
-    "node": ">=24.11.1",
-    "pnpm": ">=10.22.0"
+    "bun": ">=1.3.5"
   }
 }

@@ -16,6 +16,7 @@ filtered=()
 for n in "${names[@]}"; do
   [[ $n == .* ]] && continue
   [[ $n == vrn-vora-front ]] && continue
+  [[ $n == vrn-vora-back ]] && continue
   [[ $n == make_vora.sh ]] && continue
   [[ $n == make_vora.bat ]] && continue
   filtered+=("$n")

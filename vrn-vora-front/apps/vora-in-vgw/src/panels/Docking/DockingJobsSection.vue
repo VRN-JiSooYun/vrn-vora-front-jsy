@@ -8,6 +8,7 @@ import { useUser } from '../../user/store'
 import { useDockingRunning } from '../../queries/docking'
 import LoadDialog from './LoadDialog.vue'
 import { useDialog } from '../../dialog/useDialog'
+import { useNotificationStore } from '../../notification/store'
 
 const date = ref(new Date())
 const dateInputValue = computed(() => format(date.value, 'yyyy-MM'))
@@ -29,6 +30,15 @@ const query = useQuery({
 })
 
 const loadDialog = useDialog<string>()
+
+function writeClipboardDohyeonEmail() {
+  navigator.clipboard.writeText('dohyeonkim@voronoi.io')
+  useNotificationStore().push({
+    type: 'success',
+    service: 'docking',
+    title: 'Dohyeon Email Copied',
+  })
+}
 
 onMounted(() => {
   const intervalId = setInterval(() => {
@@ -152,6 +162,34 @@ defineExpose({
                 }}s
               </span>
             </p>
+
+            <details
+              v-if="job.status === 'failed' && job.result"
+              class="flex flex-col items-start"
+            >
+              <summary class="font-semibold text-red-600">
+                {{ job.result.error_type }}
+              </summary>
+
+              <p class="text-left">
+                <span class="italic font-light">
+                  {{ job.result.error_message }}
+                </span>
+
+                <span class="block mt-1">
+                  김도현 연구원에게 Google Chat 문의하세요.
+                  <br />
+                  <button
+                    type="button"
+                    class="cursor-copy bg-gray-400/80 p-1 rounded-sm hover:bg-gray-400 hover:active:bg-gray-500 hover:active:text-white"
+                    @click.prevent="writeClipboardDohyeonEmail"
+                  >
+                    Copy
+                    <span class="google-sans-code">dohyeonkim@voronoi.io</span>
+                  </button>
+                </span>
+              </p>
+            </details>
           </button>
         </div>
 

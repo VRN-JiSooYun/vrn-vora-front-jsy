@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue'
-import { IconButton } from '@vrn-vora-front/components-base'
+import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
 import type { VoraMolstar } from '@vrn-vora-front/components-molstar'
 
 import type { Row } from './TreeRowMaker'
@@ -10,8 +10,9 @@ import ChainContent from './TreeSectionRowChainContent.vue'
 import ResidueContent from './TreeSectionRowResidueContent.vue'
 import ContextMenu from '../../../contextmenu/ContextMenu.vue'
 import { vClickOrDblclick } from '../../../utils/directives/clickOrDblclick'
+import { StateObjectSelector } from 'molstar/lib/mol-state'
 
-defineProps<{ vm: VoraMolstar; row: Row }>()
+const props = defineProps<{ vm: VoraMolstar; row: Row }>()
 const emit = defineEmits<{
   selectionctrlclick: []
   selectionshiftclick: []
@@ -21,6 +22,40 @@ const emit = defineEmits<{
 
 const reference = useTemplateRef('row')
 const isFloatingOpened = ref(false)
+
+async function exportToCif() {
+  const filename = (() => {
+    switch (props.row.type) {
+      case 'model':
+        return props.row.model.exportName
+      case 'entity':
+        return props.row.entity.exportName
+      case 'chain':
+        return props.row.chain.exportName
+      case 'residue':
+        return props.row.residue.exportName
+    }
+  })()
+
+  const target =
+    props.row.type === 'model' && props.row.model.transformedStructure
+      ? new StateObjectSelector(
+          props.row.model.transformedStructure.transform.ref,
+          props.row.model.transformedStructure.parent,
+        )
+      : props.row.target
+
+  const file = props.vm.managers.structure.exportToCifForConvert(filename, [
+    target,
+  ])
+
+  const fileUrl = URL.createObjectURL(file)
+  const filea = document.createElement('a')
+  filea.href = fileUrl
+  filea.download = `${filename}.cif`
+  filea.click()
+  URL.revokeObjectURL(fileUrl)
+}
 </script>
 
 <template>
@@ -75,7 +110,7 @@ const isFloatingOpened = ref(false)
   </div>
   <div
     v-if="row.entryLast"
-    class="w-[calc(100%-14px)] ml-[7px] h-0 border-b-[1px] border-white/30"
+    class="w-[calc(100%-14px)] ml-1.75 h-0 border-b border-white/30"
   ></div>
 
   <ContextMenu
@@ -84,7 +119,18 @@ const isFloatingOpened = ref(false)
     :closeFn="() => (isFloatingOpened = false)"
     class="bg-white border border-gray-300 rounded shadow-lg p-1 text-xs"
   >
-    Not implemented yet
+    <button
+      type="button"
+      class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
+      @click="exportToCif"
+    >
+      <IconifyIcon
+        collection="mdi"
+        name="file-export-outline"
+        class="mr-2"
+      />
+      Export to CIF
+    </button>
   </ContextMenu>
 </template>
 

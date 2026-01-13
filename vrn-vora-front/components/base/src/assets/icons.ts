@@ -138,6 +138,7 @@ import MDI_Dna from '~icons/mdi/dna'
 import MDI_DotsVertical from '~icons/mdi/dots-vertical'
 import MDI_EraserVariant from '~icons/mdi/eraser-variant'
 import MDI_EyeSettings from '~icons/mdi/eye-settings'
+import MDI_FileExportOutline from '~icons/mdi/file-export-outline'
 import MDI_FitToScreenOutline from '~icons/mdi/fit-to-screen-outline'
 import MDI_GoogleCirclesExtended from '~icons/mdi/google-circles-extended'
 import MDI_GradientVertical from '~icons/mdi/gradient-vertical'
@@ -179,6 +180,7 @@ export const MDI = {
   'dots-vertical': MDI_DotsVertical,
   'eraser-variant': MDI_EraserVariant,
   'eye-settings': MDI_EyeSettings,
+  'file-export-outline': MDI_FileExportOutline,
   'fit-to-screen-outline': MDI_FitToScreenOutline,
   'google-circles-extended': MDI_GoogleCirclesExtended,
   'gradient-vertical': MDI_GradientVertical,

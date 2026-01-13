@@ -17,6 +17,10 @@ import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { format } from 'date-fns'
 import { useNotificationStore } from '../../notification/store'
 import { useDockingRunning } from '../../queries/docking'
+import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
+import { StructureElement } from 'molstar/lib/mol-model/structure'
+import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
+import { StateObjectRef } from 'molstar/lib/mol-state'
 
 const emit = defineEmits<{
   jobcreated: []
@@ -248,17 +252,33 @@ function extractDockingBoxFromtSelection() {
   vm.managers.shape.remove(cageRepr)
 
   const positions = vm.plugin.managers.structure.selection.entries
-    .values()
-    .flatMap((entry) => {
-      const model = entry.structure?.model
-      if (model == null) return []
+    .entries()
+    .flatMap(([ref, entry]) => {
+      const r = StateObjectRef.resolveAndCheck(vm.plugin.state.data, ref)!
+      const o = vm.plugin.state.data.selectQ((q) =>
+        q
+          .byRef(r.transform.ref)
+          .subtree()
+          .withTransformer(
+            StateTransforms.Model.TransformStructureConformation,
+          ),
+      )[0]
 
-      return entry.selection.elements.flatMap(({ unit, indices }) => {
+      const loci = o
+        ? StructureElement.Loci.remap(entry.selection, o!.obj!.data!)
+        : entry.selection
+
+      return loci.elements.flatMap(({ unit, indices }) => {
+        const vec = Vec3()
         return OrderedSet.toArray(indices)
           .map((i) => unit.elements[i]!)
-          .map((eIdxs) => {
-            const { x, y, z } = model.atomicConformation
-            return { x: x[eIdxs]!, y: y[eIdxs]!, z: z[eIdxs]! }
+          .map((eIdx) => {
+            unit.conformation.position(eIdx, vec)
+            return {
+              x: vec[0]!,
+              y: vec[1]!,
+              z: vec[2]!,
+            }
           })
       })
     })
@@ -423,12 +443,10 @@ async function tryMakeDockingJob() {
     jobName.value.trim() === ''
       ? jobNameAutoSuggest.value
       : jobName.value.trim()
-  const userId = user.id!
 
   dockingClient
     .makeJob(
       jobNameFinal,
-      userId,
       program.value,
       protein,
       ligands.value.map((ligand) => ({

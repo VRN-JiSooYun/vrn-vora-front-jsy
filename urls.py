@@ -32,4 +32,10 @@ urlpatterns = [
     path('api/superpose/alignto', views.superpose_post_alignto, name='superpose_post_alignto'),
     ## GET APIs
     path('api/superpose/health', views.superpose_get_health, name='superpose_get_health'),
+
+    # Vora Server APIs
+    ## POST APIs
+    path('api/vora/convert', views.vora_post_convert, name='vora_post_convert'),
+    ## GET APIs
+    path('api/vora/health', views.vora_get_health, name='vora_get_health'),
 ]

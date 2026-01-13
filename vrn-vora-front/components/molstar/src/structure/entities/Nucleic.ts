@@ -37,7 +37,7 @@ class VoraNucleicResidue extends VoraResidue {
 }
 
 class VoraNucleicChain extends VoraChain<VoraNucleicResidue> {
-  static async create(...params: VoraChainCtorParams) {
+  static async create(...params: VoraChainCtorParams<VoraNucleicResidue>) {
     return await new VoraNucleicChain(...params).initialized
   }
 
@@ -62,7 +62,7 @@ class VoraNucleicEntity extends VoraEntity<
     return StructureSelectionQueries.nucleic
   }
 
-  protected createChain(...params: VoraChainCtorParams) {
+  protected createChain(...params: VoraChainCtorParams<VoraNucleicResidue>) {
     return VoraNucleicChain.create(...params)
   }
 }

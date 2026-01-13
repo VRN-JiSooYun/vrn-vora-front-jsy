@@ -6,7 +6,6 @@ import type {
 } from '@vrn-vora-front/components-molstar'
 import { vClickOrDblclick } from '../../utils/directives/clickOrDblclick'
 import { computedObservable } from '../../utils/composable/rxjs'
-import { Color } from 'molstar/lib/mol-util/color'
 
 const props = defineProps<{
   vm: VoraMolstar
@@ -20,7 +19,12 @@ const emit = defineEmits<{
   selectionclick: [index: number]
 }>()
 
-const entryLabel = computed(() => props.protein.model.entry.label)
+const entryLabel = computedObservable(
+  props.vm.managers.structure.changed,
+  () => props.protein.model.entry.label,
+)
+
+// edit here when editing feature is implemented
 const multiModels = computed(() => props.protein.model.entry.models.length > 1)
 const modelNum = computed(() => props.protein.model.model.data!.modelNum)
 const chainId = computed(() => props.protein.chain)
@@ -50,11 +54,7 @@ const parts = computedObservable(props.vm.managers.structure.changed, () => {
       "
       @click.exact="vm.managers.interaction.selectOnly(protein.component)"
     >
-      <span
-        class="inline-block truncate max-w-[60px]"
-        :style="{
-          color: Color.toHexStyle(props.protein.model.entry.color),
-        }"
+      <span class="inline-block truncate max-w-[60px]"
         >{{ entryLabel
         }}<span
           v-if="props.protein.model.entry.models.length > 1"

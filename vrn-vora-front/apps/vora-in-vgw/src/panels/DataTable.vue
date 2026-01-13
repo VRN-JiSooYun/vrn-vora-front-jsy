@@ -4,7 +4,7 @@ import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
 import type { ModelFormat } from 'molstar/lib/mol-model-formats/format'
 import type { SdfFileCompound } from 'molstar/lib/mol-io/reader/sdf/parser'
-import Simplebar from 'simplebar-vue'
+import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
 import type { VoraModel } from '@vrn-vora-front/components-molstar'
 import { useList } from '../list/store'
 import { vClickOrDblclick } from '../utils/directives/clickOrDblclick'
@@ -282,7 +282,15 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
         @click="handleMoveIncludeToBottom"
       />
     </div>
-    <Simplebar class="flex-1 h-full max-h-full overflow-auto">
+    <OverlayScrollbarsComponent
+      :defer="true"
+      :options="{
+        scrollbars: {
+          autoHide: 'never',
+        },
+      }"
+      class="flex-1 h-full max-h-full overflow-auto"
+    >
       <table
         ref="tableRef"
         class="table-fixed border-collapse text-xs select-text"
@@ -478,6 +486,6 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
           </tr>
         </tbody>
       </table>
-    </Simplebar>
+    </OverlayScrollbarsComponent>
   </div>
 </template>
