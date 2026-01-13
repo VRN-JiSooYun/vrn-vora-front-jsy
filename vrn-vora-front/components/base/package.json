@@ -29,8 +29,8 @@
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@iconify/json": "^2.2.425",
-    "@storybook/vue3-vite": "^10.1.10",
+    "@iconify/json": "^2.2.427",
+    "@storybook/vue3-vite": "^10.1.11",
     "@types/web-bluetooth": "^0.0.21",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/tsconfig": "catalog:",
