@@ -118,7 +118,6 @@ class DockingClient {
 
   async makeJob(
     jobname: string,
-    user_id: string,
     /**
      * A for Autodock GPU,
      *
@@ -149,7 +148,6 @@ class DockingClient {
       'request',
       JSON.stringify({
         jobname,
-        user_id,
         program,
         protein: { filename: protein.file.name, chain_ids: protein.chain_ids },
         ligands,
