@@ -19,7 +19,12 @@ const emit = defineEmits<{
   selectionclick: [index: number]
 }>()
 
-const entryLabel = computed(() => props.protein.model.entry.label)
+const entryLabel = computedObservable(
+  props.vm.managers.structure.changed,
+  () => props.protein.model.entry.label,
+)
+
+// edit here when editing feature is implemented
 const multiModels = computed(() => props.protein.model.entry.models.length > 1)
 const modelNum = computed(() => props.protein.model.model.data!.modelNum)
 const chainId = computed(() => props.protein.chain)
