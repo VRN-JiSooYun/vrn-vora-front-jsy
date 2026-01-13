@@ -443,12 +443,10 @@ async function tryMakeDockingJob() {
     jobName.value.trim() === ''
       ? jobNameAutoSuggest.value
       : jobName.value.trim()
-  const userId = user.id!
 
   dockingClient
     .makeJob(
       jobNameFinal,
-      userId,
       program.value,
       protein,
       ligands.value.map((ligand) => ({

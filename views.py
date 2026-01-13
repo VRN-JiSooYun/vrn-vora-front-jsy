@@ -1,4 +1,6 @@
 from typing import Callable, Any, TypeVar, Union, Optional, cast
+from datetime import datetime, timezone
+import json
 
 from functools import wraps
 import requests
@@ -7,7 +9,6 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
-from datetime import datetime, timezone
 
 # from .models import VoraUserSettings
 
@@ -79,9 +80,12 @@ def docking_post_dock(request: HttpRequest):
     if(request.content_type is None): return HttpResponse(status=400)
     if(not request.content_type.startswith('multipart/form-data')): return HttpResponse(status=400)
 
+    req_temp = json.loads(request.POST.get('request')) # type: ignore 
+    req_temp["user_id"] = request.user.username # type: ignore
+
     url = f'{docking_server_origin}/dock'
     docking_req_files = {"file": request.FILES.get('file')}
-    docking_req_data = {"request": request.POST.get('request')}
+    docking_req_data = {"request": json.dumps(req_temp)}
     docking_res = requests.post(url, files=docking_req_files, data=docking_req_data) # type: ignore
 
     return __wrap_reponse_to_httpresponse(docking_res)
