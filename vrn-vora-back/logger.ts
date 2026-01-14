@@ -34,3 +34,4 @@ export { honoLogger } from "@logtape/hono";
 
 export const logger = getLogger(["server"]);
 export const apiLogger = getLogger(["server", "api"]);
+export const rabbitLogger = getLogger(["server", "rabbitmq"]);
