@@ -81,7 +81,7 @@ function onInputProteinChainBySelector(event: Event) {
 
     if (proteinChains.value.some((pc) => pc.entryRef !== entryRef)) {
       noti$.push({
-        type: 'error',
+        type: 'warning',
         service: 'docking',
         title: 'Chains from different entry cannot be added together.',
       })
@@ -89,11 +89,6 @@ function onInputProteinChainBySelector(event: Event) {
     }
 
     if (proteinChains.value.some((pc) => pc.chain === chain)) {
-      noti$.push({
-        type: 'error',
-        service: 'docking',
-        title: 'Chain already added.',
-      })
       return
     }
 
@@ -114,7 +109,7 @@ function extractProteinChainFromSelection() {
   // Cond1: if chains are from different entries, alert and return
   if (Map.groupBy(result, (r) => r.entry.data.ref).size > 1) {
     noti$.push({
-      type: 'error',
+      type: 'warning',
       service: 'docking',
       title: 'Chains from different entry cannot be added together.',
     })
@@ -129,7 +124,7 @@ function extractProteinChainFromSelection() {
     ]).size > 1
   ) {
     noti$.push({
-      type: 'error',
+      type: 'warning',
       service: 'docking',
       title: 'Chains from different entry cannot be added together.',
     })
