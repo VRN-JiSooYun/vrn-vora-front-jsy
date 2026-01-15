@@ -1,11 +1,19 @@
-import { map, type Observable } from 'rxjs'
-import { useObservable } from '@vueuse/rxjs'
+import { onUnmounted, shallowRef } from 'vue'
+import type { Observable } from 'rxjs'
 
 export function computedObservable<T, K>(
   observable: Observable<K>,
   refresh: () => T,
 ) {
-  return useObservable(observable.pipe(map(refresh)), {
-    initialValue: refresh(),
+  const state = shallowRef<T>(refresh())
+
+  const sub = observable.subscribe(() => {
+    state.value = refresh()
   })
+
+  onUnmounted(() => {
+    sub.unsubscribe()
+  })
+
+  return state
 }
