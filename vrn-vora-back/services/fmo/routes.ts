@@ -50,42 +50,104 @@ routes.get("/", async (c) => {
 routes.post(
   "/",
   validator("form", (value, c) => {
-    const scheme = z.object({
-      creator: z.string().min(1),
-      request: z
-        .string()
-        .transform((val) => JSON.parse(val))
-        .pipe(
-          z.object({
-            // TODO
-            model: z.string().min(1),
-          }),
-        ),
-    });
+    const scheme = z.union([
+      z.object({
+        user_id: z.string().min(1),
+        name: z.string().min(1),
+        tp: z.literal("FMO_PDB"),
+        pdb_file: z.file(),
+        method: z.enum(["MP2", "DFTB"]),
+        truncation: z
+          .string()
+          .transform((val) => parseFloat(val))
+          .pipe(z.number()),
+        water: z
+          .string()
+          .transform((val) => parseFloat(val))
+          .pipe(z.number()),
+        priority: z.string().min(1), // "USER"
+      }),
+      z.object({
+        user_id: z.string().min(1),
+        name: z.string().min(1),
+        tp: z.literal("FMO_SDF"),
+        pdb_file: z.file(),
+        sdf_file: z.file(),
+        method: z.enum(["MP2", "DFTB"]),
+        truncation: z
+          .string()
+          .transform((val) => parseFloat(val))
+          .pipe(z.number()),
+        water: z
+          .string()
+          .transform((val) => parseFloat(val))
+          .pipe(z.number()),
+        priority: z.string().min(1), // "USER"
+      }),
+    ]);
 
     const parsed = scheme.safeParse(value);
 
     return handleValidateResult(parsed, c);
   }),
   async (c) => {
-    const parsed = c.req.valid("form");
-    const { creator, request } = parsed;
+    const form = c.req.valid("form");
+    // const { creator, request } = parsed;
 
     const id = randomUUIDv7();
+
+    // TODO bun make folder and save files
+
+    const dir = `/var/lib/vora/fmo/${id}`;
+    const pdbPath = `${dir}/input.pdb`;
+    const sdfPath = `${dir}/input.sdf`;
+
+    // for debugging
+    await Bun.write(dir + `/${form.tp}`, "", { createPath: true });
+
+    await Bun.write(pdbPath, form.pdb_file, {
+      createPath: true,
+    });
+
+    if (form.tp === "FMO_SDF") {
+      await Bun.write(sdfPath, form.sdf_file, {
+        createPath: true,
+      });
+    }
 
     await db.transaction(async (tx) => {
       await tx.insert(fmoJobsTable).values({
         id,
-        creator,
-        request,
+        title: form.name,
+        creator: form.user_id,
         status: "pending",
+        request: {
+          pdb_file: pdbPath,
+          sdf_file: form.tp === "FMO_SDF" ? sdfPath : null,
+          tp: form.tp,
+          truncation: form.truncation,
+          water: form.water,
+          priority: form.priority,
+        },
       });
 
-      await pubFMOJobRequestQ({
+      const message = {
         id,
-        request,
-      });
+        pdb_str: await form.pdb_file.text(),
+        sdf_str: form.tp === "FMO_SDF" ? await form.sdf_file.text() : undefined,
+        name: form.name,
+        tp: form.tp,
+        method: form.method,
+        truncation: form.truncation,
+        water: form.water,
+        priority: form.priority,
+        user_id: form.user_id,
+      };
+
+      await pubFMOJobRequestQ(message);
     });
+
+    db.select().from(fmoJobsTable).where(eq(fmoJobsTable.id, id));
 
     return c.json({ status: "Job Created", id }, 201);
   },

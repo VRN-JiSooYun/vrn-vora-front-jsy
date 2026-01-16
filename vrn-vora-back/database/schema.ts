@@ -4,8 +4,8 @@ import {
   text,
   timestamp,
   uuid,
-  json,
   index,
+  jsonb,
 } from "drizzle-orm/pg-core";
 
 export const fmoJobsTable = pgTable(
@@ -18,9 +18,12 @@ export const fmoJobsTable = pgTable(
       .notNull()
       .defaultNow(),
     creator: text().notNull(),
+    title: text().notNull(),
     status: text().notNull(),
-    request: json().notNull(),
-    result: json(),
+    request: jsonb().notNull(),
+    result: jsonb(),
+    runningAt: timestamp("running_at", { withTimezone: true }),
+    resultAt: timestamp("result_at", { withTimezone: true }),
   },
   (table) => [
     index("created_at_idx").on(table.createdAt),
