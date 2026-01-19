@@ -9,9 +9,13 @@ import type {
 } from '@vrn-vora-front/components-molstar'
 import FMOInputFieldsets from './FMOInputFieldsets.vue'
 import { format } from 'date-fns'
+import { useNotificationStore } from '../../notification/store'
+import voraClient from '../../clients/VORAClient'
 
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
+
+const noti$ = useNotificationStore()
 
 const user = useUser()
 
@@ -34,7 +38,7 @@ const seperateInput = shallowRef<SeperateInput>({
   ligands: [],
 })
 
-const method = ref<'mp2' | 'dftb'>('mp2')
+const method = ref<'MP2' | 'DFTB'>('MP2')
 const truncation = ref<number>(4.5)
 const includedWater = ref<number>(0.0)
 
@@ -89,8 +93,40 @@ const isReadyToMakeFMOCalc = computed<string | boolean>(() => {
   return true
 })
 
-function tryMakeFMOCalculation() {
-  // TODO : implement FMO job submission logic
+async function tryMakeFMOCalculation() {
+  if (typeof isReadyToMakeFMOCalc.value === 'string') {
+    noti$.push({
+      type: 'error',
+      service: 'fmo',
+      title: isReadyToMakeFMOCalc.value,
+    })
+    return
+  }
+
+  if (mode.value === 'complex') {
+    // TODO
+    const response = await voraClient.makeFMOJob({
+      mode: 'complex',
+      // TODO - get actual file
+      pdb_file: new File([], 'placeholder.pdb'), // Placeholder
+      method: method.value,
+      truncation: truncation.value,
+      water: includedWater.value,
+      jobName: jobName.value.trim() || jobNameAutoSuggest.value,
+    })
+  } else if (mode.value === 'seperate') {
+    // TODO
+    const response = await voraClient.makeFMOJob({
+      mode: 'seperate',
+      // TODO - get actual file
+      pdb_file: new File([], 'placeholder.pdb'), // Placeholder
+      sdf_file: new File([], 'placeholder.sdf'), // Placeholder
+      method: method.value,
+      truncation: truncation.value,
+      water: includedWater.value,
+      jobName: jobName.value.trim() || jobNameAutoSuggest.value,
+    })
+  }
 }
 </script>
 
@@ -145,7 +181,7 @@ function tryMakeFMOCalculation() {
               required
               type="radio"
               name="method"
-              value="mp2"
+              value="MP2"
             />
             MP2
             <span
@@ -164,7 +200,7 @@ function tryMakeFMOCalculation() {
               required
               type="radio"
               name="method"
-              value="dftb"
+              value="DFTB"
             />
             DFTB
             <span

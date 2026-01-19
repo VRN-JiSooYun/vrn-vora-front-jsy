@@ -36,6 +36,7 @@ urlpatterns = [
     # Vora Server APIs
     ## POST APIs
     path('api/vora/convert', views.vora_post_convert, name='vora_post_convert'),
+    path('api/vora/fmo', views.vora_post_fmo, name='vora_fmo'),
     ## GET APIs
     path('api/vora/health', views.vora_get_health, name='vora_get_health'),
 ]

@@ -42,10 +42,11 @@ routes.get(
   },
 );
 
-routes.get("/", async (c) => {
-  const jobs = await db.select().from(fmoJobsTable);
-  return c.json(jobs);
-});
+// For debugging: get all FMO jobs
+// routes.get("/", async (c) => {
+//   const jobs = await db.select().from(fmoJobsTable);
+//   return c.json(jobs);
+// });
 
 routes.post(
   "/",
