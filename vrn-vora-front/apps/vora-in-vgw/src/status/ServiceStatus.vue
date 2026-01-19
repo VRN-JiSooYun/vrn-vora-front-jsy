@@ -1,47 +1,26 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { dockingClient } from '../clients/DockingClient'
-import { superposeClient } from '../clients/SuperposeClient'
+import { computed } from 'vue'
+import { useServiceStatusStore } from './ServiceStatusStore'
 
-const dockingServerHealth = ref<['Docking', boolean, Date]>()
-const superposeServerHealth = ref<['Superpose', boolean, Date]>()
+const serviceStatus$ = useServiceStatusStore()
 
-const allServiceHealth = [dockingServerHealth, superposeServerHealth] as const
+const allServiceHealth = computed(
+  () =>
+    [
+      serviceStatus$.dockingServerHealth,
+      serviceStatus$.superposeServerHealth,
+      serviceStatus$.voraServerHealth,
+    ] as const,
+)
 
 const shortStatus = computed(() => {
-  if (allServiceHealth.some((s) => s.value === undefined)) {
+  if (allServiceHealth.value.some((s) => s === undefined)) {
     return 'CHECKING'
-  } else if (allServiceHealth.every((s) => s.value?.[1] === true)) {
+  } else if (allServiceHealth.value.every((s) => s?.isHealthy === true)) {
     return 'ALL_OK'
   } else {
     return 'SOME_DOWN'
   }
-})
-
-function checkServicesHealth() {
-  dockingClient
-    .health()
-    .then(() => {
-      dockingServerHealth.value = ['Docking', true, new Date()]
-    })
-    .catch(() => {
-      dockingServerHealth.value = ['Docking', false, new Date()]
-    })
-  superposeClient
-    .health()
-    .then(() => {
-      superposeServerHealth.value = ['Superpose', true, new Date()]
-    })
-    .catch(() => {
-      superposeServerHealth.value = ['Superpose', false, new Date()]
-    })
-}
-
-onMounted(() => {
-  checkServicesHealth()
-  const id = setInterval(checkServicesHealth, 10000)
-
-  onUnmounted(() => clearInterval(id))
 })
 
 const title = computed(() => {
@@ -54,9 +33,9 @@ const title = computed(() => {
     default:
       return (
         'Service Down: ' +
-        allServiceHealth
-          .filter((s) => s.value?.[1] === false)
-          .map((s) => s.value![0])
+        allServiceHealth.value
+          .filter((s) => s?.isHealthy === false)
+          .map((s) => s?.name)
           .join(', ')
       )
   }

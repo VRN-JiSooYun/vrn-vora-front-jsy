@@ -3,15 +3,20 @@ import { watch, watchEffect } from 'vue'
 import { dockingClient } from '../clients/DockingClient'
 import { useUser } from '../user/store'
 import { useNotificationStore } from '../notification/store'
+import { useServiceStatusStore } from '../status/ServiceStatusStore'
 
 export const useDockingRunning = defineQuery(() => {
   const user = useUser()
   const noti$ = useNotificationStore()
+  const serviceStatus$ = useServiceStatusStore()
 
   const query = useQuery({
     key: ['docking', 'jobs', 'running'],
     query: () => {
       if (user.id == null) return Promise.reject('no user id')
+      if (serviceStatus$.dockingServerHealth?.isHealthy !== true)
+        return Promise.reject('docking server down')
+
       return dockingClient.getMyJobsOnRunning()
     },
     refetchOnReconnect: true,

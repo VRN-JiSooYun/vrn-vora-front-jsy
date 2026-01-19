@@ -9,12 +9,14 @@ import { useDockingRunning } from '../../queries/docking'
 import LoadDialog from './LoadDialog.vue'
 import { useDialog } from '../../dialog/useDialog'
 import { useNotificationStore } from '../../notification/store'
+import { useServiceStatusStore } from '../../status/ServiceStatusStore'
 
 const date = ref(new Date())
 const dateInputValue = computed(() => format(date.value, 'yyyy-MM'))
 
 const user = useUser()
 const running = useDockingRunning()
+const serviceStatus$ = useServiceStatusStore()
 
 const query = useQuery({
   key: () => [
@@ -25,6 +27,9 @@ const query = useQuery({
   ],
   query: () => {
     if (user.id == null) return Promise.reject('no user id')
+    if (serviceStatus$.dockingServerHealth?.isHealthy !== true)
+      return Promise.reject('docking server down')
+
     return dockingClient.listMyJobsOnMonth(date.value)
   },
 })
