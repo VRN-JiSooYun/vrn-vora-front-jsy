@@ -250,6 +250,19 @@ export class VoraModel {
     await p.runTask(p.state.data.updateTree(b))
   }
 
+  getMolblockIfSDF() {
+    if (this.entry.format !== 'sdf') return undefined
+    if (typeof this.entry.data.data !== 'string') return undefined
+
+    const sourceData = this.entry.data.data
+    return sourceData
+      .trim()
+      .split('$$$$\n')
+      .map((m) => m.trim())
+      .filter((m) => m.length > 0)
+      .at(this.modelIndex)
+  }
+
   async #initializeEntities() {
     const builder = this.#vm.plugin.builders.structure
 

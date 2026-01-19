@@ -45,9 +45,7 @@ async function exportToCif() {
         )
       : props.row.target
 
-  const file = props.vm.managers.structure.exportToCifForConvert(filename, [
-    target,
-  ])
+  const file = props.vm.managers.structure.exportToCif(filename, [target])
 
   const fileUrl = URL.createObjectURL(file)
   const filea = document.createElement('a')
