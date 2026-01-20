@@ -9,7 +9,11 @@ import { VoraWaterEntity } from './Water'
 import type { VoraStructureEntry } from '../VoraStructureEntry'
 import { Subject, type Subscription } from 'rxjs'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
-import { type StateBuilder, StateObjectRef } from 'molstar/lib/mol-state'
+import {
+  type StateBuilder,
+  StateObjectRef,
+  StateObjectSelector,
+} from 'molstar/lib/mol-state'
 import { getChainEntries } from '../chain'
 import { Mat4 } from 'molstar/lib/mol-math/linear-algebra'
 import type { SymmetryOperator } from 'molstar/lib/mol-math/geometry'
@@ -127,6 +131,15 @@ export class VoraModel {
               StateTransforms.Model.TransformStructureConformation,
             ),
         )[0]
+  }
+
+  get transformedStructureRef() {
+    return this.transformedStructure == null
+      ? undefined
+      : new StateObjectSelector(
+          this.transformedStructure.transform.ref,
+          this.transformedStructure.parent,
+        )
   }
 
   get exportName() {

@@ -16,7 +16,10 @@ import { computedObservable } from '../../utils/composable/rxjs'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
 import { format } from 'date-fns'
 import { useNotificationStore } from '../../notification/store'
-import { useDockingRunning } from '../../queries/docking'
+import {
+  useDockingJobsInSession,
+  useDockingRunning,
+} from '../../queries/docking'
 import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
 import { StructureElement } from 'molstar/lib/mol-model/structure'
 import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
@@ -420,9 +423,11 @@ async function tryMakeDockingJob() {
     (e) => e.data.ref === proteinChains.value.at(0)!.entryRef,
   )
   const chains = proteinChains.value.map((pc) => pc.chain).sort()
-  const structures = proteinChains.value.map(
-    (pc) => entry!.firstModel.protein.chains.get(pc.chain)!.component,
-  )
+
+  // get transformed structure if exists or original whole structure
+  const structures = [
+    entry!.firstModel.transformedStructureRef ?? entry!.firstModel.structure!,
+  ]
 
   const file = vm.managers.structure.exportToCif(
     `${entry!.data.obj!.label}_${chains.join('_')}`,
@@ -461,6 +466,8 @@ async function tryMakeDockingJob() {
       pose.value,
     )
     .then((result) => {
+      useDockingJobsInSession().jobs.add(result.job_id)
+
       useDockingRunning().refetch()
       noti$.push({
         type: 'success',
