@@ -1,15 +1,8 @@
-# chemconv
+# VORA Backend
 
-To install dependencies:
+## .env
 
-```bash
-bun install
+```dotenv
+DATABASE_URL=postgresql://id:pw@localhost:5432/vora
+RABBITMQ_URL=amqp://id:pw@localhost:5672
 ```
-
-To run:
-
-```bash
-bun run index.ts
-```
-
-This project was created using `bun init` in bun v1.3.5. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.

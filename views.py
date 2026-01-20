@@ -43,7 +43,7 @@ def api_login_required(view_func: F) -> F:
 @api_login_required
 @csrf_exempt
 def docking_post_pka(request: HttpRequest):
-    if(request.method != "POST"): return HttpResponse(status=400)
+    if(request.method != "POST"): return HttpResponse(status=405)
 
     url = f'{docking_server_origin}/pka'
     body = request.body
@@ -54,7 +54,7 @@ def docking_post_pka(request: HttpRequest):
 @api_login_required
 @csrf_exempt
 def docking_post_smiles_validate(request: HttpRequest):
-    if(request.method != "POST"): return HttpResponse(status=400)
+    if(request.method != "POST"): return HttpResponse(status=405)
 
     url = f'{docking_server_origin}/smiles/validate'
     body = request.body
@@ -65,7 +65,7 @@ def docking_post_smiles_validate(request: HttpRequest):
 @api_login_required
 @csrf_exempt
 def docking_post_3dconformer(request: HttpRequest):
-    if(request.method != "POST"): return HttpResponse(status=400)
+    if(request.method != "POST"): return HttpResponse(status=405)
 
     url = f'{docking_server_origin}/3dconformer'
     body = request.body
@@ -76,7 +76,7 @@ def docking_post_3dconformer(request: HttpRequest):
 @api_login_required
 @csrf_exempt
 def docking_post_dock(request: HttpRequest):
-    if(request.method != "POST"): return HttpResponse(status=400)
+    if(request.method != "POST"): return HttpResponse(status=405)
     if(request.content_type is None): return HttpResponse(status=400)
     if(not request.content_type.startswith('multipart/form-data')): return HttpResponse(status=400)
 
@@ -182,13 +182,22 @@ def docking_get_download_job_file(request: HttpRequest, job_id: str, filename: s
 
     return __wrap_reponse_to_httpresponse(docking_res)
 
+@csrf_exempt
 def docking_get_health(request: HttpRequest):
-    if(request.method != "GET"): return HttpResponse(status=400)
+    if request.method != "GET": return HttpResponse(status=400)
 
     url = f'{docking_server_origin}/health'
-    superpose_res = requests.get(url)
-
-    return __wrap_reponse_to_httpresponse(superpose_res)
+    try:
+        health_res = requests.get(url)
+        return __wrap_reponse_to_httpresponse(health_res)
+    except requests.exceptions.Timeout:
+        return JsonResponse({"error": "Request timed out"}, status=504)
+    except requests.exceptions.ConnectionError:
+        return JsonResponse({"error": "Unable to connect to server"}, status=503)
+    except requests.exceptions.HTTPError as e:
+        return JsonResponse({"error": f"HTTP error occurred: {str(e)}"}, status=502)
+    except requests.exceptions.RequestException as e:
+        return JsonResponse({"error": f"Other request error: {str(e)}"}, status=500)
 
 ################################################### 
 ##############       SUPERPOSE      ############### 
@@ -197,7 +206,7 @@ def docking_get_health(request: HttpRequest):
 @api_login_required
 @csrf_exempt
 def superpose_post_alignto(request: HttpRequest):
-    if(request.method != "POST"): return HttpResponse(status=400)
+    if(request.method != "POST"): return HttpResponse(status=405)
     if(request.content_type is None): return HttpResponse(status=400)
     if(not request.content_type.startswith('multipart/form-data')): return HttpResponse(status=400)
 
@@ -220,14 +229,22 @@ def superpose_post_alignto(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(superpose_res)
 
-
+@csrf_exempt
 def superpose_get_health(request: HttpRequest):
-    if(request.method != "GET"): return HttpResponse(status=400)
+    if request.method != "GET": return HttpResponse(status=400)
 
     url = f'{superpose_server_origin}/health'
-    health_res = requests.get(url)
-
-    return __wrap_reponse_to_httpresponse(health_res)
+    try:
+        health_res = requests.get(url)
+        return __wrap_reponse_to_httpresponse(health_res)
+    except requests.exceptions.Timeout:
+        return JsonResponse({"error": "Request timed out"}, status=504)
+    except requests.exceptions.ConnectionError:
+        return JsonResponse({"error": "Unable to connect to server"}, status=503)
+    except requests.exceptions.HTTPError as e:
+        return JsonResponse({"error": f"HTTP error occurred: {str(e)}"}, status=502)
+    except requests.exceptions.RequestException as e:
+        return JsonResponse({"error": f"Other request error: {str(e)}"}, status=500)
 
 ################################################### 
 ##############         VORA         ############### 
@@ -236,7 +253,7 @@ def superpose_get_health(request: HttpRequest):
 @api_login_required
 @csrf_exempt
 def vora_post_convert(request: HttpRequest):
-    if(request.method != "POST"): return HttpResponse(status=400)
+    if(request.method != "POST"): return HttpResponse(status=405)
     if(request.content_type is None): return HttpResponse(status=400)
     if(not request.content_type.startswith('multipart/form-data')): return HttpResponse(status=400)
 
@@ -256,13 +273,47 @@ def vora_post_convert(request: HttpRequest):
 
     return __wrap_reponse_to_httpresponse(convert_res)
 
+@api_login_required
+@csrf_exempt
+def vora_post_fmo(request: HttpRequest):
+    if request.method != "POST": return HttpResponse(status=405)
+    if request.content_type is None: return HttpResponse(status=400)
+    if not request.content_type.startswith('multipart/form-data'): return HttpResponse(status=400)
+
+    url = f'{vora_server_origin}/api/fmo'
+
+    pdb_file = request.FILES.get('pdb_file')
+    sdf_file = request.FILES.get('sdf_file')
+
+    formdict = request.POST.dict()
+
+    req_files = [
+        (field, file)
+        for field, file in (("pdb_file", pdb_file), ("sdf_file", sdf_file))
+        if file is not None
+    ]
+
+    res = requests.post(url, files=req_files, data=formdict)
+    
+    return __wrap_reponse_to_httpresponse(res)
+
+@csrf_exempt
 def vora_get_health(request: HttpRequest):
     if(request.method != "GET"): return HttpResponse(status=400)
 
     url = f'{vora_server_origin}/api/health'
-    health_res = requests.get(url)
+    try:
+        health_res = requests.get(url)
+        return __wrap_reponse_to_httpresponse(health_res)
+    except requests.exceptions.Timeout:
+        return JsonResponse({"error": "Request timed out"}, status=504)
+    except requests.exceptions.ConnectionError:
+        return JsonResponse({"error": "Unable to connect to server"}, status=503)
+    except requests.exceptions.HTTPError as e:
+        return JsonResponse({"error": f"HTTP error occurred: {str(e)}"}, status=502)
+    except requests.exceptions.RequestException as e:
+        return JsonResponse({"error": f"Other request error: {str(e)}"}, status=500)
 
-    return __wrap_reponse_to_httpresponse(health_res)
 
 
 ################################################### 

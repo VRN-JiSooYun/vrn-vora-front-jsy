@@ -104,6 +104,12 @@ function handlePhChanged(ph: number | string) {
 
 watchEffect(() => {
   editingDetails.workingSmilesValid = 'checking'
+
+  if (editingDetails.workingSmiles.length === 0) {
+    editingDetails.workingSmilesValid = 'invalid'
+    return
+  }
+
   dockingClient
     .validateSMILES(editingDetails.workingSmiles)
     .then(() => {

@@ -177,23 +177,6 @@ export class VoraStructureManager {
     return file
   }
 
-  exportToCifForConvert(filename: string, structures: Component[]) {
-    return this.exportToCif(filename, structures, {
-      skipCategoryNames: new Set([
-        'struct_conf',
-        'struct_conn',
-        'struct_sheet_range',
-        // categories duplicated when export to cif
-        // causing error in convert into pdb by maxit
-        //
-        // Using to_cif with copyAllCategories: false may result in duplicate categories.
-        //
-        // https://github.com/molstar/molstar/issues/1738
-        'chem_comp_bond',
-      ]),
-    })
-  }
-
   async #createEntry(
     url: string,
     label: string,

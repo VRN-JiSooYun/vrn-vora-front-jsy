@@ -10,7 +10,6 @@ import ChainContent from './TreeSectionRowChainContent.vue'
 import ResidueContent from './TreeSectionRowResidueContent.vue'
 import ContextMenu from '../../../contextmenu/ContextMenu.vue'
 import { vClickOrDblclick } from '../../../utils/directives/clickOrDblclick'
-import { StateObjectSelector } from 'molstar/lib/mol-state'
 
 const props = defineProps<{ vm: VoraMolstar; row: Row }>()
 const emit = defineEmits<{
@@ -38,16 +37,11 @@ async function exportToCif() {
   })()
 
   const target =
-    props.row.type === 'model' && props.row.model.transformedStructure
-      ? new StateObjectSelector(
-          props.row.model.transformedStructure.transform.ref,
-          props.row.model.transformedStructure.parent,
-        )
+    props.row.type === 'model' && props.row.model.transformedStructureRef
+      ? props.row.model.transformedStructureRef
       : props.row.target
 
-  const file = props.vm.managers.structure.exportToCifForConvert(filename, [
-    target,
-  ])
+  const file = props.vm.managers.structure.exportToCif(filename, [target])
 
   const fileUrl = URL.createObjectURL(file)
   const filea = document.createElement('a')
