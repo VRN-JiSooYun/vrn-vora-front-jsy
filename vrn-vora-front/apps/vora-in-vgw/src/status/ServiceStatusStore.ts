@@ -68,12 +68,8 @@ export const useServiceStatusStore = defineStore('serviceStatus', () => {
       })
   }
 
-  onMounted(() => {
-    checkServicesHealth()
-    const id = setInterval(checkServicesHealth, 10000)
-
-    onUnmounted(() => clearInterval(id))
-  })
+  checkServicesHealth()
+  setInterval(checkServicesHealth, 10000)
 
   return { dockingServerHealth, superposeServerHealth, voraServerHealth }
 })

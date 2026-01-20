@@ -14,7 +14,7 @@ export const useDockingRunning = defineQuery(() => {
     key: ['docking', 'jobs', 'running'],
     query: () => {
       if (user.id == null) return Promise.reject('no user id')
-      if (serviceStatus$.dockingServerHealth?.isHealthy !== true)
+      if (serviceStatus$.dockingServerHealth?.isHealthy === false)
         return Promise.reject('docking server down')
 
       return dockingClient.getMyJobsOnRunning()
