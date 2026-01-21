@@ -19,6 +19,9 @@ const props = defineProps<{
 }>()
 
 const user = useUser()
+const vm$ = useVoraMolstar()
+const noti$ = useNotificationStore()
+
 const jobId = ref<string | null>(null)
 
 const query = useQuery({
@@ -35,6 +38,8 @@ const query = useQuery({
   },
   refetchOnWindowFocus: false,
 })
+
+const currentTab = ref<'result' | 'request'>('result')
 
 const proteins = computed(() => {
   const data = query.data.value
@@ -74,62 +79,79 @@ const selectedPoses = ref<(typeof poses)['value']>([])
 
 props.dialog.onReveal((next) => (jobId.value = next))
 props.dialog.onConfirm(async () => {
-  const vm$ = useVoraMolstar()
-  const noti$ = useNotificationStore()
-  const name = query.data.value?.name
+  if (currentTab.value === 'result') {
+    const name = query.data.value?.name
 
-  if (vm$.vm == null || name == null) return
+    if (vm$.vm == null || name == null) return
 
-  try {
-    const proteinFilesP = Promise.all(
-      selectedProteins.value.map((p) =>
-        dockingClient.getJobFile(p.jobId, p.filename),
-      ),
-    )
+    try {
+      const proteinFilesP = Promise.all(
+        selectedProteins.value.map((p) =>
+          dockingClient.getJobFile(p.jobId, p.filename),
+        ),
+      )
 
-    const posesCombinedFileP = Promise.all(
-      selectedPoses.value.map((p) =>
-        dockingClient.getJobFile(p.jobId, p.filename),
-      ),
-    )
-      .then((files) => Promise.all(files.map((f) => f.text())))
-      .then((texts) => {
-        const combined = texts
-          .flatMap((c) => c.split('$$$$\n'))
-          .map((c) => c.trim())
-          .filter((c) => c.length > 0)
-          .join('\n\n$$$$\n') // CAUTION: molblock follow very next line of $$$$
+      const posesCombinedFileP = Promise.all(
+        selectedPoses.value.map((p) =>
+          dockingClient.getJobFile(p.jobId, p.filename),
+        ),
+      )
+        .then((files) => Promise.all(files.map((f) => f.text())))
+        .then((texts) => {
+          const combined = texts
+            .flatMap((c) => c.split('$$$$\n'))
+            .map((c) => c.trim())
+            .filter((c) => c.length > 0)
+            .join('\n\n$$$$\n') // CAUTION: molblock follow very next line of $$$$
 
-        return new File([combined], `${name}_poses.sdf`, {
-          type: 'chemical/x-mdl-sdfile',
+          return new File([combined], `${name}_poses.sdf`, {
+            type: 'chemical/x-mdl-sdfile',
+          })
         })
+
+      const [proteinFiles, posesCombinedFile] = await Promise.all([
+        proteinFilesP,
+        posesCombinedFileP,
+      ])
+
+      for (const file of proteinFiles.concat(posesCombinedFile)) {
+        const entry = await vm$.addDataFromFile(file)
+        entry?.models.forEach((m) => m.setModelVisibility(false))
+      }
+
+      noti$.push({
+        service: 'docking',
+        type: 'success',
+        title: 'Docking Job Result Loaded',
+        detail: `Loaded ${selectedProteins.value.length} protein(s) and ${selectedPoses.value.length} pose(s) from Docking Job "${name}"`,
+        duration: 5000,
       })
+    } catch (e) {
+      noti$.push({
+        service: 'docking',
+        type: 'error',
+        title: 'Fail on Docking Job Result Loaded',
+        detail: String(e),
+        duration: 5000,
+      })
+    }
+    return
+  }
+  if (currentTab.value === 'request' && query.data.value) {
+    const filename = query.data.value.original_pdb
+      .split(`/${query.data.value.id}/`)
+      .at(-1)!
+    const file = await dockingClient.getJobFile(query.data.value.id, filename)
 
-    const [proteinFiles, posesCombinedFile] = await Promise.all([
-      proteinFilesP,
-      posesCombinedFileP,
-    ])
-
-    for (const file of proteinFiles.concat(posesCombinedFile)) {
-      const entry = await vm$.addDataFromFile(file)
-      entry?.models.forEach((m) => m.setModelVisibility(false))
+    const entry = await vm$.addDataFromFile(file)
+    if (entry == null) {
+      // TODO notification
+      // return
     }
 
-    noti$.push({
-      service: 'docking',
-      type: 'success',
-      title: 'Docking Job Result Loaded',
-      detail: `Loaded ${selectedProteins.value.length} protein(s) and ${selectedPoses.value.length} pose(s) from Docking Job "${name}"`,
-      duration: 5000,
-    })
-  } catch (e) {
-    noti$.push({
-      service: 'docking',
-      type: 'error',
-      title: 'Faile on Docking Job Result Loaded',
-      detail: String(e),
-      duration: 5000,
-    })
+    // TODO set forms
+
+    return
   }
 })
 
@@ -152,94 +174,234 @@ watchEffect(() => {
         {{ query.data.value ? ' ' + query.data.value.name : '' }}
       </h1>
 
-      <div class="h-[108px] flex flex-col">
-        <h2 class="font-semibold">Proteins</h2>
-
-        <AgGridVue
-          class="flex-1 h-full"
-          :theme="AgGridTheme"
-          :getRowId="(event) => event.data.id"
-          :columnDefs="[
-            { field: 'name', headerName: 'Name', initialWidth: 100, flex: 1 },
-          ]"
-          :rowSelection="{
-            mode: 'multiRow',
+      <div class="flex flex-row gap-2">
+        <button
+          type="button"
+          class="underline-offset-3 cursor-pointer"
+          :class="{
+            'font-semibold underline': currentTab === 'result',
           }"
-          :rowData="proteins"
-          @first-data-rendered="
-            (event: FirstDataRenderedEvent) => event.api.selectAll('all')
-          "
-          @selection-changed="
-            (event: SelectionChangedEvent) => {
-              selectedProteins = event.api.getSelectedRows()
-            }
-          "
-        />
+          @click="currentTab = 'result'"
+        >
+          Result
+        </button>
+        <button
+          type="button"
+          class="underline-offset-3 cursor-pointer"
+          :class="{
+            'font-semibold underline': currentTab === 'request',
+          }"
+          @click="currentTab = 'request'"
+        >
+          Request
+        </button>
       </div>
 
-      <div class="flex-1 flex flex-col">
-        <h2 class="font-semibold">Poses</h2>
+      <div
+        v-show="currentTab === 'result'"
+        class="flex-1 flex flex-col"
+      >
+        <div class="h-[108px] flex flex-col">
+          <h2 class="font-semibold">Proteins</h2>
 
-        <AgGridVue
-          class="flex-1 h-full"
-          :theme="AgGridTheme"
-          :getRowId="(event) => event.data.id"
-          :columnDefs="[
-            { field: 'name', headerName: 'Name', initialWidth: 100 },
-            {
-              field: 'rank',
-              headerName: 'Rank',
-              initialWidth: 70,
-              cellClass: 'text-right',
-            },
-            {
-              field: 'docking_score',
-              headerName: 'Docking Score',
-              initialWidth: 110,
-              cellClass: 'text-right',
-              valueFormatter: (params) => {
-                const parsed = Number(params.value)
-                if (isNaN(parsed)) return params.value
+          <AgGridVue
+            class="flex-1 h-full"
+            :theme="AgGridTheme"
+            :getRowId="(event) => event.data.id"
+            :columnDefs="[
+              { field: 'name', headerName: 'Name', initialWidth: 100, flex: 1 },
+            ]"
+            :rowSelection="{
+              mode: 'multiRow',
+            }"
+            :rowData="proteins"
+            @first-data-rendered="
+              (event: FirstDataRenderedEvent) => event.api.selectAll('all')
+            "
+            @selection-changed="
+              (event: SelectionChangedEvent) => {
+                selectedProteins = event.api.getSelectedRows()
+              }
+            "
+          />
+        </div>
 
-                return parsed.toFixed(2)
+        <div class="flex-1 flex flex-col">
+          <h2 class="font-semibold">Poses</h2>
+
+          <AgGridVue
+            class="flex-1 h-full"
+            :theme="AgGridTheme"
+            :getRowId="(event) => event.data.id"
+            :columnDefs="[
+              { field: 'name', headerName: 'Name', initialWidth: 100 },
+              {
+                field: 'rank',
+                headerName: 'Rank',
+                initialWidth: 70,
+                cellClass: 'text-right',
               },
-            },
-            {
-              field: 'pose_score',
-              headerName: 'Pose Score',
-              initialWidth: 110,
-              cellClass: 'text-right',
-              valueFormatter: (params) => {
-                const parsed = Number(params.value)
-                if (isNaN(parsed)) return params.value
+              {
+                field: 'docking_score',
+                headerName: 'Docking Score',
+                initialWidth: 110,
+                cellClass: 'text-right',
+                valueFormatter: (params) => {
+                  const parsed = Number(params.value)
+                  if (isNaN(parsed)) return params.value
 
-                return parsed.toFixed(2)
+                  return parsed.toFixed(2)
+                },
               },
-            },
-            { field: 'cluster', headerName: 'Cluster', initialWidth: 70 },
+              {
+                field: 'pose_score',
+                headerName: 'Pose Score',
+                initialWidth: 110,
+                cellClass: 'text-right',
+                valueFormatter: (params) => {
+                  const parsed = Number(params.value)
+                  if (isNaN(parsed)) return params.value
 
-            {
-              field: 'smiles',
-              headerName: 'SMILES',
-              initialWidth: 100,
-              flex: 1,
-            },
-          ]"
-          :rowSelection="{
-            mode: 'multiRow',
-          }"
-          :rowData="poses"
-          @first-data-rendered="
-            (event: FirstDataRenderedEvent) => {
-              event.api.getDisplayedRowAtIndex(0)?.setSelected(true)
-            }
-          "
-          @selection-changed="
-            (event: SelectionChangedEvent) => {
-              selectedPoses = event.api.getSelectedRows()
-            }
-          "
-        />
+                  return parsed.toFixed(2)
+                },
+              },
+              { field: 'cluster', headerName: 'Cluster', initialWidth: 70 },
+
+              {
+                field: 'smiles',
+                headerName: 'SMILES',
+                initialWidth: 100,
+                flex: 1,
+              },
+            ]"
+            :rowSelection="{
+              mode: 'multiRow',
+            }"
+            :rowData="poses"
+            @first-data-rendered="
+              (event: FirstDataRenderedEvent) => {
+                event.api.getDisplayedRowAtIndex(0)?.setSelected(true)
+              }
+            "
+            @selection-changed="
+              (event: SelectionChangedEvent) => {
+                selectedPoses = event.api.getSelectedRows()
+              }
+            "
+          />
+        </div>
+      </div>
+
+      <div
+        v-show="currentTab === 'request'"
+        class="flex-1 flex flex-col"
+      >
+        <table
+          class="request-table table-auto w-full border-collapse border select-text"
+        >
+          <colgroup>
+            <col class="white w-1 text-nowrap" />
+            <col class="white w-1 text-nowrap" />
+            <col class="white w-1 text-nowrap" />
+            <col />
+          </colgroup>
+
+          <tbody>
+            <tr>
+              <th colspan="3">Program</th>
+              <td>
+                {{
+                  query.data.value.program === 'autodock_gpu'
+                    ? 'A Dock'
+                    : query.data.value.program === 'glide'
+                      ? 'G Dock'
+                      : query.data.value.program
+                }}
+              </td>
+            </tr>
+            <tr>
+              <th rowspan="2">Input</th>
+              <th colspan="2">Protein Chains</th>
+              <td>
+                {{ query.data.value.params.protein.chain_ids.join(', ') }}
+              </td>
+            </tr>
+            <tr>
+              <th colspan="2">Ligands</th>
+              <td>
+                <ul>
+                  <li
+                    v-for="ligand in query.data.value.params.ligands"
+                    :key="ligand.smiles"
+                    class="list-disc ml-5 break-all"
+                  >
+                    <span class="font-semibold">{{ ligand.name }}</span>
+                    <!-- TODO -->
+                    <div class="break-all text-wrap">
+                      {{ ligand.smiles }}
+                    </div>
+                  </li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th rowspan="3">Parameter</th>
+              <th rowspan="2">DockingBox</th>
+              <th>Position</th>
+              <td>
+                <span class="flex flex-col gap-0.5">
+                  <span>
+                    <span>X: </span>
+                    <span class="underline">
+                      {{ query.data.value.params.gridbox.center_x }}
+                    </span>
+                  </span>
+                  <span>
+                    <span>Y: </span>
+                    <span class="underline">
+                      {{ query.data.value.params.gridbox.center_y }}
+                    </span>
+                  </span>
+                  <span>
+                    <span>Z: </span>
+                    <span class="underline">
+                      {{ query.data.value.params.gridbox.center_z }}
+                    </span>
+                  </span>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <th>Size</th>
+              <td>
+                <span class="flex flex-col gap-0.5">
+                  <span>
+                    <span>W: </span>
+                    <span class="underline">
+                      {{ query.data.value.params.gridbox.size_x }}Å
+                    </span>
+                  </span>
+                  <span>
+                    <span>H: </span>
+                    <span class="underline">
+                      {{ query.data.value.params.gridbox.size_y }}Å
+                    </span>
+                  </span>
+                  <span>
+                    <span>D: </span>
+                    <span class="underline">
+                      {{ query.data.value.params.gridbox.size_z }}Å
+                    </span>
+                  </span>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <th colspan="2">Pose</th>
+              <td>{{ query.data.value.params.nrun }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -266,3 +428,24 @@ watchEffect(() => {
     </template>
   </Dialog>
 </template>
+
+<style scoped>
+.request-table th,
+.request-table td {
+  border: 1px solid black;
+  text-align: left;
+  padding-inline: 0.5ch;
+  text-wrap-mode: nowrap;
+}
+
+.request-table th {
+  background-color: beige;
+}
+
+.request-table td {
+  font-family: 'Google Sans Code';
+  background: white;
+  padding-left: 4px;
+  padding-block: 6px;
+}
+</style>

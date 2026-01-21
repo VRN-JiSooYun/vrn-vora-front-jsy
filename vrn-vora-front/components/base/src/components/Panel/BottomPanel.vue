@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { inject, useTemplateRef, watchEffect, type Ref } from 'vue'
+import {
+  inject,
+  useTemplateRef,
+  watchEffect,
+  type Ref,
+  type ShallowRef,
+} from 'vue'
 import { DefaultLayout, type Layout } from '../../types/layout'
 
 import { ResizeHandle, useResize } from '../Resize'
@@ -33,7 +39,9 @@ watchEffect(() => {
   }
 })
 
-const headerHeight = useElementBounding(useTemplateRef('header')).height
+const headerHeight: ShallowRef<number> = useElementBounding(
+  useTemplateRef('header'),
+).height
 </script>
 
 <template>
