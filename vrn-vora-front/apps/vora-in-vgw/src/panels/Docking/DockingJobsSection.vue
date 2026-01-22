@@ -10,6 +10,11 @@ import LoadDialog from './LoadDialog.vue'
 import { useDialog } from '../../dialog/useDialog'
 import { useNotificationStore } from '../../notification/store'
 import { useServiceStatusStore } from '../../status/ServiceStatusStore'
+import type { SetMakeFormParams } from './types'
+
+defineProps<{
+  setMakeForm?: (params: SetMakeFormParams) => void
+}>()
 
 const date = ref(new Date())
 const dateInputValue = computed(() => format(date.value, 'yyyy-MM'))
@@ -210,5 +215,8 @@ defineExpose({
     </section>
   </PanelSection>
 
-  <LoadDialog :dialog="loadDialog" />
+  <LoadDialog
+    :dialog="loadDialog"
+    :setMakeForm="setMakeForm"
+  />
 </template>

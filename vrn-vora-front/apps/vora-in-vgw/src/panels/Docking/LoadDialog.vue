@@ -13,9 +13,11 @@ import {
 import { useVoraMolstar } from '../../voramolstar/store'
 import { useNotificationStore } from '../../notification/store'
 import { AgGridTheme } from '../../ag-grid-vue/config'
+import type { SetMakeFormParams } from './types'
 
 const props = defineProps<{
   dialog: ReturnType<typeof useDialog<string, unknown, unknown>>
+  setMakeForm?: (params: SetMakeFormParams) => void
 }>()
 
 const user = useUser()
@@ -137,11 +139,12 @@ props.dialog.onConfirm(async () => {
     }
     return
   }
+
   if (currentTab.value === 'request' && query.data.value) {
-    const filename = query.data.value.original_pdb
-      .split(`/${query.data.value.id}/`)
-      .at(-1)!
-    const file = await dockingClient.getJobFile(query.data.value.id, filename)
+    const res = query.data.value
+
+    const filename = res.original_pdb.split(`/${res.id}/`).at(-1)!
+    const file = await dockingClient.getJobFile(res.id, filename)
 
     const entry = await vm$.addDataFromFile(file)
     if (entry == null) {
@@ -149,7 +152,33 @@ props.dialog.onConfirm(async () => {
       // return
     }
 
-    // TODO set forms
+    const NeutralPH = 7.4
+    props.setMakeForm?.({
+      program: res.params.program as 'autodock_gpu' | 'glide',
+      proteinChains: res.params.protein.chain_ids.map((chain) => ({
+        id: entry!.data.ref + '____' + chain,
+        chain,
+        entryRef: entry!.data.ref,
+      })),
+      ligands: res.params.ligands.map((ligand) => ({
+        name: ligand.name,
+        smiles: ligand.smiles,
+        ph: NeutralPH,
+        pkaAdjust: false,
+      })),
+      dockingBox: {
+        centerX: res.params.gridbox.center_x,
+        centerY: res.params.gridbox.center_y,
+        centerZ: res.params.gridbox.center_z,
+        width: res.params.gridbox.size_x,
+        height: res.params.gridbox.size_y,
+        depth: res.params.gridbox.size_z,
+      },
+      pose: res.params.nrun,
+      jobName: res.name + '_copied',
+    })
+
+    currentTab.value = 'result' // reset tab to result
 
     return
   }
@@ -346,7 +375,7 @@ watchEffect(() => {
             </tr>
             <tr>
               <th rowspan="3">Parameter</th>
-              <th rowspan="2">DockingBox</th>
+              <th rowspan="2">Docking Box</th>
               <th>Position</th>
               <td>
                 <span class="flex flex-col gap-0.5">
@@ -439,7 +468,8 @@ watchEffect(() => {
 }
 
 .request-table th {
-  background-color: beige;
+  background-color: #a768ff;
+  color: white;
 }
 
 .request-table td {
