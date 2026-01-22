@@ -50,22 +50,22 @@ export const useServiceStatusStore = defineStore('serviceStatus', () => {
         }
       })
 
-    voraClient
-      .health()
-      .then(() => {
-        voraServerHealth.value = {
-          name: 'VORA',
-          isHealthy: true,
-          checkedAt: new Date(),
-        }
-      })
-      .catch(() => {
-        voraServerHealth.value = {
-          name: 'VORA',
-          isHealthy: false,
-          checkedAt: new Date(),
-        }
-      })
+    // voraClient
+    //   .health()
+    //   .then(() => {
+    //     voraServerHealth.value = {
+    //       name: 'VORA',
+    //       isHealthy: true,
+    //       checkedAt: new Date(),
+    //     }
+    //   })
+    //   .catch(() => {
+    //     voraServerHealth.value = {
+    //       name: 'VORA',
+    //       isHealthy: false,
+    //       checkedAt: new Date(),
+    //     }
+    //   })
   }
 
   checkServicesHealth()
