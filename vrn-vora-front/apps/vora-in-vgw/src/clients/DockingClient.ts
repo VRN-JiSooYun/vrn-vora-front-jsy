@@ -297,6 +297,18 @@ class DockingClient {
        * Etc/UTC based local time string
        */
       ended_at?: string | null
+      /**
+       * virtual url for original pdbx file
+       *
+       * @example - 'http://docking-storage:9000/docking-storage/ea6213ed-6aaa-4828-a7d6-18433d23ee5a/8UW9_A_B_E17K_TERREMOTO.cif'
+       */
+      original_pdb: string
+      /**
+       * virtual url for prepared pdb file
+       *
+       * @example - 'http://docking-storage:9000/docking-storage/ea6213ed-6aaa-4828-a7d6-18433d23ee5a/8UW9_A_B_E17K_TERREMOTO_A.pdb'
+       */
+      prepared_pdb: string
     }
     return await this.base
       .get<{

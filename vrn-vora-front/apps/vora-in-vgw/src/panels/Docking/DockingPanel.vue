@@ -6,11 +6,18 @@ import DockingMakeSection from './DockingMakeSection.vue'
 import DockingJobsSection from './DockingJobsSection.vue'
 
 const jobSection = useTemplateRef('jobsection')
+const makeSection = useTemplateRef('makesection')
 </script>
 
 <template>
   <PanelBase title="Docking">
-    <DockingMakeSection @jobcreated="jobSection?.refetch()" />
-    <DockingJobsSection ref="jobsection" />
+    <DockingMakeSection
+      ref="makesection"
+      @jobcreated="jobSection?.refetch()"
+    />
+    <DockingJobsSection
+      ref="jobsection"
+      :setMakeForm="makeSection?.setForm"
+    />
   </PanelBase>
 </template>

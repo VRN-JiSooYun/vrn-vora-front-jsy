@@ -9,7 +9,7 @@ import {
 } from '@vrn-vora-front/components-base'
 import { dockingClient } from '../../clients/DockingClient'
 import DockingLigandFieldset from './DockingLigandFieldset.vue'
-import type { LigandForDocking } from './types'
+import type { LigandForDocking, SetMakeFormParams } from './types'
 import { useVoraMolstar } from '../../voramolstar/store'
 import { useUser } from '../../user/store'
 import { computedObservable } from '../../utils/composable/rxjs'
@@ -494,6 +494,22 @@ async function tryMakeDockingJob() {
       })
     })
 }
+
+defineExpose({
+  setForm: (params: SetMakeFormParams) => {
+    program.value = params.program
+    proteinChains.value = params.proteinChains
+    ligands.value = params.ligands
+    dockingBoxX.value = params.dockingBox.centerX
+    dockingBoxY.value = params.dockingBox.centerY
+    dockingBoxZ.value = params.dockingBox.centerZ
+    dockingBoxWidth.value = params.dockingBox.width
+    dockingBoxHeight.value = params.dockingBox.height
+    dockingBoxDepth.value = params.dockingBox.depth
+    pose.value = params.pose
+    jobName.value = params.jobName
+  },
+})
 </script>
 
 <template>

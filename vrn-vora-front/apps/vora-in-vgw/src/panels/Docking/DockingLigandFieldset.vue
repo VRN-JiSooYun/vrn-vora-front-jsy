@@ -8,6 +8,7 @@ import { dockingClient } from '../../clients/DockingClient'
 import type { LigandForDocking } from './types'
 import ChemDraw from '../../chemdraw/ChemDraw.vue'
 import { useNotificationStore } from '../../notification/store'
+import { smilesToCode } from './LigandLabelGen'
 
 const props = defineProps<{
   ligands: LigandForDocking[] // required
@@ -55,7 +56,7 @@ function openEditorWithNothing() {
   editingDetails.originalPh = NeutralPH
   editingDetails.originalPkaAdjust = false
 
-  editingDetails.workingName = `i${(props.ligands.length + 1).toString().padStart(3, '0')}`
+  editingDetails.workingName = ''
   editingDetails.workingSmiles = ''
   editingDetails.workingSmilesValid = 'checking'
   editingDetails.workingPh = NeutralPH
@@ -218,7 +219,7 @@ function handlePaste(event: ClipboardEvent) {
         }
 
         emit('addligand', {
-          name: `i${(props.ligands.length + 1).toString().padStart(3, '0')}`,
+          name: smilesToCode(smiles),
           smiles,
           ph: NeutralPH,
           pkaAdjust: false,
