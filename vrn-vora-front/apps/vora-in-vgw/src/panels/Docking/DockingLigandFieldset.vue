@@ -168,8 +168,13 @@ function completeEdit() {
       return
     }
 
+    const currnetName = editingDetails.workingName.trim().replaceAll(' ', '_')
+
     emit('addligand', {
-      name: editingDetails.workingName.trim().replaceAll(' ', '_'),
+      name:
+        currnetName.length > 0
+          ? currnetName
+          : smilesToCode(editingDetails.workingSmiles),
       smiles: editingDetails.workingSmiles,
       ph: editingDetails.workingPh,
       pkaAdjust: editingDetails.workingPkaAdjust,
@@ -473,8 +478,7 @@ function handlePaste(event: ClipboardEvent) {
           class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] cursor-pointer disabled:bg-black/50 disabled:cursor-not-allowed"
           :disabled="
             editingDetails.workingSmilesValid !== 'valid' ||
-            editingDetails.workingSmiles.length === 0 ||
-            editingDetails.workingName.trim().length === 0
+            editingDetails.workingSmiles.length === 0
           "
           @click="completeEdit"
         >
