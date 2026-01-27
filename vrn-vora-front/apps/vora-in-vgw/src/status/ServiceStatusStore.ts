@@ -2,7 +2,6 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { dockingClient } from '../clients/DockingClient'
 import { superposeClient } from '../clients/SuperposeClient'
-import voraClient from '../clients/VORAClient'
 
 type ServiceStatus = {
   name: string
@@ -13,7 +12,6 @@ type ServiceStatus = {
 export const useServiceStatusStore = defineStore('serviceStatus', () => {
   const dockingServerHealth = ref<ServiceStatus>()
   const superposeServerHealth = ref<ServiceStatus>()
-  const voraServerHealth = ref<ServiceStatus>()
 
   function checkServicesHealth() {
     dockingClient
@@ -49,27 +47,10 @@ export const useServiceStatusStore = defineStore('serviceStatus', () => {
           checkedAt: new Date(),
         }
       })
-
-    voraClient
-      .health()
-      .then(() => {
-        voraServerHealth.value = {
-          name: 'VORA',
-          isHealthy: true,
-          checkedAt: new Date(),
-        }
-      })
-      .catch(() => {
-        voraServerHealth.value = {
-          name: 'VORA',
-          isHealthy: false,
-          checkedAt: new Date(),
-        }
-      })
   }
 
   checkServicesHealth()
   setInterval(checkServicesHealth, 10000)
 
-  return { dockingServerHealth, superposeServerHealth, voraServerHealth }
+  return { dockingServerHealth, superposeServerHealth }
 })

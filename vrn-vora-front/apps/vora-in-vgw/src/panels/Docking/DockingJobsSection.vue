@@ -10,6 +10,11 @@ import LoadDialog from './LoadDialog.vue'
 import { useDialog } from '../../dialog/useDialog'
 import { useNotificationStore } from '../../notification/store'
 import { useServiceStatusStore } from '../../status/ServiceStatusStore'
+import type { SetMakeFormParams } from './types'
+
+defineProps<{
+  setMakeForm?: (params: SetMakeFormParams) => void
+}>()
 
 const date = ref(new Date())
 const dateInputValue = computed(() => format(date.value, 'yyyy-MM'))
@@ -133,8 +138,10 @@ defineExpose({
             :class="{
               'border-l-neutral-400': job.status === 'running',
               'border-l-green-400': job.status === 'completed',
-              'border-l-red-400': job.status === 'failed',
+              'border-l-red-400 disabled:cursor-not-allowed':
+                job.status === 'failed',
             }"
+            :disabled="job.status === 'failed'"
             @click="job.status === 'completed' && loadDialog.reveal(job.id)"
           >
             <div class="text-sm font-semibold">
@@ -170,7 +177,7 @@ defineExpose({
 
             <details
               v-if="job.status === 'failed' && job.result"
-              class="flex flex-col items-start"
+              class="flex flex-col items-start cursor-pointer"
             >
               <summary class="font-semibold text-red-600">
                 {{ job.result.error_type }}
@@ -208,5 +215,8 @@ defineExpose({
     </section>
   </PanelSection>
 
-  <LoadDialog :dialog="loadDialog" />
+  <LoadDialog
+    :dialog="loadDialog"
+    :setMakeForm="setMakeForm"
+  />
 </template>

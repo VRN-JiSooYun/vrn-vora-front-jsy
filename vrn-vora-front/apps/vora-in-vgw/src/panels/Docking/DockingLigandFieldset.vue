@@ -8,8 +8,7 @@ import { dockingClient } from '../../clients/DockingClient'
 import type { LigandForDocking } from './types'
 import ChemDraw from '../../chemdraw/ChemDraw.vue'
 import { useNotificationStore } from '../../notification/store'
-import { vFocus } from '../../utils/directives/focus'
-import { vOnClickOutside } from '@vueuse/components'
+import { smilesToCode } from './LigandLabelGen'
 
 const props = defineProps<{
   ligands: LigandForDocking[] // required
@@ -26,23 +25,11 @@ const noti$ = useNotificationStore()
 
 const NeutralPH = 7.4
 
-const isSimpleLigandNameEditing = ref(null as string | null)
-const isSimpleLigandNameEditingInProgress = ref('')
-function startSimpleEditingLigandName(currentLigandName: string) {
-  isSimpleLigandNameEditingInProgress.value = currentLigandName
-  isSimpleLigandNameEditing.value = currentLigandName
-}
-function closeSimpleEditingLigandName() {
-  isSimpleLigandNameEditing.value = null
-  isSimpleLigandNameEditingInProgress.value = ''
-}
-
 function submitNewLigandName(ligand: LigandForDocking, newName: string) {
   emit('updateligand', ligand.smiles, {
     ...ligand,
     name: newName.trim().replaceAll(' ', '_'),
   })
-  closeSimpleEditingLigandName()
 }
 
 const editingDetails = reactive({
@@ -69,7 +56,7 @@ function openEditorWithNothing() {
   editingDetails.originalPh = NeutralPH
   editingDetails.originalPkaAdjust = false
 
-  editingDetails.workingName = `i${(props.ligands.length + 1).toString().padStart(3, '0')}`
+  editingDetails.workingName = ''
   editingDetails.workingSmiles = ''
   editingDetails.workingSmilesValid = 'checking'
   editingDetails.workingPh = NeutralPH
@@ -181,8 +168,13 @@ function completeEdit() {
       return
     }
 
+    const currnetName = editingDetails.workingName.trim().replaceAll(' ', '_')
+
     emit('addligand', {
-      name: editingDetails.workingName.trim().replaceAll(' ', '_'),
+      name:
+        currnetName.length > 0
+          ? currnetName
+          : smilesToCode(editingDetails.workingSmiles),
       smiles: editingDetails.workingSmiles,
       ph: editingDetails.workingPh,
       pkaAdjust: editingDetails.workingPkaAdjust,
@@ -232,7 +224,7 @@ function handlePaste(event: ClipboardEvent) {
         }
 
         emit('addligand', {
-          name: `i${(props.ligands.length + 1).toString().padStart(3, '0')}`,
+          name: smilesToCode(smiles),
           smiles,
           ph: NeutralPH,
           pkaAdjust: false,
@@ -310,11 +302,11 @@ function handlePaste(event: ClipboardEvent) {
             autoHide: 'never',
           },
         }"
-        class="mb-1 relative h-[170px] bg-white rounded-sm overflow-x-auto select-auto"
+        class="mb-1 relative h-[176px] bg-white rounded-sm overflow-x-auto select-auto"
         @paste="handlePaste"
       >
         <div
-          class="px-[10px] h-[170px] flex flex-row items-center flex-nowrap gap-2"
+          class="px-[10px] min-w-fit h-[176px] flex flex-row items-center flex-nowrap gap-2"
         >
           <!-- per element -->
           <div
@@ -323,37 +315,27 @@ function handlePaste(event: ClipboardEvent) {
             class="group/element border border-gray-500 shadow-md/20 relative"
           >
             <p
-              class="w-[200px] text-xs text-white flex flex-row bg-black/50 px-1"
+              class="w-[200px] text-xs google-sans-code text-white flex flex-row justify-between gap-1 bg-black/50 px-1 pt-0.5 pb-1"
             >
-              <span
-                v-show="isSimpleLigandNameEditing !== ligand.name"
-                class="font-semibold flex-1 truncate"
-                :title="ligand.name"
-                @dblclick="startSimpleEditingLigandName(ligand.name)"
-              >
-                {{ ligand.name }}
-              </span>
-
               <input
-                v-if="isSimpleLigandNameEditing === ligand.name"
-                v-model="isSimpleLigandNameEditingInProgress"
-                v-focus
-                v-on-click-outside="closeSimpleEditingLigandName"
+                required
+                minlength="1"
                 type="text"
-                class="bg-white text-black rounded-sm outline-1 pl-1"
-                @keydown.esc="closeSimpleEditingLigandName"
-                @keydown.enter="
-                  (isSimpleLigandNameEditing?.trim() ?? '').length > 0 &&
-                  submitNewLigandName(
-                    ligand,
-                    isSimpleLigandNameEditingInProgress,
-                  )
+                class="flex-1 min-w-0 bg-white text-black rounded-sm outline-1 pl-1 invalid:outline-2 invalid:outline-red-600"
+                :value="ligand.name"
+                @input="
+                  (event) =>
+                    (event.target as HTMLInputElement).value.length > 0 &&
+                    submitNewLigandName(
+                      ligand,
+                      (event.target as HTMLInputElement).value,
+                    )
                 "
               />
 
               <span
                 v-if="ligand.pkaAdjust"
-                class="shrink-0 flex flex-row items-center gap-1"
+                class="shrink-0 flex-nowrap flex flex-row items-center gap-1"
               >
                 <IconifyIcon
                   collection="mdi"
@@ -496,8 +478,7 @@ function handlePaste(event: ClipboardEvent) {
           class="w-full bg-purple-800 hover:bg-purple-900 text-white font-bold text-xs py-[3px] cursor-pointer disabled:bg-black/50 disabled:cursor-not-allowed"
           :disabled="
             editingDetails.workingSmilesValid !== 'valid' ||
-            editingDetails.workingSmiles.length === 0 ||
-            editingDetails.workingName.trim().length === 0
+            editingDetails.workingSmiles.length === 0
           "
           @click="completeEdit"
         >

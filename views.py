@@ -126,7 +126,7 @@ def docking_get_my_job(request: HttpRequest, job_id: str):
     if(request.method != "GET"): return HttpResponse(status=400)
 
     return docking_query_db(
-        sql = "SELECT * FROM docking_jobs WHERE user_id = :uid and id = :jid",
+        sql = "SELECT docking_jobs.*, proteins.original_pdb, proteins.prepared_pdb FROM docking_jobs JOIN proteins on docking_jobs.id = proteins.docking_job_id WHERE user_id = :uid and docking_jobs.id = :jid",
         params = { "uid": request.user.username, "jid": job_id }, # type: ignore
         limit = 1,
         offset = 0,

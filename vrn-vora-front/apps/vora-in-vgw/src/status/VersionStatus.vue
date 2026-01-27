@@ -1,33 +1,178 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { formatISO } from 'date-fns'
+import { useDialog } from '../dialog/useDialog'
+import Dialog from '../dialog/Dialog.vue'
 
 const appVersion = __APP_VERSION__ ? 'v' + __APP_VERSION__ : 'unknown'
 const buildDate = __APP_BUILD_DATE__
   ? formatISO(new Date(__APP_BUILD_DATE__))
   : 'unknown'
 
-const isVersionOrBuildDate = ref<'version' | 'buildDate'>('version')
+const dialog = useDialog()
 </script>
 
 <template>
   <div
     class="pl-2 pr-1.5 h-full grid place-content-center google-sans-code text-xs text-white cursor-pointer"
-    :class="{
-      'bg-black/40': isVersionOrBuildDate === 'buildDate',
-    }"
+    :class="{ 'bg-black/40': dialog.isRevealed.value }"
     :title="`${appVersion} | Build Date: ${buildDate}`"
-    @click="
-      isVersionOrBuildDate =
-        isVersionOrBuildDate === 'version' ? 'buildDate' : 'version'
-    "
+    @click="dialog.isRevealed.value ? dialog.close() : dialog.reveal()"
   >
-    <span>
-      <template v-if="isVersionOrBuildDate === 'version'">
-        {{ appVersion }}
-      </template>
-
-      <template v-else> Build Date: {{ buildDate }} </template>
-    </span>
+    <span v-if="!dialog.isRevealed.value"> {{ appVersion }} </span>
+    <span v-else> {{ buildDate }} </span>
   </div>
+  <Dialog
+    title="VORA Version History"
+    :dialog="dialog"
+    class="w-[50vw] min-w-[500px] max-w-[800px] h-[80vh] min-h-[400px] max-h-[650px] overflow-auto noto-sans-kr"
+  >
+    <div class="p-4 pb-6 flex flex-col gap-5">
+      <section>
+        <h1>v2.0.6</h1>
+        <time>2025-01-27</time>
+
+        <ul>
+          <li>
+            Docking MakeSection Ligand ListView에서 항상 Label 변경하도록 수정
+          </li>
+          <li>
+            Docking MakeSection Ligand 붙여넣기시 기본 Label 값은 Hash하여
+            생성하도록 변경 (ABCD-EFGH)
+          </li>
+          <li>
+            Docking LoadDialog에서 Request Input, Parameter를 확인하고 해당
+            값으로 MakeSection을 구성할 수 있는 기능 추가
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h1>v2.0.5</h1>
+        <time>2025-01-20</time>
+        <ul>
+          <li>TreeSection CIF Export 기능 최적화</li>
+          <li>Docking Jobs Polling 기능 최적화</li>
+          <li>Docking MakeSection Ligand Validation 기능 최적화</li>
+          <li>
+            Docking MakeSection Ligand ChemDraw 작성시 Canvas가 예측불가능하게
+            회전하거나 변경되는 문제 수정 (RDKit sanitize 제거)
+          </li>
+          <li>
+            현재 페이지에서 생성한 Docking Job이 완료되면 Dialog 없이 즉시
+            Load하는 기능 추가
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h1>v2.0.4</h1>
+        <time>2025-01-13</time>
+        <ul>
+          <li>Show Polar Hydrogens Only 실행속도 개선</li>
+          <li>Docking 요청시 filename whitespace로 인한 버그 수정</li>
+          <li>Docking Jobs Section에서 Error 메시지 표현</li>
+          <li>
+            sdf 파일이 Include 된 상태에서 Align 기능이 작동하지 않는 문제 수정
+          </li>
+          <li>
+            Align된 Structure로부터 Docking Box가 최초 좌표 기반으로 생성되는
+            문제 수정
+          </li>
+          <li>Align된 데이터를 활용하는 기능 총 점검</li>
+          <li>
+            TreeSection 각 Row에서 해당 Structure cif 파일 Export 기능 추가
+          </li>
+          <li>ListSection에서 Cartoon 색상 최초값 ColorBox 제거</li>
+          <li>
+            Structure Entry 이름 변경시 SequencePanel에 반영되지 않는 문제 수정
+          </li>
+          <li>보안 강화</li>
+          <li>코드 개선</li>
+        </ul>
+      </section>
+
+      <section>
+        <h1>v2.0.3</h1>
+        <time>2025-12-29</time>
+        <ul>
+          <li>
+            이전과 같은 XYZ & WHD에 대해 Docking Box가 그려지지 않는 문제 수정
+          </li>
+          <li>
+            Docking Job의 Name 기본값을 email 전체가 아닌 local part만
+            사용하도록 변경
+          </li>
+          <li>
+            DataTable Include 이동 버튼 버그 수정 및 키보드 화살표로 이동할 수
+            있도록 기능 추가
+          </li>
+          <li>
+            Transparency Rendering 옵션 API 추가 'blended' | 'wboit' | 'dpoit'
+          </li>
+          <li>
+            Interaction을 켠 상태에서 Include 변경시 에러가 발생하는 문제 수정
+            (PromiseQueue 적용)
+          </li>
+          <li>보안 강화</li>
+        </ul>
+      </section>
+
+      <section>
+        <h1>v2.0.2</h1>
+        <time>2025-12-11</time>
+        <ul>
+          <li>DataTable 테이블 헤더에 Score별 설명 Tooltip 추가</li>
+          <li>
+            ChemDraw에 붙여넣었을때 SMILES가 계속 변경되는 문제 수정 (RDKit
+            sanitize 적용)
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h1>v2.0.1</h1>
+        <time>2025-12-10</time>
+        <ul>
+          <li>Docking 결과에 Pose Score 추가</li>
+          <li>Docking Make Section Ligand ListView에 pKa Adjust 버튼 추가</li>
+          <li>Sequence Panel Scrollbar UI 변경</li>
+        </ul>
+      </section>
+
+      <section>
+        <h1>v2.0.0</h1>
+        <time>2025-12-08</time>
+        <ul>
+          <li>VORA v2</li>
+        </ul>
+      </section>
+    </div>
+  </Dialog>
 </template>
+
+<style scoped>
+dialog {
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    h1 {
+      font-weight: bold;
+      font-size: 24px;
+      line-height: 24px;
+    }
+
+    time {
+      font-weight: 300;
+      font-size: 14px;
+    }
+
+    ul {
+      list-style-type: disc;
+      list-style-position: outside;
+      padding-left: 20px;
+    }
+  }
+}
+</style>

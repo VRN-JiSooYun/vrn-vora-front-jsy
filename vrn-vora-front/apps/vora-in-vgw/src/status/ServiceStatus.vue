@@ -9,7 +9,6 @@ const allServiceHealth = computed(
     [
       serviceStatus$.dockingServerHealth,
       serviceStatus$.superposeServerHealth,
-      serviceStatus$.voraServerHealth,
     ] as const,
 )
 
