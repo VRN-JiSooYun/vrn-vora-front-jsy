@@ -29,7 +29,7 @@ const dialog = useDialog()
     <div class="p-4 pb-6 flex flex-col gap-5">
       <section>
         <h1>v2.0.6</h1>
-        <time>2025-01-**</time>
+        <time>2025-01-27</time>
 
         <ul>
           <li>
