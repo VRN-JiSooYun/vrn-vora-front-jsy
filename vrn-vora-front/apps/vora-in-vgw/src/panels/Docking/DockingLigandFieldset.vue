@@ -306,7 +306,7 @@ function handlePaste(event: ClipboardEvent) {
         @paste="handlePaste"
       >
         <div
-          class="px-[10px] h-[176px] flex flex-row items-center flex-nowrap gap-2"
+          class="px-[10px] min-w-fit h-[176px] flex flex-row items-center flex-nowrap gap-2"
         >
           <!-- per element -->
           <div

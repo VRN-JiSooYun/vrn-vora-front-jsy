@@ -43,7 +43,6 @@ const dialog = useDialog()
             Docking LoadDialog에서 Request Input, Parameter를 확인하고 해당
             값으로 MakeSection을 구성할 수 있는 기능 추가
           </li>
-          <li>DataTable 각 컬럼별로 정렬 가능하도록 수정</li>
         </ul>
       </section>
 
