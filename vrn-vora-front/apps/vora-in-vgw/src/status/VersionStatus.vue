@@ -28,6 +28,25 @@ const dialog = useDialog()
   >
     <div class="p-4 pb-6 flex flex-col gap-5">
       <section>
+        <h1>v2.0.7</h1>
+        <time>2026-02-**</time>
+
+        <ul>
+          <li>
+            Docking LoadDialog에서 타이틀 우측 Program 추가
+          </li>
+          <li>
+            Docking LoadDialog에서 Result 탭의 Ligands를 추가
+            Smiles가 ChemDraw Canvas로 생성됨
+          </li>
+          <li>
+            Docking LoadDialog에서 Result 탭의 Ligand를 개별 선택하여
+            해당 Poses 리스트 체크 박스 선택 되도록 수정
+          </li>
+          <li>Poses 테이블 Smiles 필드 삭제</li>
+        </ul>
+      </section>
+      <section>
         <h1>v2.0.6</h1>
         <time>2025-01-27</time>
 

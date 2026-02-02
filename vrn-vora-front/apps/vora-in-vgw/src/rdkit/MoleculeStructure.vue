@@ -33,14 +33,13 @@ const props = withDefaults(
     drawingDelay: undefined,
   },
 )
-const canvasId = useId()
+const canvasRef = ref<HTMLCanvasElement | null>(null)
 
 // RDKit state reporting values
 const rdkitLoaded = ref(false)
 const rdkitError = ref(false)
 
 // Molecule state values
-const wasCalled = ref(false)
 // https://www.rdkitjs.com/#drawing-molecules-all-options
 const molDetails = reactive({
   width: props.width,
@@ -64,11 +63,15 @@ function isValid(m: JSMol | null) {
  * Validate the string representation of the molecule
  */
 function isValidMolString(s: string) {
-  const mol = rdkit.get_mol(s || 'invalid')
-  const isValidMol = isValid(mol)
-  mol?.delete()
-
-  return isValidMol
+  if (!s || !rdkit) return false
+  try {
+    const mol = rdkit.get_mol(s || 'invalid')
+    const isValidMol = isValid(mol)
+    mol?.delete()
+    return isValidMol
+  } catch (e) {
+    return false
+  }
 }
 
 /**
@@ -81,16 +84,16 @@ function getMolDetails(mol: JSMol | null, qmol: JSMol | null) {
     // reduce the list of objects to a single list object with all atoms and bonds
     const detailsMerged: { atoms: number[]; bonds: number[] } = details
       ? details.reduce(
-          (
-            acc: { atoms: number[]; bonds: number[] },
-            { atoms, bonds }: { atoms: number[]; bonds: number[] },
-          ) => ({
-            atoms: [...acc.atoms, ...atoms],
-            bonds: [...acc.bonds, ...bonds],
-          }),
-          { atoms: [], bonds: [] },
-        )
-      : details
+        (
+          acc: { atoms: number[]; bonds: number[] },
+          { atoms, bonds }: { atoms: number[]; bonds: number[] },
+        ) => ({
+          atoms: [...acc.atoms, ...atoms],
+          bonds: [...acc.bonds, ...bonds],
+        }),
+        { atoms: [], bonds: [] },
+      )
+      : { atoms: [], bonds: [] }
 
     return JSON.stringify({
       ...molDetails,
@@ -110,6 +113,8 @@ function getMolDetails(mol: JSMol | null, qmol: JSMol | null) {
  * Draw the molecule to the canvas, or return set the SVG variable
  */
 async function drawSVGorCanvas() {
+  if (!rdkit || !props.structure) return
+
   const mol = rdkit.get_mol(props.structure || 'invalid')
   const qmol = rdkit.get_qmol(props.subStructure || 'invalid')
   const isValidMol = isValid(mol)
@@ -121,11 +126,13 @@ async function drawSVGorCanvas() {
     svg.value = svgGenerated
   } else if (isValidMol) {
     await nextTick() // function needs to wait until canvas is rendered
-    const canvas = document.getElementById(canvasId) as HTMLCanvasElement
-    ;(mol as JSMol).draw_to_canvas_with_highlights(
-      canvas,
-      getMolDetails(mol, qmol),
-    )
+    const canvas = canvasRef.value
+    if (canvas) {
+      ;(mol as JSMol).draw_to_canvas_with_highlights(
+        canvas,
+        getMolDetails(mol, qmol),
+      )
+    }
   }
 
   /**
@@ -148,79 +155,65 @@ function draw() {
 }
 
 /**
- * Ensures draw() is only called once
- */
-function drawOnce() {
-  return () => {
-    if (wasCalled.value === false) {
-      wasCalled.value = true
-      draw()
-    }
-  }
-}
-
-/**
  * Load molecule on component mount
  */
 onMounted(() => {
-  new Promise((resolve, reject) => {
-    if (rdkit) {
-      resolve(rdkit)
-    } else {
-      reject(new Error('RDKit not loaded'))
-    }
-  })
-    .then(() => {
-      rdkitLoaded.value = true
-      try {
-        draw()
-      } catch (err) {
-        console.error(err)
-      }
-    })
-    .catch((err: unknown) => {
-      console.error(err)
-      rdkitError.value = true
-    })
-})
-
-/**
- * Redraw molecule on component update, or props changes
- */
-
-onUpdated(() => {
-  if (!rdkitError.value && rdkitLoaded && !props.svgMode) {
-    drawOnce()
+  if (rdkit) {
+    rdkitLoaded.value = true
+    draw()
+  } else {
+    rdkitError.value = true
+    console.error('RDKit not loaded')
   }
 })
 
-watch(props, () => draw())
+watch(
+  () => [props.structure, props.subStructure, props.width, props.height],
+  () => {
+    draw()
+  },
+)
 </script>
 
 <template>
-  <p v-if="rdkitError">Error loading renderer</p>
+  <div
+    v-if="rdkitError"
+    class="text-red-500 text-xs"
+  >
+    Error
+  </div>
 
-  <p v-if="!rdkitLoaded">Loading renderer</p>
+  <div
+    v-else-if="!rdkitLoaded"
+    class="text-gray-400 text-xs"
+  >
+    Loading...
+  </div>
 
   <span
     v-else-if="!isValidMolString(structure)"
     :title="`Cannot render structure: ${structure}`"
-  ></span>
+    class="text-gray-400 text-xs"
+  >
+    Invalid
+  </span>
 
   <div
     v-else-if="svgMode"
     :class="`molecule-structure-svg ${className}`"
     class="transition-all duration-200 ease-in-out"
-    :style="{ width: props.width, height: props.height }"
+    :style="{ width: props.width + 'px', height: props.height + 'px' }"
     v-html="svg"
   ></div>
 
   <div
     v-else
     :class="`molecule-canvas-container ${className}`"
+    class="flex items-center justify-center overflow-hidden"
+    :style="{ width: props.width + 'px', height: props.height + 'px' }"
   >
     <canvas
-      :id="canvasId"
+      ref="canvasRef"
       :title="structure"
       :width="width"
       :height="height"
