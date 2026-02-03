@@ -46,7 +46,7 @@ const query = useQuery({
   refetchOnWindowFocus: false,
 })
 
-const currentTab = ref<'result' | 'request'>('result')
+const currentTab = ref<'result' | 'parameters'>('result')
 
 const proteins = computed(() => {
   const data = query.data.value
@@ -104,11 +104,20 @@ function toggleLigandSelection(ligandName: string) {
   if (posesGridApi.value == null) return
 
   const isSelected = selectedLigandNames.value.includes(ligandName)
+  let firstMatchingIndex: number | null = null
+
   posesGridApi.value.forEachNode((node) => {
     if (node.data.name === ligandName) {
       node.setSelected(!isSelected)
+      if (firstMatchingIndex === null && node.rowIndex !== null) {
+        firstMatchingIndex = node.rowIndex
+      }
     }
   })
+
+  if (firstMatchingIndex !== null) {
+    posesGridApi.value.ensureIndexVisible(firstMatchingIndex, 'top')
+  }
 }
 
 props.dialog.onReveal((next) => (jobId.value = next))
@@ -185,7 +194,7 @@ props.dialog.onConfirm(async () => {
     return
   }
 
-  if (currentTab.value === 'request' && query.data.value) {
+  if (currentTab.value === 'parameters' && query.data.value) {
     const res = query.data.value
 
     const filename = res.original_pdb.split(`/${res.id}/`).at(-1)!
@@ -238,7 +247,7 @@ watchEffect(() => {
   <Dialog
     title="Load from Docking Job"
     :dialog="dialog"
-    class="w-[50vw] min-w-[500px] max-w-[800px] h-[80vh] min-h-[400px] max-h-[650px]"
+    class="w-[50vw] min-w-[500px] max-w-[800px] h-[90vh] min-h-[400px] max-h-[820px]"
   >
     <div
       v-if="jobId !== null && query.data.value"
@@ -258,42 +267,46 @@ watchEffect(() => {
           class="flex flex-row items-baseline gap-2 cursor-pointer group"
         >
           <h2
-            class="text-xs font-semibold text-black/50 group-hover:text-blue-400 tracking-wider"
+            class="text-l font-semibold text-black/50 group-hover:text-blue-400 tracking-wider"
           >
             Program
           </h2>
-          <p class="text-sm font-medium group-hover:text-blue-600">
+          <p class="text-l font-semibold group-hover:text-blue-600">
             {{
               query.data.value.program === 'autodock_gpu'
                 ? 'A Dock'
                 : query.data.value.program === 'glide'
-                  ? 'G Dock'
+                ? 'G Dock'
                   : 'Unknown Dock'
             }}
           </p>
         </div>
       </div>
 
-      <div class="flex flex-row gap-2">
+      <div class="flex flex-row gap-1 border-b border-black/10 mt-2">
         <button
           type="button"
-          class="underline-offset-3 cursor-pointer"
-          :class="{
-            'font-semibold underline': currentTab === 'result',
-          }"
-          @click="currentTab = 'result'"
+          class="px-4 py-2 text-sm font-semibold transition-all duration-200 rounded-t-md cursor-pointer"
+          :class="[
+            currentTab === 'parameters'
+              ? 'bg-purple-800 text-white font-bold shadow-sm'
+              : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700',
+          ]"
+          @click="currentTab = 'parameters'"
         >
-          Result
+          Parameters
         </button>
         <button
           type="button"
-          class="underline-offset-3 cursor-pointer"
-          :class="{
-            'font-semibold underline': currentTab === 'request',
-          }"
-          @click="currentTab = 'request'"
+          class="px-4 py-2 text-sm font-semibold transition-all duration-200 rounded-t-md cursor-pointer"
+          :class="[
+            currentTab === 'result'
+              ? 'bg-purple-800 text-white font-bold shadow-sm'
+              : 'bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700',
+          ]"
+          @click="currentTab = 'result'"
         >
-          Request
+          Result
         </button>
       </div>
 
@@ -447,7 +460,7 @@ watchEffect(() => {
             :rowData="poses"
             @first-data-rendered="
               (event: FirstDataRenderedEvent) => {
-                event.api.getDisplayedRowAtIndex(0)?.setSelected(true)
+                event.api.selectAll('all')
               }
             "
             @selection-changed="
@@ -460,7 +473,7 @@ watchEffect(() => {
       </div>
 
       <div
-        v-show="currentTab === 'request'"
+        v-show="currentTab === 'parameters'"
         class="flex-1 flex flex-col"
       >
         <table
@@ -589,7 +602,7 @@ watchEffect(() => {
           :disabled="selectedProteins.length + selectedPoses.length === 0"
           @click="props.dialog.confirm()"
         >
-          Load
+          {{ currentTab === 'result' ? 'Load Result' : 'Load Parameters' }}
         </button>
       </div>
     </template>
