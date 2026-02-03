@@ -9,11 +9,16 @@ import { AgGridVue } from 'ag-grid-vue3'
 import {
   type FirstDataRenderedEvent,
   type SelectionChangedEvent,
+  type GridApi,
+  type GridReadyEvent,
 } from 'ag-grid-community'
 import { useVoraMolstar } from '../../voramolstar/store'
 import { useNotificationStore } from '../../notification/store'
 import { AgGridTheme } from '../../ag-grid-vue/config'
 import type { SetMakeFormParams } from './types'
+import MoleculeStructure from '../../rdkit/MoleculeStructure.vue'
+import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
+import { IconifyIcon } from '@vrn-vora-front/components-base'
 
 const props = defineProps<{
   dialog: ReturnType<typeof useDialog<string, unknown, unknown>>
@@ -79,7 +84,47 @@ const poses = computed(() => {
 })
 const selectedPoses = ref<(typeof poses)['value']>([])
 
+const uniqueLigands = computed(() => {
+  const data = query.data.value
+  if (data == null || data.result.ligands == null) return []
+  return data.result.ligands.map((l) => ({ name: l.name, smiles: l.smiles }))
+})
+
+const selectedLigandNames = computed(() =>
+  Array.from(new Set(selectedPoses.value.map((p) => p.name))),
+)
+
+const posesGridApi = ref<GridApi | null>(null)
+const onPosesGridReady = (event: GridReadyEvent) => {
+  posesGridApi.value = event.api
+  event.api.sizeColumnsToFit()
+}
+
+function toggleLigandSelection(ligandName: string) {
+  if (posesGridApi.value == null) return
+
+  const isSelected = selectedLigandNames.value.includes(ligandName)
+  posesGridApi.value.forEachNode((node) => {
+    if (node.data.name === ligandName) {
+      node.setSelected(!isSelected)
+    }
+  })
+}
+
 props.dialog.onReveal((next) => (jobId.value = next))
+
+function copyToClipboard(text: string, label: string) {
+  navigator.clipboard.writeText(text).then(() => {
+    noti$.push({
+      service: 'docking',
+      type: 'success',
+      title: 'Copied to Clipboard',
+      detail: `${label} has been copied to clipboard.`,
+      duration: 2000,
+    })
+  })
+}
+
 props.dialog.onConfirm(async () => {
   if (currentTab.value === 'result') {
     const name = query.data.value?.name
@@ -199,9 +244,35 @@ watchEffect(() => {
       v-if="jobId !== null && query.data.value"
       class="w-full h-full overflow-x-auto p-2 flex flex-col gap-2"
     >
-      <h1 class="text-xl">
-        {{ query.data.value ? ' ' + query.data.value.name : '' }}
-      </h1>
+      <div
+        class="flex flex-row justify-between items-baseline border-b border-black/10 pb-1"
+      >
+        <h1
+          class="text-xl font-bold cursor-pointer hover:text-blue-600 transition-colors"
+        >
+          {{ query.data.value ? ' ' + query.data.value.name : '' }}
+        </h1>
+
+        <div
+          v-if="query.data.value?.program"
+          class="flex flex-row items-baseline gap-2 cursor-pointer group"
+        >
+          <h2
+            class="text-xs font-semibold text-black/50 group-hover:text-blue-400 tracking-wider"
+          >
+            Program
+          </h2>
+          <p class="text-sm font-medium group-hover:text-blue-600">
+            {{
+              query.data.value.program === 'autodock_gpu'
+                ? 'A Dock'
+                : query.data.value.program === 'glide'
+                  ? 'G Dock'
+                  : 'Unknown Dock'
+            }}
+          </p>
+        </div>
+      </div>
 
       <div class="flex flex-row gap-2">
         <button
@@ -255,25 +326,99 @@ watchEffect(() => {
           />
         </div>
 
+        <div class="flex flex-col gap-1">
+          <h2 class="font-semibold">Ligands</h2>
+          <OverlayScrollbarsComponent
+            :defer="true"
+            :options="{
+              scrollbars: { autoHide: 'never' },
+            }"
+            class="w-full bg-white rounded-sm border border-black/10"
+          >
+            <div class="flex flex-row gap-4 p-2 min-w-max">
+              <div
+                v-for="ligand in uniqueLigands"
+                :key="ligand.smiles"
+                class="flex flex-col items-center rounded-md border p-2 shadow-sm cursor-pointer transition-all duration-200 group relative"
+                :class="[
+                  selectedLigandNames.includes(ligand.name)
+                    ? 'bg-blue-100 border-blue-400 ring-2 ring-blue-300 ring-offset-1 scale-105 z-1'
+                    : 'bg-gray-50 border-black/5 hover:bg-blue-50',
+                ]"
+                @click="toggleLigandSelection(ligand.name)"
+              >
+                <div
+                  class="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                  title="Copy SMILES"
+                  @click.stop="copyToClipboard(ligand.smiles, 'SMILES')"
+                >
+                  <div
+                    class="size-5 flex items-center justify-center bg-white/80 rounded border transition-colors shadow-sm hover:bg-white"
+                    :class="[
+                      selectedLigandNames.includes(ligand.name)
+                        ? 'border-blue-300 text-blue-700'
+                        : 'border-black/10 text-black/50 hover:text-blue-600',
+                    ]"
+                  >
+                    <IconifyIcon
+                      collection="codicon"
+                      name="copy"
+                      class="text-[12px]"
+                    />
+                  </div>
+                </div>
+
+                <div
+                  class="text-xs font-bold mb-1 truncate w-[140px] text-center transition-colors"
+                  :class="[
+                    selectedLigandNames.includes(ligand.name)
+                      ? 'text-blue-700'
+                      : 'text-black/70 group-hover:text-blue-600',
+                  ]"
+                  :title="`Click to copy Name: ${ligand.name}`"
+                  @click.stop="copyToClipboard(ligand.name, 'Ligand Name')"
+                >
+                  {{ ligand.name }}
+                </div>
+                <MoleculeStructure
+                  :structure="ligand.smiles"
+                  :width="140"
+                  :height="100"
+                  :className="
+                    [
+                      'bg-white rounded border transition-colors',
+                      selectedLigandNames.includes(ligand.name)
+                        ? 'border-blue-300'
+                        : 'border-black/5 group-hover:border-blue-200',
+                    ].join(' ')
+                  "
+                  :svgMode="true"
+                />
+              </div>
+            </div>
+          </OverlayScrollbarsComponent>
+        </div>
+
         <div class="flex-1 flex flex-col">
           <h2 class="font-semibold">Poses</h2>
 
           <AgGridVue
             class="flex-1 h-full"
             :theme="AgGridTheme"
+            @grid-ready="onPosesGridReady"
             :getRowId="(event) => event.data.id"
             :columnDefs="[
-              { field: 'name', headerName: 'Name', initialWidth: 100 },
+              { field: 'name', headerName: 'Name', initialWidth: 200 },
               {
                 field: 'rank',
                 headerName: 'Rank',
-                initialWidth: 70,
+                initialWidth: 100,
                 cellClass: 'text-right',
               },
               {
                 field: 'docking_score',
                 headerName: 'Docking Score',
-                initialWidth: 110,
+                initialWidth: 140,
                 cellClass: 'text-right',
                 valueFormatter: (params) => {
                   const parsed = Number(params.value)
@@ -285,7 +430,7 @@ watchEffect(() => {
               {
                 field: 'pose_score',
                 headerName: 'Pose Score',
-                initialWidth: 110,
+                initialWidth: 140,
                 cellClass: 'text-right',
                 valueFormatter: (params) => {
                   const parsed = Number(params.value)
@@ -294,14 +439,7 @@ watchEffect(() => {
                   return parsed.toFixed(2)
                 },
               },
-              { field: 'cluster', headerName: 'Cluster', initialWidth: 70 },
-
-              {
-                field: 'smiles',
-                headerName: 'SMILES',
-                initialWidth: 100,
-                flex: 1,
-              },
+              { field: 'cluster', headerName: 'Cluster', initialWidth: 100 },
             ]"
             :rowSelection="{
               mode: 'multiRow',
