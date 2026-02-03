@@ -244,7 +244,9 @@ watchEffect(() => {
       v-if="jobId !== null && query.data.value"
       class="w-full h-full overflow-x-auto p-2 flex flex-col gap-2"
     >
-      <div class="flex flex-row justify-between items-baseline border-b border-black/10 pb-1">
+      <div
+        class="flex flex-row justify-between items-baseline border-b border-black/10 pb-1"
+      >
         <h1
           class="text-xl font-bold cursor-pointer hover:text-blue-600 transition-colors"
         >
@@ -255,7 +257,9 @@ watchEffect(() => {
           v-if="query.data.value?.program"
           class="flex flex-row items-baseline gap-2 cursor-pointer group"
         >
-          <h2 class="text-xs font-semibold text-black/50 group-hover:text-blue-400 tracking-wider">
+          <h2
+            class="text-xs font-semibold text-black/50 group-hover:text-blue-400 tracking-wider"
+          >
             Program
           </h2>
           <p class="text-sm font-medium group-hover:text-blue-600">
@@ -327,8 +331,8 @@ watchEffect(() => {
           <OverlayScrollbarsComponent
             :defer="true"
             :options="{
-            scrollbars: { autoHide: 'never' },
-          }"
+              scrollbars: { autoHide: 'never' },
+            }"
             class="w-full bg-white rounded-sm border border-black/10"
           >
             <div class="flex flex-row gap-4 p-2 min-w-max">
@@ -337,10 +341,10 @@ watchEffect(() => {
                 :key="ligand.smiles"
                 class="flex flex-col items-center rounded-md border p-2 shadow-sm cursor-pointer transition-all duration-200 group relative"
                 :class="[
-                selectedLigandNames.includes(ligand.name)
-                  ? 'bg-blue-100 border-blue-400 ring-2 ring-blue-300 ring-offset-1 scale-105 z-1'
-                  : 'bg-gray-50 border-black/5 hover:bg-blue-50',
-              ]"
+                  selectedLigandNames.includes(ligand.name)
+                    ? 'bg-blue-100 border-blue-400 ring-2 ring-blue-300 ring-offset-1 scale-105 z-1'
+                    : 'bg-gray-50 border-black/5 hover:bg-blue-50',
+                ]"
                 @click="toggleLigandSelection(ligand.name)"
               >
                 <div
@@ -351,10 +355,10 @@ watchEffect(() => {
                   <div
                     class="size-5 flex items-center justify-center bg-white/80 rounded border transition-colors shadow-sm hover:bg-white"
                     :class="[
-                    selectedLigandNames.includes(ligand.name)
-                      ? 'border-blue-300 text-blue-700'
-                      : 'border-black/10 text-black/50 hover:text-blue-600',
-                  ]"
+                      selectedLigandNames.includes(ligand.name)
+                        ? 'border-blue-300 text-blue-700'
+                        : 'border-black/10 text-black/50 hover:text-blue-600',
+                    ]"
                   >
                     <IconifyIcon
                       collection="codicon"
@@ -367,10 +371,10 @@ watchEffect(() => {
                 <div
                   class="text-xs font-bold mb-1 truncate w-[140px] text-center transition-colors"
                   :class="[
-                  selectedLigandNames.includes(ligand.name)
-                    ? 'text-blue-700'
-                    : 'text-black/70 group-hover:text-blue-600',
-                ]"
+                    selectedLigandNames.includes(ligand.name)
+                      ? 'text-blue-700'
+                      : 'text-black/70 group-hover:text-blue-600',
+                  ]"
                   :title="`Click to copy Name: ${ligand.name}`"
                   @click.stop="copyToClipboard(ligand.name, 'Ligand Name')"
                 >
@@ -380,13 +384,15 @@ watchEffect(() => {
                   :structure="ligand.smiles"
                   :width="140"
                   :height="100"
-                  class="bg-white rounded border transition-colors"
-                  :svgMode=true
-                  :class="[
-                  selectedLigandNames.includes(ligand.name)
-                    ? 'border-blue-300'
-                    : 'border-black/5 group-hover:border-blue-200',
-                ]"
+                  :className="
+                    [
+                      'bg-white rounded border transition-colors',
+                      selectedLigandNames.includes(ligand.name)
+                        ? 'border-blue-300'
+                        : 'border-black/5 group-hover:border-blue-200',
+                    ].join(' ')
+                  "
+                  :svgMode="true"
                 />
               </div>
             </div>
