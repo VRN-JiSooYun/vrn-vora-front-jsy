@@ -353,6 +353,7 @@ function handlePaste(event: ClipboardEvent) {
                 :structure="ligand.smiles"
                 :width="200"
                 :height="130"
+                :svgMode=true
                 className="rounded-lg"
               />
               <div

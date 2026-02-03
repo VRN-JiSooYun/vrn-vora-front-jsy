@@ -97,6 +97,7 @@ const selectedLigandNames = computed(() =>
 const posesGridApi = ref<GridApi | null>(null)
 const onPosesGridReady = (event: GridReadyEvent) => {
   posesGridApi.value = event.api
+  event.api.sizeColumnsToFit()
 }
 
 function toggleLigandSelection(ligandName: string) {
@@ -379,7 +380,8 @@ watchEffect(() => {
                   :structure="ligand.smiles"
                   :width="140"
                   :height="100"
-                  class-name="bg-white rounded border transition-colors"
+                  class="bg-white rounded border transition-colors"
+                  :svgMode=true
                   :class="[
                   selectedLigandNames.includes(ligand.name)
                     ? 'border-blue-300'
