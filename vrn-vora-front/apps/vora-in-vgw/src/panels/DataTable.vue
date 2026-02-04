@@ -404,7 +404,7 @@ function setStars(model: VoraModel, stars: 0 | 1 | 2 | 3) {
             </td>
             <td data-target-header="title">
               <span
-                class="inline-block w-0 overflow-visible"
+                class="inline-block w-full overflow-visible"
                 :title="row.model.label"
               >
                 {{ row.model.label }}
