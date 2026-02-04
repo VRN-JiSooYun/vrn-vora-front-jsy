@@ -44,6 +44,8 @@ import SequencePanel from './panels/Sequence/SequencePanel.vue'
 import LogoContextMenu from './metadata/LogoContextMenu.vue'
 import LabelReprButtonGroup from './toolbar/LabelReprButtonGroup.vue'
 import { loadFile } from './utils/functions/file'
+import { dockingClient } from './clients/DockingClient'
+import { isSmiles } from './composables/useFormValidation'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -60,6 +62,89 @@ const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
 
 const { layout, setCommander } = useLayoutStore()
 const logoContextMenu = useTemplateRef('logoContextMenu')
+
+useEventListener(window, 'paste', async (event: ClipboardEvent) => {
+  const target = event.target as HTMLElement
+  if (
+    ['INPUT', 'TEXTAREA'].includes(target.tagName) ||
+    target.isContentEditable
+  ) {
+    return
+  }
+
+  // 1. Docking panel check
+  if (layout.rightPanel.open && layout.rightPanel.active === 'docking') {
+    return
+  }
+
+  const text = event.clipboardData?.getData('text')
+  if (!text) return
+
+  const trimmed = text.trim()
+
+  // 2. SMILSE Validation Check (Local)
+  if (isSmiles(trimmed) !== null) {
+    return
+  }
+
+  const noti$ = useNotificationStore()
+  const loadingId = noti$.push({
+    type: 'progress',
+    service: 'docking',
+    title: 'Generating 3D Conformer',
+    detail: trimmed,
+    progress: Number.POSITIVE_INFINITY,
+  })
+
+  // 3. Call Docking Server API
+  try {
+      const res = await dockingClient.generate3DConformer(trimmed)
+
+      // Calculate next available filename
+      const usedNumbers = new Set<number>()
+      // Allow label to start with Conformer_XX and optionally have extension or (N) suffix
+      // This is more robust than strict .sdf ending
+      const pattern = /^Conformer_(\d+)/
+
+      for (const entry of vm$.entries) {
+        const label = entry.data.obj?.label
+
+        if (label) {
+          const match = label.match(pattern)
+          if (match) {
+            const num = parseInt(match[1], 10)
+            usedNumbers.add(num)
+          }
+        }
+      }
+
+      const nextNum = usedNumbers.size > 0 ? Math.max(...usedNumbers) + 1 : 1
+
+      const filename = `Conformer_${nextNum.toString().padStart(2, '0')}.sdf`      // 4. Load conformer
+      const blob = new Blob([res.conformer], { type: 'chemical/x-mdl-sdfile' })
+      const file = new File([blob], filename, {
+        type: 'chemical/x-mdl-sdfile',
+      })
+
+      await vm$.addDataFromFile(file)
+
+      noti$.push({
+        type: 'success',
+        service: 'docking',
+        title: '3D Conformer Loaded',
+        detail: `Energy: ${res.energy.toFixed(2)}`,
+      })
+  } catch (e) {
+    noti$.push({
+      type: 'error',
+      service: 'docking',
+      title: 'Failed to generate conformer',
+      detail: 'API Error or Invalid SMILES',
+    })
+  } finally {
+    noti$.remove(loadingId)
+  }
+})
 
 if (import.meta.env.PROD) {
   onMounted(function set_double_checking_on_leaving_window() {

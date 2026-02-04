@@ -96,22 +96,33 @@ class DockingClient {
    */
   async generate3DConformer(
     smiles: string,
-    // generation_methods: string[],
-    // max_attempts: number,
-    // num_confs: number,
-    // optimization_method: string,
-    // max_iters: number,
-    // return_format: string,
-    // random_seed: number,
+    options: {
+      generation_methods?: string[]
+      num_confs?: number
+      optimization_method?: string
+      return_format?: string
+    } = {},
   ) {
-    return await this.base.post('3dconformer', {
+    const {
+      generation_methods = ['ETKDGv3'],
+      num_confs = 3,
+      optimization_method = 'MMFF94s',
+      return_format = 'sdf',
+    } = options
+
+    return await this.base.post<{
+      generation_method: string
+      energy: number
+      conformer: string
+      format: string
+    }>('3dconformer', {
       smiles,
-      generation_methods: ['ETKDG', 'ETKDGv2', 'ETKDGv3', 'srETKDGv3'],
+      generation_methods,
       max_attempts: 1000,
-      num_confs: 10,
-      optimization_method: 'MMFF94s',
+      num_confs,
+      optimization_method,
       max_iters: 1000,
-      return_format: 'sdf',
+      return_format,
       random_seed: 0,
     })
   }
