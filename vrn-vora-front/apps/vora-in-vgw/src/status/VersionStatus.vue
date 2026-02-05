@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { formatISO } from 'date-fns'
 import { useDialog } from '../dialog/useDialog'
 import Dialog from '../dialog/Dialog.vue'
@@ -9,6 +10,14 @@ const buildDate = __APP_BUILD_DATE__
   : 'unknown'
 
 const dialog = useDialog()
+
+onMounted(() => {
+  const confirmedVersion = localStorage.getItem('vora-version-confirmed')
+  if (confirmedVersion !== appVersion && appVersion !== 'unknown') {
+    dialog.reveal()
+    localStorage.setItem('vora-version-confirmed', appVersion)
+  }
+})
 </script>
 
 <template>
@@ -32,6 +41,9 @@ const dialog = useDialog()
         <time>2026-02-**</time>
 
         <ul>
+          <li>
+            VORA 업데이트시 Version 정보 팝업 자동 호출
+          </li>
           <li>
             Docking Jobs 팝업에서 타이틀 우측 Program 추가
           </li>
