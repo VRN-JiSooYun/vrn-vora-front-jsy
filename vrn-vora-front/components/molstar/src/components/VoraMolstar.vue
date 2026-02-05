@@ -37,6 +37,7 @@ defineExpose({
 <template>
   <div
     ref="container"
+    tabindex="0"
     style="position: relative; width: 100%; height: 100%"
   >
     <canvas ref="canvas"></canvas>

@@ -44,6 +44,8 @@ import SequencePanel from './panels/Sequence/SequencePanel.vue'
 import LogoContextMenu from './metadata/LogoContextMenu.vue'
 import LabelReprButtonGroup from './toolbar/LabelReprButtonGroup.vue'
 import { loadFile } from './utils/functions/file'
+import { dockingClient } from './clients/DockingClient'
+import { isSmiles } from './composables/useFormValidation'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -60,6 +62,53 @@ const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
 
 const { layout, setCommander } = useLayoutStore()
 const logoContextMenu = useTemplateRef('logoContextMenu')
+
+useEventListener(vmContainer, 'paste', async (event: ClipboardEvent) => {
+  const text = event.clipboardData?.getData('text')
+  if (!text) return
+
+  const trimmed = text.trim()
+
+  // 2. SMILSE Validation Check (Local)
+  if (isSmiles(trimmed) !== null) {
+    return
+  }
+
+  const noti$ = useNotificationStore()
+  const loadingId = noti$.push({
+    type: 'progress',
+    service: 'docking',
+    title: 'Generating 3D Conformer',
+    detail: trimmed,
+    progress: Number.POSITIVE_INFINITY,
+  })
+
+  // 3. Call Docking Server API
+  try {
+    const res = await dockingClient.generate3DConformer(trimmed)
+    const file = new File([res.conformer], 'Conformer.sdf', {
+      type: 'chemical/x-mdl-sdfile',
+    })
+
+    await vm$.addDataFromFile(file)
+
+    noti$.push({
+      type: 'success',
+      service: 'docking',
+      title: '3D Conformer Loaded',
+      detail: `Energy: ${res.energy.toFixed(2)}`,
+    })
+  } catch {
+    noti$.push({
+      type: 'error',
+      service: 'docking',
+      title: 'Failed to generate conformer',
+      detail: 'API Error or Invalid SMILES',
+    })
+  } finally {
+    noti$.remove(loadingId)
+  }
+})
 
 if (import.meta.env.PROD) {
   onMounted(function set_double_checking_on_leaving_window() {

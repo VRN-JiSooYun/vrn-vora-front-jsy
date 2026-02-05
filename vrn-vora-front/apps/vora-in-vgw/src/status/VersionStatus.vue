@@ -33,41 +33,47 @@ const dialog = useDialog()
 
         <ul>
           <li>
-            Docking LoadDialog에서 타이틀 우측 Program 추가
+            Docking Jobs 팝업에서 타이틀 우측 Program 추가
           </li>
           <li>
-            Docking LoadDialog에서 Result 탭의 Ligands를 추가
+            Docking Jobs 팝업에서 Result 탭의 Ligands를 추가
             Smiles가 ChemDraw Canvas로 생성됨
           </li>
           <li>
-            Docking LoadDialog에서 Result 탭의 Ligand를 개별 선택하여
+            Docking Jobs 팝업에서 Result 탭의 Ligand를 개별 선택하여 <br>
             해당 Poses 리스트 체크 박스 선택 되도록 수정
           </li>
-          <li>Poses 테이블 Smiles 필드 삭제</li>
+          <li>Jobs 팝업에서 Result 탭의 Poses 테이블 Smiles 필드 삭제</li>
         </ul>
       </section>
       <section>
         <h1>v2.0.6</h1>
-        <time>2025-01-27</time>
+        <time>2026-01-27</time>
 
         <ul>
           <li>
-            Docking MakeSection Ligand ListView에서 항상 Label 변경하도록 수정
+            계산할 리간드 추가시, 이름이 알파벳의 무작위 조합으로 생성 되도록 수정
+          </li>
+          <ul>
+            <li>
+              ex) DIWX-AEUQ, ABZA-EKCO, BDEZ-KIOS
+            </li>
+            <li>
+              이전의 docking에 사용했던 리간드는 동일한 이름으로 생성
+            </li>
+          </ul>
+          <li>
+            계산할 리간드의 이름 수정이 용이하게 수정
           </li>
           <li>
-            Docking MakeSection Ligand 붙여넣기시 기본 Label 값은 Hash하여
-            생성하도록 변경 (ABCD-EFGH)
-          </li>
-          <li>
-            Docking LoadDialog에서 Request Input, Parameter를 확인하고 해당
-            값으로 MakeSection을 구성할 수 있는 기능 추가
+            Docking 결과 history에서, 사용했던 파라미터와 리간드를 불러올 수 있게 개선
           </li>
         </ul>
       </section>
 
       <section>
         <h1>v2.0.5</h1>
-        <time>2025-01-20</time>
+        <time>2026-01-20</time>
         <ul>
           <li>TreeSection CIF Export 기능 최적화</li>
           <li>Docking Jobs Polling 기능 최적화</li>
@@ -85,7 +91,7 @@ const dialog = useDialog()
 
       <section>
         <h1>v2.0.4</h1>
-        <time>2025-01-13</time>
+        <time>2026-01-13</time>
         <ul>
           <li>Show Polar Hydrogens Only 실행속도 개선</li>
           <li>Docking 요청시 filename whitespace로 인한 버그 수정</li>
