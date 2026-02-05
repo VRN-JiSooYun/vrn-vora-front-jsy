@@ -63,20 +63,7 @@ const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
 const { layout, setCommander } = useLayoutStore()
 const logoContextMenu = useTemplateRef('logoContextMenu')
 
-useEventListener(window, 'paste', async (event: ClipboardEvent) => {
-  const target = event.target as HTMLElement
-  if (
-    ['INPUT', 'TEXTAREA'].includes(target.tagName) ||
-    target.isContentEditable
-  ) {
-    return
-  }
-
-  // 1. Docking panel check
-  if (layout.rightPanel.open && layout.rightPanel.active === 'docking') {
-    return
-  }
-
+useEventListener(vmContainer, 'paste', async (event: ClipboardEvent) => {
   const text = event.clipboardData?.getData('text')
   if (!text) return
 
@@ -98,43 +85,20 @@ useEventListener(window, 'paste', async (event: ClipboardEvent) => {
 
   // 3. Call Docking Server API
   try {
-      const res = await dockingClient.generate3DConformer(trimmed)
+    const res = await dockingClient.generate3DConformer(trimmed)
+    const file = new File([res.conformer], 'Conformer.sdf', {
+      type: 'chemical/x-mdl-sdfile',
+    })
 
-      // Calculate next available filename
-      const usedNumbers = new Set<number>()
-      // Allow label to start with Conformer_XX and optionally have extension or (N) suffix
-      // This is more robust than strict .sdf ending
-      const pattern = /^Conformer_(\d+)/
+    await vm$.addDataFromFile(file)
 
-      for (const entry of vm$.entries) {
-        const label = entry.data.obj?.label
-
-        if (label) {
-          const match = label.match(pattern)
-          if (match) {
-            const num = parseInt(match[1], 10)
-            usedNumbers.add(num)
-          }
-        }
-      }
-
-      const nextNum = usedNumbers.size > 0 ? Math.max(...usedNumbers) + 1 : 1
-
-      const filename = `Conformer_${nextNum.toString().padStart(2, '0')}.sdf`      // 4. Load conformer
-      const blob = new Blob([res.conformer], { type: 'chemical/x-mdl-sdfile' })
-      const file = new File([blob], filename, {
-        type: 'chemical/x-mdl-sdfile',
-      })
-
-      await vm$.addDataFromFile(file)
-
-      noti$.push({
-        type: 'success',
-        service: 'docking',
-        title: '3D Conformer Loaded',
-        detail: `Energy: ${res.energy.toFixed(2)}`,
-      })
-  } catch (e) {
+    noti$.push({
+      type: 'success',
+      service: 'docking',
+      title: '3D Conformer Loaded',
+      detail: `Energy: ${res.energy.toFixed(2)}`,
+    })
+  } catch {
     noti$.push({
       type: 'error',
       service: 'docking',
