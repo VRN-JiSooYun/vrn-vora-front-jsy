@@ -38,21 +38,17 @@ onMounted(() => {
     <div class="p-4 pb-6 flex flex-col gap-5">
       <section>
         <h1>v2.0.7</h1>
-        <time>2026-02-**</time>
+        <time>2026-02-05</time>
 
         <ul>
+          <li>VORA 업데이트시 Version 정보 팝업 자동 호출</li>
+          <li>Docking Jobs 팝업에서 타이틀 우측 Program 추가</li>
           <li>
-            VORA 업데이트시 Version 정보 팝업 자동 호출
+            Docking Jobs 팝업에서 Result 탭의 Ligands를 추가 Smiles가 ChemDraw
+            Canvas로 생성됨
           </li>
           <li>
-            Docking Jobs 팝업에서 타이틀 우측 Program 추가
-          </li>
-          <li>
-            Docking Jobs 팝업에서 Result 탭의 Ligands를 추가
-            Smiles가 ChemDraw Canvas로 생성됨
-          </li>
-          <li>
-            Docking Jobs 팝업에서 Result 탭의 Ligand를 개별 선택하여 <br>
+            Docking Jobs 팝업에서 Result 탭의 Ligand를 개별 선택하여 <br />
             해당 Poses 리스트 체크 박스 선택 되도록 수정
           </li>
           <li>Jobs 팝업에서 Result 탭의 Poses 테이블 Smiles 필드 삭제</li>
@@ -64,21 +60,17 @@ onMounted(() => {
 
         <ul>
           <li>
-            계산할 리간드 추가시, 이름이 알파벳의 무작위 조합으로 생성 되도록 수정
+            계산할 리간드 추가시, 이름이 알파벳의 무작위 조합으로 생성 되도록
+            수정
           </li>
           <ul>
-            <li>
-              ex) DIWX-AEUQ, ABZA-EKCO, BDEZ-KIOS
-            </li>
-            <li>
-              이전의 docking에 사용했던 리간드는 동일한 이름으로 생성
-            </li>
+            <li>ex) DIWX-AEUQ, ABZA-EKCO, BDEZ-KIOS</li>
+            <li>이전의 docking에 사용했던 리간드는 동일한 이름으로 생성</li>
           </ul>
+          <li>계산할 리간드의 이름 수정이 용이하게 수정</li>
           <li>
-            계산할 리간드의 이름 수정이 용이하게 수정
-          </li>
-          <li>
-            Docking 결과 history에서, 사용했던 파라미터와 리간드를 불러올 수 있게 개선
+            Docking 결과 history에서, 사용했던 파라미터와 리간드를 불러올 수
+            있게 개선
           </li>
         </ul>
       </section>
