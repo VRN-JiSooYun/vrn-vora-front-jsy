@@ -9,6 +9,7 @@ import type { LigandForDocking } from './types'
 import ChemDraw from '../../chemdraw/ChemDraw.vue'
 import { useNotificationStore } from '../../notification/store'
 import { smilesToCode } from './LigandLabelGen'
+import { isSmiles } from '../../composables/useFormValidation'
 
 const props = defineProps<{
   ligands: LigandForDocking[] // required
@@ -92,7 +93,9 @@ function handlePhChanged(ph: number | string) {
 watchEffect(() => {
   editingDetails.workingSmilesValid = 'checking'
 
-  if (editingDetails.workingSmiles.length === 0) {
+  const validationError = isSmiles(editingDetails.workingSmiles)
+
+  if (editingDetails.workingSmiles.length === 0 || validationError) {
     editingDetails.workingSmilesValid = 'invalid'
     return
   }
@@ -210,6 +213,17 @@ function handlePaste(event: ClipboardEvent) {
   const isXML = cdxmlOrSMILES.startsWith('<?xml')
 
   function validateAndAddLigand(smiles: string) {
+    const smilesValidationError = isSmiles(smiles)
+    if (smilesValidationError) {
+      noti$.push({
+        service: 'docking',
+        type: 'error',
+        title: 'Failed to add ligand',
+        detail: smilesValidationError,
+      })
+      return
+    }
+
     dockingClient
       .validateSMILES(smiles)
       .then(() => {
@@ -353,6 +367,7 @@ function handlePaste(event: ClipboardEvent) {
                 :structure="ligand.smiles"
                 :width="200"
                 :height="130"
+                :svgMode="true"
                 className="rounded-lg"
               />
               <div
