@@ -9,6 +9,24 @@ import { VoraModel } from './entities/VoraModel'
 type SupportedStructureChemicalFormat = 'mmcif' | 'pdb' | 'sdf'
 
 export class VoraStructureEntry {
+  static readonly #reprBuildPerf = {
+    entriesInitialized: 0,
+    modelsBuilt: 0,
+    batchCommits: 0,
+    totalDurationMs: 0,
+  }
+
+  static getReprBuildPerfStats() {
+    return { ...VoraStructureEntry.#reprBuildPerf }
+  }
+
+  static resetReprBuildPerfStats() {
+    VoraStructureEntry.#reprBuildPerf.entriesInitialized = 0
+    VoraStructureEntry.#reprBuildPerf.modelsBuilt = 0
+    VoraStructureEntry.#reprBuildPerf.batchCommits = 0
+    VoraStructureEntry.#reprBuildPerf.totalDurationMs = 0
+  }
+
   static async create(
     vm: VoraMolstar,
     data: Data,
@@ -96,13 +114,15 @@ export class VoraStructureEntry {
       default:
         // change data label only, without specific Standard API
         this.data.obj!.label = name
-        this.#vm.managers.structure.changed.next(null)
+        this.#vm.managers.structure.changed.next({ reason: 'ui' })
         return [true, 'Rename'] as const
     }
   }
 
   async #initializeModels() {
     const hasSchduler = 'scheduler' in window
+    const startedAtMs = performance.now()
+    const canvas3d = this.#vm.plugin.canvas3d
 
     const builder = this.#vm.plugin.builders.structure
 
@@ -122,10 +142,36 @@ export class VoraStructureEntry {
       }
     }
 
-    // You must build representations after all models are created
-    const reprs = this.#vm.plugin.build()
-    for (const model of this.models) model.buildDefaultRepr(reprs)
-    await reprs.commit()
+    // Avoid repeated draw passes while building thousands of reprs for huge structures.
+    canvas3d?.pause(true)
+    try {
+      // Build representations incrementally to reduce peak memory/GPU pressure.
+      for (const model of this.models) {
+        const steps = model.getDefaultReprBuildSteps()
+        const commitSize = model.defaultReprCommitSize
+
+        for (let i = 0; i < steps.length; i += commitSize) {
+          const reprs = this.#vm.plugin.build()
+          const batch = steps.slice(i, i + commitSize)
+          for (const step of batch) step(reprs)
+
+          await reprs.commit()
+          VoraStructureEntry.#reprBuildPerf.batchCommits += 1
+
+          if (hasSchduler) {
+            // @ts-expect-error ts has no type about scheduler
+            await window.scheduler.yield()
+          }
+        }
+      }
+    } finally {
+      canvas3d?.resume()
+    }
+
+    VoraStructureEntry.#reprBuildPerf.entriesInitialized += 1
+    VoraStructureEntry.#reprBuildPerf.modelsBuilt += this.models.length
+    VoraStructureEntry.#reprBuildPerf.totalDurationMs +=
+      performance.now() - startedAtMs
   }
   #subscriptions = new Set<Subscription>()
   #subscribeEvents() {
@@ -142,7 +188,7 @@ export class VoraStructureEntry {
     const updated$ = events.cell.stateUpdated.subscribe((e) => {
       switch (e.ref) {
         case this.data.ref:
-          this.#vm.managers.structure.changed.next(null)
+          this.#vm.managers.structure.changed.next({ reason: 'structure' })
           this.changed.next(null)
           break
         case this.trajectory.ref:
@@ -160,7 +206,7 @@ export class VoraStructureEntry {
         const index = this.#vm.managers.structure.entries.indexOf(this)
         if (index !== -1) {
           this.#vm.managers.structure.entries.splice(index, 1)
-          this.#vm.managers.structure.changed.next(null)
+          this.#vm.managers.structure.changed.next({ reason: 'structure' })
         }
 
         this[Symbol.dispose]()

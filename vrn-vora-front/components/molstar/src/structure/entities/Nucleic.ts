@@ -9,8 +9,17 @@ class VoraNucleicResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
     return await new VoraNucleicResidue(...params).initialized
   }
-  private constructor(...params: VoraResidueCtorParams) {
-    super(...params)
+  private constructor(
+    vm: VoraResidueCtorParams[0],
+    model: VoraResidueCtorParams[1],
+    chain: VoraResidueCtorParams[2],
+    residue: VoraResidueCtorParams[3],
+    options?: VoraResidueCtorParams[4],
+  ) {
+    super(vm, model, chain, residue, {
+      ...options,
+      lazyComponentInit: true,
+    })
   }
 
   get tag(): string {

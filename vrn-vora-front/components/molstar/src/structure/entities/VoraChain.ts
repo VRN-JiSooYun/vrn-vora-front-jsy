@@ -1,17 +1,20 @@
 import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { Component, Structure } from '../../types'
-import { mapAsync } from '../../utils/async'
 import type { VoraMolstar } from '../../VoraMolstar'
-import { inChain } from '../query'
+import { inChain, inChainResidues } from '../query'
 import { getResidues } from '../residue'
 import { type VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
 import type { VoraModel } from './VoraModel'
 import type { VoraEntity } from './VoraEntity'
 
 abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
+  static readonly DEFAULT_REPR_CHUNK_TRIGGER_RESIDUES = 10000
+  static readonly DEFAULT_REPR_CHUNK_SIZE = 2000
+
   readonly chain: string
   readonly residues!: VoraResidueWithType[]
   readonly component!: Component
+  readonly defaultReprComponents!: Component[]
 
   readonly selection = {
     state: 'none' as 'none' | 'partial' | 'all',
@@ -60,15 +63,74 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
       isCollapsed: true,
     })
 
-    const residues = await mapAsync(
-      getResidues(this.component, chain),
-      (residue) => this.createResidue(this.vm, this.model, this, residue),
-    )
+    const residues = [] as VoraResidueWithType[]
+    const sourceResidues = getResidues(this.component, chain)
+    for (const sourceResidue of sourceResidues) {
+      const residue = await this.createResidue(
+        this.vm,
+        this.model,
+        this,
+        sourceResidue,
+      )
+      residues.push(residue)
+    }
 
     // @ts-expect-error asyncronous component creation
     this.residues = residues
 
+    const defaultReprComponents = await this.#createDefaultReprComponents(
+      residues,
+    )
+    // @ts-expect-error asynchronous component creation
+    this.defaultReprComponents = defaultReprComponents
+
     return this
+  }
+
+  async #createDefaultReprComponents(residues: VoraResidueWithType[]) {
+    if (
+      residues.length < VoraChain.DEFAULT_REPR_CHUNK_TRIGGER_RESIDUES ||
+      this.component == null
+    ) {
+      return [this.component]
+    }
+
+    const authSeqIds = Array.from(
+      new Set(residues.map((residue) => residue.residue.authSeqId)),
+    )
+
+    if (authSeqIds.length < VoraChain.DEFAULT_REPR_CHUNK_TRIGGER_RESIDUES) {
+      return [this.component]
+    }
+
+    authSeqIds.sort((a, b) => a - b)
+    const chunks: Component[] = []
+
+    for (
+      let i = 0;
+      i < authSeqIds.length;
+      i += VoraChain.DEFAULT_REPR_CHUNK_SIZE
+    ) {
+      const chunkIds = authSeqIds.slice(i, i + VoraChain.DEFAULT_REPR_CHUNK_SIZE)
+      const query = inChainResidues(this.chain, chunkIds)
+
+      const chunkComponent =
+        await this.vm.plugin.builders.structure.tryCreateComponentFromSelection(
+          this.component,
+          query,
+          query.label,
+          undefined,
+        )
+
+      if (chunkComponent == null) continue
+
+      this.vm.plugin.state.data.updateCellState(chunkComponent.ref, {
+        isCollapsed: true,
+      })
+      chunks.push(chunkComponent)
+    }
+
+    return chunks.length > 0 ? chunks : [this.component]
   }
 
   get visible(): boolean | 'indeterminate' {
@@ -100,13 +162,9 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
   }
 
   _refreshSelection(indices: Set<ElementIndex>) {
-    const effectiveIdxs = new Set(
-      this.component.data!.units.flatMap((u) => Array.from(u.elements)),
-    ).intersection(indices)
-
     let state = 0 as number | 'partial'
     for (const residue of this.residues) {
-      residue._refreshSelection(effectiveIdxs)
+      residue._refreshSelection(indices)
 
       if (state !== 'partial') {
         switch (residue.selection.state) {

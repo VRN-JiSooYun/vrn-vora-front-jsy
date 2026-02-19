@@ -536,6 +536,7 @@ export class VoraInteractionManager {
       for (const residue of residues) {
         if (residue.selection.state === 'all') continue
         if (surroundings.has(residue)) continue
+        if (residue.component == null) continue
 
         for (const ref of refs) {
           if (
@@ -553,6 +554,7 @@ export class VoraInteractionManager {
       const locis = surroundings
         .values()
         .map((residue) => {
+          if (residue.component == null) return null
           const lociOnComp = Structure.toStructureElementLoci(
             residue.component.data!,
           )
@@ -564,6 +566,7 @@ export class VoraInteractionManager {
 
           return lociOnStructure
         })
+        .filter((loci) => loci != null)
         .toArray()
 
       if (locis.length > 0) {

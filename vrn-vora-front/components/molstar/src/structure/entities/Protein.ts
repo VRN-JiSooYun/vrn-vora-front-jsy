@@ -12,8 +12,17 @@ class VoraProteinResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
     return await new VoraProteinResidue(...params).initialized
   }
-  private constructor(...params: VoraResidueCtorParams) {
-    super(...params)
+  private constructor(
+    vm: VoraResidueCtorParams[0],
+    model: VoraResidueCtorParams[1],
+    chain: VoraResidueCtorParams[2],
+    residue: VoraResidueCtorParams[3],
+    options?: VoraResidueCtorParams[4],
+  ) {
+    super(vm, model, chain, residue, {
+      ...options,
+      lazyComponentInit: true,
+    })
   }
 
   get tag(): string {
@@ -106,8 +115,11 @@ class VoraProteinChain extends VoraChain<VoraProteinResidue> {
               chainIndex: idx,
             }
           })
-          .filter((c) => c.auth_asym_id === this.chain)
           .map((c) => {
+            const isTargetChain =
+              c.label_asym_id === this.chain || c.auth_asym_id === this.chain
+            if (!isTargetChain) return []
+
             const entityKey = model.atomicHierarchy.index.getEntityFromChain(
               c.chainIndex as ChainIndex,
             )

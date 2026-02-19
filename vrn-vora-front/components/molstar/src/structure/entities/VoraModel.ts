@@ -164,7 +164,7 @@ export class VoraModel {
             return entity.chains
               .values()
               .flatMap((chain) => chain.residues)
-              .flatMap((residue) => residue.representations.values())
+              .flatMap((residue) => residue.iterRepresentations())
               .map((repr) => [repr.ref, !!repr.cell?.state.isHidden] as const)
               .toArray()
           } else {
@@ -188,7 +188,7 @@ export class VoraModel {
         isHidden,
       },
     )
-    this.#vm.managers.structure.changed.next(null)
+    this.#vm.managers.structure.changed.next({ reason: 'structure' })
   }
 
   setSubtreeVisibility(visible: boolean) {
@@ -218,14 +218,14 @@ export class VoraModel {
       default:
         // change model label only, without specific Standard API
         this.model.obj!.label = name
-        this.#vm.managers.structure.changed.next(null)
+        this.#vm.managers.structure.changed.next({ reason: 'ui' })
         return [true, 'Rename'] as const
     }
   }
 
   setStars(stars: 0 | 1 | 2 | 3) {
     this.metadata.stars = stars
-    this.#vm.managers.structure.changed.next(null)
+    this.#vm.managers.structure.changed.next({ reason: 'ui' })
   }
 
   /**
@@ -397,28 +397,67 @@ export class VoraModel {
   }
 
   buildDefaultRepr(reprs: StateBuilder.Root) {
-    this.protein.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
-    )
+    for (const buildStep of this.getDefaultReprBuildSteps()) {
+      buildStep(reprs)
+    }
+  }
 
-    this.nucleic.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
-    )
+  get defaultReprCommitSize() {
+    const residueCount = this.protein.chains
+      .values()
+      .toArray()
+      .reduce((sum, chain) => sum + chain.residues.length, 0)
+    return residueCount >= 100000 ? 1 : 8
+  }
+
+  getDefaultReprBuildSteps() {
+    const buildSteps = [] as ((reprs: StateBuilder.Root) => void)[]
+
+    // Build default cartoon at chain level.
+    this.protein.chains.forEach((c) => {
+      const seed = c.residues.at(0)
+      if (!seed) return
+
+      const targets = c.defaultReprComponents ?? [c.component]
+      for (const target of targets) {
+        buildSteps.push((reprs) => seed.buildDefaultReprOn(reprs, target))
+      }
+    })
+
+    this.nucleic.chains.forEach((c) => {
+      const seed = c.residues.at(0)
+      if (!seed) return
+
+      const targets = c.defaultReprComponents ?? [c.component]
+      for (const target of targets) {
+        buildSteps.push((reprs) => seed.buildDefaultReprOn(reprs, target))
+      }
+    })
 
     this.ligand.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
+      c.residues.forEach((r) =>
+        buildSteps.push((reprs) => r.buildDefaultRepr(reprs)),
+      ),
     )
 
     this.lipid.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
+      c.residues.forEach((r) =>
+        buildSteps.push((reprs) => r.buildDefaultRepr(reprs)),
+      ),
     )
     this.ion.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
+      c.residues.forEach((r) =>
+        buildSteps.push((reprs) => r.buildDefaultRepr(reprs)),
+      ),
     )
 
     this.water.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
+      c.residues.forEach((r) =>
+        buildSteps.push((reprs) => r.buildDefaultRepr(reprs)),
+      ),
     )
+
+    return buildSteps
   }
 
   _refreshSelection() {

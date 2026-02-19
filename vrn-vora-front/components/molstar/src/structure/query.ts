@@ -30,6 +30,7 @@ export function inResidue(residue: Residue) {
   const label = `${residue.chain} ${residue.labelCompId} ${residue.authSeqId}`
 
   const expression = MS.struct.generator.atomGroups({
+    'chain-test': specificChain(residue.chain),
     'residue-test': MS.core.rel.eq([
       MS.struct.atomProperty.macromolecular.auth_seq_id(),
       residue.authSeqId, // IMPORTANT
@@ -38,6 +39,27 @@ export function inResidue(residue: Residue) {
 
   const props = { category: StructureSelectionCategory.Type }
 
+  return StructureSelectionQuery(label, expression, props)
+}
+
+export function inChainResidues(chain: string, authSeqIds: number[]) {
+  const sortedIds = Array.from(new Set(authSeqIds)).sort((a, b) => a - b)
+  const min = sortedIds.at(0)
+  const max = sortedIds.at(-1)
+  const label =
+    min == null || max == null
+      ? `Chain ${chain}`
+      : `Chain ${chain} residues ${min}-${max}`
+
+  const expression = MS.struct.generator.atomGroups({
+    'chain-test': specificChain(chain),
+    'residue-test': MS.core.set.has([
+      MS.set(...sortedIds),
+      MS.struct.atomProperty.macromolecular.auth_seq_id(),
+    ]),
+  })
+
+  const props = { category: StructureSelectionCategory.Type }
   return StructureSelectionQuery(label, expression, props)
 }
 

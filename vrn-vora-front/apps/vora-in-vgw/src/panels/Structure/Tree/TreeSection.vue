@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { getTreeRows, type Row } from './TreeRowMaker'
 import { PanelSection } from '@vrn-vora-front/components-base'
 import TreeSectionRow from './TreeSectionRow.vue'
@@ -19,6 +19,38 @@ const props = {
 const rows = computed(() => getTreeRows(props.entries))
 
 let lastClickedSelected = null as Row | null
+let ensureResidueComponentsInFlight = false
+
+watch(
+  rows,
+  (nextRows) => {
+    const expandedChains = nextRows.filter(
+      (row) => row.type === 'chain' && !row.isCollapsed,
+    )
+    if (expandedChains.length === 0 || ensureResidueComponentsInFlight) return
+
+    const residues = expandedChains
+      .flatMap((row) => row.chain.residues)
+      .filter((residue) => residue.component == null)
+    if (residues.length === 0) return
+
+    ensureResidueComponentsInFlight = true
+    void (async () => {
+      try {
+        const batchSize = 12
+        for (let i = 0; i < residues.length; i += batchSize) {
+          const batch = residues.slice(i, i + batchSize)
+          await Promise.all(batch.map((residue) => residue.ensureComponent()))
+        }
+
+        props.vm.managers.structure.changed.next({ reason: 'ui' })
+      } finally {
+        ensureResidueComponentsInFlight = false
+      }
+    })()
+  },
+  { immediate: true },
+)
 
 function handleSelectionCtrlClick(row: Row) {
   if (row.target == null) return

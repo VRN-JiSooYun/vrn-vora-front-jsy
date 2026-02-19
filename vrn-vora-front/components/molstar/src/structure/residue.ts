@@ -1,5 +1,5 @@
 import type { ElementIndex, Unit } from 'molstar/lib/mol-model/structure'
-import type { Component, Residue, Element } from '../types'
+import type { Component, Residue } from '../types'
 
 /**
  *
@@ -18,7 +18,6 @@ export function getResidues(component: Component, chain: string): Residue[] {
       elements.values().map((eIdx) => ({
         rIdx: (unit as Unit.Atomic).residueIndex[eIdx]!,
         eIdx: eIdx as ElementIndex,
-        lAtomId: model.atomicHierarchy.atoms.label_atom_id.value(eIdx),
       })),
       (e) => e.rIdx,
     )
@@ -33,12 +32,9 @@ export function getResidues(component: Component, chain: string): Residue[] {
           elems[0]!.eIdx,
         )
 
-        const elements: Element[] = elems
-          .sort((a, b) => a.eIdx - b.eIdx)
-          .map((e) => ({
-            index: e.eIdx,
-            labelAtomId: e.lAtomId,
-          }))
+        const elements = Int32Array.from(
+          elems.sort((a, b) => a.eIdx - b.eIdx).map((e) => e.eIdx),
+        )
 
         return {
           index: rIdx,

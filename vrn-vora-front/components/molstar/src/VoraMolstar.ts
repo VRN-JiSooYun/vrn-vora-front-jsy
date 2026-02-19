@@ -56,13 +56,13 @@ export class VoraMolstar {
           ref: selector.ref,
         })
         .then(() => {
-          this.managers.structure.changed.next(null)
+          this.managers.structure.changed.next({ reason: 'structure' })
         })
     },
     setSubtreeVisibility: (selector: StateObjectSelector, visible: boolean) => {
       // 3rd param is isHidden
       setSubtreeVisibility(this.plugin.state.data, selector.ref, !visible)
-      this.managers.structure.changed.next(null)
+      this.managers.structure.changed.next({ reason: 'structure' })
     },
 
     toggleCollapsed: (selector: StateObjectSelector) => {
@@ -72,7 +72,7 @@ export class VoraMolstar {
           ref: selector.ref,
         })
         .then(() => {
-          this.managers.structure.changed.next(null)
+          this.managers.structure.changed.next({ reason: 'ui' })
         })
     },
 
