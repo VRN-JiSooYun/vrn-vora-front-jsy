@@ -51,3 +51,47 @@ export function getResidues(component: Component, chain: string): Residue[] {
   }
   return all
 }
+
+export function getResidueCountAndSeed(
+  component: Component,
+  chain: string,
+): { count: number; seed?: Residue } {
+  const structure = component.data!
+  const model = structure.model
+
+  let count = 0
+  let seed: Residue | undefined
+
+  for (const unit of structure.units) {
+    const elements = unit.elements as unknown as Int32Array
+    if (elements.length === 0) continue
+
+    let prevResidueIndex = -1
+    for (const eIdx of elements) {
+      const residueIndex = (unit as Unit.Atomic).residueIndex[eIdx]!
+      if (residueIndex === prevResidueIndex) continue
+
+      count += 1
+      prevResidueIndex = residueIndex
+
+      if (seed == null) {
+        seed = {
+          index: residueIndex,
+          chain,
+          authSeqId: model.atomicHierarchy.residues.auth_seq_id.value(
+            residueIndex,
+          ),
+          labelCompId: model.atomicHierarchy.atoms.label_comp_id.value(
+            eIdx as ElementIndex,
+          ),
+          labelSeqId: model.atomicHierarchy.residues.label_seq_id.value(
+            residueIndex,
+          ),
+          elements: Int32Array.of(eIdx as ElementIndex),
+        }
+      }
+    }
+  }
+
+  return { count, seed }
+}

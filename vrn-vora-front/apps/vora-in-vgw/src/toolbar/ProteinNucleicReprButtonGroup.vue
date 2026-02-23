@@ -16,6 +16,11 @@ import { useSubject } from '@vueuse/rxjs'
 import { useLocalStorage, useToggle } from '@vueuse/core'
 
 const vm$ = useVoraMolstar()
+const proteinNucleicRepresentationTypes = ['cartoon']
+
+function togglePolymerGap() {
+  vm$.polymerGapVisible = !vm$.polymerGapVisible
+}
 
 function getTargets() {
   const targets = (
@@ -58,7 +63,7 @@ function off() {
   vm$.vm!.plugin.managers.structure.component.applyTheme(
     {
       action: { name: 'transparency', params: { value: 1 } },
-      representations: ['cartoon'],
+      representations: proteinNucleicRepresentationTypes,
       selection: getSelection(),
     },
     getTargets(),
@@ -73,7 +78,7 @@ function on() {
   vm$.vm!.plugin.managers.structure.component.applyTheme(
     {
       action: { name: 'transparency', params: { value: 0 } },
-      representations: ['cartoon'],
+      representations: proteinNucleicRepresentationTypes,
       selection: getSelection(),
     },
     getTargets(),
@@ -127,7 +132,7 @@ function changeColor(hexStyle: `#${string}`) {
     vm$.vm!.plugin.managers.structure.component.applyTheme(
       {
         action: { name: 'color', params: { color } },
-        representations: ['cartoon'],
+        representations: proteinNucleicRepresentationTypes,
         selection: getSelection(),
       },
       getTargets(),
@@ -186,7 +191,7 @@ function colorBySecondaryType() {
   vm$.vm!.plugin.managers.structure.component.applyTheme(
     {
       action: { name: 'resetColor', params: {} },
-      representations: ['cartoon'],
+      representations: proteinNucleicRepresentationTypes,
       selection: getSelection(),
     },
     getTargets(),
@@ -224,6 +229,15 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
       class="*:scale-[60%]"
       title="Cartoon"
       @click="on"
+    />
+    <IconButton
+      preset="toolbar"
+      category="string"
+      name="Dash"
+      title="Polymer Gap (dashed link) On/Off"
+      class="w-auto px-2 noto-sans-kr text-[14px] font-extrabold"
+      :pressed="vm$.polymerGapVisible"
+      @click="togglePolymerGap"
     />
     <div class="group relative">
       <IconButton

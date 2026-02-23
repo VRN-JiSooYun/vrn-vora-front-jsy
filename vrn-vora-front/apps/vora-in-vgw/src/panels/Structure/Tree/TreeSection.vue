@@ -24,6 +24,8 @@ let ensureResidueComponentsInFlight = false
 watch(
   rows,
   (nextRows) => {
+    if (vm$.chainOnlyMode) return
+
     const expandedChains = nextRows.filter(
       (row) => row.type === 'chain' && !row.isCollapsed,
     )
@@ -54,6 +56,7 @@ watch(
 
 function handleSelectionCtrlClick(row: Row) {
   if (row.target == null) return
+  void hydrateChainRowIfNeeded(row)
 
   props.vm.managers.interaction.selectToggle(row.target)
 
@@ -62,6 +65,7 @@ function handleSelectionCtrlClick(row: Row) {
 
 function handleSelectionShiftClick(row: Row) {
   if (row.target == null) return
+  void hydrateChainRowIfNeeded(row)
 
   if (lastClickedSelected == null) {
     handleSelectionClick(row)
@@ -178,6 +182,7 @@ function handleSelectionShiftClick(row: Row) {
 }
 
 function handleSelectionDblClick(row: Row, event: PointerEvent) {
+  void hydrateChainRowIfNeeded(row)
   props.vm.managers.camera.focusObject({
     targets: [
       {
@@ -208,10 +213,22 @@ function handleSelectionDblClick(row: Row, event: PointerEvent) {
 
 function handleSelectionClick(row: Row) {
   if (row.target == null) return
+  void hydrateChainRowIfNeeded(row)
 
   props.vm.managers.interaction.selectOnly(row.target)
 
   lastClickedSelected = row
+}
+
+async function hydrateChainRowIfNeeded(row: Row) {
+  if (!vm$.chainOnlyMode) return
+  if (row.type !== 'chain') return
+
+  const entityType = row.chain.entity.type
+  if (entityType !== 'protein' && entityType !== 'nucleic') return
+
+  await row.chain.ensureAllResidues()
+  props.vm.managers.structure.changed.next({ reason: 'structure' })
 }
 </script>
 

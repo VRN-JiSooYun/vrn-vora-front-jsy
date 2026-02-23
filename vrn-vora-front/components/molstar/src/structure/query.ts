@@ -5,7 +5,7 @@ import {
   StructureSelectionQuery,
 } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { MolScriptBuilder as MS } from 'molstar/lib/mol-script/language/builder'
-import { specificChain } from './chain'
+import { specificChain, specificChains } from './chain'
 import type { Residue } from '../types'
 
 /**
@@ -20,6 +20,20 @@ export function inChain(chain: string) {
 
   const props = { category: StructureSelectionCategory.Type }
 
+  return StructureSelectionQuery(label, expression, props)
+}
+
+export function inChains(chains: string[]) {
+  const uniqChains = Array.from(new Set(chains))
+  const label = `Chains ${uniqChains.length}`
+  if (uniqChains.length === 0) {
+    return inChain('__empty__')
+  }
+  const expression = MS.struct.generator.atomGroups({
+    'chain-test': specificChains(uniqChains),
+  })
+
+  const props = { category: StructureSelectionCategory.Type }
   return StructureSelectionQuery(label, expression, props)
 }
 

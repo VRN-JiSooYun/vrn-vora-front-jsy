@@ -142,7 +142,22 @@ export class VoraStructureEntry {
       }
     }
 
+    const hasLargeModel = this.models.some(
+      (model) => model.metadata.largeStructureAuto,
+    )
+    if (hasLargeModel && !this.#vm.managers.structure.chainOnlyMode.value) {
+      this.#vm.managers.structure.chainOnlyMode.next(true)
+      this.#vm.managers.interaction.setGranularity('chain')
+    }
+    if (hasLargeModel) {
+      this.#vm.managers.setting.setPickScale(0.1)
+    }
+
     // Avoid repeated draw passes while building thousands of reprs for huge structures.
+    const prevSelectionMode = this.#vm.plugin.selectionMode
+    if (hasLargeModel) {
+      this.#vm.managers.interaction.setSelectionMode(false)
+    }
     canvas3d?.pause(true)
     try {
       // Build representations incrementally to reduce peak memory/GPU pressure.
@@ -166,6 +181,9 @@ export class VoraStructureEntry {
       }
     } finally {
       canvas3d?.resume()
+      if (hasLargeModel) {
+        this.#vm.managers.interaction.setSelectionMode(prevSelectionMode)
+      }
     }
 
     VoraStructureEntry.#reprBuildPerf.entriesInitialized += 1

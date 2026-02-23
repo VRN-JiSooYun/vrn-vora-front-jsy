@@ -21,6 +21,10 @@ import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
 import { MmcifFormat } from 'molstar/lib/mol-model-formats/structure/mmcif'
 
 export class VoraModel {
+  static readonly LARGE_STRUCTURE_PROTEIN_RESIDUE_THRESHOLD = 100000
+  static readonly LARGE_STRUCTURE_PROTEIN_CHAIN_THRESHOLD = 500
+  static readonly LARGE_STRUCTURE_ATOM_THRESHOLD = 1000000
+
   static async create(
     vm: VoraMolstar,
     entry: VoraStructureEntry,
@@ -51,6 +55,7 @@ export class VoraModel {
   metadata = {
     stars: 0 as 0 | 1 | 2 | 3,
     memo: '',
+    largeStructureAuto: false,
   }
 
   readonly changed = new Subject()
@@ -316,6 +321,17 @@ export class VoraModel {
     // @ts-expect-error Awaited initialized
     this.chains = chains
 
+    const atomCount = this.model.data?.atomicHierarchy.atoms._rowCount ?? 0
+    const earlyLargeStructureAuto =
+      chains.length >= VoraModel.LARGE_STRUCTURE_PROTEIN_CHAIN_THRESHOLD ||
+      atomCount >= VoraModel.LARGE_STRUCTURE_ATOM_THRESHOLD
+    this.metadata.largeStructureAuto = earlyLargeStructureAuto
+
+    if (earlyLargeStructureAuto && !this.#vm.managers.structure.chainOnlyMode.value) {
+      this.#vm.managers.structure.chainOnlyMode.next(true)
+      this.#vm.managers.interaction.setGranularity('chain')
+    }
+
     await this.#vm.plugin.dataTransaction(async () => {
       const proteinP = VoraProteinEntity.create(this.#vm, this)
       const nucleicP = VoraNucleicEntity.create(this.#vm, this)
@@ -346,6 +362,21 @@ export class VoraModel {
       // @ts-expect-error Awaited initialized
       this.water = water
     })
+
+    const proteinChainCount = this.protein.chains.size
+    const proteinResidueCount = this.protein.chains
+      .values()
+      .toArray()
+      .reduce(
+        (sum, chain) => sum + (chain.residueCount ?? chain.residues.length),
+        0,
+      )
+    const atomCountAfterEntity =
+      this.model.data?.atomicHierarchy.atoms._rowCount ?? 0
+    this.metadata.largeStructureAuto =
+      proteinResidueCount >= VoraModel.LARGE_STRUCTURE_PROTEIN_RESIDUE_THRESHOLD ||
+      proteinChainCount >= VoraModel.LARGE_STRUCTURE_PROTEIN_CHAIN_THRESHOLD ||
+      atomCountAfterEntity >= VoraModel.LARGE_STRUCTURE_ATOM_THRESHOLD
   }
 
   #subscriptions = new Set<Subscription>()
@@ -402,37 +433,88 @@ export class VoraModel {
     }
   }
 
+  async rebuildDefaultRepr() {
+    const hasSchduler = 'scheduler' in window
+    const steps = this.getDefaultReprBuildSteps()
+    const commitSize = this.defaultReprCommitSize
+
+    for (let i = 0; i < steps.length; i += commitSize) {
+      const reprs = this.#vm.plugin.build()
+      const batch = steps.slice(i, i + commitSize)
+      for (const step of batch) step(reprs)
+
+      await reprs.commit()
+
+      if (hasSchduler) {
+        // @ts-expect-error ts has no type about scheduler
+        await window.scheduler.yield()
+      }
+    }
+  }
+
   get defaultReprCommitSize() {
     const residueCount = this.protein.chains
       .values()
       .toArray()
-      .reduce((sum, chain) => sum + chain.residues.length, 0)
+      .reduce(
+        (sum, chain) => sum + (chain.residueCount ?? chain.residues.length),
+        0,
+      )
     return residueCount >= 100000 ? 1 : 8
   }
 
   getDefaultReprBuildSteps() {
     const buildSteps = [] as ((reprs: StateBuilder.Root) => void)[]
+    const chainOnlyLargeMode =
+      this.metadata.largeStructureAuto &&
+      this.#vm.managers.structure.chainOnlyMode.value
 
-    // Build default cartoon at chain level.
-    this.protein.chains.forEach((c) => {
-      const seed = c.residues.at(0)
-      if (!seed) return
-
-      const targets = c.defaultReprComponents ?? [c.component]
-      for (const target of targets) {
-        buildSteps.push((reprs) => seed.buildDefaultReprOn(reprs, target))
+    if (chainOnlyLargeMode) {
+      const proteinSeed = this.protein.chains
+        .values()
+        .toArray()
+        .flatMap((chain) => chain.residues)
+        .at(0)
+      if (proteinSeed != null) {
+        const targets = this.protein.defaultReprComponents ?? [this.protein.component]
+        for (const target of targets) {
+          buildSteps.push((reprs) => proteinSeed.buildDefaultReprOn(reprs, target))
+        }
       }
-    })
 
-    this.nucleic.chains.forEach((c) => {
-      const seed = c.residues.at(0)
-      if (!seed) return
-
-      const targets = c.defaultReprComponents ?? [c.component]
-      for (const target of targets) {
-        buildSteps.push((reprs) => seed.buildDefaultReprOn(reprs, target))
+      const nucleicSeed = this.nucleic.chains
+        .values()
+        .toArray()
+        .flatMap((chain) => chain.residues)
+        .at(0)
+      if (nucleicSeed != null) {
+        const targets = this.nucleic.defaultReprComponents ?? [this.nucleic.component]
+        for (const target of targets) {
+          buildSteps.push((reprs) => nucleicSeed.buildDefaultReprOn(reprs, target))
+        }
       }
-    })
+    } else {
+      // Build default cartoon at chain level.
+      this.protein.chains.forEach((c) => {
+        const seed = c.residues.at(0)
+        if (!seed) return
+
+        const targets = c.defaultReprComponents ?? [c.component]
+        for (const target of targets) {
+          buildSteps.push((reprs) => seed.buildDefaultReprOn(reprs, target))
+        }
+      })
+
+      this.nucleic.chains.forEach((c) => {
+        const seed = c.residues.at(0)
+        if (!seed) return
+
+        const targets = c.defaultReprComponents ?? [c.component]
+        for (const target of targets) {
+          buildSteps.push((reprs) => seed.buildDefaultReprOn(reprs, target))
+        }
+      })
+    }
 
     this.ligand.chains.forEach((c) =>
       c.residues.forEach((r) =>

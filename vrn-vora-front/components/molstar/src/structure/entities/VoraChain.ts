@@ -2,7 +2,7 @@ import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { Component, Structure } from '../../types'
 import type { VoraMolstar } from '../../VoraMolstar'
 import { inChain, inChainResidues } from '../query'
-import { getResidues } from '../residue'
+import { getResidueCountAndSeed, getResidues } from '../residue'
 import { type VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
 import type { VoraModel } from './VoraModel'
 import type { VoraEntity } from './VoraEntity'
@@ -13,12 +13,14 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
 
   readonly chain: string
   readonly residues!: VoraResidueWithType[]
+  readonly residueCount!: number
   readonly component!: Component
   readonly defaultReprComponents!: Component[]
 
   readonly selection = {
     state: 'none' as 'none' | 'partial' | 'all',
   }
+  #deferredResiduesPending = false
 
   protected readonly vm: VoraMolstar
   readonly model: VoraModel
@@ -64,15 +66,39 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
     })
 
     const residues = [] as VoraResidueWithType[]
-    const sourceResidues = getResidues(this.component, chain)
-    for (const sourceResidue of sourceResidues) {
-      const residue = await this.createResidue(
-        this.vm,
-        this.model,
-        this,
-        sourceResidue,
-      )
-      residues.push(residue)
+    const deferResidueObjects =
+      this.model.metadata.largeStructureAuto &&
+      this.vm.managers.structure.chainOnlyMode.value &&
+      (this.entity.type === 'protein' || this.entity.type === 'nucleic')
+
+    if (deferResidueObjects) {
+      const { count, seed } = getResidueCountAndSeed(this.component, chain)
+      // @ts-expect-error asynchronous component creation
+      this.residueCount = count
+      if (seed != null) {
+        const firstResidue = await this.createResidue(
+          this.vm,
+          this.model,
+          this,
+          seed,
+        )
+        residues.push(firstResidue)
+      }
+      this.#deferredResiduesPending = true
+    } else {
+      const sourceResidues = getResidues(this.component, chain)
+      // @ts-expect-error asynchronous component creation
+      this.residueCount = sourceResidues.length
+      for (const sourceResidue of sourceResidues) {
+        const residue = await this.createResidue(
+          this.vm,
+          this.model,
+          this,
+          sourceResidue,
+        )
+        residues.push(residue)
+      }
+      this.#deferredResiduesPending = false
     }
 
     // @ts-expect-error asyncronous component creation
@@ -85,6 +111,26 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
     this.defaultReprComponents = defaultReprComponents
 
     return this
+  }
+
+  async ensureAllResidues() {
+    if (!this.#deferredResiduesPending) {
+      return
+    }
+
+    const sourceResidues = getResidues(this.component, this.chain)
+    const hydratedResidues = [] as VoraResidueWithType[]
+    for (const sourceResidue of sourceResidues) {
+      const residue = await this.createResidue(
+        this.vm,
+        this.model,
+        this,
+        sourceResidue,
+      )
+      hydratedResidues.push(residue)
+    }
+    this.residues.splice(0, this.residues.length, ...hydratedResidues)
+    this.#deferredResiduesPending = false
   }
 
   async #createDefaultReprComponents(residues: VoraResidueWithType[]) {

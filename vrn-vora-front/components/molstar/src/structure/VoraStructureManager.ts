@@ -43,6 +43,8 @@ export class VoraStructureManager {
 
   readonly changed = new Subject<VoraStructureChangedEvent>()
   readonly loading = new BehaviorSubject<boolean>(false)
+  readonly chainOnlyMode = new BehaviorSubject<boolean>(false)
+  readonly showPolymerGap = new BehaviorSubject<boolean>(false)
   readonly proteinNucleicReprAlpha = new BehaviorSubject<number>(1)
   readonly proteinNucleicCartoonReprAdded = new Subject<void>()
 
@@ -255,6 +257,25 @@ export class VoraStructureManager {
             // rejected by queue cleared
           })
       })
+
+    const reprQueue = new PromiseQueue()
+    this.showPolymerGap.pipe(distinctUntilChanged()).subscribe(() => {
+      if (this.loading.value) return
+
+      reprQueue.clear()
+      reprQueue
+        .enqueue(async () => {
+          for (const entry of this.entries) {
+            for (const model of entry.models) {
+              await model.rebuildDefaultRepr()
+            }
+          }
+          this.changed.next({ reason: 'repr' })
+        })
+        .catch(() => {
+          // rejected by queue cleared
+        })
+    })
   }
 
   async createEntryFromUrl(url: string) {

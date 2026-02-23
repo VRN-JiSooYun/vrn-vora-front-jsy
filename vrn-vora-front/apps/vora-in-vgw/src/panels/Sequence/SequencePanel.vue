@@ -22,7 +22,10 @@ const LARGE_SEQUENCE_RESIDUE_THRESHOLD = 50000
 const allowLargeSequenceRender = ref(false)
 
 const totalResidueCount = computed(() =>
-  proteinsPerChain.value.reduce((sum, chain) => sum + chain.residues.length, 0),
+  proteinsPerChain.value.reduce(
+    (sum, chain) => sum + (chain.residueCount ?? chain.residues.length),
+    0,
+  ),
 )
 
 const sequenceRenderLimited = computed(

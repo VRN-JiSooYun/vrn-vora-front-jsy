@@ -28,3 +28,11 @@ export function specificChain(chain: string) {
     chain,
   ])
 }
+
+export function specificChains(chains: string[]) {
+  const uniqChains = Array.from(new Set(chains))
+  return MS.core.set.has([
+    MS.set(...uniqChains),
+    MS.struct.atomProperty.macromolecular.label_asym_id(),
+  ])
+}

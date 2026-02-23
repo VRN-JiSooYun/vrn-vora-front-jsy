@@ -59,6 +59,14 @@ abstract class VoraResidue {
   }
 
   async ensureComponent() {
+    if (
+      this.model.metadata.largeStructureAuto &&
+      this.vm.managers.structure.chainOnlyMode.value &&
+      (this.tag === 'protein' || this.tag === 'nucleic')
+    ) {
+      return undefined
+    }
+
     if (this.component != null) {
       return this.component
     }

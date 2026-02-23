@@ -44,4 +44,4 @@ class Commander implements ICommander {
 }
 
 export const DefaultCommander = new Commander('>')
-export const EmptyCommander = new Commander('')
+export const EmptyCommander = new Commander('>')
