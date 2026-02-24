@@ -1,4 +1,4 @@
-import type { Model, Structure } from '../../types'
+import type { Component, Model, Structure, Representation } from '../../types'
 import type { VoraMolstar } from '../../VoraMolstar'
 import { VoraIonEntity } from './Ion'
 import { VoraLigandEntity } from './Ligand'
@@ -19,6 +19,14 @@ import { Mat4 } from 'molstar/lib/mol-math/linear-algebra'
 import type { SymmetryOperator } from 'molstar/lib/mol-math/geometry'
 import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
 import { MmcifFormat } from 'molstar/lib/mol-model-formats/structure/mmcif'
+import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
+import { ReprProps } from './VoraResidue'
+import type { StructureRepresentationRegistry } from 'molstar/lib/mol-repr/structure/registry'
+
+type RepresentationKey =
+  | StructureRepresentationRegistry.BuiltIn
+  | 'vora-atom-reprs'
+  | `vora-label-${'element' | 'residue' | 'chain'}`
 
 export class VoraModel {
   static readonly LARGE_STRUCTURE_PROTEIN_RESIDUE_THRESHOLD = 100000
@@ -47,6 +55,9 @@ export class VoraModel {
   readonly lipid!: VoraLipidEntity
   readonly ion!: VoraIonEntity
   readonly water!: VoraWaterEntity
+  readonly component!: Component
+
+  #representations: Map<RepresentationKey, Representation> | undefined
 
   readonly selection = {
     state: 'none' as 'none' | 'partial' | 'all',
@@ -327,7 +338,10 @@ export class VoraModel {
       atomCount >= VoraModel.LARGE_STRUCTURE_ATOM_THRESHOLD
     this.metadata.largeStructureAuto = earlyLargeStructureAuto
 
-    if (earlyLargeStructureAuto && !this.#vm.managers.structure.chainOnlyMode.value) {
+    if (
+      earlyLargeStructureAuto &&
+      !this.#vm.managers.structure.chainOnlyMode.value
+    ) {
       this.#vm.managers.structure.chainOnlyMode.next(true)
       this.#vm.managers.interaction.setGranularity('chain')
     }
@@ -374,7 +388,8 @@ export class VoraModel {
     const atomCountAfterEntity =
       this.model.data?.atomicHierarchy.atoms._rowCount ?? 0
     this.metadata.largeStructureAuto =
-      proteinResidueCount >= VoraModel.LARGE_STRUCTURE_PROTEIN_RESIDUE_THRESHOLD ||
+      proteinResidueCount >=
+        VoraModel.LARGE_STRUCTURE_PROTEIN_RESIDUE_THRESHOLD ||
       proteinChainCount >= VoraModel.LARGE_STRUCTURE_PROTEIN_CHAIN_THRESHOLD ||
       atomCountAfterEntity >= VoraModel.LARGE_STRUCTURE_ATOM_THRESHOLD
   }
@@ -427,6 +442,96 @@ export class VoraModel {
     this.#subscriptions.add(removed$)
   }
 
+  offRepr(reprType: RepresentationKey) {
+    const repr = this.#representations?.get(reprType)
+    console.log(repr)
+    if (repr) {
+      // doesn't delete, just hide
+      this.#vm.plugin.state.data.updateCellState(repr.ref, {
+        isHidden: true,
+      })
+    }
+  }
+
+  buildRepr(
+    builder: StateBuilder.Root,
+    props: StructureRepresentationBuiltInProps,
+    retainIsHidden = false,
+  ) {
+    if (this.structure == null) return
+    return this.#buildReprOn(
+      builder,
+      this.structure,
+      props,
+      retainIsHidden,
+      true,
+    )
+  }
+
+  #buildReprOn(
+    builder: StateBuilder.Root,
+    structure: Structure,
+    props: StructureRepresentationBuiltInProps,
+    retainIsHidden: boolean,
+    trackOnResidue: boolean,
+  ) {
+    const key: RepresentationKey = (() => {
+      switch (props.type) {
+        // AtomReprKeys
+        case 'line':
+        case 'ball-and-stick':
+        case 'spacefill':
+          // case 'stick': stick is implemented with ball-and-stick
+          return 'vora-atom-reprs'
+
+        case 'label':
+          type TypeParams =
+            StructureRepresentationRegistry.BuiltInParams<'label'>
+
+          const level = (props.typeParams as TypeParams)?.level ?? 'residue'
+          return `vora-label-${level}`
+        default:
+          return props.type! as StructureRepresentationRegistry.BuiltIn
+      }
+    })()
+
+    const repr =
+      this.#vm.plugin.builders.structure.representation.buildRepresentation(
+        builder,
+        structure,
+        props,
+        // tag is optional, BUT
+        // if tag exists, molstar use applyOrUpdateTagged method to update exists repr
+        // useful for vora specific repr group control
+        // and retaining theme (color or transparency) when change repr
+        { tag: key, initialState: { isHidden: false } },
+      )
+
+    if (!retainIsHidden)
+      this.#vm.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
+
+    if (trackOnResidue) {
+      if (this.#representations == null) {
+        this.#representations = new Map()
+      }
+      this.#representations.set(key, repr)
+    }
+  }
+
+  buildLabelRepr(builder: StateBuilder.Root, level: 'element' | 'residue') {
+    let reprProps: StructureRepresentationBuiltInProps
+    switch (level) {
+      case 'element':
+        reprProps = ReprProps.LabelElement
+        break
+      case 'residue':
+        reprProps = ReprProps.LabelResidue
+        break
+    }
+
+    return this.buildRepr(builder, reprProps)
+  }
+
   buildDefaultRepr(reprs: StateBuilder.Root) {
     for (const buildStep of this.getDefaultReprBuildSteps()) {
       buildStep(reprs)
@@ -476,9 +581,13 @@ export class VoraModel {
         .flatMap((chain) => chain.residues)
         .at(0)
       if (proteinSeed != null) {
-        const targets = this.protein.defaultReprComponents ?? [this.protein.component]
+        const targets = this.protein.defaultReprComponents ?? [
+          this.protein.component,
+        ]
         for (const target of targets) {
-          buildSteps.push((reprs) => proteinSeed.buildDefaultReprOn(reprs, target))
+          buildSteps.push((reprs) =>
+            proteinSeed.buildDefaultReprOn(reprs, target),
+          )
         }
       }
 
@@ -488,9 +597,13 @@ export class VoraModel {
         .flatMap((chain) => chain.residues)
         .at(0)
       if (nucleicSeed != null) {
-        const targets = this.nucleic.defaultReprComponents ?? [this.nucleic.component]
+        const targets = this.nucleic.defaultReprComponents ?? [
+          this.nucleic.component,
+        ]
         for (const target of targets) {
-          buildSteps.push((reprs) => nucleicSeed.buildDefaultReprOn(reprs, target))
+          buildSteps.push((reprs) =>
+            nucleicSeed.buildDefaultReprOn(reprs, target),
+          )
         }
       }
     } else {

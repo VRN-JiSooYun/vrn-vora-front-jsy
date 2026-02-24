@@ -4,6 +4,8 @@ import { useVoraMolstar } from '../voramolstar/store'
 
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
+const modelResidueLabelRefs = new Set<string>()
+const modelAtomLabelRefs = new Set<string>()
 
 // copied from AtomReprButtonGroup.vue
 function getResidues() {
@@ -23,6 +25,31 @@ function getResidues() {
     : allResidues
 }
 
+function getSelectedResidues() {
+  const allResidues = vm$.includedModels // included only
+    .flatMap((m) => [
+      ...m.protein.chains.values().toArray(),
+      ...m.nucleic.chains.values().toArray(),
+      ...m.ligand.chains.values().toArray(),
+      ...m.lipid.chains.values().toArray(),
+      ...m.ion.chains.values().toArray(),
+      ...m.water.chains.values().toArray(),
+    ])
+    .flatMap((c) => c.residues.values().toArray())
+
+  return vm.managers.interaction.anySelection.value
+    ? allResidues.filter((r) => r.selection.state !== 'none')
+    : []
+}
+
+function getTargetModelsForLabel() {
+  const models = vm$.includedModels
+
+  return vm.managers.interaction.anySelection.value
+    ? models.filter((m) => m.selection.state !== 'none')
+    : models
+}
+
 async function ensureResidueComponents(
   residues: ReturnType<typeof getResidues>,
   batchSize = 8,
@@ -34,42 +61,75 @@ async function ensureResidueComponents(
 }
 
 async function turnOffLabel() {
-  const residues = getResidues()
-  if (residues.length === 0) return
+  const residues = getSelectedResidues()
+  if (residues.length === 0) {
+    const models = getTargetModelsForLabel()
+    if (models.length === 0) return
 
-  await ensureResidueComponents(residues)
+    console.log('turn off residue label for all models')
+    await vm.managers.camera.updateOnPaused((update) => {
+      for (const model of models) {
+        model.offRepr('vora-label-chain')
+        model.offRepr('vora-label-residue')
+        model.offRepr('vora-label-element')
+      }
+    })
+  } else {
+    await ensureResidueComponents(residues)
 
-  for (const r of residues) {
-    r.offRepr('vora-label-chain')
-    r.offRepr('vora-label-residue')
-    r.offRepr('vora-label-element')
+    for (const r of residues) {
+      r.offRepr('vora-label-chain')
+      r.offRepr('vora-label-residue')
+      r.offRepr('vora-label-element')
+    }
   }
 }
 
 async function turnOnResidueLabel() {
-  const residues = getResidues()
-  if (residues.length === 0) return
+  const residues = getSelectedResidues()
+  if (residues.length === 0) {
+    const models = getTargetModelsForLabel()
+    if (models.length === 0) return
 
-  await ensureResidueComponents(residues)
+    console.log('turn on residue label for all models')
+    await vm.managers.camera.updateOnPaused((update) => {
+      for (const model of models) {
+        console.log(model.exportName)
+        model.buildLabelRepr(update, 'residue')
+      }
+    })
+  } else {
+    await ensureResidueComponents(residues)
 
-  await vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildLabelRepr(update, 'residue')
-    }
-  })
+    await vm.managers.camera.updateOnPaused((update) => {
+      for (const r of residues) {
+        r.buildLabelRepr(update, 'residue')
+      }
+    })
+  }
 }
 
 async function turnOnAtomLabel() {
-  const residues = getResidues()
-  if (residues.length === 0) return
+  const residues = getSelectedResidues()
+  if (residues.length === 0) {
+    const models = getTargetModelsForLabel()
+    if (models.length === 0) return
 
-  await ensureResidueComponents(residues)
+    await vm.managers.camera.updateOnPaused((update) => {
+      for (const model of models) {
+        console.log(model.exportName)
+        model.buildLabelRepr(update, 'element')
+      }
+    })
+  } else {
+    await ensureResidueComponents(residues)
 
-  await vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildLabelRepr(update, 'element')
-    }
-  })
+    await vm.managers.camera.updateOnPaused((update) => {
+      for (const r of residues) {
+        r.buildLabelRepr(update, 'element')
+      }
+    })
+  }
 }
 </script>
 
