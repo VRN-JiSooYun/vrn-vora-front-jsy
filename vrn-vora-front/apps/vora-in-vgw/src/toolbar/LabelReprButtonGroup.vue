@@ -75,7 +75,7 @@ async function turnOffLabel() {
   }
 
   for (const [model, modelResidues] of residuesByModel.entries()) {
-    await model.removeResiduesFromGroupedLabel('residue', modelResidues)
+    await model.removeResiduesFromGroupedLabel(modelResidues)
   }
 }
 

@@ -35,6 +35,14 @@ type RepresentationKey =
   | 'vora-atom-reprs'
   | `vora-label-${'element' | 'residue' | 'chain'}`
 
+type GroupedLabelLevel = 'element' | 'residue'
+type GroupedLabelGroup = {
+  residuesByChain: Map<string, Set<number>>
+  signature?: string
+  component?: Component
+  repr?: Representation
+}
+
 export class VoraModel {
   static readonly LARGE_STRUCTURE_PROTEIN_RESIDUE_THRESHOLD = 100000
   static readonly LARGE_STRUCTURE_PROTEIN_CHAIN_THRESHOLD = 500
@@ -74,6 +82,7 @@ export class VoraModel {
   #selectedLabelSignature: string | undefined
   // grouped label 대상 residue(auth_seq_id)를 chain 별로 보관하는 누적 상태
   #selectedLabelResiduesByChain: Map<string, Set<number>> | undefined
+  #groupedLabelGroups: Map<GroupedLabelLevel, GroupedLabelGroup[]> | undefined
 
   readonly selection = {
     state: 'none' as 'none' | 'partial' | 'all',
@@ -471,13 +480,15 @@ export class VoraModel {
       reprType === 'vora-label-element' ||
       reprType === 'vora-label-residue'
     ) {
-      const selectedRepr = this.#selectedLabelRepresentation?.get(
-        reprType === 'vora-label-element' ? 'element' : 'residue',
-      )
-      if (selectedRepr) {
-        this.#vm.plugin.state.data.updateCellState(selectedRepr.ref, {
-          isHidden: true,
-        })
+      const level: GroupedLabelLevel =
+        reprType === 'vora-label-element' ? 'element' : 'residue'
+      const groups = this.#groupedLabelGroups?.get(level) ?? []
+      for (const group of groups) {
+        if (group.repr) {
+          this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
+            isHidden: true,
+          })
+        }
       }
     }
   }
@@ -503,6 +514,7 @@ export class VoraModel {
     props: StructureRepresentationBuiltInProps,
     retainIsHidden: boolean,
     trackOnResidue: boolean,
+    // tagOverride?: string,
   ) {
     const key: RepresentationKey = (() => {
       switch (props.type) {
@@ -533,6 +545,7 @@ export class VoraModel {
         // if tag exists, molstar use applyOrUpdateTagged method to update exists repr
         // useful for vora specific repr group control
         // and retaining theme (color or transparency) when change repr
+        // { tag: tagOverride ?? key, initialState: { isHidden: false } },
         { tag: key, initialState: { isHidden: false } },
       )
 
@@ -563,99 +576,120 @@ export class VoraModel {
     return this.buildRepr(builder, reprProps)
   }
 
-  // grouped residue label 상태를 완전히 초기화한다.
-  // - 내부 선택 집합 비움
-  // - 생성된 label repr 숨김
-  // - 임시 grouped component 삭제
-  async clearResiduesInGroupedLabel(level: 'element' | 'residue' = 'residue') {
-    this.#selectedLabelResiduesByChain = undefined
-    this.#selectedLabelSignature = undefined
-
-    const selectedRepr = this.#selectedLabelRepresentation?.get(level)
-    if (selectedRepr != null) {
-      this.#vm.plugin.state.data.updateCellState(selectedRepr.ref, {
-        isHidden: true,
-      })
-      this.#selectedLabelRepresentation?.delete(level)
+  async clearResiduesInGroupedLabel(level: GroupedLabelLevel = 'residue') {
+    const groups = this.#groupedLabelGroups?.get(level) ?? []
+    for (const group of groups) {
+      if (group.repr) {
+        this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
+          isHidden: true,
+        })
+      }
+      if (group.component) {
+        const cleanup = this.#vm.plugin.build()
+        cleanup.delete(group.component)
+        await cleanup.commit()
+      }
     }
-
-    if (this.#selectedLabelComponent != null) {
-      const cleanup = this.#vm.plugin.build()
-      cleanup.delete(this.#selectedLabelComponent)
-      await cleanup.commit()
-      this.#selectedLabelComponent = undefined
-    }
+    this.#groupedLabelGroups?.delete(level)
   }
 
-  // 전달된 residues를 grouped label 대상 집합에 추가하고,
-  // 집합 전체를 한 번에 다시 렌더링한다.
   async addResiduesToGroupedLabel(
-    level: 'element' | 'residue',
+    level: GroupedLabelLevel,
     residues: readonly Residue[],
   ) {
     if (residues.length === 0) return
+    if (this.#groupedLabelGroups == null) this.#groupedLabelGroups = new Map()
 
-    if (this.#selectedLabelResiduesByChain == null) {
-      this.#selectedLabelResiduesByChain = new Map()
+    const groups = this.#groupedLabelGroups.get(level) ?? []
+    const target = groups.find((group) =>
+      residues.some(
+        (residue) =>
+          group.residuesByChain.get(residue.chain)?.has(residue.authSeqId) ??
+          false,
+      ),
+    )
+
+    if (target == null) {
+      const newGroup: GroupedLabelGroup = {
+        residuesByChain: this.#toResiduesByChainMap(residues),
+      }
+      groups.push(newGroup)
+      this.#groupedLabelGroups.set(level, groups)
+      await this.#renderGroupedLabelGroup(level, newGroup)
+      return
     }
 
     for (const residue of residues) {
-      const chainSet = this.#selectedLabelResiduesByChain.get(residue.chain)
+      const chainSet = target.residuesByChain.get(residue.chain)
       if (chainSet == null) {
-        this.#selectedLabelResiduesByChain.set(
-          residue.chain,
-          new Set([residue.authSeqId]),
-        )
+        target.residuesByChain.set(residue.chain, new Set([residue.authSeqId]))
       } else {
         chainSet.add(residue.authSeqId)
       }
     }
-
-    await this.#renderGroupedLabelResidues(level)
+    await this.#renderGroupedLabelGroup(level, target)
   }
 
-  // 전달된 residues를 grouped label 대상 집합에서 제거하고,
-  // 남은 집합 기준으로 다시 렌더링한다.
-  async removeResiduesFromGroupedLabel(
-    level: 'element' | 'residue',
+  async appendResiduesInGroupedLabel(
+    level: GroupedLabelLevel,
     residues: readonly Residue[],
   ) {
-    if (residues.length === 0 || this.#selectedLabelResiduesByChain == null) {
-      return
+    if (residues.length === 0) return
+    if (this.#groupedLabelGroups == null) this.#groupedLabelGroups = new Map()
+    const groups = this.#groupedLabelGroups.get(level) ?? []
+    const newGroup: GroupedLabelGroup = {
+      residuesByChain: this.#toResiduesByChainMap(residues),
     }
-
-    for (const residue of residues) {
-      const chainSet = this.#selectedLabelResiduesByChain.get(residue.chain)
-      if (chainSet == null) continue
-      chainSet.delete(residue.authSeqId)
-      if (chainSet.size === 0) {
-        this.#selectedLabelResiduesByChain.delete(residue.chain)
-      }
-    }
-
-    await this.#renderGroupedLabelResidues(level)
+    groups.push(newGroup)
+    this.#groupedLabelGroups.set(level, groups)
+    await this.#renderGroupedLabelGroup(level, newGroup)
   }
 
-  // grouped residue 집합을 기반으로 component/query/repr를 동기화한다.
-  // - 집합이 비면 clear 수행
-  // - signature가 바뀌면 component 재생성
-  // - label repr는 기존 tag를 사용해 update-or-create
-  async #renderGroupedLabelResidues(level: 'element' | 'residue') {
-    if (
-      this.#selectedLabelResiduesByChain == null ||
-      this.#selectedLabelResiduesByChain.size === 0
-    ) {
-      await this.clearResiduesInGroupedLabel(level)
-      return
+  async removeResiduesFromGroupedLabel(residues: readonly Residue[]) {
+    if (residues.length === 0) return
+    await this.#removeResiduesFromGroupedLabelLevel('residue', residues)
+    await this.#removeResiduesFromGroupedLabelLevel('element', residues)
+  }
+
+  async #removeResiduesFromGroupedLabelLevel(
+    level: GroupedLabelLevel,
+    residues: readonly Residue[],
+  ) {
+    const groups = this.#groupedLabelGroups?.get(level) ?? []
+    if (groups.length === 0) return
+
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const group = groups[i]!
+      let touched = false
+      for (const residue of residues) {
+        const chainSet = group.residuesByChain.get(residue.chain)
+        if (chainSet == null) continue
+        if (chainSet.delete(residue.authSeqId)) touched = true
+        if (chainSet.size === 0) group.residuesByChain.delete(residue.chain)
+      }
+
+      if (!touched) continue
+      if (group.residuesByChain.size === 0) {
+        await this.#removeGroupedLabelGroup(level, i)
+      } else {
+        await this.#renderGroupedLabelGroup(level, group)
+      }
     }
+  }
+
+  async #renderGroupedLabelGroup(
+    level: GroupedLabelLevel,
+    group: GroupedLabelGroup,
+  ) {
+    if (group.residuesByChain.size === 0) return
 
     const grouped = new Map<string, number[]>(
-      Array.from(this.#selectedLabelResiduesByChain.entries()).map(
-        ([chain, authSeqIds]) => [chain, Array.from(authSeqIds)] as const,
-      ),
+      Array.from(group.residuesByChain.entries()).map(([chain, authSeqIds]) => [
+        chain,
+        Array.from(authSeqIds),
+      ]),
     )
 
-    // signature는 동일 집합인지 빠르게 비교하기 위한 키다.
     const signature = Array.from(grouped.entries())
       .map(
         ([chain, authSeqIds]) =>
@@ -668,37 +702,32 @@ export class VoraModel {
       .map(([chain, authSeqIds]) => `${chain}:${authSeqIds.join(',')}`)
       .join('|')
 
-    if (
-      this.#selectedLabelComponent == null ||
-      this.#selectedLabelSignature !== signature
-    ) {
+    if (group.component == null || group.signature !== signature) {
       const query = inMultiChainResidues(grouped)
       const component =
         await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
           this.structure,
           query,
-          `${this.exportName}_selected_residues`,
+          `${signature}_selected_residues`,
           undefined,
         )
 
       if (component == null) return
 
-      const previous = this.#selectedLabelComponent
-      this.#selectedLabelComponent = component
-      this.#selectedLabelSignature = signature
+      const previous = group.component
+      group.component = component
+      group.signature = signature
 
-      // query 결과가 변경되면 이전 grouped component를 정리하고 교체한다.
       if (previous != null && previous.ref !== component.ref) {
         const cleanup = this.#vm.plugin.build()
         cleanup.delete(previous)
         await cleanup.commit()
-        this.#selectedLabelRepresentation?.clear()
+        group.repr = undefined
       }
     }
 
-    if (this.#selectedLabelComponent == null) return
+    if (group.component == null) return
 
-    // level(element/residue)에 맞는 label params를 선택한다.
     let reprProps: StructureRepresentationBuiltInProps
     switch (level) {
       case 'element':
@@ -709,24 +738,51 @@ export class VoraModel {
         break
     }
 
-    // camera pause 구간에서 state update를 커밋해 렌더링 비용을 줄인다.
     await this.#vm.managers.camera.updateOnPaused((update) => {
       const repr = this.#buildReprOn(
         update,
-        this.#selectedLabelComponent!,
+        group.component!,
         reprProps,
         false,
         false,
+        // `vora-label-${level}-${signature}`,
       )
-
-      // 생성/갱신된 repr ref를 캐시해 이후 off/clear 시 재사용한다.
-      if (repr) {
-        if (this.#selectedLabelRepresentation == null) {
-          this.#selectedLabelRepresentation = new Map()
-        }
-        this.#selectedLabelRepresentation.set(level, repr)
-      }
+      if (repr) group.repr = repr
     })
+  }
+
+  async #removeGroupedLabelGroup(level: GroupedLabelLevel, index: number) {
+    const groups = this.#groupedLabelGroups?.get(level)
+    if (groups == null) return
+    const group = groups[index]
+    if (group == null) return
+
+    if (group.repr) {
+      this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
+        isHidden: true,
+      })
+    }
+    if (group.component) {
+      const cleanup = this.#vm.plugin.build()
+      cleanup.delete(group.component)
+      await cleanup.commit()
+    }
+
+    groups.splice(index, 1)
+    if (groups.length === 0) this.#groupedLabelGroups?.delete(level)
+  }
+
+  #toResiduesByChainMap(residues: readonly Residue[]) {
+    const grouped = new Map<string, Set<number>>()
+    for (const residue of residues) {
+      const chainSet = grouped.get(residue.chain)
+      if (chainSet == null) {
+        grouped.set(residue.chain, new Set([residue.authSeqId]))
+      } else {
+        chainSet.add(residue.authSeqId)
+      }
+    }
+    return grouped
   }
 
   buildDefaultRepr(reprs: StateBuilder.Root) {
