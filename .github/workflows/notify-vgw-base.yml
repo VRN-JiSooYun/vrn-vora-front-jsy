@@ -14,7 +14,7 @@ jobs:
         uses: peter-evans/repository-dispatch@v3
         with:
           token: ${{ secrets.VGW_BASE_DISPATCH_TOKEN }}
-          repository: voronoi-dev-team/vgw_base
+          repository: taehoon-m/vgw_base
           event-type: vora-updated
           client-payload: |
             {
