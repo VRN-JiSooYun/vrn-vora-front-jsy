@@ -616,7 +616,7 @@ export class VoraModel {
 
   // 전달된 residues를 grouped label 대상 집합에서 제거하고,
   // 남은 집합 기준으로 다시 렌더링한다.
-  async removelResiduesFromGroupedLabel(
+  async removeResiduesFromGroupedLabel(
     level: 'element' | 'residue',
     residues: readonly Residue[],
   ) {
