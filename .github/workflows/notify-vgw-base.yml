@@ -6,6 +6,7 @@ on:
       - thmoon
   workflow_dispatch:
 
+# VGW_BASE_DISPATCH_TOKEN access 에러나서 다시 빌드
 jobs:
   dispatch:
     runs-on: ubuntu-latest
