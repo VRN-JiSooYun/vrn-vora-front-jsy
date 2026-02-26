@@ -23,9 +23,21 @@ function getResidues() {
     : allResidues
 }
 
-function turnOffLabel() {
+async function ensureResidueComponents(
+  residues: ReturnType<typeof getResidues>,
+  batchSize = 8,
+) {
+  for (let i = 0; i < residues.length; i += batchSize) {
+    const batch = residues.slice(i, i + batchSize)
+    await Promise.all(batch.map((residue) => residue.ensureComponent()))
+  }
+}
+
+async function turnOffLabel() {
   const residues = getResidues()
   if (residues.length === 0) return
+
+  await ensureResidueComponents(residues)
 
   for (const r of residues) {
     r.offRepr('vora-label-chain')
@@ -34,22 +46,26 @@ function turnOffLabel() {
   }
 }
 
-function turnOnResidueLabel() {
+async function turnOnResidueLabel() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm.managers.camera.updateOnPaused((update) => {
+  await ensureResidueComponents(residues)
+
+  await vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildLabelRepr(update, 'residue')
     }
   })
 }
 
-function turnOnAtomLabel() {
+async function turnOnAtomLabel() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm.managers.camera.updateOnPaused((update) => {
+  await ensureResidueComponents(residues)
+
+  await vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildLabelRepr(update, 'element')
     }

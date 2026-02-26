@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useLayoutStore } from '../../layout/store'
 import { useVoraMolstar } from '../../voramolstar/store'
 import SequencePanelRow from './SequencePanelRow.vue'
@@ -18,8 +18,28 @@ const proteinsPerChain = computed(() => {
     .flatMap((m) => m.protein.chains.values().toArray())
 })
 
+const LARGE_SEQUENCE_RESIDUE_THRESHOLD = 50000
+const allowLargeSequenceRender = ref(false)
+
+const totalResidueCount = computed(() =>
+  proteinsPerChain.value.reduce(
+    (sum, chain) => sum + (chain.residueCount ?? chain.residues.length),
+    0,
+  ),
+)
+
+const sequenceRenderLimited = computed(
+  () =>
+    !allowLargeSequenceRender.value &&
+    totalResidueCount.value > LARGE_SEQUENCE_RESIDUE_THRESHOLD,
+)
+
+const visibleProteinsPerChain = computed(() =>
+  sequenceRenderLimited.value ? [] : proteinsPerChain.value,
+)
+
 watch(
-  () => proteinsPerChain.value.length,
+  () => visibleProteinsPerChain.value.length,
   (length, prevLength) => {
     const rowHeight = 16 * 2 // 1em to px in sequence panel
     if (length > prevLength) {
@@ -33,27 +53,49 @@ watch(
 
 let lastClickedSelected: { proteinRef: string; index: number } | null = null
 
-function handleSelectionClick(protein: VoraProteinChain, index: number) {
+async function ensureResidues(
+  residues: { ensureComponent: () => Promise<unknown> }[],
+  batchSize = 12,
+) {
+  for (let i = 0; i < residues.length; i += batchSize) {
+    const batch = residues.slice(i, i + batchSize)
+    await Promise.all(batch.map((residue) => residue.ensureComponent()))
+  }
+}
+
+async function handleSelectionClick(protein: VoraProteinChain, index: number) {
   const part = protein.sequence.at(index)
   if (part == null || part.missing) return
 
-  vm.managers.interaction.selectOnly(part.residue.component)
+  const component = await part.residue.ensureComponent()
+  if (component == null) return
+
+  vm.managers.interaction.selectOnly(component)
 
   lastClickedSelected = { proteinRef: protein.component.ref, index }
 }
 
-function handleSelectionCtrlClick(protein: VoraProteinChain, index: number) {
+async function handleSelectionCtrlClick(
+  protein: VoraProteinChain,
+  index: number,
+) {
   const part = protein.sequence.at(index)
   if (part == null || part.missing) return
 
-  vm.managers.interaction.selectToggle(part.residue.component)
+  const component = await part.residue.ensureComponent()
+  if (component == null) return
+
+  vm.managers.interaction.selectToggle(component)
 
   lastClickedSelected = { proteinRef: protein.component.ref, index }
 }
 
-function handleSelectionShiftClick(protein: VoraProteinChain, index: number) {
+async function handleSelectionShiftClick(
+  protein: VoraProteinChain,
+  index: number,
+) {
   if (lastClickedSelected == null) {
-    handleSelectionClick(protein, index)
+    await handleSelectionClick(protein, index)
     return
   }
 
@@ -65,7 +107,7 @@ function handleSelectionShiftClick(protein: VoraProteinChain, index: number) {
     ?.sequence.at(lastClickedSelected!.index)
 
   if (lastPart == null || lastPart.missing || part == null) {
-    handleSelectionClick(protein, index)
+    await handleSelectionClick(protein, index)
     return
   }
 
@@ -77,6 +119,13 @@ function handleSelectionShiftClick(protein: VoraProteinChain, index: number) {
     const [start, end] = [lastClickedSelected.index, index].sort(
       (a, b) => a - b,
     ) as [number, number]
+
+    await ensureResidues(
+      protein.sequence
+        .slice(start, end + 1)
+        .filter((p) => p.missing === false)
+        .map((p) => p.residue),
+    )
 
     const remappedBase = protein.component.data!
 
@@ -121,10 +170,32 @@ function handleSelectionShiftClick(protein: VoraProteinChain, index: number) {
           : lastClickedSelected.index,
     } as const
 
+    const rangeProteins = proteinsPerChain.value.slice(
+      start.proteinIndex,
+      end.proteinIndex + 1,
+    )
+
+    await ensureResidues(
+      rangeProteins.flatMap((p, i, arr) => {
+        switch (i) {
+          case 0:
+            return p.sequence
+              .slice(start.residueIndex)
+              .filter((part) => part.missing === false)
+              .map((part) => part.residue)
+          case arr.length - 1:
+            return p.sequence
+              .slice(0, end.residueIndex + 1)
+              .filter((part) => part.missing === false)
+              .map((part) => part.residue)
+          default:
+            return []
+        }
+      }),
+    )
+
     Map.groupBy(
-      proteinsPerChain.value
-        .slice(start.proteinIndex, end.proteinIndex + 1)
-        .flatMap((p, i, arr) => {
+      rangeProteins.flatMap((p, i, arr) => {
           const structure = p.model.structure
           switch (i) {
             case 0:
@@ -175,14 +246,18 @@ function handleSelectionDblClick(
   protein: VoraProteinChain,
   index: number,
 ) {
+  void (async () => {
   const part = protein.sequence.at(index)
   if (part == null || part.missing) return
+
+  const component = await part.residue.ensureComponent()
+  if (component == null) return
 
   // logic copied from TreeSection.vue
   vm.managers.camera.focusObject({
     targets: [
       {
-        targetRef: part.residue.component.ref,
+        targetRef: component.ref,
       },
     ],
     // default value for focusObject
@@ -196,15 +271,16 @@ function handleSelectionDblClick(
     case event.ctrlKey && event.shiftKey:
       return
     case event.ctrlKey:
-      handleSelectionCtrlClick(protein, index)
+      await handleSelectionCtrlClick(protein, index)
       break
     case event.shiftKey:
-      handleSelectionShiftClick(protein, index)
+      await handleSelectionShiftClick(protein, index)
       break
     default:
-      handleSelectionClick(protein, index)
+      await handleSelectionClick(protein, index)
       break
   }
+  })()
 }
 </script>
 
@@ -212,8 +288,23 @@ function handleSelectionDblClick(
   <div
     class="panel shrink-0 bg-[#283136] text-white google-sans-code leading-none text-[1em] grid grid-cols-[80px_auto] auto-rows-max gap-0 w-full h-full overflow-auto"
   >
+    <div
+      v-if="sequenceRenderLimited"
+      class="col-span-2 w-full h-[calc(2em+14px)] flex flex-col justify-center items-center gap-2 p-2"
+    >
+      <div class="text-center text-[12px] text-[#ffcc80]">
+        대용량 시퀀스({{ totalResidueCount.toLocaleString() }} residues)는 기본 렌더링을 제한합니다.
+      </div>
+      <button
+        class="px-2 py-1 text-[12px] bg-[#3d4a52] hover:bg-[#4b5b65] rounded"
+        @click="allowLargeSequenceRender = true"
+      >
+        시퀀스 렌더링 강제 실행
+      </button>
+    </div>
+
     <SequencePanelRow
-      v-for="protein in proteinsPerChain"
+      v-for="protein in visibleProteinsPerChain"
       :key="protein.component.ref"
       :vm="vm"
       :protein="protein"
@@ -228,7 +319,7 @@ function handleSelectionDblClick(
     />
 
     <div
-      v-if="proteinsPerChain.length === 0"
+      v-if="!sequenceRenderLimited && visibleProteinsPerChain.length === 0"
       class="col-span-2 w-full h-[calc(2em+14px)] flex justify-center items-center text-white"
     >
       No Protein Chain

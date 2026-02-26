@@ -5,7 +5,7 @@ import {
   StructureSelectionQuery,
 } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { MolScriptBuilder as MS } from 'molstar/lib/mol-script/language/builder'
-import { specificChain } from './chain'
+import { specificChain, specificChains } from './chain'
 import type { Residue } from '../types'
 
 /**
@@ -23,6 +23,20 @@ export function inChain(chain: string) {
   return StructureSelectionQuery(label, expression, props)
 }
 
+export function inChains(chains: string[]) {
+  const uniqChains = Array.from(new Set(chains))
+  const label = `Chains ${uniqChains.length}`
+  if (uniqChains.length === 0) {
+    return inChain('__empty__')
+  }
+  const expression = MS.struct.generator.atomGroups({
+    'chain-test': specificChains(uniqChains),
+  })
+
+  const props = { category: StructureSelectionCategory.Type }
+  return StructureSelectionQuery(label, expression, props)
+}
+
 /**
  * divide chain into residue by **auth_seq_id**
  */
@@ -30,6 +44,7 @@ export function inResidue(residue: Residue) {
   const label = `${residue.chain} ${residue.labelCompId} ${residue.authSeqId}`
 
   const expression = MS.struct.generator.atomGroups({
+    'chain-test': specificChain(residue.chain),
     'residue-test': MS.core.rel.eq([
       MS.struct.atomProperty.macromolecular.auth_seq_id(),
       residue.authSeqId, // IMPORTANT
@@ -38,6 +53,27 @@ export function inResidue(residue: Residue) {
 
   const props = { category: StructureSelectionCategory.Type }
 
+  return StructureSelectionQuery(label, expression, props)
+}
+
+export function inChainResidues(chain: string, authSeqIds: number[]) {
+  const sortedIds = Array.from(new Set(authSeqIds)).sort((a, b) => a - b)
+  const min = sortedIds.at(0)
+  const max = sortedIds.at(-1)
+  const label =
+    min == null || max == null
+      ? `Chain ${chain}`
+      : `Chain ${chain} residues ${min}-${max}`
+
+  const expression = MS.struct.generator.atomGroups({
+    'chain-test': specificChain(chain),
+    'residue-test': MS.core.set.has([
+      MS.set(...sortedIds),
+      MS.struct.atomProperty.macromolecular.auth_seq_id(),
+    ]),
+  })
+
+  const props = { category: StructureSelectionCategory.Type }
   return StructureSelectionQuery(label, expression, props)
 }
 

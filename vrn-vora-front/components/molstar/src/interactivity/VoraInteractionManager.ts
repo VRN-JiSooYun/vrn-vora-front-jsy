@@ -17,6 +17,7 @@ import { EveryLoci, isEmptyLoci, Loci } from 'molstar/lib/mol-model/loci'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { BehaviorSubject, Subject } from 'rxjs'
 import { Vec3 } from 'molstar/lib/mol-math/linear-algebra'
+import { OrderedSet } from 'molstar/lib/mol-data/int'
 import type { VoraResidue } from '../structure/entities/VoraResidue'
 import { VoraInteractionHighlightLabelManager } from './VoraInteractionHighlightLabelManager'
 
@@ -262,6 +263,7 @@ export class VoraInteractionManager {
 
     // leftclick
     if (e.button === ButtonsType.Flag.Primary) {
+      void this.#hydrateChainsFromLoci(e.current.loci)
       switch (true) {
         case e.modifiers.shift:
           // TODO
@@ -343,6 +345,7 @@ export class VoraInteractionManager {
     // they normalize loci with granularity first
     // src/mol-plugin-state/manager/interactivity.ts
     const loci = this.#normalizeLoci(e.current.loci)
+    void this.#hydrateChainsFromLoci(loci)
 
     const hasSelection = this.#plugin.managers.structure.selection.has(loci)
     const isLastSelection =
@@ -378,6 +381,65 @@ export class VoraInteractionManager {
       this.#plugin.managers.interactivity.lociSelects.select({
         loci: levelUpLoci,
       })
+    }
+  }
+
+  async #hydrateChainsFromLoci(rawLoci: Loci) {
+    if (!this.vm.managers.structure.chainOnlyMode.value) return
+
+    const loci = this.#normalizeLoci(rawLoci)
+    if (loci.kind !== 'element-loci') return
+
+    const chainIdsByModel = new Map<string, Set<string>>()
+    for (const elementLoci of loci.elements) {
+      const modelKey = String(elementLoci.unit.model.id)
+      const chainIds =
+        chainIdsByModel.get(modelKey) ??
+        (() => {
+          const next = new Set<string>()
+          chainIdsByModel.set(modelKey, next)
+          return next
+        })()
+
+      OrderedSet.forEach(elementLoci.indices, (i) => {
+        const atomIndex = elementLoci.unit.elements[i]!
+        const chainIndex =
+          elementLoci.unit.model.atomicHierarchy.chainAtomSegments.index[
+            atomIndex
+          ]!
+        chainIds.add(
+          elementLoci.unit.model.atomicHierarchy.chains.label_asym_id.value(
+            chainIndex,
+          ),
+        )
+      })
+    }
+
+    if (chainIdsByModel.size === 0) return
+
+    let hydrated = false
+    for (const model of this.vm.managers.structure.entries.flatMap((e) => e.models)) {
+      const modelKey = String(model.model.data?.id)
+      const chainIds = chainIdsByModel.get(modelKey)
+      if (!chainIds || chainIds.size === 0) continue
+
+      for (const chainId of chainIds) {
+        const proteinChain = model.protein.chains.get(chainId)
+        if (proteinChain != null) {
+          await proteinChain.ensureAllResidues()
+          hydrated = true
+        }
+
+        const nucleicChain = model.nucleic.chains.get(chainId)
+        if (nucleicChain != null) {
+          await nucleicChain.ensureAllResidues()
+          hydrated = true
+        }
+      }
+    }
+
+    if (hydrated) {
+      this.vm.managers.structure.changed.next({ reason: 'structure' })
     }
   }
   #handleDrag = (e: InteractivityManager.DragEvent) => {
@@ -536,6 +598,7 @@ export class VoraInteractionManager {
       for (const residue of residues) {
         if (residue.selection.state === 'all') continue
         if (surroundings.has(residue)) continue
+        if (residue.component == null) continue
 
         for (const ref of refs) {
           if (
@@ -553,6 +616,7 @@ export class VoraInteractionManager {
       const locis = surroundings
         .values()
         .map((residue) => {
+          if (residue.component == null) return null
           const lociOnComp = Structure.toStructureElementLoci(
             residue.component.data!,
           )
@@ -564,6 +628,7 @@ export class VoraInteractionManager {
 
           return lociOnStructure
         })
+        .filter((loci) => loci != null)
         .toArray()
 
       if (locis.length > 0) {
