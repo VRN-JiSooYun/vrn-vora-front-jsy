@@ -99,8 +99,14 @@ export class VoraStructureManager {
   #logPerfSummaryIfNeeded() {
     if (!import.meta.env.DEV) return
 
-    if (this.#perf.interactionTriggered > 0 && this.#perf.interactionTriggered % 50 === 0) {
-      console.debug('[VoraStructureManager] interaction perf', this.getPerfStats())
+    if (
+      this.#perf.interactionTriggered > 0 &&
+      this.#perf.interactionTriggered % 50 === 0
+    ) {
+      console.debug(
+        '[VoraStructureManager] interaction perf',
+        this.getPerfStats(),
+      )
     }
     if (this.#perf.themeTriggered > 0 && this.#perf.themeTriggered % 20 === 0) {
       console.debug('[VoraStructureManager] theme perf', this.getPerfStats())
@@ -115,7 +121,8 @@ export class VoraStructureManager {
     this.vm.plugin.managers.structure.selection.events.changed.subscribe(() => {
       if (this.loading.value) return
 
-      const anySelection = this.vm.managers.interaction.anySelection.value
+      const anySelection =
+        this.vm.plugin.managers.structure.selection.elementCount() > 0
       if (!anySelection && !this.#lastAnySelection) return
 
       for (const entry of this.entries) {
@@ -156,7 +163,10 @@ export class VoraStructureManager {
           return reason === 'structure' || reason === 'repr'
         }),
       ),
-      this.proteinNucleicReprAlpha.pipe(distinctUntilChanged(), map(() => 'alpha')),
+      this.proteinNucleicReprAlpha.pipe(
+        distinctUntilChanged(),
+        map(() => 'alpha'),
+      ),
       this.proteinNucleicCartoonReprAdded.pipe(map(() => 'cartoon')),
     )
       .pipe(
@@ -166,56 +176,56 @@ export class VoraStructureManager {
         }),
       )
       .subscribe(() => {
-      themeQueue.clear()
+        themeQueue.clear()
 
-      themeQueue
-        .enqueue(async () => {
-          const exists =
-            this.#plugin.managers.structure.hierarchy.current.structures.filter(
-              (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
-            )
+        themeQueue
+          .enqueue(async () => {
+            const exists =
+              this.#plugin.managers.structure.hierarchy.current.structures.filter(
+                (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
+              )
 
-          const transparency = 1 - this.proteinNucleicReprAlpha.value
-          const structureRefs = exists
-            .map((s) => s.cell.transform.ref)
-            .sort()
-            .join(',')
-          const themeKey = `${transparency}|${structureRefs}`
+            const transparency = 1 - this.proteinNucleicReprAlpha.value
+            const structureRefs = exists
+              .map((s) => s.cell.transform.ref)
+              .sort()
+              .join(',')
+            const themeKey = `${transparency}|${structureRefs}`
 
-          // Transparency 0 is the default visual state for cartoon.
-          // Skip the initial no-op pass to avoid expensive rebuild on huge structures.
-          if (transparency === 0 && !hasAppliedNonZeroTransparency) {
+            // Transparency 0 is the default visual state for cartoon.
+            // Skip the initial no-op pass to avoid expensive rebuild on huge structures.
+            if (transparency === 0 && !hasAppliedNonZeroTransparency) {
+              lastThemeKey = themeKey
+              this.#perf.themeSkipped += 1
+              return
+            }
+
+            // Skip redundant theme re-application when alpha and target structures are unchanged.
+            if (themeKey === lastThemeKey) {
+              this.#perf.themeSkipped += 1
+              return
+            }
             lastThemeKey = themeKey
-            this.#perf.themeSkipped += 1
-            return
-          }
 
-          // Skip redundant theme re-application when alpha and target structures are unchanged.
-          if (themeKey === lastThemeKey) {
-            this.#perf.themeSkipped += 1
-            return
-          }
-          lastThemeKey = themeKey
-
-          await this.#plugin.managers.structure.component.applyTheme(
-            {
-              action: {
-                name: 'transparency',
-                params: {
-                  value: transparency,
+            await this.#plugin.managers.structure.component.applyTheme(
+              {
+                action: {
+                  name: 'transparency',
+                  params: {
+                    value: transparency,
+                  },
                 },
+                representations: ['cartoon'],
+                selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
               },
-              representations: ['cartoon'],
-              selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
-            },
-            exists,
-          )
-          hasAppliedNonZeroTransparency = transparency > 0
-          this.#perf.themeApplied += 1
-        })
-        .catch(() => {
-          // rejected by queue cleared
-        })
+              exists,
+            )
+            hasAppliedNonZeroTransparency = transparency > 0
+            this.#perf.themeApplied += 1
+          })
+          .catch(() => {
+            // rejected by queue cleared
+          })
       })
 
     const interactionQueue = new PromiseQueue()
@@ -379,7 +389,9 @@ export class VoraStructureManager {
         { state: { isGhost: true }, tags: [] },
       )) as StateObjectSelector<PluginStateObject.Data.String>
 
-      const color = EntryColors.at(this.#entryCreatedCount % EntryColors.length)!
+      const color = EntryColors.at(
+        this.#entryCreatedCount % EntryColors.length,
+      )!
       this.#entryCreatedCount += 1
       const entry = await VoraStructureEntry.create(
         this.vm,

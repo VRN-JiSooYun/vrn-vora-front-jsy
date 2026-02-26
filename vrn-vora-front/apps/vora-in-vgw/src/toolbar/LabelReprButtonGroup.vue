@@ -4,8 +4,6 @@ import { useVoraMolstar } from '../voramolstar/store'
 
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
-const modelResidueLabelRefs = new Set<string>()
-const modelAtomLabelRefs = new Set<string>()
 
 // copied from AtomReprButtonGroup.vue
 function getResidues() {
@@ -61,74 +59,45 @@ async function ensureResidueComponents(
 }
 
 async function turnOffLabel() {
-  const residues = getSelectedResidues()
-  if (residues.length === 0) {
-    const models = getTargetModelsForLabel()
-    if (models.length === 0) return
+  const residues = getResidues()
 
-    console.log('turn off residue label for all models')
-    await vm.managers.camera.updateOnPaused((update) => {
-      for (const model of models) {
-        model.offRepr('vora-label-chain')
-        model.offRepr('vora-label-residue')
-        model.offRepr('vora-label-element')
-      }
-    })
-  } else {
-    await ensureResidueComponents(residues)
-
-    for (const r of residues) {
-      r.offRepr('vora-label-chain')
-      r.offRepr('vora-label-residue')
-      r.offRepr('vora-label-element')
+  const residuesByModel = new Map<
+    (typeof vm$.includedModels)[number],
+    (typeof residues)[number]['residue'][]
+  >()
+  for (const residue of residues) {
+    const groupedResidues = residuesByModel.get(residue.model)
+    if (groupedResidues == null) {
+      residuesByModel.set(residue.model, [residue.residue])
+    } else {
+      groupedResidues.push(residue.residue)
     }
   }
-}
 
-async function turnOnResidueLabel() {
-  const residues = getSelectedResidues()
-  if (residues.length === 0) {
-    const models = getTargetModelsForLabel()
-    if (models.length === 0) return
-
-    console.log('turn on residue label for all models')
-    await vm.managers.camera.updateOnPaused((update) => {
-      for (const model of models) {
-        console.log(model.exportName)
-        model.buildLabelRepr(update, 'residue')
-      }
-    })
-  } else {
-    await ensureResidueComponents(residues)
-
-    await vm.managers.camera.updateOnPaused((update) => {
-      for (const r of residues) {
-        r.buildLabelRepr(update, 'residue')
-      }
-    })
+  for (const [model, modelResidues] of residuesByModel.entries()) {
+    await model.removeResiduesFromGroupedLabel('residue', modelResidues)
   }
 }
 
-async function turnOnAtomLabel() {
-  const residues = getSelectedResidues()
-  if (residues.length === 0) {
-    const models = getTargetModelsForLabel()
-    if (models.length === 0) return
+async function turnOnLabel(level: 'residue' | 'element') {
+  const residues = getResidues()
 
-    await vm.managers.camera.updateOnPaused((update) => {
-      for (const model of models) {
-        console.log(model.exportName)
-        model.buildLabelRepr(update, 'element')
-      }
-    })
-  } else {
-    await ensureResidueComponents(residues)
+  const residuesByModel = new Map<
+    (typeof vm$.includedModels)[number],
+    (typeof residues)[number]['residue'][]
+  >()
 
-    await vm.managers.camera.updateOnPaused((update) => {
-      for (const r of residues) {
-        r.buildLabelRepr(update, 'element')
-      }
-    })
+  for (const residue of residues) {
+    const groupedResidues = residuesByModel.get(residue.model)
+    if (groupedResidues == null) {
+      residuesByModel.set(residue.model, [residue.residue])
+    } else {
+      groupedResidues.push(residue.residue)
+    }
+  }
+
+  for (const [model, modelResidues] of residuesByModel.entries()) {
+    await model.addResiduesToGroupedLabel(level, modelResidues)
   }
 }
 </script>
@@ -149,7 +118,7 @@ async function turnOnAtomLabel() {
       name="bookmark-fill"
       title="Label Level: Residue"
       class="relative"
-      @click="turnOnResidueLabel"
+      @click="turnOnLabel('residue')"
     >
       <div
         class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center pl-px text-sm text-[#6659a9] font-bold"
@@ -163,7 +132,7 @@ async function turnOnAtomLabel() {
       name="bookmark-fill"
       title="Label Level: Atom"
       class="relative"
-      @click="turnOnAtomLabel"
+      @click="turnOnLabel('element')"
     >
       <div
         class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center pl-px text-sm text-[#6659a9] font-bold"

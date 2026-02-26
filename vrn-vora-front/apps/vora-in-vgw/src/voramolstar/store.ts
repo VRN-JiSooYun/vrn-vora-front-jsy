@@ -18,9 +18,10 @@ const MAX_RECENTS = 20
 const READONLY_OVERLAY_CHAIN_THRESHOLD = 30
 
 export const useVoraMolstar = defineStore('voramolstar', () => {
-  const largeStructureMode = useLocalStorage<
-    'auto' | 'force-on' | 'force-off'
-  >('VGW_VORA_LARGE_STRUCTURE_MODE', 'auto')
+  const largeStructureMode = useLocalStorage<'auto' | 'force-on' | 'force-off'>(
+    'VGW_VORA_LARGE_STRUCTURE_MODE',
+    'auto',
+  )
   const polymerGapVisible = useLocalStorage<boolean>(
     'VGW_VORA_POLYMER_GAP_VISIBLE',
     false,
@@ -41,6 +42,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       window.vm = vm
       // @ts-expect-error for debugging purpose
       window.plugin = vm.plugin
+      // @ts-expect-error
+      window.vs = useVoraMolstar()
     }
   }
   function whenVMReady(
@@ -199,9 +202,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
 
     // Preflight: decide overlay path before heavy structure parse/load.
     try {
-      const chainCount = await rcsbClient.getDepositedPolymerChainCount(
-        normalizedId,
-      )
+      const chainCount =
+        await rcsbClient.getDepositedPolymerChainCount(normalizedId)
       console.log(`Chain count for ${normalizedId}: ${chainCount}`)
       if (
         chainCount != null &&
@@ -300,7 +302,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
 
       if (!chainOnly) {
         void (async () => {
-          for (const model of vm.managers.structure.entries.flatMap((e) => e.models)) {
+          for (const model of vm.managers.structure.entries.flatMap(
+            (e) => e.models,
+          )) {
             for (const chain of model.protein.chains.values()) {
               await chain.ensureAllResidues()
             }

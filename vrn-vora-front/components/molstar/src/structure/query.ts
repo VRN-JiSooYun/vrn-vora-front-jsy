@@ -77,6 +77,41 @@ export function inChainResidues(chain: string, authSeqIds: number[]) {
   return StructureSelectionQuery(label, expression, props)
 }
 
+export function inMultiChainResidues(
+  residuesByChain: ReadonlyMap<string, readonly number[]>,
+) {
+  const entries = Array.from(residuesByChain.entries())
+    .map(
+      ([chain, authSeqIds]) =>
+        [chain, Array.from(new Set(authSeqIds)).sort((a, b) => a - b)] as const,
+    )
+    .filter(([, authSeqIds]) => authSeqIds.length > 0)
+
+  const label = `Selected residues (${entries.length} chains)`
+
+  if (entries.length === 0) {
+    return inChain('__empty__')
+  }
+
+  const expressions = entries.map(([chain, authSeqIds]) =>
+    MS.struct.generator.atomGroups({
+      'chain-test': specificChain(chain),
+      'residue-test': MS.core.set.has([
+        MS.set(...authSeqIds),
+        MS.struct.atomProperty.macromolecular.auth_seq_id(),
+      ]),
+    }),
+  )
+
+  const expression =
+    expressions.length === 1
+      ? expressions[0]!
+      : MS.struct.combinator.merge(expressions)
+
+  const props = { category: StructureSelectionCategory.Type }
+  return StructureSelectionQuery(label, expression, props)
+}
+
 export const VoraSSQOperators = {
   // 교집합
   Intersect: (a: StructureSelectionQuery, b: StructureSelectionQuery) =>
