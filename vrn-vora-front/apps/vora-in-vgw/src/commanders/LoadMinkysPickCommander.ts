@@ -8,6 +8,7 @@ import { useLayoutStore } from '../layout/store'
 import { useVoraMolstar } from '../voramolstar/store'
 import { vgwClient } from '../clients/VGWClient'
 import { useNotificationStore } from '../notification/store'
+import { kor2engByKeyboard } from '../utils/functions/kor2eng'
 
 class MinkysPickOption implements ICommanderOption {
   public readonly minkysPick: {
@@ -62,6 +63,7 @@ const MinkysPickOptions = (
 class Commander implements ICommander {
   public readonly defaultValue = ''
   public readonly description = "Select a Minky's Pick"
+  public readonly normalizeInput = (value: string) => kor2engByKeyboard(value)
 
   #fuse = new Fuse(MinkysPickOptions, {
     keys: ['minkysPick.category', 'minkysPick.detail'],

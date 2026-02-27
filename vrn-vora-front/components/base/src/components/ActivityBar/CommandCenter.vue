@@ -2,6 +2,7 @@
 import { useEventListener } from '@vueuse/core'
 import { vOnClickOutside } from '@vueuse/components'
 import {
+  computed,
   nextTick,
   onMounted,
   ref,
@@ -34,6 +35,12 @@ useEventListener(window, 'keydown', (event) => {
 const inputRef = useTemplateRef('input')
 onMounted(() => inputRef.value?.focus())
 const inputValue = ref('')
+const inputModelValue = computed({
+  get: () => inputValue.value,
+  set: (value: string) => {
+    inputValue.value = props.commander?.normalizeInput?.(value) ?? value
+  },
+})
 
 const options = ref<ICommanderOption[]>([])
 watchEffect(() => {
@@ -108,7 +115,7 @@ watch(() => props.commander, resetInputNOptions)
   >
     <input
       ref="input"
-      v-model="inputValue"
+      v-model="inputModelValue"
       :placeholder="props.commander?.description ?? 'Search in workspace'"
       type="text"
       class="w-full pl-2 bg-white rounded-[3px] text-black placeholder:text-gray-400"
