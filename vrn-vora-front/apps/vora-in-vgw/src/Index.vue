@@ -46,6 +46,7 @@ import LabelReprButtonGroup from './toolbar/LabelReprButtonGroup.vue'
 import { loadFile } from './utils/functions/file'
 import { dockingClient } from './clients/DockingClient'
 import { isSmiles } from './composables/useFormValidation'
+import ReadonlyMolstarOverlay from './overlay/ReadonlyMolstarOverlay.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -62,6 +63,33 @@ const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
 
 const { layout, setCommander } = useLayoutStore()
 const logoContextMenu = useTemplateRef('logoContextMenu')
+
+function cycleLargeStructureMode() {
+  switch (vm$.largeStructureMode) {
+    case 'auto':
+      vm$.largeStructureMode = 'force-off'
+      break
+    case 'force-off':
+      vm$.largeStructureMode = 'force-on'
+      break
+    default:
+      vm$.largeStructureMode = 'auto'
+      break
+  }
+}
+
+const largeStructureModeLabel = computed(() => {
+  switch (vm$.largeStructureMode) {
+    case 'force-off':
+      return 'Manual: Fine'
+    case 'force-on':
+      return 'Manual: Chain'
+    default:
+      return vm$.anyLargeStructureIncluded
+        ? 'Auto: Chain (Large)'
+        : 'Auto: Fine'
+  }
+})
 
 useEventListener(vmContainer, 'paste', async (event: ClipboardEvent) => {
   const text = event.clipboardData?.getData('text')
@@ -230,6 +258,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     panel.active = menu
   }
 }
+
 </script>
 
 <template>
@@ -239,12 +268,21 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     @contextmenu-logo="logoContextMenu?.open($event)"
   >
     <template #activitybar-banner>
-      <div class="ml-[5px] flex flex-row items-center gap-[5px]">
+      <div class="ml-[5px] flex flex-row items-center gap-[8px]">
         <IconifyIcon
           collection="codicon"
-          name="coffee"
+          :name="vm$.chainOnlyMode ? 'layers-active' : 'symbol-field'"
         />
-        Hi! This is announcement banner!
+        <span>
+          Selection Mode:
+          {{ largeStructureModeLabel }}
+        </span>
+        <button
+          class="px-2 py-px rounded bg-[#778085] hover:bg-[#4b5b65] text-[11px]"
+          @click="cycleLargeStructureMode"
+        >
+          Toggle
+        </button>
       </div>
     </template>
 
@@ -252,6 +290,19 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
       v-if="vm$.vm"
       #activitybar-toolbar
     >
+      <div
+        class="mx-1 px-2 py-1 rounded bg-[#778085] text-[11px] leading-none flex items-center gap-2"
+        :title="'Large Structure Mode'"
+      >
+        <span>{{ largeStructureModeLabel }}</span>
+        <button
+          class="px-1.5 py-px rounded bg-[#636E74] hover:bg-[#1f272c]"
+          @click="cycleLargeStructureMode"
+        >
+          Toggle
+        </button>
+      </div>
+
       <LoadDataButtonGroup />
 
       <ScreenshotButtonGroup />
@@ -488,6 +539,13 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
   </RootLayout>
 
   <LogoContextMenu ref="logoContextMenu" />
+
+  <ReadonlyMolstarOverlay
+    :open="!!vm$.readonlyOverlay"
+    :pdb-id="vm$.readonlyOverlay?.pdbId ?? ''"
+    :chain-count="vm$.readonlyOverlay?.chainCount ?? 0"
+    @close="vm$.closeReadonlyOverlay()"
+  />
 
   <ContextMenuArea class="z-2200" />
   <NotificationArea class="z-2300" />

@@ -11,6 +11,25 @@ class RCSBClient {
     return `https://files.rcsb.org/download/${id}.${format}`
   }
 
+  async getDepositedPolymerChainCount(id: string) {
+    const upperId = id.toUpperCase()
+    const url = `https://data.rcsb.org/rest/v1/core/entry/${upperId}`
+    const data = await fetch(url).then((res) => {
+      if (!res.ok) {
+        throw new Error(
+          `Failed to fetch entry metadata for ${upperId}: ${res.status}`,
+        )
+      }
+      return res.json() as Promise<{
+        rcsb_entry_info?: {
+          deposited_polymer_entity_instance_count?: number
+        }
+      }>
+    })
+
+    return data.rcsb_entry_info?.deposited_polymer_entity_instance_count
+  }
+
   /**
    * https://models.rcsb.org/#
    */

@@ -35,6 +35,15 @@ const parts = computedObservable(props.vm.managers.structure.changed, () => {
     selected: part.missing ? false : part.residue.selection.state !== 'none',
   }))
 })
+
+function handleResidueMouseEnter(part: (typeof parts.value)[number]) {
+  if (part.missing) return
+
+  void part.residue.ensureComponent().then((component) => {
+    if (component == null) return
+    props.vm.managers.interaction.highlightOnly(component)
+  })
+}
 </script>
 
 <template>
@@ -102,9 +111,7 @@ const parts = computedObservable(props.vm.managers.structure.changed, () => {
         }"
         :data-code="part.code"
         :title="`${props.protein.chain}: ${part.labelCompId} ${part.authSeqId}`"
-        @mouseenter="
-          vm.managers.interaction.highlightOnly(part.residue.component)
-        "
+        @mouseenter="handleResidueMouseEnter(part)"
         @mouseleave="vm.managers.interaction.clearHighlights()"
         ><rt
           v-if="index % 10 === 0"

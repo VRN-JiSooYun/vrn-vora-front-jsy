@@ -1,0 +1,24 @@
+name: Notify vgw_base deploy(thmoon branch)
+
+on:
+  push:
+    branches:
+      - thmoon
+  workflow_dispatch:
+
+# VGW_BASE_DISPATCH_TOKEN access 에러나서 다시 빌드
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send repository_dispatch to vgw_base
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.VGW_BASE_DISPATCH_TOKEN }}
+          repository: taehoon-m/vgw_base
+          event-type: vora-updated
+          client-payload: |
+            {
+              "vora_sha": "${{ github.sha }}",
+              "vora_ref": "${{ github.ref_name }}"
+            }

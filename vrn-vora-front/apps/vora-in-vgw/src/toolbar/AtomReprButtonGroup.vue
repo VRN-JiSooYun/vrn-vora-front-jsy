@@ -55,9 +55,21 @@ function getResidues() {
     : allResidues
 }
 
-function off() {
+async function ensureResidueComponents(
+  residues: ReturnType<typeof getResidues>,
+  batchSize = 8,
+) {
+  for (let i = 0; i < residues.length; i += batchSize) {
+    const batch = residues.slice(i, i + batchSize)
+    await Promise.all(batch.map((residue) => residue.ensureComponent()))
+  }
+}
+
+async function off() {
   const residues = getResidues()
   if (residues.length === 0) return
+
+  await ensureResidueComponents(residues)
 
   for (const r of residues) {
     r.offRepr('vora-atom-reprs')
@@ -66,6 +78,7 @@ function off() {
 
 async function hideNonPolarHydrogen() {
   const residues = getResidues()
+  await ensureResidueComponents(residues)
 
   const update = vm.plugin.build()
   for (const r of residues) r.hideNonPolarHydrogens(update)
@@ -74,52 +87,61 @@ async function hideNonPolarHydrogen() {
 
 async function showAllHydrogen() {
   const residues = getResidues()
+  await ensureResidueComponents(residues)
 
   const update = vm.plugin.build()
   for (const r of residues) r.showAllHydrogens(update)
   await update.commit()
 }
 
-function turnOnLine() {
+async function turnOnLine() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm.managers.camera.updateOnPaused((update) => {
+  await ensureResidueComponents(residues)
+
+  await vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildLineRepr(update)
     }
   })
 }
 
-function turnOnStick(
+async function turnOnStick(
   thickness: 'very-thin' | 'thin' | 'medium' | 'thick' | 'very-thick',
 ) {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  return vm.managers.camera.updateOnPaused((update) => {
+  await ensureResidueComponents(residues)
+
+  return await vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildStickRepr(update, thickness)
     }
   })
 }
 
-function turnOnBallAndStick() {
+async function turnOnBallAndStick() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm.managers.camera.updateOnPaused((update) => {
+  await ensureResidueComponents(residues)
+
+  await vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildBallAndStickRepr(update)
     }
   })
 }
 
-function turnOnCPK() {
+async function turnOnCPK() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm.managers.camera.updateOnPaused((update) => {
+  await ensureResidueComponents(residues)
+
+  await vm.managers.camera.updateOnPaused((update) => {
     for (const r of residues) {
       r.buildCPKRepr(update)
     }

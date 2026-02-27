@@ -6,12 +6,19 @@ import type { VoraResidue } from './VoraResidue'
 import { mapAndExistsAsync } from '../../utils/async'
 import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { VoraModel } from './VoraModel'
+import { inChains } from '../query'
 
 abstract class VoraEntity<
   VoraChainWithType extends VoraChain<VoraResidueWithType>,
   VoraResidueWithType extends VoraResidue,
 > {
+  static readonly DEFAULT_REPR_CHAIN_GROUP_TRIGGER = 100
+  static readonly DEFAULT_REPR_CHAIN_GROUP_SIZE = 32
+  static readonly DEFAULT_REPR_CHAIN_GROUP_MAX_RESIDUES = 6000
+  static readonly DEFAULT_REPR_CHAIN_GROUP_MAX_ELEMENTS = 45000
+
   readonly component!: Component
+  readonly defaultReprComponents!: Component[]
 
   readonly selection = {
     state: 'none' as 'none' | 'partial' | 'all',
@@ -46,7 +53,86 @@ abstract class VoraEntity<
       this.createChain(this.vm, this.model, this.component, this, chain),
     ).then((comps) => comps.forEach((c) => this.chains.set(c.chain, c)))
 
+    const defaultReprComponents = await this.#createDefaultReprComponents()
+    // @ts-expect-error asynchronous component creation
+    this.defaultReprComponents = defaultReprComponents
+
     return this
+  }
+
+  async #createDefaultReprComponents() {
+    const chainIds = this.chains.keys().toArray()
+    if (
+      chainIds.length < VoraEntity.DEFAULT_REPR_CHAIN_GROUP_TRIGGER ||
+      this.component == null
+    ) {
+      return [this.component]
+    }
+    const chainGroupSize = VoraEntity.DEFAULT_REPR_CHAIN_GROUP_SIZE
+    const maxResiduesPerGroup = VoraEntity.DEFAULT_REPR_CHAIN_GROUP_MAX_RESIDUES
+    const maxElementsPerGroup = VoraEntity.DEFAULT_REPR_CHAIN_GROUP_MAX_ELEMENTS
+
+    const chainGroups = [] as string[][]
+    let pendingChainIds = [] as string[]
+    let pendingResidueCount = 0
+    let pendingElementCount = 0
+
+    for (const chainId of chainIds) {
+      const chain = this.chains.get(chainId)
+      const chainResidueCount =
+        chain == null ? 0 : (chain.residueCount ?? chain.residues.length)
+      const chainElementCount =
+        chain?.component.data?.units.reduce(
+          (sum, unit) => sum + unit.elements.length,
+          0,
+        ) ?? 0
+
+      const exceedsChainLimit =
+        pendingChainIds.length >= chainGroupSize
+      const exceedsResidueLimit =
+        pendingChainIds.length > 0 &&
+        pendingResidueCount + chainResidueCount > maxResiduesPerGroup
+      const exceedsElementLimit =
+        pendingChainIds.length > 0 &&
+        pendingElementCount + chainElementCount > maxElementsPerGroup
+
+      if (exceedsChainLimit || exceedsResidueLimit || exceedsElementLimit) {
+        chainGroups.push(pendingChainIds)
+        pendingChainIds = []
+        pendingResidueCount = 0
+        pendingElementCount = 0
+      }
+
+      pendingChainIds.push(chainId)
+      pendingResidueCount += chainResidueCount
+      pendingElementCount += chainElementCount
+    }
+
+    if (pendingChainIds.length > 0) {
+      chainGroups.push(pendingChainIds)
+    }
+
+    const chunks: Component[] = []
+    for (let i = 0; i < chainGroups.length; i++) {
+      const chunkChainIds = chainGroups[i]!
+      const query = inChains(chunkChainIds)
+      const chunkComponent =
+        await this.vm.plugin.builders.structure.tryCreateComponentFromSelection(
+          this.component,
+          query,
+          `${this.type}-chains-${i + 1}`,
+          undefined,
+        )
+
+      if (chunkComponent == null) continue
+
+      this.vm.plugin.state.data.updateCellState(chunkComponent.ref, {
+        isCollapsed: true,
+      })
+      chunks.push(chunkComponent)
+    }
+
+    return chunks.length > 0 ? chunks : [this.component]
   }
 
   get visible(): boolean | 'indeterminate' {

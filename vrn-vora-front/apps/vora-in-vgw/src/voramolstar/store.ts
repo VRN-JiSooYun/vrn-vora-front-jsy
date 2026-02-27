@@ -1,4 +1,4 @@
-import { computed, onScopeDispose, shallowRef } from 'vue'
+import { computed, onScopeDispose, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { defineStore } from 'pinia'
 import { useLocalStorage, whenever } from '@vueuse/core'
@@ -15,9 +15,23 @@ type Recent =
   | [type: 'rcsb', code: string]
 
 const MAX_RECENTS = 20
+const READONLY_OVERLAY_CHAIN_THRESHOLD = 30
 
 export const useVoraMolstar = defineStore('voramolstar', () => {
+  const largeStructureMode = useLocalStorage<'auto' | 'force-on' | 'force-off'>(
+    'VGW_VORA_LARGE_STRUCTURE_MODE',
+    'auto',
+  )
+  const polymerGapVisible = useLocalStorage<boolean>(
+    'VGW_VORA_POLYMER_GAP_VISIBLE',
+    false,
+  )
+
   const vmRef = shallowRef<VoraMolstar>()
+  const readonlyOverlay = shallowRef<{
+    pdbId: string
+    chainCount: number
+  }>()
   function setVM(vm: VoraMolstar) {
     vmRef.value = vm
 
@@ -28,6 +42,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       window.vm = vm
       // @ts-expect-error for debugging purpose
       window.plugin = vm.plugin
+      // @ts-expect-error
+      window.vs = useVoraMolstar()
     }
   }
   function whenVMReady(
@@ -182,19 +198,46 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   }
 
   async function addDataFromRCSB(id: string) {
+    const normalizedId = id.toUpperCase()
+
+    // Preflight: decide overlay path before heavy structure parse/load.
+    try {
+      const chainCount =
+        await rcsbClient.getDepositedPolymerChainCount(normalizedId)
+      console.log(`Chain count for ${normalizedId}: ${chainCount}`)
+      if (
+        chainCount != null &&
+        chainCount >= READONLY_OVERLAY_CHAIN_THRESHOLD
+      ) {
+        const accepted = window.confirm(
+          `체인 수가 ${chainCount}개인 대형 구조입니다. 읽기 전용 오버레이(Mol* 기본 로더)로 여시겠습니까?`,
+        )
+
+        if (accepted) {
+          readonlyOverlay.value = {
+            pdbId: normalizedId,
+            chainCount,
+          }
+          return undefined
+        }
+      }
+    } catch (error) {
+      console.warn('[RCSB preflight] chain count lookup failed', error)
+    }
+
     let entry: VoraStructureEntry | undefined = undefined
     try {
-      const url = rcsbClient.getPDBUrl(id)
-      entry = await addDataFromUrl(url, ['rcsb', id.toUpperCase()])
+      const url = rcsbClient.getPDBUrl(normalizedId)
+      entry = await addDataFromUrl(url, ['rcsb', normalizedId])
     } catch {
       try {
-        const file = await rcsbClient.getPDBFileFromModelServer(id)
-        await addDataFromFile(file)
+        const file = await rcsbClient.getPDBFileFromModelServer(normalizedId)
+        entry = await addDataFromFile(file)
       } catch {
         useNotificationStore().push({
           type: 'error',
           service: 'voramolstar',
-          title: `Failed to load RCSB PDB entry: ${id}`,
+          title: `Failed to load RCSB PDB entry: ${normalizedId}`,
           detail: `Both primary and secondary data fetch failed.`,
         })
         return undefined
@@ -217,6 +260,83 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     models.value.filter((m) => m.modelVisible),
   )
 
+  function isLargeStructureModel(model: (typeof models.value)[number]) {
+    if (model.metadata.largeStructureAuto) return true
+
+    const proteinChains = model.protein.chains.size
+    const proteinResidues = model.protein.chains
+      .values()
+      .toArray()
+      .reduce(
+        (sum, chain) => sum + (chain.residueCount ?? chain.residues.length),
+        0,
+      )
+    const atomCount = model.model.data?.atomicHierarchy.atoms._rowCount ?? 0
+
+    return (
+      proteinResidues >= 100000 || proteinChains >= 500 || atomCount >= 1000000
+    )
+  }
+
+  const anyLargeStructureIncluded = computed(() =>
+    includedModels.value.some((model) => isLargeStructureModel(model)),
+  )
+
+  const chainOnlyMode = computed(() => {
+    switch (largeStructureMode.value) {
+      case 'force-on':
+        return true
+      case 'force-off':
+        return false
+      default:
+        return anyLargeStructureIncluded.value
+    }
+  })
+
+  watch(
+    [vmRef, chainOnlyMode],
+    ([vm, chainOnly]) => {
+      if (!vm) return
+      vm.managers.structure.chainOnlyMode.next(chainOnly)
+      vm.managers.interaction.setGranularity(chainOnly ? 'chain' : 'element')
+
+      if (!chainOnly) {
+        void (async () => {
+          for (const model of vm.managers.structure.entries.flatMap(
+            (e) => e.models,
+          )) {
+            for (const chain of model.protein.chains.values()) {
+              await chain.ensureAllResidues()
+            }
+            for (const chain of model.nucleic.chains.values()) {
+              await chain.ensureAllResidues()
+            }
+          }
+          vm.managers.structure.changed.next({ reason: 'structure' })
+        })()
+      }
+    },
+    { immediate: true },
+  )
+
+  watch(
+    [vmRef, polymerGapVisible],
+    ([vm, visible]) => {
+      if (!vm) return
+      vm.managers.structure.showPolymerGap.next(visible)
+    },
+    { immediate: true },
+  )
+
+  watch(
+    [vmRef, anyLargeStructureIncluded],
+    ([vm, hasLarge]) => {
+      if (!vm) return
+      vm.managers.setting.setPickScale(hasLarge ? 0.1 : 0.25)
+    },
+    { immediate: true },
+  )
+
   return {
     vm: vmRef,
     setVM,
@@ -228,5 +348,13 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     entries,
     models,
     includedModels,
+    anyLargeStructureIncluded,
+    largeStructureMode,
+    chainOnlyMode,
+    polymerGapVisible,
+    readonlyOverlay,
+    closeReadonlyOverlay: () => {
+      readonlyOverlay.value = undefined
+    },
   }
 })

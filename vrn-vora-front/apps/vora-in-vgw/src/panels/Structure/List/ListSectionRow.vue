@@ -9,6 +9,7 @@ import { vClickOrDblclick } from '../../../utils/directives/clickOrDblclick'
 import { vFocus } from '../../../utils/directives/focus'
 import type { VoraStructureEntry } from '@vrn-vora-front/components-molstar'
 import { useVoraMolstar } from '../../../voramolstar/store'
+import { useList } from '../../../list/store'
 
 const props = defineProps<{
   row: Row
@@ -18,6 +19,7 @@ const props = defineProps<{
 
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
+const list$ = useList()
 
 const emit = defineEmits<{
   // include
@@ -147,6 +149,41 @@ function download(entry: VoraStructureEntry) {
       URL.revokeObjectURL(tempUrl)
     }
   }
+}
+
+function isRowSelected(row: Row) {
+  switch (row.type) {
+    case 'entry-multimodel':
+      return row.entry.models.some((model) =>
+        list$.selecteds.has(model.model.ref),
+      )
+    case 'entry-singlemodel':
+    case 'model':
+      return list$.selecteds.has(row.id)
+  }
+}
+
+async function deleteEntryOrSelectedEntries(row: Row) {
+  if (row.type === 'model') return
+
+  closeContextMenu()
+
+  if (list$.selecteds.size === 0 || isRowSelected(row) === false) {
+    await row.entry.delete()
+    return
+  }
+
+  const selectedModelRefs = list$.selecteds
+  const entriesToDelete = vm$.entries.filter((entry) =>
+    entry.models.some((model) => selectedModelRefs.has(model.model.ref)),
+  )
+
+  if (entriesToDelete.length === 0) {
+    await row.entry.delete()
+    return
+  }
+
+  await vm.cmd.deleteObjects(entriesToDelete.map((entry) => entry.data))
 }
 
 function highlightOnly(row: Row) {
@@ -316,7 +353,7 @@ function highlightOnly(row: Row) {
         "
         type="button"
         class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
-        @click="row.entry.delete()"
+        @click="deleteEntryOrSelectedEntries(row)"
       >
         <IconifyIcon
           collection="codicon"

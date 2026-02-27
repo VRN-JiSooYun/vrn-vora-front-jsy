@@ -49,6 +49,15 @@ export class VoraMolstar {
   }
 
   cmd = {
+    deleteObjects: async (selectors: StateObjectSelector[]) => {
+      const update = this.plugin.build()
+      for (const selector of selectors) {
+        update.delete(selector)
+      }
+      await update.commit()
+      this.managers.structure.changed.next({ reason: 'structure' })
+    },
+
     toggleVisibility: (selector: StateObjectSelector) => {
       return this.plugin.commands
         .dispatch(PluginCommands.State.ToggleVisibility, {
@@ -56,13 +65,13 @@ export class VoraMolstar {
           ref: selector.ref,
         })
         .then(() => {
-          this.managers.structure.changed.next(null)
+          this.managers.structure.changed.next({ reason: 'structure' })
         })
     },
     setSubtreeVisibility: (selector: StateObjectSelector, visible: boolean) => {
       // 3rd param is isHidden
       setSubtreeVisibility(this.plugin.state.data, selector.ref, !visible)
-      this.managers.structure.changed.next(null)
+      this.managers.structure.changed.next({ reason: 'structure' })
     },
 
     toggleCollapsed: (selector: StateObjectSelector) => {
@@ -72,7 +81,7 @@ export class VoraMolstar {
           ref: selector.ref,
         })
         .then(() => {
-          this.managers.structure.changed.next(null)
+          this.managers.structure.changed.next({ reason: 'ui' })
         })
     },
 
