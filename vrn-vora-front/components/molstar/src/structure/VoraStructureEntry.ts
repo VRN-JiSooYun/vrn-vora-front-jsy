@@ -1,7 +1,6 @@
 import type { Data, Trajectory } from '../types'
 import type { VoraMolstar } from '../VoraMolstar'
 import { Subject, type Subscription } from 'rxjs'
-import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 
 import type { Color } from 'molstar/lib/mol-util/color'
 import { VoraModel } from './entities/VoraModel'
@@ -77,11 +76,7 @@ export class VoraStructureEntry {
   }
 
   delete() {
-    this.#vm.plugin.commands.dispatch(PluginCommands.State.RemoveObject, {
-      state: this.#vm.plugin.state.data,
-      ref: this.data.ref,
-      removeParentGhosts: true,
-    })
+    return this.#vm.cmd.deleteObjects([this.data])
   }
 
   get dataFile() {

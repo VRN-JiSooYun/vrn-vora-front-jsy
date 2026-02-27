@@ -5,10 +5,12 @@ import { useVoraMolstar } from '../../voramolstar/store'
 import SequencePanelRow from './SequencePanelRow.vue'
 import type { VoraProteinChain } from '@vrn-vora-front/components-molstar'
 import { StructureElement } from 'molstar/lib/mol-model/structure'
+import { DefaultLayout } from '@vrn-vora-front/components-base'
 
 const layout$ = useLayoutStore()
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
+const initialTopPanelHeight = DefaultLayout.topPanel.height
 
 const proteinsPerChain = computed(() => {
   return vm$.entries
@@ -39,13 +41,23 @@ const visibleProteinsPerChain = computed(() =>
 )
 
 watch(
-  () => visibleProteinsPerChain.value.length,
+  () => proteinsPerChain.value.length,
   (length, prevLength) => {
     const rowHeight = 16 * 2 // 1em to px in sequence panel
+    const contentHeight = length * rowHeight + 14
+
+    if (length === 0) {
+      layout$.layout.topPanel.height = initialTopPanelHeight
+      return
+    }
+
     if (length > prevLength) {
-      const contentHeight = length * rowHeight + 14
       if (layout$.layout.topPanel.height < contentHeight) {
         layout$.layout.topPanel.height = Math.min(contentHeight, 300)
+      }
+    } else if (length < prevLength) {
+      if (layout$.layout.topPanel.height > contentHeight) {
+        layout$.layout.topPanel.height = contentHeight
       }
     }
   },
@@ -196,33 +208,33 @@ async function handleSelectionShiftClick(
 
     Map.groupBy(
       rangeProteins.flatMap((p, i, arr) => {
-          const structure = p.model.structure
-          switch (i) {
-            case 0:
-              // first protein chain
-              return p.sequence
-                .slice(start.residueIndex)
-                .filter((part) => part.missing === false)
-                .map((part) => ({
-                  structure,
-                  comp: part.residue.component,
-                }))
+        const structure = p.model.structure
+        switch (i) {
+          case 0:
+            // first protein chain
+            return p.sequence
+              .slice(start.residueIndex)
+              .filter((part) => part.missing === false)
+              .map((part) => ({
+                structure,
+                comp: part.residue.component,
+              }))
 
-            case arr.length - 1:
-              // last protein chain
-              return p.sequence
-                .slice(0, end.residueIndex + 1)
-                .filter((part) => part.missing === false)
-                .map((part) => ({
-                  structure,
-                  comp: part.residue.component,
-                }))
+          case arr.length - 1:
+            // last protein chain
+            return p.sequence
+              .slice(0, end.residueIndex + 1)
+              .filter((part) => part.missing === false)
+              .map((part) => ({
+                structure,
+                comp: part.residue.component,
+              }))
 
-            // middle protein chains
-            default:
-              return { structure, comp: p.component }
-          }
-        }),
+          // middle protein chains
+          default:
+            return { structure, comp: p.component }
+        }
+      }),
       (part) => part.structure.ref,
     ).forEach((parts) => {
       const remapBase = parts.at(0)!.structure.data!
@@ -247,39 +259,39 @@ function handleSelectionDblClick(
   index: number,
 ) {
   void (async () => {
-  const part = protein.sequence.at(index)
-  if (part == null || part.missing) return
+    const part = protein.sequence.at(index)
+    if (part == null || part.missing) return
 
-  const component = await part.residue.ensureComponent()
-  if (component == null) return
+    const component = await part.residue.ensureComponent()
+    if (component == null) return
 
-  // logic copied from TreeSection.vue
-  vm.managers.camera.focusObject({
-    targets: [
-      {
-        targetRef: component.ref,
-      },
-    ],
-    // default value for focusObject
-    durationMs: 250,
-  })
-  setTimeout(() => {
-    vm.managers.setting.setClipping()
-  }, 260)
+    // logic copied from TreeSection.vue
+    vm.managers.camera.focusObject({
+      targets: [
+        {
+          targetRef: component.ref,
+        },
+      ],
+      // default value for focusObject
+      durationMs: 250,
+    })
+    setTimeout(() => {
+      vm.managers.setting.setClipping()
+    }, 260)
 
-  switch (true) {
-    case event.ctrlKey && event.shiftKey:
-      return
-    case event.ctrlKey:
-      await handleSelectionCtrlClick(protein, index)
-      break
-    case event.shiftKey:
-      await handleSelectionShiftClick(protein, index)
-      break
-    default:
-      await handleSelectionClick(protein, index)
-      break
-  }
+    switch (true) {
+      case event.ctrlKey && event.shiftKey:
+        return
+      case event.ctrlKey:
+        await handleSelectionCtrlClick(protein, index)
+        break
+      case event.shiftKey:
+        await handleSelectionShiftClick(protein, index)
+        break
+      default:
+        await handleSelectionClick(protein, index)
+        break
+    }
   })()
 }
 </script>
@@ -293,7 +305,8 @@ function handleSelectionDblClick(
       class="col-span-2 w-full h-[calc(2em+14px)] flex flex-col justify-center items-center gap-2 p-2"
     >
       <div class="text-center text-[12px] text-[#ffcc80]">
-        대용량 시퀀스({{ totalResidueCount.toLocaleString() }} residues)는 기본 렌더링을 제한합니다.
+        대용량 시퀀스({{ totalResidueCount.toLocaleString() }} residues)는 기본
+        렌더링을 제한합니다.
       </div>
       <button
         class="px-2 py-1 text-[12px] bg-[#3d4a52] hover:bg-[#4b5b65] rounded"

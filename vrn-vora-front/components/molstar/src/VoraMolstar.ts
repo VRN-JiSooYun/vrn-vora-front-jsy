@@ -49,6 +49,15 @@ export class VoraMolstar {
   }
 
   cmd = {
+    deleteObjects: async (selectors: StateObjectSelector[]) => {
+      const update = this.plugin.build()
+      for (const selector of selectors) {
+        update.delete(selector)
+      }
+      await update.commit()
+      this.managers.structure.changed.next({ reason: 'structure' })
+    },
+
     toggleVisibility: (selector: StateObjectSelector) => {
       return this.plugin.commands
         .dispatch(PluginCommands.State.ToggleVisibility, {
