@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { getTreeRows, type Row } from './TreeRowMaker'
+import { getTreeRows, type Row, type ChainRow } from './TreeRowMaker'
 import { PanelSection } from '@vrn-vora-front/components-base'
 import TreeSectionRow from './TreeSectionRow.vue'
 import { useVoraMolstar } from '../../../voramolstar/store'
@@ -32,7 +32,7 @@ watch(
     if (expandedChains.length === 0 || ensureResidueComponentsInFlight) return
 
     const residues = expandedChains
-      .flatMap((row) => row.chain.residues)
+      .flatMap((row) => (row as ChainRow).chain.residues)
       .filter((residue) => residue.component == null)
     if (residues.length === 0) return
 

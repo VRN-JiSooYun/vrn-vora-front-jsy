@@ -23,6 +23,31 @@ function getResidues() {
     : allResidues
 }
 
+function getSelectedResidues() {
+  const allResidues = vm$.includedModels // included only
+    .flatMap((m) => [
+      ...m.protein.chains.values().toArray(),
+      ...m.nucleic.chains.values().toArray(),
+      ...m.ligand.chains.values().toArray(),
+      ...m.lipid.chains.values().toArray(),
+      ...m.ion.chains.values().toArray(),
+      ...m.water.chains.values().toArray(),
+    ])
+    .flatMap((c) => c.residues.values().toArray())
+
+  return vm.managers.interaction.anySelection.value
+    ? allResidues.filter((r) => r.selection.state !== 'none')
+    : []
+}
+
+function getTargetModelsForLabel() {
+  const models = vm$.includedModels
+
+  return vm.managers.interaction.anySelection.value
+    ? models.filter((m) => m.selection.state !== 'none')
+    : models
+}
+
 async function ensureResidueComponents(
   residues: ReturnType<typeof getResidues>,
   batchSize = 8,
@@ -35,41 +60,45 @@ async function ensureResidueComponents(
 
 async function turnOffLabel() {
   const residues = getResidues()
-  if (residues.length === 0) return
 
-  await ensureResidueComponents(residues)
+  const residuesByModel = new Map<
+    (typeof vm$.includedModels)[number],
+    (typeof residues)[number]['residue'][]
+  >()
+  for (const residue of residues) {
+    const groupedResidues = residuesByModel.get(residue.model)
+    if (groupedResidues == null) {
+      residuesByModel.set(residue.model, [residue.residue])
+    } else {
+      groupedResidues.push(residue.residue)
+    }
+  }
 
-  for (const r of residues) {
-    r.offRepr('vora-label-chain')
-    r.offRepr('vora-label-residue')
-    r.offRepr('vora-label-element')
+  for (const [model, modelResidues] of residuesByModel.entries()) {
+    await model.removeResiduesFromGroupedLabel(modelResidues)
   }
 }
 
-async function turnOnResidueLabel() {
+async function turnOnLabel(level: 'residue' | 'element') {
   const residues = getResidues()
-  if (residues.length === 0) return
 
-  await ensureResidueComponents(residues)
+  const residuesByModel = new Map<
+    (typeof vm$.includedModels)[number],
+    (typeof residues)[number]['residue'][]
+  >()
 
-  await vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildLabelRepr(update, 'residue')
+  for (const residue of residues) {
+    const groupedResidues = residuesByModel.get(residue.model)
+    if (groupedResidues == null) {
+      residuesByModel.set(residue.model, [residue.residue])
+    } else {
+      groupedResidues.push(residue.residue)
     }
-  })
-}
+  }
 
-async function turnOnAtomLabel() {
-  const residues = getResidues()
-  if (residues.length === 0) return
-
-  await ensureResidueComponents(residues)
-
-  await vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildLabelRepr(update, 'element')
-    }
-  })
+  for (const [model, modelResidues] of residuesByModel.entries()) {
+    await model.addResiduesToGroupedLabel(level, modelResidues)
+  }
 }
 </script>
 
@@ -89,7 +118,7 @@ async function turnOnAtomLabel() {
       name="bookmark-fill"
       title="Label Level: Residue"
       class="relative"
-      @click="turnOnResidueLabel"
+      @click="turnOnLabel('residue')"
     >
       <div
         class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center pl-px text-sm text-[#6659a9] font-bold"
@@ -103,7 +132,7 @@ async function turnOnAtomLabel() {
       name="bookmark-fill"
       title="Label Level: Atom"
       class="relative"
-      @click="turnOnAtomLabel"
+      @click="turnOnLabel('element')"
     >
       <div
         class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center pl-px text-sm text-[#6659a9] font-bold"
