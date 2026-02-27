@@ -42,6 +42,25 @@ type GroupedLabelGroup = {
   component?: Component
   repr?: Representation
 }
+type GroupedLineGroup = {
+  residuesByChain: Map<string, Set<number>>
+  signature?: string
+  component?: Component
+  repr?: Representation
+}
+type GroupedStickLevel =
+  | 'very-thin'
+  | 'thin'
+  | 'medium'
+  | 'thick'
+  | 'very-thick'
+type GroupedStickGroup = {
+  level: GroupedStickLevel
+  residuesByChain: Map<string, Set<number>>
+  signature?: string
+  component?: Component
+  repr?: Representation
+}
 
 export class VoraModel {
   static readonly LARGE_STRUCTURE_PROTEIN_RESIDUE_THRESHOLD = 100000
@@ -73,16 +92,11 @@ export class VoraModel {
   readonly component!: Component
 
   #representations: Map<RepresentationKey, Representation> | undefined
-  #selectedLabelRepresentation:
-    | Map<'element' | 'residue', Representation>
-    | undefined
-  // grouped label query 결과로 생성된 임시 component
-  #selectedLabelComponent: Component | undefined
-  // 현재 grouped residue 집합을 식별하는 signature
-  #selectedLabelSignature: string | undefined
-  // grouped label 대상 residue(auth_seq_id)를 chain 별로 보관하는 누적 상태
-  #selectedLabelResiduesByChain: Map<string, Set<number>> | undefined
   #groupedLabelGroups: Map<GroupedLabelLevel, GroupedLabelGroup[]> | undefined
+  #groupedLineGroups: GroupedLineGroup[] | undefined
+  #groupedStickGroups:
+    | Map<GroupedStickLevel | 'all', GroupedStickGroup[]>
+    | undefined
 
   readonly selection = {
     state: 'none' as 'none' | 'partial' | 'all',
@@ -491,6 +505,17 @@ export class VoraModel {
         }
       }
     }
+
+    if (reprType === 'vora-atom-reprs') {
+      const groups = this.#groupedLineGroups ?? []
+      for (const group of groups) {
+        if (group.repr) {
+          this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
+            isHidden: true,
+          })
+        }
+      }
+    }
   }
 
   buildRepr(
@@ -514,7 +539,7 @@ export class VoraModel {
     props: StructureRepresentationBuiltInProps,
     retainIsHidden: boolean,
     trackOnResidue: boolean,
-    // tagOverride?: string,
+    tagOverride?: string,
   ) {
     const key: RepresentationKey = (() => {
       switch (props.type) {
@@ -545,8 +570,7 @@ export class VoraModel {
         // if tag exists, molstar use applyOrUpdateTagged method to update exists repr
         // useful for vora specific repr group control
         // and retaining theme (color or transparency) when change repr
-        // { tag: tagOverride ?? key, initialState: { isHidden: false } },
-        { tag: key, initialState: { isHidden: false } },
+        { tag: tagOverride ?? key, initialState: { isHidden: false } },
       )
 
     if (!retainIsHidden)
@@ -574,23 +598,6 @@ export class VoraModel {
     }
 
     return this.buildRepr(builder, reprProps)
-  }
-
-  async clearResiduesInGroupedLabel(level: GroupedLabelLevel = 'residue') {
-    const groups = this.#groupedLabelGroups?.get(level) ?? []
-    for (const group of groups) {
-      if (group.repr) {
-        this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
-          isHidden: true,
-        })
-      }
-      if (group.component) {
-        const cleanup = this.#vm.plugin.build()
-        cleanup.delete(group.component)
-        await cleanup.commit()
-      }
-    }
-    this.#groupedLabelGroups?.delete(level)
   }
 
   async addResiduesToGroupedLabel(
@@ -630,25 +637,138 @@ export class VoraModel {
     await this.#renderGroupedLabelGroup(level, target)
   }
 
-  async appendResiduesInGroupedLabel(
-    level: GroupedLabelLevel,
-    residues: readonly Residue[],
-  ) {
-    if (residues.length === 0) return
-    if (this.#groupedLabelGroups == null) this.#groupedLabelGroups = new Map()
-    const groups = this.#groupedLabelGroups.get(level) ?? []
-    const newGroup: GroupedLabelGroup = {
-      residuesByChain: this.#toResiduesByChainMap(residues),
-    }
-    groups.push(newGroup)
-    this.#groupedLabelGroups.set(level, groups)
-    await this.#renderGroupedLabelGroup(level, newGroup)
-  }
-
   async removeResiduesFromGroupedLabel(residues: readonly Residue[]) {
     if (residues.length === 0) return
     await this.#removeResiduesFromGroupedLabelLevel('residue', residues)
     await this.#removeResiduesFromGroupedLabelLevel('element', residues)
+  }
+
+  async addResiduesToGroupedAtomLine(residues: readonly Residue[]) {
+    if (residues.length === 0) return
+
+    const groups = this.#groupedLineGroups ?? []
+    this.#groupedLineGroups = groups
+
+    const target = groups.find((group) =>
+      residues.some(
+        (residue) =>
+          group.residuesByChain.get(residue.chain)?.has(residue.authSeqId) ??
+          false,
+      ),
+    )
+
+    if (target == null) {
+      const newGroup: GroupedLineGroup = {
+        residuesByChain: this.#toResiduesByChainMap(residues),
+      }
+      groups.push(newGroup)
+      await this.#renderGroupedAtomLineGroup(newGroup)
+      return
+    }
+
+    for (const residue of residues) {
+      const chainSet = target.residuesByChain.get(residue.chain)
+      if (chainSet == null) {
+        target.residuesByChain.set(residue.chain, new Set([residue.authSeqId]))
+      } else {
+        chainSet.add(residue.authSeqId)
+      }
+    }
+    await this.#renderGroupedAtomLineGroup(target)
+  }
+
+  async removeResiduesFromGroupedAtomRepr(residues: readonly Residue[]) {
+    const groups = this.#groupedLineGroups ?? []
+    if (residues.length === 0 || groups.length === 0) return
+
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const group = groups[i]!
+      let touched = false
+
+      for (const residue of residues) {
+        const chainSet = group.residuesByChain.get(residue.chain)
+        if (chainSet == null) continue
+        if (chainSet.delete(residue.authSeqId)) touched = true
+        if (chainSet.size === 0) group.residuesByChain.delete(residue.chain)
+      }
+
+      if (!touched) continue
+      if (group.residuesByChain.size === 0) {
+        await this.#removeGroupedLineGroup(i)
+      } else {
+        await this.#renderGroupedAtomLineGroup(group)
+      }
+    }
+  }
+
+  async addResiduesToGroupedStick(
+    level: GroupedStickLevel,
+    residues: readonly Residue[],
+  ) {
+    if (residues.length === 0) return
+    if (this.#groupedStickGroups == null) this.#groupedStickGroups = new Map()
+
+    const groups = this.#groupedStickGroups.get(level) ?? []
+    const target = groups.find((group) =>
+      residues.some(
+        (residue) =>
+          group.residuesByChain.get(residue.chain)?.has(residue.authSeqId) ??
+          false,
+      ),
+    )
+
+    if (target == null) {
+      const newGroup: GroupedStickGroup = {
+        level,
+        residuesByChain: this.#toResiduesByChainMap(residues),
+      }
+      groups.push(newGroup)
+      this.#groupedStickGroups.set(level, groups)
+      await this.#renderGroupedStickGroup(level, newGroup)
+      return
+    }
+
+    for (const residue of residues) {
+      const chainSet = target.residuesByChain.get(residue.chain)
+      if (chainSet == null) {
+        target.residuesByChain.set(residue.chain, new Set([residue.authSeqId]))
+      } else {
+        chainSet.add(residue.authSeqId)
+      }
+    }
+    await this.#renderGroupedStickGroup(level, target)
+  }
+
+  async removeResiduesFromGroupedStickGroup(
+    level: GroupedStickLevel | 'all',
+    residues: readonly Residue[],
+  ) {
+    const groups =
+      level === 'all'
+        ? Array.from(this.#groupedStickGroups?.values() ?? []).flat()
+        : (this.#groupedStickGroups?.get(level) ?? [])
+    if (residues.length === 0 || groups.length === 0) return
+
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const group = groups[i]!
+      let touched = false
+
+      for (const residue of residues) {
+        const chainSet = group.residuesByChain.get(residue.chain)
+        if (chainSet == null) continue
+        if (chainSet.delete(residue.authSeqId)) touched = true
+        if (chainSet.size === 0) group.residuesByChain.delete(residue.chain)
+      }
+
+      if (!touched) continue // if this group is not affected, skip
+      if (group.residuesByChain.size === 0) {
+        console.log('remove stick group', level, i)
+        await this.#removeGroupedStickGroup(level, i)
+      } else {
+        console.log('update stick group', level, i)
+        await this.#renderGroupedStickGroup(level, group)
+      }
+    }
   }
 
   async #removeResiduesFromGroupedLabelLevel(
@@ -745,7 +865,153 @@ export class VoraModel {
         reprProps,
         false,
         false,
-        // `vora-label-${level}-${signature}`,
+        `vora-label-${level}-${signature}`,
+      )
+      if (repr) group.repr = repr
+    })
+  }
+
+  async #renderGroupedAtomLineGroup(group: GroupedLineGroup) {
+    if (group.residuesByChain.size === 0) return
+
+    const grouped = new Map<string, number[]>(
+      Array.from(group.residuesByChain.entries()).map(([chain, authSeqIds]) => [
+        chain,
+        Array.from(authSeqIds),
+      ]),
+    )
+
+    const signature = Array.from(grouped.entries())
+      .map(
+        ([chain, authSeqIds]) =>
+          [
+            chain,
+            Array.from(new Set(authSeqIds)).sort((a, b) => a - b),
+          ] as const,
+      )
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([chain, authSeqIds]) => `${chain}:${authSeqIds.join(',')}`)
+      .join('|')
+
+    if (group.component == null || group.signature !== signature) {
+      const query = inMultiChainResidues(grouped)
+      const component =
+        await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
+          this.structure,
+          query,
+          `${signature}_selected_atom_reprs`,
+          undefined,
+        )
+
+      if (component == null) return
+
+      const previous = group.component
+      group.component = component
+      group.signature = signature
+
+      if (previous != null && previous.ref !== component.ref) {
+        const cleanup = this.#vm.plugin.build()
+        cleanup.delete(previous)
+        await cleanup.commit()
+        group.repr = undefined
+      }
+    }
+
+    if (group.component == null) return
+
+    await this.#vm.managers.camera.updateOnPaused((update) => {
+      const repr = this.#buildReprOn(
+        update,
+        group.component!,
+        ReprProps.Line,
+        false,
+        false,
+        `vora-atom-reprs-${signature}`,
+      )
+      if (repr) group.repr = repr
+    })
+  }
+
+  async #renderGroupedStickGroup(
+    level: GroupedStickLevel | 'all',
+    group: GroupedStickGroup,
+  ) {
+    if (group.residuesByChain.size === 0) return
+
+    const grouped = new Map<string, number[]>(
+      Array.from(group.residuesByChain.entries()).map(([chain, authSeqIds]) => [
+        chain,
+        Array.from(authSeqIds),
+      ]),
+    )
+
+    const signature = Array.from(grouped.entries())
+      .map(
+        ([chain, authSeqIds]) =>
+          [
+            chain,
+            Array.from(new Set(authSeqIds)).sort((a, b) => a - b),
+          ] as const,
+      )
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([chain, authSeqIds]) => `${chain}:${authSeqIds.join(',')}`)
+      .join('|')
+
+    if (group.component == null || group.signature !== signature) {
+      const query = inMultiChainResidues(grouped)
+      const component =
+        await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
+          this.structure,
+          query,
+          `${signature}_selected_residues`,
+          undefined,
+        )
+
+      if (component == null) return
+
+      const previous = group.component
+      group.component = component
+      group.signature = signature
+
+      if (previous != null && previous.ref !== component.ref) {
+        const cleanup = this.#vm.plugin.build()
+        cleanup.delete(previous)
+        await cleanup.commit()
+        group.repr = undefined
+      }
+    }
+
+    if (group.component == null) return
+
+    const effectiveLevel = level === 'all' ? group.level : level
+
+    let reprProps: StructureRepresentationBuiltInProps
+    switch (effectiveLevel) {
+      case 'very-thin':
+        reprProps = ReprProps.StickVeryThin
+        break
+      case 'thin':
+        reprProps = ReprProps.StickThin
+        break
+      case 'medium':
+        reprProps = ReprProps.StickMedium
+        break
+      case 'thick':
+        reprProps = ReprProps.StickThick
+        break
+      case 'very-thick':
+        reprProps = ReprProps.StickVeryThick
+        break
+    }
+
+    await this.#vm.managers.camera.updateOnPaused((update) => {
+      const repr = this.#buildReprOn(
+        update,
+        group.component!,
+        reprProps,
+        false,
+        false,
+        `vora-stick-${effectiveLevel}-${signature}`,
       )
       if (repr) group.repr = repr
     })
@@ -770,6 +1036,54 @@ export class VoraModel {
 
     groups.splice(index, 1)
     if (groups.length === 0) this.#groupedLabelGroups?.delete(level)
+  }
+
+  async #removeGroupedLineGroup(index: number) {
+    const groups = this.#groupedLineGroups
+    if (groups == null) return
+    const group = groups[index]
+    if (group == null) return
+
+    if (group.repr) {
+      this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
+        isHidden: true,
+      })
+    }
+    if (group.component) {
+      const cleanup = this.#vm.plugin.build()
+      cleanup.delete(group.component)
+      await cleanup.commit()
+    }
+
+    groups.splice(index, 1)
+    if (groups.length === 0) this.#groupedLineGroups = undefined
+  }
+
+  async #removeGroupedStickGroup(
+    level: GroupedStickLevel | 'all',
+    index: number,
+  ) {
+    const groups =
+      level === 'all'
+        ? Array.from(this.#groupedStickGroups?.values() ?? []).flat()
+        : (this.#groupedStickGroups?.get(level) ?? [])
+    if (groups == null) return
+    const group = groups[index]
+    if (group == null) return
+
+    if (group.repr) {
+      this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
+        isHidden: true,
+      })
+    }
+    if (group.component) {
+      const cleanup = this.#vm.plugin.build()
+      cleanup.delete(group.component)
+      await cleanup.commit()
+    }
+
+    groups.splice(index, 1)
+    if (groups.length === 0) this.#groupedStickGroups?.delete(level)
   }
 
   #toResiduesByChainMap(residues: readonly Residue[]) {
