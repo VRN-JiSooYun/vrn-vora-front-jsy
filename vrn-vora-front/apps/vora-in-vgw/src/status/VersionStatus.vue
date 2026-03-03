@@ -37,6 +37,18 @@ onMounted(() => {
   >
     <div class="p-4 pb-6 flex flex-col gap-5">
       <section>
+        <h1>v2.0.8</h1>
+        <time>2026-02-27</time>
+
+        <ul>
+          <li>속도 개선</li>
+          <li>브라우저 메모리 축소</li>
+          <li>라벨링 렌더링 속도 개선(Residue, Atom)</li>
+          <li>Dash 버튼 추가</li>
+          <li>UX개선(LIST 항목 멀티 삭제 가능)</li>
+        </ul>
+      </section>
+      <section>
         <h1>v2.0.7</h1>
         <time>2026-02-05</time>
 

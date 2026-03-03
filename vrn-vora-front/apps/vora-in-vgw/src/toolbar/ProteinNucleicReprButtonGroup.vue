@@ -236,6 +236,10 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
       name="Dash"
       title="Polymer Gap (dashed link) On/Off"
       class="w-auto px-2 noto-sans-kr text-[14px] font-extrabold"
+      :class="{
+        'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
+          vm$.polymerGapVisible,
+      }"
       :pressed="vm$.polymerGapVisible"
       @click="togglePolymerGap"
     />
