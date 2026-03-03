@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useEventListener } from '@vueuse/core'
 import { useLayoutStore } from '../../layout/store'
 import { useVoraMolstar } from '../../voramolstar/store'
 import SequencePanelRow from './SequencePanelRow.vue'
@@ -38,6 +39,80 @@ const sequenceRenderLimited = computed(
 
 const visibleProteinsPerChain = computed(() =>
   sequenceRenderLimited.value ? [] : proteinsPerChain.value,
+)
+
+const panelRef = ref<HTMLDivElement>()
+const panelScrollTop = ref(0)
+const panelViewportHeight = ref(0)
+const SEQUENCE_ROW_HEIGHT_PX = 32
+const SEQUENCE_VIRTUAL_OVERSCAN = 8
+const SEQUENCE_VIRTUAL_ROW_THRESHOLD = 120
+
+const sequenceVirtualized = computed(
+  () =>
+    !sequenceRenderLimited.value &&
+    visibleProteinsPerChain.value.length > SEQUENCE_VIRTUAL_ROW_THRESHOLD,
+)
+
+function refreshPanelViewportHeight() {
+  panelViewportHeight.value = panelRef.value?.clientHeight ?? 0
+}
+
+function handlePanelScroll() {
+  panelScrollTop.value = panelRef.value?.scrollTop ?? 0
+}
+
+onMounted(() => {
+  refreshPanelViewportHeight()
+})
+
+useEventListener(window, 'resize', () => {
+  refreshPanelViewportHeight()
+})
+
+const virtualStartIndex = computed(() => {
+  if (!sequenceVirtualized.value) return 0
+  return Math.max(
+    0,
+    Math.floor(panelScrollTop.value / SEQUENCE_ROW_HEIGHT_PX) -
+      SEQUENCE_VIRTUAL_OVERSCAN,
+  )
+})
+
+const virtualVisibleCount = computed(() => {
+  if (!sequenceVirtualized.value) return visibleProteinsPerChain.value.length
+  const viewportRows = Math.ceil(
+    panelViewportHeight.value / SEQUENCE_ROW_HEIGHT_PX,
+  )
+  return viewportRows + SEQUENCE_VIRTUAL_OVERSCAN * 2
+})
+
+const virtualEndIndex = computed(() => {
+  if (!sequenceVirtualized.value) return visibleProteinsPerChain.value.length
+  return Math.min(
+    visibleProteinsPerChain.value.length,
+    virtualStartIndex.value + virtualVisibleCount.value,
+  )
+})
+
+const virtualProteinsPerChain = computed(() =>
+  visibleProteinsPerChain.value.slice(
+    virtualStartIndex.value,
+    virtualEndIndex.value,
+  ),
+)
+
+const virtualTopSpacerHeight = computed(() =>
+  sequenceVirtualized.value
+    ? virtualStartIndex.value * SEQUENCE_ROW_HEIGHT_PX
+    : 0,
+)
+
+const virtualBottomSpacerHeight = computed(() =>
+  sequenceVirtualized.value
+    ? (visibleProteinsPerChain.value.length - virtualEndIndex.value) *
+      SEQUENCE_ROW_HEIGHT_PX
+    : 0,
 )
 
 watch(
@@ -298,7 +373,9 @@ function handleSelectionDblClick(
 
 <template>
   <div
+    ref="panelRef"
     class="panel shrink-0 bg-[#283136] text-white google-sans-code leading-none text-[1em] grid grid-cols-[80px_auto] auto-rows-max gap-0 w-full h-full overflow-auto"
+    @scroll="handlePanelScroll"
   >
     <div
       v-if="sequenceRenderLimited"
@@ -316,8 +393,14 @@ function handleSelectionDblClick(
       </button>
     </div>
 
+    <div
+      v-if="sequenceVirtualized && virtualTopSpacerHeight > 0"
+      class="col-span-2"
+      :style="{ height: `${virtualTopSpacerHeight}px` }"
+    />
+
     <SequencePanelRow
-      v-for="protein in visibleProteinsPerChain"
+      v-for="protein in virtualProteinsPerChain"
       :key="protein.component.ref"
       :vm="vm"
       :protein="protein"
@@ -329,6 +412,12 @@ function handleSelectionDblClick(
       @selectionshiftclick="
         (index) => handleSelectionShiftClick(protein, index)
       "
+    />
+
+    <div
+      v-if="sequenceVirtualized && virtualBottomSpacerHeight > 0"
+      class="col-span-2"
+      :style="{ height: `${virtualBottomSpacerHeight}px` }"
     />
 
     <div

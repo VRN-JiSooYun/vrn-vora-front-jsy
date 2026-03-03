@@ -4,7 +4,6 @@ import { computed, onMounted, useTemplateRef } from 'vue'
 import { useDropZone, useEventListener, useFullscreen } from '@vueuse/core'
 
 import {
-  IconifyIcon,
   IconButton,
   RootLayout,
 } from '@vrn-vora-front/components-base'
@@ -63,33 +62,6 @@ const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
 
 const { layout, setCommander } = useLayoutStore()
 const logoContextMenu = useTemplateRef('logoContextMenu')
-
-function cycleLargeStructureMode() {
-  switch (vm$.largeStructureMode) {
-    case 'auto':
-      vm$.largeStructureMode = 'force-off'
-      break
-    case 'force-off':
-      vm$.largeStructureMode = 'force-on'
-      break
-    default:
-      vm$.largeStructureMode = 'auto'
-      break
-  }
-}
-
-const largeStructureModeLabel = computed(() => {
-  switch (vm$.largeStructureMode) {
-    case 'force-off':
-      return 'Manual: Fine'
-    case 'force-on':
-      return 'Manual: Chain'
-    default:
-      return vm$.anyLargeStructureIncluded
-        ? 'Auto: Chain (Large)'
-        : 'Auto: Fine'
-  }
-})
 
 useEventListener(vmContainer, 'paste', async (event: ClipboardEvent) => {
   const text = event.clipboardData?.getData('text')
@@ -268,41 +240,13 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     @contextmenu-logo="logoContextMenu?.open($event)"
   >
     <template #activitybar-banner>
-      <div class="ml-[5px] flex flex-row items-center gap-[8px]">
-        <IconifyIcon
-          collection="codicon"
-          :name="vm$.chainOnlyMode ? 'layers-active' : 'symbol-field'"
-        />
-        <span>
-          Selection Mode:
-          {{ largeStructureModeLabel }}
-        </span>
-        <button
-          class="px-2 py-px rounded bg-[#778085] hover:bg-[#4b5b65] text-[11px]"
-          @click="cycleLargeStructureMode"
-        >
-          Toggle
-        </button>
-      </div>
+      <!-- EMPTY -->
     </template>
 
     <template
       v-if="vm$.vm"
       #activitybar-toolbar
     >
-      <div
-        class="mx-1 px-2 py-1 rounded bg-[#778085] text-[11px] leading-none flex items-center gap-2"
-        :title="'Large Structure Mode'"
-      >
-        <span>{{ largeStructureModeLabel }}</span>
-        <button
-          class="px-1.5 py-px rounded bg-[#636E74] hover:bg-[#1f272c]"
-          @click="cycleLargeStructureMode"
-        >
-          Toggle
-        </button>
-      </div>
-
       <LoadDataButtonGroup />
 
       <ScreenshotButtonGroup />
@@ -546,6 +490,16 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     :chain-count="vm$.readonlyOverlay?.chainCount ?? 0"
     @close="vm$.closeReadonlyOverlay()"
   />
+
+  <div
+    v-if="vm$.includeBusy"
+    class="fixed inset-0 z-[2600] flex items-center justify-center bg-black/35"
+  >
+    <div class="flex flex-col items-center gap-2 text-white">
+      <div class="size-10 border-4 border-white/30 border-t-white rounded-full animate-spin" />
+      <span class="text-[12px]">Loading...</span>
+    </div>
+  </div>
 
   <ContextMenuArea class="z-2200" />
   <NotificationArea class="z-2300" />
