@@ -5,7 +5,7 @@ import type {
 import { useRCSBEntryIdsQuery } from '../queries/rcsbEntryIds'
 import { useLayoutStore } from '../layout/store'
 import { useVoraMolstar } from '../voramolstar/store'
-import { rcsbClient } from '../clients/RCSBClient'
+import { kor2engByKeyboard } from '../utils/functions/kor2eng'
 
 class LoadRCSBOption implements ICommanderOption {
   public readonly rcsb: {
@@ -24,6 +24,7 @@ class LoadRCSBOption implements ICommanderOption {
 class Commander implements ICommander {
   public readonly defaultValue = ''
   public readonly description = 'Load data from RCSB using a PDB code.'
+  public readonly normalizeInput = (value: string) => kor2engByKeyboard(value)
 
   readonly #notGoodResult = [
     {
