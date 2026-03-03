@@ -4,7 +4,7 @@ import { IconButton } from '@vrn-vora-front/components-base'
 import { PluginContext } from 'molstar/lib/mol-plugin/context'
 import { PluginSpec } from 'molstar/lib/mol-plugin/spec'
 import { PluginConfig } from 'molstar/lib/mol-plugin/config'
-import type { StateObjectSelector } from 'molstar/lib/mol-state'
+import { StateObjectSelector } from 'molstar/lib/mol-state'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 
 const props = defineProps<{
@@ -98,9 +98,8 @@ async function loadPdb(id: string) {
       'mmcif',
     )
 
-    await plugin.builders.structure.hierarchy.applyPreset(trajectory, 'default', {
-      representationPreset: 'polymer-cartoon',
-    })
+    // 1안: representationPreset 강제를 제거하고 Mol* 기본 preset 사용.
+    await plugin.builders.structure.hierarchy.applyPreset(trajectory, 'default')
   } catch (error) {
     if (requestId === loadRequestId) {
       errorMessage.value = `로드 실패: ${id.toUpperCase()}`

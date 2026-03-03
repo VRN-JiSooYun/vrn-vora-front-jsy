@@ -3,11 +3,13 @@ import { PanelSection } from '@vrn-vora-front/components-base'
 import { type Row } from '../../../list/ListRowMaker'
 import ListSectionRow from './ListSectionRow.vue'
 import { useList } from '../../../list/store'
+import { useVoraMolstar } from '../../../voramolstar/store'
 import { watch } from 'vue'
 
 const initialListSectionHeight = globalThis.window.innerHeight * 0.6
 
 const list$ = useList()
+const vm$ = useVoraMolstar()
 
 function getSelected(row: Row) {
   if (row.type === 'entry-multimodel') {
@@ -143,12 +145,17 @@ function handleIncludeDblClick(row: Row) {
 function handleIncludeClick(row: Row) {
   if (row.type === 'entry-multimodel') return
 
-  list$.rows
-    .filter((row) => row.type !== 'entry-multimodel')
-    .filter((row) => list$.pinneds.has(row.id) === false)
-    .forEach((row) => row.model.setModelVisibility(false))
+  // Hide every unpinned model first, then show only the clicked one.
+  const allModels = vm$.vm?.managers.structure.entries.flatMap((e) => e.models) ?? []
+  allModels
+    .filter((model) => list$.pinneds.has(model.model.ref) === false)
+    .forEach((model) => model.setModelVisibility(false))
 
   row.model.setModelVisibility(true)
+  vm$.vm?.plugin.canvas3d?.requestDraw()
+  requestAnimationFrame(() => {
+    vm$.vm?.plugin.canvas3d?.requestDraw()
+  })
 
   lastClickedInclude = row
 }

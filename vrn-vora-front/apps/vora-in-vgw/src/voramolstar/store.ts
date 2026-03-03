@@ -16,18 +16,46 @@ type Recent =
 
 const MAX_RECENTS = 20
 const READONLY_OVERLAY_CHAIN_THRESHOLD = 30
+const READONLY_OVERLAY_RESIDUE_THRESHOLD = 3000
+const READONLY_OVERLAY_ATOM_THRESHOLD = 30000
 
 export const useVoraMolstar = defineStore('voramolstar', () => {
-  const largeStructureMode = useLocalStorage<'auto' | 'force-on' | 'force-off'>(
-    'VGW_VORA_LARGE_STRUCTURE_MODE',
-    'auto',
-  )
+  const largeStructureMode = computed(() => 'auto' as const)
+  const unloadReprOnHide = computed(() => true)
   const polymerGapVisible = useLocalStorage<boolean>(
     'VGW_VORA_POLYMER_GAP_VISIBLE',
     false,
   )
+  const memoryBudgetEnabled = computed(() => true)
+  const memoryBudgetScoreLimit = useLocalStorage<number>(
+    'VGW_VORA_MEMORY_BUDGET_SCORE_LIMIT',
+    20000000,
+  )
 
   const vmRef = shallowRef<VoraMolstar>()
+  const includeBusy = shallowRef(false)
+  let includeBusyCount = 0
+  const INCLUDE_BUSY_MIN_VISIBLE_MS = 180
+  function beginIncludeBusy() {
+    includeBusyCount += 1
+    includeBusy.value = true
+    const startedAt = Date.now()
+
+    let done = false
+    return () => {
+      if (done) return
+      done = true
+      const remain = Math.max(
+        0,
+        INCLUDE_BUSY_MIN_VISIBLE_MS - (Date.now() - startedAt),
+      )
+      setTimeout(() => {
+        includeBusyCount = Math.max(0, includeBusyCount - 1)
+        if (includeBusyCount === 0) includeBusy.value = false
+      }, remain)
+    }
+  }
+
   const readonlyOverlay = shallowRef<{
     pdbId: string
     chainCount: number
@@ -202,15 +230,33 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
 
     // Preflight: decide overlay path before heavy structure parse/load.
     try {
-      const chainCount =
-        await rcsbClient.getDepositedPolymerChainCount(normalizedId)
-      console.log(`Chain count for ${normalizedId}: ${chainCount}`)
-      if (
-        chainCount != null &&
-        chainCount >= READONLY_OVERLAY_CHAIN_THRESHOLD
-      ) {
+      const preflight = await rcsbClient.getEntryPreflight(normalizedId)
+      const chainCount = preflight.chainCount ?? 0
+      const polymerResidueCount = preflight.polymerResidueCount ?? 0
+      const atomCount = preflight.atomCount ?? 0
+
+      const shouldOpenReadonlyOverlay =
+        chainCount >= READONLY_OVERLAY_CHAIN_THRESHOLD ||
+        polymerResidueCount >= READONLY_OVERLAY_RESIDUE_THRESHOLD ||
+        atomCount >= READONLY_OVERLAY_ATOM_THRESHOLD
+
+      if (shouldOpenReadonlyOverlay) {
+        const reasons = [
+          chainCount >= READONLY_OVERLAY_CHAIN_THRESHOLD
+            ? `chains ${chainCount}`
+            : null,
+          polymerResidueCount >= READONLY_OVERLAY_RESIDUE_THRESHOLD
+            ? `residues ${polymerResidueCount}`
+            : null,
+          atomCount >= READONLY_OVERLAY_ATOM_THRESHOLD
+            ? `atoms ${atomCount}`
+            : null,
+        ]
+          .filter((v) => v != null)
+          .join(', ')
+
         const accepted = window.confirm(
-          `체인 수가 ${chainCount}개인 대형 구조입니다. 읽기 전용 오버레이(Mol* 기본 로더)로 여시겠습니까?`,
+          `Large structure detected (${reasons}). Open as read-only overlay (Mol default loader)?`,
         )
 
         if (accepted) {
@@ -220,6 +266,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
           }
           return undefined
         }
+
+        return undefined
       }
     } catch (error) {
       console.warn('[RCSB preflight] chain count lookup failed', error)
@@ -248,9 +296,16 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   }
 
   const entries = shallowRef<VoraStructureEntry[]>([])
+  const modelFirstSeenAt = new Map<string, number>()
   whenVMReady((vm) =>
     vm.managers.structure.changed.subscribe(() => {
       entries.value = vmRef.value?.managers.structure.entries.slice() ?? []
+      const now = Date.now()
+      for (const model of entries.value.flatMap((entry) => entry.models)) {
+        if (!modelFirstSeenAt.has(model.model.ref)) {
+          modelFirstSeenAt.set(model.model.ref, now)
+        }
+      }
     }),
   )
 
@@ -259,6 +314,91 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   const includedModels = computed(() =>
     models.value.filter((m) => m.modelVisible),
   )
+
+  const modelMemoryCosts = computed(() =>
+    includedModels.value.map((model) => {
+      const proteinChains = model.protein.chains.size
+      const proteinResidues = [...model.protein.chains.values()].reduce(
+        (sum, chain) => sum + (chain.residueCount ?? chain.residues.length),
+        0,
+      )
+      const atomCount = model.model.data?.atomicHierarchy.atoms._rowCount ?? 0
+
+      // heuristic score for relative cleanup priority
+      const score =
+        atomCount * 4 + proteinResidues * 28 + proteinChains * 12000 + 200000
+
+      return {
+        model,
+        entryLabel: model.entry.label,
+        modelLabel: model.label,
+        proteinChains,
+        proteinResidues,
+        atomCount,
+        score,
+      }
+    }),
+  )
+
+  const totalMemoryCostScore = computed(() =>
+    modelMemoryCosts.value.reduce((sum, item) => sum + item.score, 0),
+  )
+
+  const memoryBudgetExceeded = computed(
+    () =>
+      memoryBudgetEnabled.value &&
+      includedModels.value.length > 1 &&
+      totalMemoryCostScore.value > memoryBudgetScoreLimit.value,
+  )
+
+  const cleanupCandidates = computed(() => {
+    if (!memoryBudgetExceeded.value) return []
+
+    const now = Date.now()
+    const RECENT_MODEL_GRACE_MS = 90_000
+
+    const sorted = [...modelMemoryCosts.value]
+      .filter((item) => item.model.metadata.stars === 0)
+      .filter((item) => item.model.selection.state === 'none')
+      .filter((item) => {
+        const seenAt = modelFirstSeenAt.get(item.model.model.ref)
+        if (seenAt == null) return true
+        return now - seenAt >= RECENT_MODEL_GRACE_MS
+      })
+      .sort((a, b) => b.score - a.score)
+
+    let over = totalMemoryCostScore.value - memoryBudgetScoreLimit.value
+    const picked: (typeof sorted)[number][] = []
+    const maxPick = Math.max(0, includedModels.value.length - 1)
+    for (const item of sorted) {
+      if (picked.length >= maxPick) break
+      if (over <= 0 && picked.length > 0) break
+      picked.push(item)
+      over -= item.score
+    }
+
+    return picked
+  })
+
+  const expectedCleanupScore = computed(() =>
+    cleanupCandidates.value.reduce((sum, item) => sum + item.score, 0),
+  )
+
+  function hideCleanupCandidates() {
+    const candidates = cleanupCandidates.value
+    if (candidates.length === 0) return
+
+    for (const candidate of candidates) {
+      candidate.model.setModelVisibility(false)
+    }
+
+    useNotificationStore().push({
+      type: 'success',
+      service: 'voramolstar',
+      title: 'Memory cleanup applied',
+      detail: `${candidates.length} model(s) hidden, score -${expectedCleanupScore.value.toLocaleString()}`,
+    })
+  }
 
   function isLargeStructureModel(model: (typeof models.value)[number]) {
     if (model.metadata.largeStructureAuto) return true
@@ -282,16 +422,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     includedModels.value.some((model) => isLargeStructureModel(model)),
   )
 
-  const chainOnlyMode = computed(() => {
-    switch (largeStructureMode.value) {
-      case 'force-on':
-        return true
-      case 'force-off':
-        return false
-      default:
-        return anyLargeStructureIncluded.value
-    }
-  })
+  const chainOnlyMode = computed(() => anyLargeStructureIncluded.value)
 
   watch(
     [vmRef, chainOnlyMode],
@@ -302,9 +433,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
 
       if (!chainOnly) {
         void (async () => {
-          for (const model of vm.managers.structure.entries.flatMap(
-            (e) => e.models,
-          )) {
+          for (const model of vm.managers.structure.entries.flatMap((e) => e.models)) {
             for (const chain of model.protein.chains.values()) {
               await chain.ensureAllResidues()
             }
@@ -329,6 +458,15 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   )
 
   watch(
+    [vmRef, unloadReprOnHide],
+    ([vm, enabled]) => {
+      if (!vm) return
+      vm.managers.structure.unloadReprOnModelHide.next(enabled)
+    },
+    { immediate: true },
+  )
+
+  watch(
     [vmRef, anyLargeStructureIncluded],
     ([vm, hasLarge]) => {
       if (!vm) return
@@ -339,6 +477,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
 
   return {
     vm: vmRef,
+    includeBusy,
+    beginIncludeBusy,
     setVM,
     whenVMReady,
     addDataFromFile,
@@ -348,10 +488,19 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     entries,
     models,
     includedModels,
+    modelMemoryCosts,
+    totalMemoryCostScore,
+    memoryBudgetEnabled,
+    memoryBudgetScoreLimit,
+    memoryBudgetExceeded,
+    cleanupCandidates,
+    expectedCleanupScore,
+    hideCleanupCandidates,
     anyLargeStructureIncluded,
     largeStructureMode,
     chainOnlyMode,
     polymerGapVisible,
+    unloadReprOnHide,
     readonlyOverlay,
     closeReadonlyOverlay: () => {
       readonlyOverlay.value = undefined

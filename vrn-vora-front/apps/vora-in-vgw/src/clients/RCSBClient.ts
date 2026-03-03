@@ -1,17 +1,7 @@
 // https://www.rcsb.org/docs/programmatic-access/web-apis-overview
 
 class RCSBClient {
-  async getEntryIds() {
-    return fetch(
-      'https://data.rcsb.org/rest/v1/holdings/current/entry_ids',
-    ).then((res) => res.json() as Promise<string[]>)
-  }
-  getPDBUrl(id: string, format: 'cif' | 'pdb' = 'cif') {
-    // https://files.rcsb.org/download/6LUB.cif
-    return `https://files.rcsb.org/download/${id}.${format}`
-  }
-
-  async getDepositedPolymerChainCount(id: string) {
+  async getEntryPreflight(id: string) {
     const upperId = id.toUpperCase()
     const url = `https://data.rcsb.org/rest/v1/core/entry/${upperId}`
     const data = await fetch(url).then((res) => {
@@ -23,11 +13,33 @@ class RCSBClient {
       return res.json() as Promise<{
         rcsb_entry_info?: {
           deposited_polymer_entity_instance_count?: number
+          deposited_polymer_monomer_count?: number
+          deposited_atom_count?: number
         }
       }>
     })
 
-    return data.rcsb_entry_info?.deposited_polymer_entity_instance_count
+    const info = data.rcsb_entry_info
+    return {
+      chainCount: info?.deposited_polymer_entity_instance_count,
+      polymerResidueCount: info?.deposited_polymer_monomer_count,
+      atomCount: info?.deposited_atom_count,
+    }
+  }
+
+  async getEntryIds() {
+    return fetch(
+      'https://data.rcsb.org/rest/v1/holdings/current/entry_ids',
+    ).then((res) => res.json() as Promise<string[]>)
+  }
+  getPDBUrl(id: string, format: 'cif' | 'pdb' = 'cif') {
+    // https://files.rcsb.org/download/6LUB.cif
+    return `https://files.rcsb.org/download/${id}.${format}`
+  }
+
+  async getDepositedPolymerChainCount(id: string) {
+    const preflight = await this.getEntryPreflight(id)
+    return preflight.chainCount
   }
 
   /**
