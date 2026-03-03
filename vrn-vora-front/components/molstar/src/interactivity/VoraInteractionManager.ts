@@ -234,7 +234,7 @@ export class VoraInteractionManager {
     }
   }
 
-  #handleClick = (e: InteractivityManager.ClickEvent) => {
+  #handleClick = async (e: InteractivityManager.ClickEvent) => {
     if (isEmptyLoci(e.current.loci)) {
       if (e.modifiers.control) {
         return // TERMINATED
@@ -263,7 +263,7 @@ export class VoraInteractionManager {
 
     // leftclick
     if (e.button === ButtonsType.Flag.Primary) {
-      void this.#hydrateChainsFromLoci(e.current.loci)
+      await this.#hydrateChainsFromLoci(e.current.loci)
       switch (true) {
         case e.modifiers.shift:
           // TODO
@@ -317,7 +317,7 @@ export class VoraInteractionManager {
     }
   }
 
-  #handleDblclick = (e: InteractivityManager.ClickEvent) => {
+  #handleDblclick = async (e: InteractivityManager.ClickEvent) => {
     if (isEmptyLoci(e.current.loci)) {
       if (e.modifiers.control) {
         return // TERMINATED
@@ -345,7 +345,7 @@ export class VoraInteractionManager {
     // they normalize loci with granularity first
     // src/mol-plugin-state/manager/interactivity.ts
     const loci = this.#normalizeLoci(e.current.loci)
-    void this.#hydrateChainsFromLoci(loci)
+    await this.#hydrateChainsFromLoci(loci)
 
     const hasSelection = this.#plugin.managers.structure.selection.has(loci)
     const isLastSelection =

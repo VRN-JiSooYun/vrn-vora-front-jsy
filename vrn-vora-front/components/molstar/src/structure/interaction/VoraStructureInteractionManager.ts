@@ -22,10 +22,42 @@ export class VoraStructureInteractionManager {
     this.vm = vm
   }
 
-  async showIncludedLigandsInteractions() {
-    const ins = this.vm.managers.structure.entries
+  #getSelectedModelIds() {
+    const ids = new Set<string>()
+    for (const entry of this.#plugin.managers.structure.selection.entries.values()) {
+      const modelId = entry.structure?.model?.id
+      if (modelId != null) ids.add(String(modelId))
+    }
+    return ids
+  }
+
+  #resolveInteractionModels() {
+    const visibleModels = this.vm.managers.structure.entries
       .flatMap((e) => e.models)
-      .filter((m) => m.modelVisible) // included only
+      .filter((m) => m.modelVisible)
+
+    if (visibleModels.length <= 1) return visibleModels
+
+    const selectedModelIds = this.#getSelectedModelIds()
+    const compareMode = selectedModelIds.size >= 2
+    const keepGlobalInCompareMode =
+      this.vm.managers.structure.interactionKeepGlobalInCompareMode.value
+
+    if (compareMode && keepGlobalInCompareMode) return visibleModels
+
+    if (selectedModelIds.size > 0) {
+      return visibleModels.filter((m) =>
+        selectedModelIds.has(String(m.model.data?.id)),
+      )
+    }
+
+    // Fallback: no active selection in multi-model scene.
+    // Limit default interaction scope to the latest visible model.
+    return visibleModels.slice(-1)
+  }
+
+  async showIncludedLigandsInteractions() {
+    const ins = this.#resolveInteractionModels()
       .map((m) => {
         const ligand = m.ligand.component?.data
 
