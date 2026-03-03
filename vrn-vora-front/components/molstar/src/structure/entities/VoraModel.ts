@@ -36,18 +36,13 @@ type RepresentationKey =
   | `vora-label-${'element' | 'residue' | 'chain'}`
 
 type GroupedLabelLevel = 'element' | 'residue'
-type GroupedLabelGroup = {
+type GroupedReprGroup = {
   residuesByChain: Map<string, Set<number>>
   signature?: string
   component?: Component
   repr?: Representation
 }
-type GroupedLineGroup = {
-  residuesByChain: Map<string, Set<number>>
-  signature?: string
-  component?: Component
-  repr?: Representation
-}
+
 type GroupedStickLevel =
   | 'very-thin'
   | 'thin'
@@ -61,6 +56,7 @@ type GroupedStickGroup = {
   component?: Component
   repr?: Representation
 }
+type GroupedAtomReprTarget = 'line' | 'ball-and-stick' | 'stick' | 'spacefill'
 
 export class VoraModel {
   static readonly LARGE_STRUCTURE_PROTEIN_RESIDUE_THRESHOLD = 100000
@@ -92,8 +88,10 @@ export class VoraModel {
   readonly component!: Component
 
   #representations: Map<RepresentationKey, Representation> | undefined
-  #groupedLabelGroups: Map<GroupedLabelLevel, GroupedLabelGroup[]> | undefined
-  #groupedLineGroups: GroupedLineGroup[] | undefined
+  #groupedLabelGroups: Map<GroupedLabelLevel, GroupedReprGroup[]> | undefined
+  #groupedLineGroups: GroupedReprGroup[] | undefined
+  #groupedBallAndStickGroups: GroupedReprGroup[] | undefined
+  #groupedSpacefillGroups: GroupedReprGroup[] | undefined
   #groupedStickGroups:
     | Map<GroupedStickLevel | 'all', GroupedStickGroup[]>
     | undefined
@@ -515,6 +513,32 @@ export class VoraModel {
           })
         }
       }
+      const ballAndStickGroups = this.#groupedBallAndStickGroups ?? []
+      for (const group of ballAndStickGroups) {
+        if (group.repr) {
+          this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
+            isHidden: true,
+          })
+        }
+      }
+      const spacefillGroups = this.#groupedSpacefillGroups ?? []
+      for (const group of spacefillGroups) {
+        if (group.repr) {
+          this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
+            isHidden: true,
+          })
+        }
+      }
+      const stickGroups = Array.from(
+        this.#groupedStickGroups?.values() ?? [],
+      ).flat()
+      for (const group of stickGroups) {
+        if (group.repr) {
+          this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
+            isHidden: true,
+          })
+        }
+      }
     }
   }
 
@@ -617,7 +641,7 @@ export class VoraModel {
     )
 
     if (target == null) {
-      const newGroup: GroupedLabelGroup = {
+      const newGroup: GroupedReprGroup = {
         residuesByChain: this.#toResiduesByChainMap(residues),
       }
       groups.push(newGroup)
@@ -643,7 +667,52 @@ export class VoraModel {
     await this.#removeResiduesFromGroupedLabelLevel('element', residues)
   }
 
-  async addResiduesToGroupedAtomLine(residues: readonly Residue[]) {
+  async addResiduesToGroupedAtomRepr(
+    reprType: 'line' | 'stick' | 'ball-and-stick' | 'spacefill',
+    residues: readonly Residue[],
+    options?: {
+      level?: GroupedStickLevel
+    },
+  ) {
+    switch (reprType) {
+      case 'line':
+        await this.removeResiduesFromGroupedAtomRepr(residues, [
+          'ball-and-stick',
+          'stick',
+          'spacefill',
+        ])
+        return await this.#addResiduesToGroupedAtomLine(residues)
+      case 'stick': {
+        const level = options?.level
+        if (level == null) return
+        await this.removeResiduesFromGroupedAtomRepr(residues, [
+          'line',
+          'ball-and-stick',
+          'spacefill',
+        ])
+        await this.#removeResiduesFromGroupedStickOtherLevels(level, residues)
+        return await this.#addResiduesToGroupedStick(level, residues)
+      }
+      case 'ball-and-stick': {
+        await this.removeResiduesFromGroupedAtomRepr(residues, [
+          'line',
+          'stick',
+          'spacefill',
+        ])
+        return await this.#addResiduesToGroupedBallAndStick(residues)
+      }
+      case 'spacefill': {
+        await this.removeResiduesFromGroupedAtomRepr(residues, [
+          'line',
+          'stick',
+          'ball-and-stick',
+        ])
+        return await this.#addResiduesToGroupedSpacefill(residues)
+      }
+    }
+  }
+
+  async #addResiduesToGroupedAtomLine(residues: readonly Residue[]) {
     if (residues.length === 0) return
 
     const groups = this.#groupedLineGroups ?? []
@@ -658,7 +727,7 @@ export class VoraModel {
     )
 
     if (target == null) {
-      const newGroup: GroupedLineGroup = {
+      const newGroup: GroupedReprGroup = {
         residuesByChain: this.#toResiduesByChainMap(residues),
       }
       groups.push(newGroup)
@@ -677,31 +746,32 @@ export class VoraModel {
     await this.#renderGroupedAtomLineGroup(target)
   }
 
-  async removeResiduesFromGroupedAtomRepr(residues: readonly Residue[]) {
-    const groups = this.#groupedLineGroups ?? []
-    if (residues.length === 0 || groups.length === 0) return
+  async removeResiduesFromGroupedAtomRepr(
+    residues: readonly Residue[],
+    targets: readonly GroupedAtomReprTarget[] = [
+      'line',
+      'ball-and-stick',
+      'stick',
+      'spacefill',
+    ],
+  ) {
+    if (residues.length === 0) return
 
-    for (let i = groups.length - 1; i >= 0; i--) {
-      const group = groups[i]!
-      let touched = false
-
-      for (const residue of residues) {
-        const chainSet = group.residuesByChain.get(residue.chain)
-        if (chainSet == null) continue
-        if (chainSet.delete(residue.authSeqId)) touched = true
-        if (chainSet.size === 0) group.residuesByChain.delete(residue.chain)
-      }
-
-      if (!touched) continue
-      if (group.residuesByChain.size === 0) {
-        await this.#removeGroupedLineGroup(i)
-      } else {
-        await this.#renderGroupedAtomLineGroup(group)
-      }
+    if (targets.includes('line')) {
+      await this.#removeResiduesFromGroupedLineGroups(residues)
+    }
+    if (targets.includes('ball-and-stick')) {
+      await this.#removeResiduesFromGroupedBallAndStickGroups(residues)
+    }
+    if (targets.includes('stick')) {
+      await this.removeResiduesFromGroupedStickGroup('all', residues)
+    }
+    if (targets.includes('spacefill')) {
+      await this.#removeResiduesFromGroupedSpacefillGroups(residues)
     }
   }
 
-  async addResiduesToGroupedStick(
+  async #addResiduesToGroupedStick(
     level: GroupedStickLevel,
     residues: readonly Residue[],
   ) {
@@ -739,6 +809,74 @@ export class VoraModel {
     await this.#renderGroupedStickGroup(level, target)
   }
 
+  async #addResiduesToGroupedBallAndStick(residues: readonly Residue[]) {
+    if (residues.length === 0) return
+
+    const groups = this.#groupedBallAndStickGroups ?? []
+    this.#groupedBallAndStickGroups = groups
+
+    const target = groups.find((group) =>
+      residues.some(
+        (residue) =>
+          group.residuesByChain.get(residue.chain)?.has(residue.authSeqId) ??
+          false,
+      ),
+    )
+
+    if (target == null) {
+      const newGroup: GroupedReprGroup = {
+        residuesByChain: this.#toResiduesByChainMap(residues),
+      }
+      groups.push(newGroup)
+      await this.#renderGroupedAtomBallAndStickGroup(newGroup)
+      return
+    }
+
+    for (const residue of residues) {
+      const chainSet = target.residuesByChain.get(residue.chain)
+      if (chainSet == null) {
+        target.residuesByChain.set(residue.chain, new Set([residue.authSeqId]))
+      } else {
+        chainSet.add(residue.authSeqId)
+      }
+    }
+    await this.#renderGroupedAtomBallAndStickGroup(target)
+  }
+
+  async #addResiduesToGroupedSpacefill(residues: readonly Residue[]) {
+    if (residues.length === 0) return
+
+    const groups = this.#groupedSpacefillGroups ?? []
+    this.#groupedSpacefillGroups = groups
+
+    const target = groups.find((group) =>
+      residues.some(
+        (residue) =>
+          group.residuesByChain.get(residue.chain)?.has(residue.authSeqId) ??
+          false,
+      ),
+    )
+
+    if (target == null) {
+      const newGroup: GroupedReprGroup = {
+        residuesByChain: this.#toResiduesByChainMap(residues),
+      }
+      groups.push(newGroup)
+      await this.#renderGroupedAtomSpacefillGroup(newGroup)
+      return
+    }
+
+    for (const residue of residues) {
+      const chainSet = target.residuesByChain.get(residue.chain)
+      if (chainSet == null) {
+        target.residuesByChain.set(residue.chain, new Set([residue.authSeqId]))
+      } else {
+        chainSet.add(residue.authSeqId)
+      }
+    }
+    await this.#renderGroupedAtomSpacefillGroup(target)
+  }
+
   async removeResiduesFromGroupedStickGroup(
     level: GroupedStickLevel | 'all',
     residues: readonly Residue[],
@@ -762,12 +900,102 @@ export class VoraModel {
 
       if (!touched) continue // if this group is not affected, skip
       if (group.residuesByChain.size === 0) {
-        console.log('remove stick group', level, i)
         await this.#removeGroupedStickGroup(level, i)
       } else {
-        console.log('update stick group', level, i)
         await this.#renderGroupedStickGroup(level, group)
       }
+    }
+  }
+
+  async #removeResiduesFromGroupedLineGroups(residues: readonly Residue[]) {
+    const groups = this.#groupedLineGroups ?? []
+    if (groups.length === 0) return
+
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const group = groups[i]!
+      let touched = false
+
+      for (const residue of residues) {
+        const chainSet = group.residuesByChain.get(residue.chain)
+        if (chainSet == null) continue
+        if (chainSet.delete(residue.authSeqId)) touched = true
+        if (chainSet.size === 0) group.residuesByChain.delete(residue.chain)
+      }
+
+      if (!touched) continue
+      if (group.residuesByChain.size === 0) {
+        await this.#removeGroupedLineGroup(i)
+      } else {
+        await this.#renderGroupedAtomLineGroup(group)
+      }
+    }
+  }
+
+  async #removeResiduesFromGroupedBallAndStickGroups(
+    residues: readonly Residue[],
+  ) {
+    const groups = this.#groupedBallAndStickGroups ?? []
+    if (groups.length === 0) return
+
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const group = groups[i]!
+      let touched = false
+
+      for (const residue of residues) {
+        const chainSet = group.residuesByChain.get(residue.chain)
+        if (chainSet == null) continue
+        if (chainSet.delete(residue.authSeqId)) touched = true
+        if (chainSet.size === 0) group.residuesByChain.delete(residue.chain)
+      }
+
+      if (!touched) continue
+      if (group.residuesByChain.size === 0) {
+        await this.#removeGroupedBallAndStickGroup(i)
+      } else {
+        await this.#renderGroupedAtomBallAndStickGroup(group)
+      }
+    }
+  }
+
+  async #removeResiduesFromGroupedSpacefillGroups(
+    residues: readonly Residue[],
+  ) {
+    const groups = this.#groupedSpacefillGroups ?? []
+    if (groups.length === 0) return
+
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const group = groups[i]!
+      let touched = false
+
+      for (const residue of residues) {
+        const chainSet = group.residuesByChain.get(residue.chain)
+        if (chainSet == null) continue
+        if (chainSet.delete(residue.authSeqId)) touched = true
+        if (chainSet.size === 0) group.residuesByChain.delete(residue.chain)
+      }
+
+      if (!touched) continue
+      if (group.residuesByChain.size === 0) {
+        await this.#removeGroupedSpacefillGroup(i)
+      } else {
+        await this.#renderGroupedAtomSpacefillGroup(group)
+      }
+    }
+  }
+
+  async #removeResiduesFromGroupedStickOtherLevels(
+    targetLevel: GroupedStickLevel,
+    residues: readonly Residue[],
+  ) {
+    if (residues.length === 0) return
+
+    const levels = Array.from(
+      this.#groupedStickGroups?.keys() ?? [],
+    ) as GroupedStickLevel[]
+
+    for (const level of levels) {
+      if (level === targetLevel) continue
+      await this.removeResiduesFromGroupedStickGroup(level, residues)
     }
   }
 
@@ -799,7 +1027,7 @@ export class VoraModel {
 
   async #renderGroupedLabelGroup(
     level: GroupedLabelLevel,
-    group: GroupedLabelGroup,
+    group: GroupedReprGroup,
   ) {
     if (group.residuesByChain.size === 0) return
 
@@ -828,7 +1056,7 @@ export class VoraModel {
         await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
           this.structure,
           query,
-          `${signature}_selected_residues`,
+          `${this.exportName}_label_${level}_${signature}`,
           undefined,
         )
 
@@ -871,7 +1099,7 @@ export class VoraModel {
     })
   }
 
-  async #renderGroupedAtomLineGroup(group: GroupedLineGroup) {
+  async #renderGroupedAtomLineGroup(group: GroupedReprGroup) {
     if (group.residuesByChain.size === 0) return
 
     const grouped = new Map<string, number[]>(
@@ -899,7 +1127,7 @@ export class VoraModel {
         await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
           this.structure,
           query,
-          `${signature}_selected_atom_reprs`,
+          `${this.exportName}_line_${signature}`,
           undefined,
         )
 
@@ -927,6 +1155,128 @@ export class VoraModel {
         false,
         false,
         `vora-atom-reprs-${signature}`,
+      )
+      if (repr) group.repr = repr
+    })
+  }
+
+  async #renderGroupedAtomBallAndStickGroup(group: GroupedReprGroup) {
+    if (group.residuesByChain.size === 0) return
+
+    const grouped = new Map<string, number[]>(
+      Array.from(group.residuesByChain.entries()).map(([chain, authSeqIds]) => [
+        chain,
+        Array.from(authSeqIds),
+      ]),
+    )
+
+    const signature = Array.from(grouped.entries())
+      .map(
+        ([chain, authSeqIds]) =>
+          [
+            chain,
+            Array.from(new Set(authSeqIds)).sort((a, b) => a - b),
+          ] as const,
+      )
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([chain, authSeqIds]) => `${chain}:${authSeqIds.join(',')}`)
+      .join('|')
+
+    if (group.component == null || group.signature !== signature) {
+      const query = inMultiChainResidues(grouped)
+      const component =
+        await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
+          this.structure,
+          query,
+          `${this.exportName}_ball_and_stick_${signature}`,
+          undefined,
+        )
+
+      if (component == null) return
+
+      const previous = group.component
+      group.component = component
+      group.signature = signature
+
+      if (previous != null && previous.ref !== component.ref) {
+        const cleanup = this.#vm.plugin.build()
+        cleanup.delete(previous)
+        await cleanup.commit()
+        group.repr = undefined
+      }
+    }
+
+    if (group.component == null) return
+
+    await this.#vm.managers.camera.updateOnPaused((update) => {
+      const repr = this.#buildReprOn(
+        update,
+        group.component!,
+        ReprProps.BallAndStick,
+        false,
+        false,
+        `vora-ball-and-stick-${signature}`,
+      )
+      if (repr) group.repr = repr
+    })
+  }
+
+  async #renderGroupedAtomSpacefillGroup(group: GroupedReprGroup) {
+    if (group.residuesByChain.size === 0) return
+
+    const grouped = new Map<string, number[]>(
+      Array.from(group.residuesByChain.entries()).map(([chain, authSeqIds]) => [
+        chain,
+        Array.from(authSeqIds),
+      ]),
+    )
+
+    const signature = Array.from(grouped.entries())
+      .map(
+        ([chain, authSeqIds]) =>
+          [
+            chain,
+            Array.from(new Set(authSeqIds)).sort((a, b) => a - b),
+          ] as const,
+      )
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([chain, authSeqIds]) => `${chain}:${authSeqIds.join(',')}`)
+      .join('|')
+
+    if (group.component == null || group.signature !== signature) {
+      const query = inMultiChainResidues(grouped)
+      const component =
+        await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
+          this.structure,
+          query,
+          `${this.exportName}_spacefill_${signature}`,
+          undefined,
+        )
+
+      if (component == null) return
+
+      const previous = group.component
+      group.component = component
+      group.signature = signature
+
+      if (previous != null && previous.ref !== component.ref) {
+        const cleanup = this.#vm.plugin.build()
+        cleanup.delete(previous)
+        await cleanup.commit()
+        group.repr = undefined
+      }
+    }
+
+    if (group.component == null) return
+
+    await this.#vm.managers.camera.updateOnPaused((update) => {
+      const repr = this.#buildReprOn(
+        update,
+        group.component!,
+        ReprProps.CPK,
+        false,
+        false,
+        `vora-spacefill-${signature}`,
       )
       if (repr) group.repr = repr
     })
@@ -963,7 +1313,7 @@ export class VoraModel {
         await this.#vm.plugin.builders.structure.tryCreateComponentFromSelection(
           this.structure,
           query,
-          `${signature}_selected_residues`,
+          `${this.exportName}_stick_${group.level}_${signature}`,
           undefined,
         )
 
@@ -1057,6 +1407,48 @@ export class VoraModel {
 
     groups.splice(index, 1)
     if (groups.length === 0) this.#groupedLineGroups = undefined
+  }
+
+  async #removeGroupedBallAndStickGroup(index: number) {
+    const groups = this.#groupedBallAndStickGroups
+    if (groups == null) return
+    const group = groups[index]
+    if (group == null) return
+
+    if (group.repr) {
+      this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
+        isHidden: true,
+      })
+    }
+    if (group.component) {
+      const cleanup = this.#vm.plugin.build()
+      cleanup.delete(group.component)
+      await cleanup.commit()
+    }
+
+    groups.splice(index, 1)
+    if (groups.length === 0) this.#groupedBallAndStickGroups = undefined
+  }
+
+  async #removeGroupedSpacefillGroup(index: number) {
+    const groups = this.#groupedSpacefillGroups
+    if (groups == null) return
+    const group = groups[index]
+    if (group == null) return
+
+    if (group.repr) {
+      this.#vm.plugin.state.data.updateCellState(group.repr.ref, {
+        isHidden: true,
+      })
+    }
+    if (group.component) {
+      const cleanup = this.#vm.plugin.build()
+      cleanup.delete(group.component)
+      await cleanup.commit()
+    }
+
+    groups.splice(index, 1)
+    if (groups.length === 0) this.#groupedSpacefillGroups = undefined
   }
 
   async #removeGroupedStickGroup(

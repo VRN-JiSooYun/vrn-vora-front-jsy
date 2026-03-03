@@ -84,7 +84,6 @@ async function off() {
 
   for (const [model, modelResidues] of residuesByModel.entries()) {
     await model.removeResiduesFromGroupedAtomRepr(modelResidues)
-    await model.removeResiduesFromGroupedStickGroup('all', modelResidues)
   }
 }
 
@@ -124,7 +123,7 @@ async function turnOnLine() {
   }
 
   for (const [model, modelResidues] of residuesByModel.entries()) {
-    await model.addResiduesToGroupedAtomLine(modelResidues)
+    await model.addResiduesToGroupedAtomRepr('line', modelResidues)
   }
 }
 
@@ -133,14 +132,6 @@ async function turnOnStick(
 ) {
   const residues = getResidues()
   if (residues.length === 0) return
-
-  // await ensureResidueComponents(residues)
-
-  // return await vm.managers.camera.updateOnPaused((update) => {
-  //   for (const r of residues) {
-  //     r.buildStickRepr(update, thickness)
-  //   }
-  // })
 
   const residuesByModel = new Map<
     (typeof vm$.includedModels)[number],
@@ -156,7 +147,9 @@ async function turnOnStick(
   }
 
   for (const [model, modelResidues] of residuesByModel.entries()) {
-    await model.addResiduesToGroupedStick(thickness, modelResidues)
+    await model.addResiduesToGroupedAtomRepr('stick', modelResidues, {
+      level: thickness,
+    })
   }
 }
 
@@ -164,26 +157,44 @@ async function turnOnBallAndStick() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  await ensureResidueComponents(residues)
-
-  await vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildBallAndStickRepr(update)
+  const residuesByModel = new Map<
+    (typeof vm$.includedModels)[number],
+    (typeof residues)[number]['residue'][]
+  >()
+  for (const residue of residues) {
+    const groupedResidues = residuesByModel.get(residue.model)
+    if (groupedResidues == null) {
+      residuesByModel.set(residue.model, [residue.residue])
+    } else {
+      groupedResidues.push(residue.residue)
     }
-  })
+  }
+
+  for (const [model, modelResidues] of residuesByModel.entries()) {
+    await model.addResiduesToGroupedAtomRepr('ball-and-stick', modelResidues)
+  }
 }
 
 async function turnOnCPK() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  await ensureResidueComponents(residues)
-
-  await vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildCPKRepr(update)
+  const residuesByModel = new Map<
+    (typeof vm$.includedModels)[number],
+    (typeof residues)[number]['residue'][]
+  >()
+  for (const residue of residues) {
+    const groupedResidues = residuesByModel.get(residue.model)
+    if (groupedResidues == null) {
+      residuesByModel.set(residue.model, [residue.residue])
+    } else {
+      groupedResidues.push(residue.residue)
     }
-  })
+  }
+
+  for (const [model, modelResidues] of residuesByModel.entries()) {
+    await model.addResiduesToGroupedAtomRepr('spacefill', modelResidues)
+  }
 }
 
 const [show, toggle] = useToggle()
