@@ -1,10 +1,4 @@
-import type {
-  Component,
-  Model,
-  Structure,
-  Representation,
-  Residue,
-} from '../../types'
+import type { Component, Model, Representation, Residue, Structure } from '../../types'
 import type { VoraMolstar } from '../../VoraMolstar'
 import { VoraIonEntity } from './Ion'
 import { VoraLigandEntity } from './Ligand'
@@ -25,6 +19,7 @@ import { inMultiChainResidues } from '../query'
 import { Mat4 } from 'molstar/lib/mol-math/linear-algebra'
 import type { SymmetryOperator } from 'molstar/lib/mol-math/geometry'
 import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
+import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import { MmcifFormat } from 'molstar/lib/mol-model-formats/structure/mmcif'
 import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import { ReprProps } from './VoraResidue'
@@ -42,6 +37,9 @@ type GroupedLabelGroup = {
   component?: Component
   repr?: Representation
 }
+import { setSubtreeVisibility } from 'molstar/lib/mol-plugin/behavior/static/state'
+
+type VoraModelResourceState = 'visible' | 'hidden' | 'unloaded'
 
 export class VoraModel {
   static readonly LARGE_STRUCTURE_PROTEIN_RESIDUE_THRESHOLD = 100000
@@ -186,50 +184,153 @@ export class VoraModel {
   get exportName() {
     return `${this.entry.label}_model${this.modelIndex + 1}`
   }
+  get resourceState() {
+    return this.#resourceState
+  }
+  #resourceState: VoraModelResourceState = 'visible'
+  #visibilityQueue = Promise.resolve()
+  #scheduledReleaseTimer: ReturnType<typeof setTimeout> | null = null
+  static readonly HIDE_RELEASE_DELAY_MS = 400
 
-  #snapshotForModelVisibilityToggle:
-    | (readonly [ref: string, isHidden: boolean])[]
-    | undefined = []
-  setModelVisibility(visible: boolean) {
-    if (this.modelVisible === visible) {
-      // IGNORE CALL
-      return
+  #applyVisibilityToModelTree(isHidden: boolean) {
+    this.#vm.plugin.state.data.updateCellState(this.model!.cell!.transform.ref, {
+      isHidden,
+    })
+    this.#vm.plugin.state.data.updateCellState(this.structure.ref, { isHidden })
+    // Force subtree visibility on structure so representation nodes are kept in sync.
+    setSubtreeVisibility(this.#vm.plugin.state.data, this.structure.ref, isHidden)
+
+    const transformedRef = this.transformedStructureRef?.ref
+    if (transformedRef) {
+      this.#vm.plugin.state.data.updateCellState(transformedRef, { isHidden })
+      setSubtreeVisibility(this.#vm.plugin.state.data, transformedRef, isHidden)
     }
+  }
 
-    const isHidden = !visible
-    if (isHidden) {
-      // become hidden, taking snapshot needed
-      this.#snapshotForModelVisibilityToggle = this.#allEntities.flatMap(
-        (entity) => {
-          if (entity.component) {
-            return entity.chains
-              .values()
-              .flatMap((chain) => chain.residues)
-              .flatMap((residue) => residue.iterRepresentations())
-              .map((repr) => [repr.ref, !!repr.cell?.state.isHidden] as const)
-              .toArray()
-          } else {
-            return []
-          }
-        },
+  async releaseRepresentations() {
+    if (this.#resourceState === 'unloaded') return
+    await this.#unloadModelRepresentations()
+    this.#resourceState = 'unloaded'
+  }
+
+  async restoreRepresentations() {
+    if (this.#resourceState !== 'unloaded') return
+    await this.rebuildDefaultRepr()
+    this.#resourceState = this.modelVisible ? 'visible' : 'hidden'
+  }
+
+  #cancelScheduledRelease() {
+    if (this.#scheduledReleaseTimer != null) {
+      clearTimeout(this.#scheduledReleaseTimer)
+      this.#scheduledReleaseTimer = null
+    }
+  }
+
+  #scheduleReleaseRepresentations() {
+    this.#cancelScheduledRelease()
+    this.#scheduledReleaseTimer = setTimeout(() => {
+      this.#scheduledReleaseTimer = null
+
+      if (this.modelVisible) return
+
+      this.#visibilityQueue = this.#visibilityQueue
+        .catch(() => {
+          // keep queue alive after a failed task
+        })
+        .then(async () => {
+          if (this.modelVisible) return
+          await this.releaseRepresentations()
+          this.#vm.managers.structure.changed.next({ reason: 'repr' })
+        })
+    }, VoraModel.HIDE_RELEASE_DELAY_MS)
+  }
+
+  async #unloadModelRepresentations() {
+    if (this.structure.cell == null) return
+
+    const refs = this.#vm.plugin.state.data
+      .selectQ((q) =>
+        q
+          .byRef(this.structure.cell!.transform.ref)
+          .subtree()
+          .withTransformer(StateTransforms.Representation.StructureRepresentation3D),
       )
+      .map((cell) => cell.transform.ref)
 
-      for (const [ref] of this.#snapshotForModelVisibilityToggle)
-        this.#vm.plugin.state.data.updateCellState(ref, { isHidden: true })
-    } else {
-      // become visible, restoring snapshot needed
-      if (this.#snapshotForModelVisibilityToggle)
-        for (const [ref, isHidden] of this.#snapshotForModelVisibilityToggle)
-          this.#vm.plugin.state.data.updateCellState(ref, { isHidden })
+    for (const ref of Array.from(new Set(refs))) {
+      await this.#vm.plugin.commands.dispatch(PluginCommands.State.RemoveObject, {
+        state: this.#vm.plugin.state.data,
+        ref,
+        removeParentGhosts: false,
+      })
+    }
+  }
+  setModelVisibility(
+    visible: boolean,
+    options?: {
+      emitChanged?: boolean
+      preferFastHide?: boolean
+    },
+  ) {
+    const emitChanged = options?.emitChanged ?? true
+    const preferFastHide = options?.preferFastHide ?? false
+    const prevResourceState = this.#resourceState
+    const unloadOnHide = this.#vm.managers.structure.unloadReprOnModelHide.value
+    const isHidden = !visible
+
+    if (
+      this.modelVisible === visible &&
+      !(visible && prevResourceState === 'unloaded')
+    ) {
+      // IGNORE CALL
+      return this.#visibilityQueue
     }
 
-    this.#vm.plugin.state.data.updateCellState(
-      this.model!.cell!.transform.ref,
-      {
-        isHidden,
-      },
-    )
-    this.#vm.managers.structure.changed.next({ reason: 'structure' })
+    // Immediate state reflection for responsive include/exclude UX.
+    this.#applyVisibilityToModelTree(isHidden)
+    this.#vm.plugin.canvas3d?.requestDraw()
+    this.#resourceState = visible
+      ? 'visible'
+      : unloadOnHide && !preferFastHide
+        ? 'unloaded'
+        : 'hidden'
+    if (emitChanged) {
+      this.#vm.managers.structure.changed.next({ reason: 'structure' })
+    }
+
+    this.#visibilityQueue = this.#visibilityQueue
+      .catch(() => {
+        // keep queue alive after a failed visibility task
+      })
+      .then(async () => {
+        await this.#setModelVisibilityInternal(
+          visible,
+          prevResourceState,
+          unloadOnHide && !preferFastHide,
+        )
+      })
+    return this.#visibilityQueue
+  }
+
+  async #setModelVisibilityInternal(
+    visible: boolean,
+    prevResourceState: VoraModelResourceState,
+    unloadOnHide: boolean,
+  ) {
+    if (!visible) {
+      if (unloadOnHide) {
+        this.#scheduleReleaseRepresentations()
+      }
+    } else {
+      this.#cancelScheduledRelease()
+      if (prevResourceState === 'unloaded') {
+        await this.restoreRepresentations()
+        this.#vm.managers.structure.changed.next({ reason: 'repr' })
+        this.#vm.plugin.canvas3d?.requestDraw()
+      }
+    }
+
+    this.#resourceState = visible ? 'visible' : this.#resourceState
   }
 
   setSubtreeVisibility(visible: boolean) {
@@ -938,6 +1039,7 @@ export class VoraModel {
   }
 
   [Symbol.dispose]() {
+    this.#cancelScheduledRelease()
     this.#subscriptions.forEach((sub) => sub.unsubscribe())
     this.#subscriptions.clear()
     this.changed.complete()
