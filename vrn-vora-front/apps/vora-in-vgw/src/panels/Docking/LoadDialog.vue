@@ -276,7 +276,7 @@ watchEffect(() => {
               query.data.value.program === 'autodock_gpu'
                 ? 'A Dock'
                 : query.data.value.program === 'glide'
-                ? 'G Dock'
+                  ? 'G Dock'
                   : 'Unknown Dock'
             }}
           </p>
