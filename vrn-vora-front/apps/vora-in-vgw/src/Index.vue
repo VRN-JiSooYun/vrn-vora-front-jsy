@@ -4,7 +4,6 @@ import { computed, onMounted, useTemplateRef } from 'vue'
 import { useDropZone, useEventListener, useFullscreen } from '@vueuse/core'
 
 import {
-  IconifyIcon,
   IconButton,
   RootLayout,
 } from '@vrn-vora-front/components-base'
@@ -46,6 +45,7 @@ import LabelReprButtonGroup from './toolbar/LabelReprButtonGroup.vue'
 import { loadFile } from './utils/functions/file'
 import { dockingClient } from './clients/DockingClient'
 import { isSmiles } from './composables/useFormValidation'
+import ReadonlyMolstarOverlay from './overlay/ReadonlyMolstarOverlay.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
@@ -230,6 +230,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     panel.active = menu
   }
 }
+
 </script>
 
 <template>
@@ -239,13 +240,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     @contextmenu-logo="logoContextMenu?.open($event)"
   >
     <template #activitybar-banner>
-      <div class="ml-[5px] flex flex-row items-center gap-[5px]">
-        <IconifyIcon
-          collection="codicon"
-          name="coffee"
-        />
-        Hi! This is announcement banner!
-      </div>
+      <!-- EMPTY -->
     </template>
 
     <template
@@ -488,6 +483,23 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
   </RootLayout>
 
   <LogoContextMenu ref="logoContextMenu" />
+
+  <ReadonlyMolstarOverlay
+    :open="!!vm$.readonlyOverlay"
+    :pdb-id="vm$.readonlyOverlay?.pdbId ?? ''"
+    :chain-count="vm$.readonlyOverlay?.chainCount ?? 0"
+    @close="vm$.closeReadonlyOverlay()"
+  />
+
+  <div
+    v-if="vm$.includeBusy"
+    class="fixed inset-0 z-[2600] flex items-center justify-center bg-black/35"
+  >
+    <div class="flex flex-col items-center gap-2 text-white">
+      <div class="size-10 border-4 border-white/30 border-t-white rounded-full animate-spin" />
+      <span class="text-[12px]">Loading...</span>
+    </div>
+  </div>
 
   <ContextMenuArea class="z-2200" />
   <NotificationArea class="z-2300" />

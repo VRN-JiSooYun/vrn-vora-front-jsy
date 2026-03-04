@@ -4,7 +4,16 @@ import { getExtensionFromUrl, getNameFromUrl } from '../utils/url'
 import type { VoraMolstar } from '../VoraMolstar'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { VoraStructureEntry } from './VoraStructureEntry'
-import { BehaviorSubject, distinctUntilChanged, merge, Subject } from 'rxjs'
+import {
+  auditTime,
+  BehaviorSubject,
+  distinctUntilChanged,
+  filter,
+  map,
+  merge,
+  Subject,
+  tap,
+} from 'rxjs'
 import { VoraStructureMeasurementManager } from './VoraStructureMeasurementManager'
 import { VoraStructureInteractionManager } from './interaction/VoraStructureInteractionManager'
 import { EntryColors } from './Color'
@@ -19,6 +28,8 @@ import { VoraStructureSelectionQueries } from './query'
 import { PromiseQueue } from '../utils/PromiseQueue'
 
 export class VoraStructureManager {
+  static readonly INTERACTION_AUDIT_MS = 80
+
   readonly vm: VoraMolstar
   readonly measurement: VoraStructureMeasurementManager
   readonly interaction: VoraStructureInteractionManager
@@ -30,14 +41,107 @@ export class VoraStructureManager {
     )
   }
 
-  readonly changed = new Subject()
+  readonly changed = new Subject<VoraStructureChangedEvent>()
+  readonly loading = new BehaviorSubject<boolean>(false)
+  readonly chainOnlyMode = new BehaviorSubject<boolean>(false)
+  readonly showPolymerGap = new BehaviorSubject<boolean>(false)
+  readonly unloadReprOnModelHide = new BehaviorSubject<boolean>(false)
+  readonly interactionKeepGlobalInCompareMode = new BehaviorSubject<boolean>(true)
   readonly proteinNucleicReprAlpha = new BehaviorSubject<number>(1)
   readonly proteinNucleicCartoonReprAdded = new Subject<void>()
 
   #entryCreatedCount = 0
+  #lastAnySelection = false
+
+  readonly #perf = {
+    changedEvents: 0,
+    themeTriggered: 0,
+    themeApplied: 0,
+    themeSkipped: 0,
+    interactionTriggered: 0,
+    interactionExecuted: 0,
+  }
+  readonly #reasonCounts: Record<VoraStructureChangedReason, number> = {
+    selection: 0,
+    structure: 0,
+    repr: 0,
+    interaction: 0,
+    ui: 0,
+    unknown: 0,
+  }
 
   get #plugin() {
     return this.vm.plugin
+  }
+
+  getPerfStats() {
+    return {
+      ...this.#perf,
+      reasonCounts: { ...this.#reasonCounts },
+      reprBuild: VoraStructureEntry.getReprBuildPerfStats(),
+    }
+  }
+
+  resetPerfStats() {
+    this.#perf.changedEvents = 0
+    this.#perf.themeTriggered = 0
+    this.#perf.themeApplied = 0
+    this.#perf.themeSkipped = 0
+    this.#perf.interactionTriggered = 0
+    this.#perf.interactionExecuted = 0
+    this.#reasonCounts.selection = 0
+    this.#reasonCounts.structure = 0
+    this.#reasonCounts.repr = 0
+    this.#reasonCounts.interaction = 0
+    this.#reasonCounts.ui = 0
+    this.#reasonCounts.unknown = 0
+    VoraStructureEntry.resetReprBuildPerfStats()
+  }
+
+  #logPerfSummaryIfNeeded() {
+    if (!import.meta.env.DEV) return
+
+    if (this.#perf.interactionTriggered > 0 && this.#perf.interactionTriggered % 50 === 0) {
+      console.debug('[VoraStructureManager] interaction perf', this.getPerfStats())
+    }
+    if (this.#perf.themeTriggered > 0 && this.#perf.themeTriggered % 20 === 0) {
+      console.debug('[VoraStructureManager] theme perf', this.getPerfStats())
+    }
+  }
+
+  #getThemeTargetStructures() {
+    const currentStructures =
+      this.#plugin.managers.structure.hierarchy.current.structures.filter((s) =>
+        this.#plugin.state.data.cells.has(s.cell.transform.ref),
+      )
+
+    if (currentStructures.length === 0) return []
+
+    const visibleStructureRefs = new Set(
+      this.entries
+        .flatMap((entry) => entry.models)
+        .filter((model) => model.modelVisible)
+        .map((model) => model.structure.ref),
+    )
+
+    const visibleTargets = currentStructures.filter((s) =>
+      visibleStructureRefs.has(s.cell.transform.ref),
+    )
+    if (visibleTargets.length === 0) return []
+
+    if (!this.vm.managers.interaction.anySelection.value) return visibleTargets
+
+    const selectedStructureRefs = new Set(
+      this.#plugin.managers.structure.hierarchy.selection.structures
+        .filter((s) => this.#plugin.state.data.cells.has(s.cell.transform.ref))
+        .map((s) => s.cell.transform.ref),
+    )
+
+    const selectedTargets = visibleTargets.filter((s) =>
+      selectedStructureRefs.has(s.cell.transform.ref),
+    )
+
+    return selectedTargets.length > 0 ? selectedTargets : visibleTargets
   }
 
   constructor(vm: VoraMolstar) {
@@ -46,51 +150,204 @@ export class VoraStructureManager {
     this.interaction = new VoraStructureInteractionManager(this.vm)
 
     this.vm.plugin.managers.structure.selection.events.changed.subscribe(() => {
+      if (this.loading.value) return
+
+      const anySelection =
+        this.vm.plugin.managers.structure.selection.elementCount() > 0
+      if (!anySelection && !this.#lastAnySelection) return
+
       for (const entry of this.entries) {
         // this event is also fired when structure is added or removed
         // so we need to check if the entry's structure is still present
         if (entry.data.isOk) entry._refreshSelection()
       }
 
-      this.changed.next(null)
+      this.#lastAnySelection = anySelection
+      this.changed.next({ reason: 'selection' })
     })
 
-    const pg = new PromiseQueue()
+    const reasons$ = this.changed.pipe(
+      map((event) => {
+        const reason = event.reason
+        this.#perf.changedEvents += 1
+        this.#reasonCounts[reason] += 1
+
+        if (reason === 'unknown' && import.meta.env.DEV) {
+          // reason 미지정 호출 경로를 찾기 위한 가드 로그
+          console.warn(
+            '[VoraStructureManager] changed event reason is unknown. Migrate caller to explicit reason.',
+            event,
+          )
+        }
+
+        return reason
+      }),
+    )
+
+    const themeQueue = new PromiseQueue()
+    let lastThemeKey = ''
+    let hasAppliedNonZeroTransparency = false
+    let pendingThemeWhileLoading = false
+
+    const enqueueThemeUpdate = () => {
+      themeQueue.clear()
+
+      themeQueue
+        .enqueue(async () => {
+          const exists = this.#getThemeTargetStructures()
+          if (exists.length === 0) {
+            this.#perf.themeSkipped += 1
+            return
+          }
+
+          const transparency = 1 - this.proteinNucleicReprAlpha.value
+          const structureRefs = exists
+            .map((s) => s.cell.transform.ref)
+            .sort()
+            .join(',')
+          const themeKey = `${transparency}|${structureRefs}`
+
+          // Transparency 0 is the default visual state for cartoon.
+          // Skip the initial no-op pass to avoid expensive rebuild on huge structures.
+          if (transparency === 0 && !hasAppliedNonZeroTransparency) {
+            lastThemeKey = themeKey
+            this.#perf.themeSkipped += 1
+            return
+          }
+
+          // Skip redundant theme re-application when alpha and target structures are unchanged.
+          if (themeKey === lastThemeKey) {
+            this.#perf.themeSkipped += 1
+            return
+          }
+          lastThemeKey = themeKey
+
+          await this.#plugin.managers.structure.component.applyTheme(
+            {
+              action: {
+                name: 'transparency',
+                params: {
+                  value: transparency,
+                },
+              },
+              representations: ['cartoon'],
+              selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
+            },
+            exists,
+          )
+          hasAppliedNonZeroTransparency = transparency > 0
+          this.#perf.themeApplied += 1
+        })
+        .catch(() => {
+          // rejected by queue cleared
+        })
+    }
 
     merge(
-      this.changed,
-      this.proteinNucleicReprAlpha.pipe(distinctUntilChanged()),
-      this.proteinNucleicCartoonReprAdded,
-      this.interaction.enabled.pipe(distinctUntilChanged()),
-    ).subscribe(() => {
-      pg.clear()
-
-      pg.enqueue(async () => {
-        const exists =
-          this.#plugin.managers.structure.hierarchy.current.structures.filter(
-            (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
-          )
-        await this.#plugin.managers.structure.component.applyTheme(
-          {
-            action: {
-              name: 'transparency',
-              params: {
-                value: 1 - this.proteinNucleicReprAlpha.value,
-              },
-            },
-            representations: ['cartoon'],
-            selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
-          },
-          exists,
-        )
-
-        await this.interaction.clearInteractions().then(() => {
-          if (this.interaction.enabled.value)
-            return this.interaction.showIncludedLigandsInteractions()
-        })
-      }).catch(() => {
-        // rejected by queue cleared
+      reasons$.pipe(
+        filter((reason) => {
+          return reason === 'structure' || reason === 'repr'
+        }),
+      ),
+      this.proteinNucleicReprAlpha.pipe(distinctUntilChanged(), map(() => 'alpha')),
+      this.proteinNucleicCartoonReprAdded.pipe(map(() => 'cartoon')),
+    )
+      .pipe(
+        tap(() => {
+          this.#perf.themeTriggered += 1
+          this.#logPerfSummaryIfNeeded()
+        }),
+      )
+      .subscribe(() => {
+        if (this.loading.value) {
+          pendingThemeWhileLoading = true
+          return
+        }
+        enqueueThemeUpdate()
       })
+
+    const interactionQueue = new PromiseQueue()
+    let pendingInteractionWhileLoading = false
+    const enqueueInteractionUpdate = () => {
+      interactionQueue.clear()
+
+      interactionQueue
+        .enqueue(async () => {
+          this.#perf.interactionExecuted += 1
+          await this.interaction.clearInteractions().then(() => {
+            if (this.interaction.enabled.value)
+              return this.interaction.showIncludedLigandsInteractions()
+          })
+        })
+        .catch(() => {
+          // rejected by queue cleared
+        })
+    }
+
+    merge(
+      reasons$.pipe(
+        filter((reason) => {
+          return (
+            reason === 'selection' ||
+            reason === 'structure' ||
+            reason === 'interaction'
+          )
+        }),
+      ),
+      this.interaction.enabled.pipe(
+        distinctUntilChanged(),
+        map(() => 'interaction-enabled'),
+      ),
+    )
+      .pipe(
+        tap(() => {
+          this.#perf.interactionTriggered += 1
+          this.#logPerfSummaryIfNeeded()
+        }),
+        auditTime(VoraStructureManager.INTERACTION_AUDIT_MS),
+      )
+      .subscribe(() => {
+        if (this.loading.value) {
+          pendingInteractionWhileLoading = true
+          return
+        }
+        enqueueInteractionUpdate()
+      })
+
+    this.loading.pipe(distinctUntilChanged()).subscribe((isLoading) => {
+      if (isLoading) return
+
+      if (pendingThemeWhileLoading) {
+        pendingThemeWhileLoading = false
+        enqueueThemeUpdate()
+      }
+
+      if (pendingInteractionWhileLoading) {
+        pendingInteractionWhileLoading = false
+        enqueueInteractionUpdate()
+      }
+    })
+
+    const reprQueue = new PromiseQueue()
+    this.showPolymerGap.pipe(distinctUntilChanged()).subscribe(() => {
+      if (this.loading.value) return
+
+      reprQueue.clear()
+      reprQueue
+        .enqueue(async () => {
+          for (const entry of this.entries) {
+            for (const model of entry.models) {
+              // Dash(Polymer Gap) 토글은 현재 include(visible) 모델에만 적용
+              // hidden 모델은 사용자가 다시 include 할 때 기존 상태를 유지한다.
+              if (!model.modelVisible) continue
+              await model.rebuildDefaultRepr()
+            }
+          }
+          this.changed.next({ reason: 'repr' })
+        })
+        .catch(() => {
+          // rejected by queue cleared
+        })
     })
   }
 
@@ -188,24 +445,30 @@ export class VoraStructureManager {
       this.entries.map((e) => e.data.obj?.label ?? ''),
     )
 
-    const data = (await this.#plugin.builders.data.download(
-      { url, label },
-      { state: { isGhost: true }, tags: [] },
-    )) as StateObjectSelector<PluginStateObject.Data.String>
+    this.loading.next(true)
+    try {
+      const data = (await this.#plugin.builders.data.download(
+        { url, label },
+        { state: { isGhost: true }, tags: [] },
+      )) as StateObjectSelector<PluginStateObject.Data.String>
 
-    const color = EntryColors.at(this.#entryCreatedCount % EntryColors.length)!
-    this.#entryCreatedCount += 1
-    const entry = await VoraStructureEntry.create(
-      this.vm,
-      data,
-      format,
-      Color.fromHexStyle(color),
-    )
-    this.entries.push(entry)
+      const color = EntryColors.at(
+        this.#entryCreatedCount % EntryColors.length,
+      )!
+      this.#entryCreatedCount += 1
+      const entry = await VoraStructureEntry.create(
+        this.vm,
+        data,
+        format,
+        Color.fromHexStyle(color),
+      )
+      this.entries.push(entry)
 
-    this.changed.next(null)
-
-    return entry
+      this.changed.next({ reason: 'structure' })
+      return entry
+    } finally {
+      this.loading.next(false)
+    }
   }
 
   isComponentWithinDistance(
@@ -244,6 +507,18 @@ export class VoraStructureManager {
 
     return false
   }
+}
+
+export type VoraStructureChangedReason =
+  | 'selection'
+  | 'structure'
+  | 'repr'
+  | 'interaction'
+  | 'ui'
+  | 'unknown'
+
+export type VoraStructureChangedEvent = {
+  reason: VoraStructureChangedReason
 }
 
 function convertToChemicalExtension(ext: string) {

@@ -2,12 +2,10 @@ import { MolScriptBuilder as MS } from 'molstar/lib/mol-script/language/builder'
 import type { Model } from '../types'
 
 export function getChainEntries(model: Model) {
-  const chains = model
-    .data!.properties.structAsymMap.values()
-    .map((v) => v.auth_id)
+  return model
+    .data!.properties.structAsymMap.keys()
     .toArray()
-
-  return new Set(chains).values().toArray().sort()
+    .sort((a, b) => a.localeCompare(b))
 }
 // export function getChainEntries(model: Model): Chain[] {
 //   return model
@@ -23,8 +21,18 @@ export function getChainEntries(model: Model) {
 // }
 
 export function specificChain(chain: string) {
+  // We build chain entries from label_asym_id, so match by label_asym_id only.
+  // Using auth_asym_id here can over-select multiple chains on large mmCIF files.
   return MS.core.rel.eq([
-    MS.struct.atomProperty.macromolecular.auth_asym_id(),
+    MS.struct.atomProperty.macromolecular.label_asym_id(),
     chain,
+  ])
+}
+
+export function specificChains(chains: string[]) {
+  const uniqChains = Array.from(new Set(chains))
+  return MS.core.set.has([
+    MS.set(...uniqChains),
+    MS.struct.atomProperty.macromolecular.label_asym_id(),
   ])
 }

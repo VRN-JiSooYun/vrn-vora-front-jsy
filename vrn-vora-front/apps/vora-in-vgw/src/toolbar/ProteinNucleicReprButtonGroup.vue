@@ -16,6 +16,11 @@ import { useSubject } from '@vueuse/rxjs'
 import { useLocalStorage, useToggle } from '@vueuse/core'
 
 const vm$ = useVoraMolstar()
+const proteinNucleicRepresentationTypes = ['cartoon']
+
+function togglePolymerGap() {
+  vm$.polymerGapVisible = !vm$.polymerGapVisible
+}
 
 function getTargets() {
   const targets = (
@@ -54,33 +59,48 @@ function getVoraProteinNucleicResidues() {
 }
 
 function off() {
-  const residues = getVoraProteinNucleicResidues()
-  if (residues.length === 0) return
+  // Hide cartoon on current selection scope.
+  vm$.vm!.plugin.managers.structure.component.applyTheme(
+    {
+      action: { name: 'transparency', params: { value: 1 } },
+      representations: proteinNucleicRepresentationTypes,
+      selection: getSelection(),
+    },
+    getTargets(),
+  )
 
-  for (const r of residues) {
-    r.offRepr('cartoon')
-  }
+  // Keep legacy per-residue cartoon refs compatible when they already exist.
+  for (const r of getVoraProteinNucleicResidues()) r.offRepr('cartoon')
 }
 
 function on() {
+  // Show cartoon on current selection scope.
+  vm$.vm!.plugin.managers.structure.component.applyTheme(
+    {
+      action: { name: 'transparency', params: { value: 0 } },
+      representations: proteinNucleicRepresentationTypes,
+      selection: getSelection(),
+    },
+    getTargets(),
+  )
+
   const residues = getVoraProteinNucleicResidues()
   if (residues.length === 0) return
 
+  // Keep legacy residue-level cartoon representations compatible.
   vm$.vm!.managers.camera.updateOnPaused((update) => {
     const hasCartoons = []
     const noCartoons = []
     for (const r of residues) {
-      if (r.representations.has('cartoon')) hasCartoons.push(r)
+      if (r.hasRepr('cartoon')) hasCartoons.push(r)
       else noCartoons.push(r)
     }
 
     for (const r of hasCartoons) {
-      const repr = r.representations.get('cartoon')!
+      const repr = r.getRepr('cartoon')!
       vm$.vm!.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
     }
-    for (const r of noCartoons) {
-      r.buildCartoonRepr(update)
-    }
+    for (const r of noCartoons) r.buildCartoonRepr(update)
   })
 }
 
@@ -112,7 +132,7 @@ function changeColor(hexStyle: `#${string}`) {
     vm$.vm!.plugin.managers.structure.component.applyTheme(
       {
         action: { name: 'color', params: { color } },
-        representations: ['cartoon'],
+        representations: proteinNucleicRepresentationTypes,
         selection: getSelection(),
       },
       getTargets(),
@@ -171,7 +191,7 @@ function colorBySecondaryType() {
   vm$.vm!.plugin.managers.structure.component.applyTheme(
     {
       action: { name: 'resetColor', params: {} },
-      representations: ['cartoon'],
+      representations: proteinNucleicRepresentationTypes,
       selection: getSelection(),
     },
     getTargets(),
@@ -209,6 +229,19 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
       class="*:scale-[60%]"
       title="Cartoon"
       @click="on"
+    />
+    <IconButton
+      preset="toolbar"
+      category="string"
+      name="Dash"
+      title="Polymer Gap (dashed link) On/Off"
+      class="w-auto px-2 noto-sans-kr text-[14px] font-extrabold"
+      :class="{
+        'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
+          vm$.polymerGapVisible,
+      }"
+      :pressed="vm$.polymerGapVisible"
+      @click="togglePolymerGap"
     />
     <div class="group relative">
       <IconButton

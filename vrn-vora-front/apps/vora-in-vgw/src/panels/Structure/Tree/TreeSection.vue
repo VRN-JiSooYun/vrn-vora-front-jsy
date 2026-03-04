@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { getTreeRows, type Row } from './TreeRowMaker'
+import { computed, onMounted, ref, watch } from 'vue'
+import { getTreeRows, type ChainRow, type Row } from './TreeRowMaker'
 import { PanelSection } from '@vrn-vora-front/components-base'
 import TreeSectionRow from './TreeSectionRow.vue'
 import { useVoraMolstar } from '../../../voramolstar/store'
 import { StructureElement } from 'molstar/lib/mol-model/structure'
+import { useEventListener } from '@vueuse/core'
 
 const vm$ = useVoraMolstar()
 const props = {
@@ -18,10 +19,108 @@ const props = {
 
 const rows = computed(() => getTreeRows(props.entries))
 
+const treeViewportRef = ref<HTMLDivElement>()
+const treeScrollTop = ref(0)
+const treeViewportHeight = ref(0)
+const TREE_ROW_HEIGHT_PX = 22
+const TREE_VIRTUAL_OVERSCAN = 12
+const TREE_VIRTUAL_ROW_THRESHOLD = 200
+
+const treeVirtualized = computed(
+  () => rows.value.length > TREE_VIRTUAL_ROW_THRESHOLD,
+)
+
+function refreshTreeViewportHeight() {
+  treeViewportHeight.value = treeViewportRef.value?.clientHeight ?? 0
+}
+
+function handleTreeScroll() {
+  treeScrollTop.value = treeViewportRef.value?.scrollTop ?? 0
+}
+
+onMounted(() => {
+  refreshTreeViewportHeight()
+})
+
+useEventListener(window, 'resize', () => {
+  refreshTreeViewportHeight()
+})
+
+const treeVirtualStartIndex = computed(() => {
+  if (!treeVirtualized.value) return 0
+  return Math.max(
+    0,
+    Math.floor(treeScrollTop.value / TREE_ROW_HEIGHT_PX) - TREE_VIRTUAL_OVERSCAN,
+  )
+})
+
+const treeVirtualVisibleCount = computed(() => {
+  if (!treeVirtualized.value) return rows.value.length
+  const viewportRows = Math.ceil(treeViewportHeight.value / TREE_ROW_HEIGHT_PX)
+  return viewportRows + TREE_VIRTUAL_OVERSCAN * 2
+})
+
+const treeVirtualEndIndex = computed(() => {
+  if (!treeVirtualized.value) return rows.value.length
+  return Math.min(
+    rows.value.length,
+    treeVirtualStartIndex.value + treeVirtualVisibleCount.value,
+  )
+})
+
+const treeVirtualRows = computed(() =>
+  rows.value.slice(treeVirtualStartIndex.value, treeVirtualEndIndex.value),
+)
+
+const treeVirtualTopSpacerHeight = computed(() =>
+  treeVirtualized.value ? treeVirtualStartIndex.value * TREE_ROW_HEIGHT_PX : 0,
+)
+
+const treeVirtualBottomSpacerHeight = computed(() =>
+  treeVirtualized.value
+    ? (rows.value.length - treeVirtualEndIndex.value) * TREE_ROW_HEIGHT_PX
+    : 0,
+)
+
 let lastClickedSelected = null as Row | null
+let ensureResidueComponentsInFlight = false
+
+watch(
+  rows,
+  (nextRows) => {
+    if (vm$.chainOnlyMode) return
+
+    const expandedChains = nextRows.filter(
+      (row) => row.type === 'chain' && !row.isCollapsed,
+    )
+    if (expandedChains.length === 0 || ensureResidueComponentsInFlight) return
+
+    const residues = expandedChains
+      .flatMap((row) => (row as ChainRow).chain.residues)
+      .filter((residue) => residue.component == null)
+    if (residues.length === 0) return
+
+    ensureResidueComponentsInFlight = true
+    void (async () => {
+      try {
+        const batchSize = 12
+        for (let i = 0; i < residues.length; i += batchSize) {
+          const batch = residues.slice(i, i + batchSize)
+          await Promise.all(batch.map((residue) => residue.ensureComponent()))
+        }
+
+        props.vm.managers.structure.changed.next({ reason: 'ui' })
+      } finally {
+        ensureResidueComponentsInFlight = false
+      }
+    })()
+  },
+  { immediate: true },
+)
 
 function handleSelectionCtrlClick(row: Row) {
   if (row.target == null) return
+  void hydrateChainRowIfNeeded(row)
 
   props.vm.managers.interaction.selectToggle(row.target)
 
@@ -30,6 +129,7 @@ function handleSelectionCtrlClick(row: Row) {
 
 function handleSelectionShiftClick(row: Row) {
   if (row.target == null) return
+  void hydrateChainRowIfNeeded(row)
 
   if (lastClickedSelected == null) {
     handleSelectionClick(row)
@@ -146,6 +246,7 @@ function handleSelectionShiftClick(row: Row) {
 }
 
 function handleSelectionDblClick(row: Row, event: PointerEvent) {
+  void hydrateChainRowIfNeeded(row)
   props.vm.managers.camera.focusObject({
     targets: [
       {
@@ -176,17 +277,39 @@ function handleSelectionDblClick(row: Row, event: PointerEvent) {
 
 function handleSelectionClick(row: Row) {
   if (row.target == null) return
+  void hydrateChainRowIfNeeded(row)
 
   props.vm.managers.interaction.selectOnly(row.target)
 
   lastClickedSelected = row
 }
+
+async function hydrateChainRowIfNeeded(row: Row) {
+  if (!vm$.chainOnlyMode) return
+  if (row.type !== 'chain') return
+
+  const entityType = row.chain.entity.type
+  if (entityType !== 'protein' && entityType !== 'nucleic') return
+
+  await row.chain.ensureAllResidues()
+  props.vm.managers.structure.changed.next({ reason: 'structure' })
+}
 </script>
 
 <template>
   <PanelSection title="tree">
+    <div
+      ref="treeViewportRef"
+      class="h-full overflow-auto"
+      @scroll="handleTreeScroll"
+    >
+      <div
+        v-if="treeVirtualized && treeVirtualTopSpacerHeight > 0"
+        :style="{ height: `${treeVirtualTopSpacerHeight}px` }"
+      />
+
     <TreeSectionRow
-      v-for="row in rows"
+      v-for="row in treeVirtualRows"
       :key="row.id"
       :vm="props.vm"
       :row="row"
@@ -195,5 +318,11 @@ function handleSelectionClick(row: Row) {
       @selectiondblclick="handleSelectionDblClick(row, $event)"
       @selectionclick="handleSelectionClick(row)"
     />
+
+      <div
+        v-if="treeVirtualized && treeVirtualBottomSpacerHeight > 0"
+        :style="{ height: `${treeVirtualBottomSpacerHeight}px` }"
+      />
+    </div>
   </PanelSection>
 </template>

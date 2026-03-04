@@ -42,18 +42,7 @@ export type Residue = {
    * @example 'GLY'
    */
   labelCompId: string
-  elements: Element[]
-}
-
-export type Element = {
-  /**
-   * molstar elementIndex, 0-based index
-   */
-  index: ElementIndex
-  /**
-   * @example 'N'
-   */
-  labelAtomId: string
+  elements: Int32Array
 }
 
 export type RenderingQuality =
