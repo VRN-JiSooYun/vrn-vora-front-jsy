@@ -213,7 +213,7 @@ function handlePaste(event: ClipboardEvent) {
   const isXML = cdxmlOrSMILES.startsWith('<?xml')
 
   function validateAndAddLigand(smiles: string) {
-    const smilesValidationError = isSmiles(smiles);
+    const smilesValidationError = isSmiles(smiles)
     if (smilesValidationError) {
       noti$.push({
         service: 'docking',
@@ -367,7 +367,7 @@ function handlePaste(event: ClipboardEvent) {
                 :structure="ligand.smiles"
                 :width="200"
                 :height="130"
-                :svgMode=true
+                :svgMode="true"
                 className="rounded-lg"
               />
               <div
