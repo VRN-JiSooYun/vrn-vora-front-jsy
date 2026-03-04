@@ -42,11 +42,18 @@ const DefaultValues = {
   pose: 20,
 } as const
 
+function getProteinChainIds(entry: (typeof vm.managers.structure.entriesIsPdbOrCif)[number]) {
+  return entry.firstModel.protein.chains
+    .values()
+    .map((chain) => chain.chain)
+    .toArray()
+}
+
 const proteinChainOptions = computedObservable(
   vm.managers.structure.changed,
   () =>
     vm.managers.structure.entriesIsPdbOrCif.flatMap((entry) =>
-      entry.firstModel.chains.map((chain) => ({
+      getProteinChainIds(entry).map((chain) => ({
         id: entry.data.ref + '____' + chain,
         label: `${entry.data.cell?.obj?.label ?? ''} - Chain ${chain}`,
         entry: entry,
@@ -61,7 +68,7 @@ useSubscription(
     proteinChains.value = proteinChains.value.filter((pc) =>
       vm.managers.structure.entriesIsPdbOrCif.some(
         (e) =>
-          e.data.ref === pc.entryRef && e.firstModel.chains.includes(pc.chain),
+          e.data.ref === pc.entryRef && getProteinChainIds(e).includes(pc.chain),
       ),
     )
   }),

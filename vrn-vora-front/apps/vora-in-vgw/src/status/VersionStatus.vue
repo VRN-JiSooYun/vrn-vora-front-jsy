@@ -38,14 +38,19 @@ onMounted(() => {
     <div class="p-4 pb-6 flex flex-col gap-5">
       <section>
         <h1>v2.0.8</h1>
-        <time>2026-02-27</time>
+        <time>2026-03-04</time>
 
         <ul>
-          <li>속도 개선</li>
-          <li>브라우저 메모리 축소</li>
-          <li>라벨링 렌더링 속도 개선(Residue, Atom)</li>
-          <li>Dash 버튼 추가</li>
-          <li>UX개선(LIST 항목 멀티 삭제 가능)</li>
+          <li>
+            구조 성능 개선
+            <ul>
+              <li>단백질 구조 UI 스크롤링</li>
+              <li>잔기 및 라벨 표현</li>
+            </ul>
+          </li>
+          <li>Missing 구간 표시 On/Off 버튼 추가</li>
+          <li>List 패널에서 구조 다중 선택 삭제 지원</li>
+          <li>PDB 입력 시 한글 키보드 입력 자동 보정(영문 변환)</li>
         </ul>
       </section>
       <section>
