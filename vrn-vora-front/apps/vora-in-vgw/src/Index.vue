@@ -182,6 +182,26 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   }
 })
 
+function isEditableTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false
+  return (
+    target.tagName === 'INPUT' ||
+    target.tagName === 'TEXTAREA' ||
+    target.isContentEditable
+  )
+}
+
+useEventListener(window, 'keydown', (event: KeyboardEvent) => {
+  if (event.code !== 'Delete') return
+  if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return
+  if (isEditableTarget(event.target)) return
+  if (vm$.vm == null) return
+
+  event.preventDefault()
+  event.stopPropagation()
+  void vm$.deleteSelectedTargets('auto')
+}, { capture: true })
+
 // Interfaces to load files from PDB Summary and Structure vgw window
 onMounted(() => {
   // @ts-expect-error add function to window for global access

@@ -30,10 +30,14 @@ const modelNum = computed(() => props.protein.model.model.data!.modelNum)
 const chainId = computed(() => props.protein.chain)
 
 const parts = computedObservable(props.vm.managers.structure.changed, () => {
-  return props.protein.sequence.map((part) => ({
-    ...part,
-    selected: part.missing ? false : part.residue.selection.state !== 'none',
-  }))
+  return props.protein.sequence
+    .filter((part) =>
+      part.missing ? true : !props.protein.model.isResidueDeleted(part.residue.residue),
+    )
+    .map((part) => ({
+      ...part,
+      selected: part.missing ? false : part.residue.selection.state !== 'none',
+    }))
 })
 
 function handleResidueMouseEnter(part: (typeof parts.value)[number]) {

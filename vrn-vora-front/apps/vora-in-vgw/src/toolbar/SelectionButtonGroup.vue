@@ -99,6 +99,10 @@ function selectInvertFromAllIncludes() {
     vm$.vm!.plugin.managers.interactivity.lociSelects.select({ loci })
   }
 }
+
+async function deleteSelected() {
+  await vm$.deleteSelectedTargets('auto')
+}
 </script>
 
 <template>
@@ -286,6 +290,15 @@ function selectInvertFromAllIncludes() {
       title="Select Invert"
       :disabled="!anySelection"
       @click="selectInvertFromAllIncludes"
+    />
+    <IconButton
+      preset="toolbar"
+      category="string"
+      name="Delete"
+      class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
+      title="Delete selected targets"
+      :disabled="!anySelection"
+      @click="deleteSelected"
     />
   </ButtonGroup>
 </template>

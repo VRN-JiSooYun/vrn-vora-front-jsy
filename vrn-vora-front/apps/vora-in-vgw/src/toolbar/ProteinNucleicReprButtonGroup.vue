@@ -18,6 +18,12 @@ import { useLocalStorage, useToggle } from '@vueuse/core'
 const vm$ = useVoraMolstar()
 const proteinNucleicRepresentationTypes = ['cartoon']
 
+async function reapplyDeletedMaskForIncludedModels() {
+  for (const model of vm$.includedModels) {
+    await model.reapplyDeletedMaskTheme()
+  }
+}
+
 function togglePolymerGap() {
   vm$.polymerGapVisible = !vm$.polymerGapVisible
 }
@@ -52,15 +58,16 @@ function getVoraProteinNucleicResidues() {
       ...m.nucleic.chains.values().toArray(),
     ])
     .flatMap((c) => c.residues.values().toArray())
+    .filter((r) => !r.model.isResidueDeleted(r.residue))
 
   return vm$.vm!.managers.interaction.anySelection.value
     ? allProteinNucleicResidues.filter((r) => r.selection.state !== 'none')
     : allProteinNucleicResidues
 }
 
-function off() {
+async function off() {
   // Hide cartoon on current selection scope.
-  vm$.vm!.plugin.managers.structure.component.applyTheme(
+  await vm$.vm!.plugin.managers.structure.component.applyTheme(
     {
       action: { name: 'transparency', params: { value: 1 } },
       representations: proteinNucleicRepresentationTypes,
@@ -71,11 +78,12 @@ function off() {
 
   // Keep legacy per-residue cartoon refs compatible when they already exist.
   for (const r of getVoraProteinNucleicResidues()) r.offRepr('cartoon')
+  await reapplyDeletedMaskForIncludedModels()
 }
 
-function on() {
+async function on() {
   // Show cartoon on current selection scope.
-  vm$.vm!.plugin.managers.structure.component.applyTheme(
+  await vm$.vm!.plugin.managers.structure.component.applyTheme(
     {
       action: { name: 'transparency', params: { value: 0 } },
       representations: proteinNucleicRepresentationTypes,
@@ -102,6 +110,7 @@ function on() {
     }
     for (const r of noCartoons) r.buildCartoonRepr(update)
   })
+  await reapplyDeletedMaskForIncludedModels()
 }
 
 const [show, toggle] = useToggle()

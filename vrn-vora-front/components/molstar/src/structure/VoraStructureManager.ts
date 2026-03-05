@@ -235,6 +235,9 @@ export class VoraStructureManager {
             },
             exists,
           )
+          for (const model of this.entries.flatMap((entry) => entry.models)) {
+            await model.reapplyDeletedMaskTheme()
+          }
           hasAppliedNonZeroTransparency = transparency > 0
           this.#perf.themeApplied += 1
         })
