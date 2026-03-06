@@ -17,6 +17,7 @@ function getResidues() {
       ...m.water.chains.values().toArray(),
     ])
     .flatMap((c) => c.residues.values().toArray())
+    .filter((r) => !r.model.isResidueDeleted(r.residue))
 
   return vm.managers.interaction.anySelection.value
     ? allResidues.filter((r) => r.selection.state !== 'none')
@@ -34,6 +35,7 @@ function getSelectedResidues() {
       ...m.water.chains.values().toArray(),
     ])
     .flatMap((c) => c.residues.values().toArray())
+    .filter((r) => !r.model.isResidueDeleted(r.residue))
 
   return vm.managers.interaction.anySelection.value
     ? allResidues.filter((r) => r.selection.state !== 'none')

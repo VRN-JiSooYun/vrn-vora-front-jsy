@@ -172,6 +172,16 @@ function getRowsFromChain(
   if (chain.component == null) {
     return []
   }
+  if (chain.model.isChainDeleted(chain.chain)) {
+    return []
+  }
+
+  const visibleResidues = chain.residues.filter(
+    (residue) => !chain.model.isResidueDeleted(residue.residue),
+  )
+  if (visibleResidues.length === 0) {
+    return []
+  }
 
   const chainRow: ChainRow = {
     type: 'chain',
@@ -185,7 +195,7 @@ function getRowsFromChain(
   if (chainRow.isCollapsed) {
     return [chainRow]
   } else {
-    const rowsFromResidue = chain.residues.flatMap((r) =>
+    const rowsFromResidue = visibleResidues.flatMap((r) =>
       getRowsFromResidue(r, entryTarget),
     )
     rowsFromResidue.unshift(chainRow)
@@ -204,6 +214,9 @@ function getRowsFromResidue(
   entryTarget: StateObjectSelector<PluginStateObject.Molecule.Structure>,
 ): Row[] {
   if (residue.component == null) {
+    return []
+  }
+  if (residue.model.isResidueDeleted(residue.residue)) {
     return []
   }
 

@@ -19,6 +19,12 @@ const proteinsPerChain = computed(() => {
     .flatMap((e) => e.models)
     .filter((m) => m.modelVisible)
     .flatMap((m) => m.protein.chains.values().toArray())
+    .filter((chain) => !chain.model.isChainDeleted(chain.chain))
+    .filter((chain) =>
+      chain.residues.some(
+        (residue) => !chain.model.isResidueDeleted(residue.residue),
+      ),
+    )
 })
 
 const LARGE_SEQUENCE_RESIDUE_THRESHOLD = 50000
@@ -339,6 +345,7 @@ function handleSelectionDblClick(
 
     const component = await part.residue.ensureComponent()
     if (component == null) return
+    if (!vm.plugin.state.data.cells.has(component.ref)) return
 
     // logic copied from TreeSection.vue
     vm.managers.camera.focusObject({

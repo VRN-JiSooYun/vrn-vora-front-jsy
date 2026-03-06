@@ -13,6 +13,7 @@ import { Subscription } from 'rxjs'
 type Recent =
   | [type: 'minkyspick', category: string, detail: string]
   | [type: 'rcsb', code: string]
+type DeleteScope = 'atom' | 'residue' | 'chain'
 
 const MAX_RECENTS = 20
 const READONLY_OVERLAY_CHAIN_THRESHOLD = 30
@@ -315,6 +316,41 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     models.value.filter((m) => m.modelVisible),
   )
 
+  function getDeleteScopeFromGranularity(): DeleteScope {
+    const granularity = vmRef.value?.plugin.managers.interactivity.props.granularity
+    switch (granularity) {
+      case 'element':
+      case 'elementInstances':
+      case 'residue':
+      case 'residueInstances':
+      case 'operator':
+        return 'residue'
+      case 'chain':
+      case 'chainInstances':
+      case 'entity':
+      case 'model':
+      case 'structure':
+        return 'chain'
+      default:
+        return 'residue'
+    }
+  }
+
+  async function deleteSelectedTargets(scope: DeleteScope | 'auto' = 'auto') {
+    const vm = vmRef.value
+    if (vm == null) return 0
+
+    const targetScope = scope === 'auto' ? getDeleteScopeFromGranularity() : scope
+    const targetModels = includedModels.value
+    if (targetModels.length === 0) return 0
+
+    for (const model of targetModels) {
+      await model.deleteSelection(targetScope)
+    }
+    vm.managers.interaction.clearSelections()
+    return targetModels.length
+  }
+
   const modelMemoryCosts = computed(() =>
     includedModels.value.map((model) => {
       const proteinChains = model.protein.chains.size
@@ -488,6 +524,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     entries,
     models,
     includedModels,
+    deleteSelectedTargets,
     modelMemoryCosts,
     totalMemoryCostScore,
     memoryBudgetEnabled,

@@ -16,7 +16,7 @@ jobs:
         with:
           token: ${{ secrets.VGW_BASE_DISPATCH_TOKEN }}
           repository: taehoon-m/vgw_base
-          event-type: vora-updated
+          event-type: dev-thmoon-vora-updated
           client-payload: |
             {
               "vora_sha": "${{ github.sha }}",

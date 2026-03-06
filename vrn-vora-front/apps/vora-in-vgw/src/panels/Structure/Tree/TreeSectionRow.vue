@@ -10,6 +10,7 @@ import ChainContent from './TreeSectionRowChainContent.vue'
 import ResidueContent from './TreeSectionRowResidueContent.vue'
 import ContextMenu from '../../../contextmenu/ContextMenu.vue'
 import { vClickOrDblclick } from '../../../utils/directives/clickOrDblclick'
+import { useVoraMolstar } from '../../../voramolstar/store'
 
 const props = defineProps<{ vm: VoraMolstar; row: Row }>()
 const emit = defineEmits<{
@@ -21,6 +22,20 @@ const emit = defineEmits<{
 
 const reference = useTemplateRef('row')
 const isFloatingOpened = ref(false)
+const vm$ = useVoraMolstar()
+
+function isRowSelected() {
+  switch (props.row.type) {
+    case 'model':
+      return props.row.model.selection.state !== 'none'
+    case 'entity':
+      return props.row.entity.selection.state !== 'none'
+    case 'chain':
+      return props.row.chain.selection.state !== 'none'
+    case 'residue':
+      return props.row.residue.selection.state !== 'none'
+  }
+}
 
 async function exportToCif() {
   const filename = (() => {
@@ -49,6 +64,18 @@ async function exportToCif() {
   filea.download = `${filename}.cif`
   filea.click()
   URL.revokeObjectURL(fileUrl)
+}
+
+async function deleteFromTreeContextMenu() {
+  // 이미 다중 선택 상태면 그 선택 집합 전체를 삭제하고,
+  // 선택이 없으면 현재 우클릭 row를 선택 후 삭제한다.
+  if (!isRowSelected()) {
+    props.vm.managers.interaction.selectOnly(props.row.target)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  }
+  const scope = props.row.type === 'residue' ? 'residue' : 'chain'
+  await vm$.deleteSelectedTargets(scope)
+  isFloatingOpened.value = false
 }
 </script>
 
@@ -124,6 +151,18 @@ async function exportToCif() {
         class="mr-2"
       />
       Export to CIF
+    </button>
+    <button
+      type="button"
+      class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
+      @click="deleteFromTreeContextMenu"
+    >
+      <IconifyIcon
+        collection="mdi"
+        name="delete-outline"
+        class="mr-2"
+      />
+      Delete
     </button>
   </ContextMenu>
 </template>
