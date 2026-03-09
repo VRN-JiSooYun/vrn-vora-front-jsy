@@ -227,7 +227,7 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
       preset="toolbar"
       category="string"
       name="Off"
-      class="noto-sans-kr text-[14px] font-extrabold"
+      class="noto-sans-kr text-[11px] font-extrabold"
       title="Off"
       @click="off"
     />
@@ -238,19 +238,6 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
       class="*:scale-[60%]"
       title="Cartoon"
       @click="on"
-    />
-    <IconButton
-      preset="toolbar"
-      category="string"
-      name="Dash"
-      title="Polymer Gap (dashed link) On/Off"
-      class="w-auto px-2 noto-sans-kr text-[14px] font-extrabold"
-      :class="{
-        'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
-          vm$.polymerGapVisible,
-      }"
-      :pressed="vm$.polymerGapVisible"
-      @click="togglePolymerGap"
     />
     <div class="group relative">
       <IconButton
@@ -377,5 +364,18 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
         />
       </div>
     </div>
+    <IconButton
+      preset="toolbar"
+      category="string"
+      name="Missing"
+      title="Polymer Gap (dashed link) On/Off"
+      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
+      :class="{
+        'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
+          vm$.polymerGapVisible,
+      }"
+      :pressed="vm$.polymerGapVisible"
+      @click="togglePolymerGap"
+    />
   </ButtonGroup>
 </template>

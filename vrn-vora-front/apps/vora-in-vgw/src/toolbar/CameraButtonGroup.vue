@@ -57,11 +57,11 @@ function goNextLigand() {
   <ButtonGroup>
     <IconButton
       preset="toolbar"
-      category="custom"
-      name="autofit"
+      category="string"
+      :name="'Auto\nFit'"
       title="Auto Fit"
       :pressed="autoFitEnabled"
-      class="*:scale-75"
+      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold [&>span]:whitespace-pre-line [&>span]:leading-[12px] [&>span]:text-center"
       :class="{
         'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
           autoFitEnabled,

@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useLocalStorage, useToggle } from '@vueuse/core'
 import { Color } from 'molstar/lib/mol-util/color'
+import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import {
   ButtonGroup,
@@ -66,6 +67,105 @@ async function ensureResidueComponents(
   }
 }
 
+async function setHydrogenVisibility(
+  residues: ReturnType<typeof getResidues>,
+  options: {
+    ignoreHydrogens: boolean
+    ignoreHydrogensVariant: 'all' | 'non-polar'
+  },
+) {
+  if (residues.length === 0) return
+
+  const residuesByModel = new Map<
+    (typeof vm$.includedModels)[number],
+    (typeof residues)[number]['residue'][]
+  >()
+  for (const residue of residues) {
+    const groupedResidues = residuesByModel.get(residue.model)
+    if (groupedResidues == null) {
+      residuesByModel.set(residue.model, [residue.residue])
+    } else {
+      groupedResidues.push(residue.residue)
+    }
+  }
+
+  let usedModelLevelApi = false
+  let modelApiFailed = false
+  for (const [model, modelResidues] of residuesByModel.entries()) {
+    const setHydrogenVisibilityOnAtomRepr = (
+      model as {
+        setHydrogenVisibilityOnAtomRepr?: (
+          residues: (typeof modelResidues),
+          options: typeof options,
+        ) => Promise<void>
+      }
+    ).setHydrogenVisibilityOnAtomRepr
+
+    if (typeof setHydrogenVisibilityOnAtomRepr === 'function') {
+      try {
+        usedModelLevelApi = true
+        await setHydrogenVisibilityOnAtomRepr(modelResidues, options)
+      } catch (error) {
+        modelApiFailed = true
+        break
+      }
+    }
+  }
+
+  if (usedModelLevelApi && !modelApiFailed) return
+
+  // 구버전 런타임(모델 API 미존재) 호환 fallback
+  // state tree에서 Vora atom repr 태그를 직접 찾아 업데이트
+  const fallbackUpdate = vm.plugin.build()
+  let touched = 0
+
+  for (const cell of vm.plugin.state.data.cells.values()) {
+    const transform = cell.transform as
+      | {
+          tags?: Iterable<string>
+          transformer?: { id?: string }
+        }
+      | undefined
+
+    const transformerId = transform?.transformer?.id ?? ''
+    if (!transformerId.includes('structure-representation-3d')) continue
+
+    const tags = transform?.tags == null ? [] : Array.from(transform.tags)
+    const isVoraAtomRepr = tags.some(
+      (tag) =>
+        tag === 'vora-atom-reprs' ||
+        tag.startsWith('vora-atom-reprs-') ||
+        tag.startsWith('vora-ball-and-stick-') ||
+        tag.startsWith('vora-spacefill-') ||
+        tag.startsWith('vora-stick-'),
+    )
+    if (!isVoraAtomRepr) continue
+
+    fallbackUpdate
+      .to(cell.transform.ref)
+      .update(StateTransforms.Representation.StructureRepresentation3D, (old) => {
+        const typeParams = old.type.params as Record<string, unknown>
+        typeParams.ignoreHydrogens = options.ignoreHydrogens
+        typeParams.ignoreHydrogensVariant = options.ignoreHydrogensVariant
+      })
+    touched += 1
+  }
+
+  if (touched > 0) {
+    await fallbackUpdate.commit()
+    return
+  }
+
+  // 마지막 보루: residue 경로
+  await ensureResidueComponents(residues)
+  const legacyUpdate = vm.plugin.build()
+  for (const residue of residues) {
+    if (options.ignoreHydrogens) residue.hideNonPolarHydrogens(legacyUpdate)
+    else residue.showAllHydrogens(legacyUpdate)
+  }
+  await legacyUpdate.commit()
+}
+
 async function off() {
   const residues = getResidues()
   if (residues.length === 0) return
@@ -89,21 +189,27 @@ async function off() {
 }
 
 async function hideNonPolarHydrogen() {
-  const residues = getResidues()
-  await ensureResidueComponents(residues)
-
-  const update = vm.plugin.build()
-  for (const r of residues) r.hideNonPolarHydrogens(update)
-  await update.commit()
+  try {
+    const residues = getResidues()
+    await setHydrogenVisibility(residues, {
+      ignoreHydrogens: true,
+      ignoreHydrogensVariant: 'non-polar',
+    })
+  } catch (error) {
+    console.error('[AtomRepr] hideNonPolarHydrogen failed', error)
+  }
 }
 
 async function showAllHydrogen() {
-  const residues = getResidues()
-  await ensureResidueComponents(residues)
-
-  const update = vm.plugin.build()
-  for (const r of residues) r.showAllHydrogens(update)
-  await update.commit()
+  try {
+    const residues = getResidues()
+    await setHydrogenVisibility(residues, {
+      ignoreHydrogens: false,
+      ignoreHydrogensVariant: 'all',
+    })
+  } catch (error) {
+    console.error('[AtomRepr] showAllHydrogen failed', error)
+  }
 }
 
 async function turnOnLine() {
@@ -308,7 +414,7 @@ function colorByElement() {
       preset="toolbar"
       category="string"
       name="Off"
-      class="noto-sans-kr text-[14px] font-extrabold"
+      class="noto-sans-kr text-[11px] font-extrabold"
       title="Off"
       @click="off"
     />
@@ -322,7 +428,7 @@ function colorByElement() {
         @click="hideNonPolarHydrogen"
       >
         <div
-          class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center pl-px text-[16px] text-[#6659a9]! font-extrabold"
+          class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center text-[11px] text-[#6659a9]! font-extrabold"
         >
           H
         </div>
@@ -334,7 +440,7 @@ function colorByElement() {
           preset="toolbar"
           category="string"
           name="All"
-          class="noto-sans-kr text-[16px] font-extrabold w-fit p-2"
+          class="noto-sans-kr text-[11px] font-extrabold w-fit p-2"
           title="Show Polar Hydrogens Only"
           @click="showAllHydrogen"
         />

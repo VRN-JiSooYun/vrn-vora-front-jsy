@@ -30,29 +30,33 @@ function openPDBSummary() {
   <ButtonGroup>
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="file-code"
+      category="string"
+      :name="'Load\nFiles'"
+      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold [&>span]:whitespace-pre-line [&>span]:leading-[12px] [&>span]:text-center"
       title="Load files"
       @click="loadFileFromToolbar"
     />
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="symbol-key"
+      category="string"
+      name="RCSB"
+      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
       title="Load from RCSB"
       @click="setCommander(LoadRCSBCommander)"
     />
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="bookmark"
+      category="string"
+      :name="'Minky\'s\nPick'"
+      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold  [&>span]:whitespace-pre-line [&>span]:leading-[12px] [&>span]:text-center"
       title="Load from Minky's Pick"
       @click="setCommander(LoadMinkysPickCommander)"
     />
     <IconButton
       preset="toolbar"
-      category="codicon"
-      name="search"
+      category="string"
+      :name="'PDB\nSummary'"
+      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold  [&>span]:whitespace-pre-line [&>span]:leading-[12px] [&>span]:text-center"
       title="Load from PDB Summary"
       @click="openPDBSummary"
     />

@@ -1041,6 +1041,62 @@ export class VoraModel {
     }
   }
 
+  async setHydrogenVisibilityOnAtomRepr(
+    residues: readonly Residue[],
+    options: {
+      ignoreHydrogens: boolean
+      ignoreHydrogensVariant: 'all' | 'non-polar'
+    },
+  ) {
+    if (residues.length === 0) return
+
+    const targetResiduesByChain = this.#toResiduesByChainMap(residues)
+    const shouldApplyToGroup = (group: GroupedReprGroup | GroupedStickGroup) => {
+      for (const [chain, authSeqIds] of group.residuesByChain.entries()) {
+        const targetIds = targetResiduesByChain.get(chain)
+        if (targetIds == null) continue
+        for (const authSeqId of authSeqIds) {
+          if (targetIds.has(authSeqId)) return true
+        }
+      }
+      return false
+    }
+
+    const applyToRepr = (update: StateBuilder.Root, repr?: Representation) => {
+      if (repr?.cell == null) return
+      update.to(repr.cell).update(
+        StateTransforms.Representation.StructureRepresentation3D,
+        (old) => {
+          const typeParams = old.type.params as Record<string, unknown>
+          typeParams.ignoreHydrogens = options.ignoreHydrogens
+          typeParams.ignoreHydrogensVariant = options.ignoreHydrogensVariant
+        },
+      )
+    }
+
+    await this.#vm.managers.camera.updateOnPaused((update) => {
+      for (const group of this.#groupedLineGroups ?? []) {
+        if (!shouldApplyToGroup(group)) continue
+        applyToRepr(update, group.repr)
+      }
+      for (const group of this.#groupedBallAndStickGroups ?? []) {
+        if (!shouldApplyToGroup(group)) continue
+        applyToRepr(update, group.repr)
+      }
+      for (const group of this.#groupedSpacefillGroups ?? []) {
+        if (!shouldApplyToGroup(group)) continue
+        applyToRepr(update, group.repr)
+      }
+      for (const group of Array.from(this.#groupedStickGroups?.values() ?? []).flat()) {
+        if (!shouldApplyToGroup(group)) continue
+        applyToRepr(update, group.repr)
+      }
+
+      // 구형 경로(모델 단위 atom repr)와의 호환
+      applyToRepr(update, this.#representations?.get('vora-atom-reprs'))
+    })
+  }
+
   async #addResiduesToGroupedAtomLine(residues: readonly Residue[]) {
     if (residues.length === 0) return
 

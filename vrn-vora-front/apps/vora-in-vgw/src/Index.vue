@@ -38,6 +38,7 @@ import SuperposeButtonGroup from './toolbar/SuperposeButtonGroup.vue'
 import LoadDataButtonGroup from './toolbar/LoadDataButtonGroup.vue'
 import InteractButtonGroup from './toolbar/InteractButtonGroup.vue'
 import MeasurementButtonGroup from './toolbar/MeasurementButtonGroup.vue'
+import InquiryButtonGroup from './toolbar/InquiryButtonGroup.vue'
 import ServiceStatus from './status/ServiceStatus.vue'
 import SequencePanel from './panels/Sequence/SequencePanel.vue'
 import LogoContextMenu from './metadata/LogoContextMenu.vue'
@@ -286,6 +287,8 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
       <CameraButtonGroup />
 
       <MeasurementButtonGroup />
+
+      <InquiryButtonGroup />
     </template>
 
     <template #activitybar-favorite>
