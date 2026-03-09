@@ -16,7 +16,7 @@ const interactionEnabled = useSubject(vm.managers.structure.interaction.enabled)
       category="string"
       name="Interact"
       title="Select Interacting Residues"
-      class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
+      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
       :class="{
         'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
           interactionEnabled,

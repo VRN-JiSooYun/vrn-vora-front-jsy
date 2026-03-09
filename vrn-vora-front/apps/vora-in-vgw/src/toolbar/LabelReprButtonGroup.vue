@@ -110,7 +110,7 @@ async function turnOnLabel(level: 'residue' | 'element') {
       preset="toolbar"
       category="string"
       name="Off"
-      class="noto-sans-kr text-[14px] font-extrabold"
+      class="noto-sans-kr text-[11px] font-extrabold"
       title="Off"
       @click="turnOffLabel"
     />
@@ -123,7 +123,7 @@ async function turnOnLabel(level: 'residue' | 'element') {
       @click="turnOnLabel('residue')"
     >
       <div
-        class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center pl-px text-sm text-[#6659a9] font-bold"
+        class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center text-[12px] text-[#6659a9] font-bold"
       >
         R
       </div>
@@ -137,7 +137,7 @@ async function turnOnLabel(level: 'residue' | 'element') {
       @click="turnOnLabel('element')"
     >
       <div
-        class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center pl-px text-sm text-[#6659a9] font-bold"
+        class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center text-[12px] text-[#6659a9] font-bold"
       >
         A
       </div>

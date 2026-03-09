@@ -100,9 +100,6 @@ function selectInvertFromAllIncludes() {
   }
 }
 
-async function deleteSelected() {
-  await vm$.deleteSelectedTargets('auto')
-}
 </script>
 
 <template>
@@ -113,7 +110,7 @@ async function deleteSelected() {
         category="string"
         name="All"
         title="Select All"
-        class="noto-sans-kr text-[14px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
         @click="selectAllIncludes"
       />
       <div
@@ -124,7 +121,7 @@ async function deleteSelected() {
           category="string"
           name="All"
           title="Deselect All"
-          class="noto-sans-kr text-[14px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
           @click="deselectAllIncludes"
         />
       </div>
@@ -135,7 +132,7 @@ async function deleteSelected() {
         preset="toolbar"
         category="string"
         name="P"
-        class="noto-sans-kr text-[16px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
         title="Select All Proteins"
         @click="selectAllIncludesProteins"
       />
@@ -146,7 +143,7 @@ async function deleteSelected() {
           preset="toolbar"
           category="string"
           name="P"
-          class="noto-sans-kr text-[16px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
           title="Deselect All Proteins"
           @click="deselectAllIncludesProteins"
         />
@@ -158,7 +155,7 @@ async function deleteSelected() {
         preset="toolbar"
         category="string"
         name="L"
-        class="noto-sans-kr text-[16px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
         title="Select All Ligands"
         @click="selectAllIncludesLigands"
       />
@@ -169,7 +166,7 @@ async function deleteSelected() {
           preset="toolbar"
           category="string"
           name="L"
-          class="noto-sans-kr text-[16px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
           title="Deselect All Ligands"
           @click="deselectAllIncludesLigands"
         />
@@ -181,7 +178,7 @@ async function deleteSelected() {
         preset="toolbar"
         category="string"
         name="N"
-        class="noto-sans-kr text-[16px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
         title="Select All Nucleic Acids"
         @click="selectAllIncludesNucleic"
       />
@@ -192,7 +189,7 @@ async function deleteSelected() {
           preset="toolbar"
           category="string"
           name="N"
-          class="noto-sans-kr text-[16px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
           title="Deselect All Nucleic Acids"
           @click="deselectAllIncludesNucleic"
         />
@@ -204,7 +201,7 @@ async function deleteSelected() {
         preset="toolbar"
         category="string"
         name="I"
-        class="noto-sans-kr text-[16px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
         title="Select All Ions"
         @click="selectAllIncludesIons"
       />
@@ -215,7 +212,7 @@ async function deleteSelected() {
           preset="toolbar"
           category="string"
           name="I"
-          class="noto-sans-kr text-[16px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
           title="Deselect All Ions"
           @click="deselectAllIncludesIons"
         />
@@ -227,7 +224,7 @@ async function deleteSelected() {
         preset="toolbar"
         category="string"
         name="S"
-        class="noto-sans-kr text-[16px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
         title="Select All Waters"
         @click="selectAllIncludesWaters"
       />
@@ -238,7 +235,7 @@ async function deleteSelected() {
           preset="toolbar"
           category="string"
           name="S"
-          class="noto-sans-kr text-[16px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
           title="Deselect All Waters"
           @click="deselectAllIncludesWaters"
         />
@@ -250,14 +247,14 @@ async function deleteSelected() {
         preset="toolbar"
         category="string"
         name=""
-        class="noto-sans-kr"
+        class="w-auto px-2 noto-sans-kr"
         title="Select Resides Around 4Å"
         :disabled="!anySelection"
         @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
       >
         <span>
-          <span class="text-[16px] font-extrabold mr-px">4</span>
-          <span class="text-xs font-light">Å</span>
+          <span class="text-[11px] font-extrabold mr-px">4</span>
+          <span class="text-[10px] font-light">Å</span>
         </span>
       </IconButton>
 
@@ -276,7 +273,7 @@ async function deleteSelected() {
           @click="vm$.vm?.managers.interaction.selectSurroundingResidues(n)"
         >
           <span>
-            <span class="text-[14px] font-extrabold mr-px">{{ n }}</span>
+            <span class="text-[11px] font-extrabold mr-px">{{ n }}</span>
             <span class="text-[10px] font-light">Å</span>
           </span>
         </IconButton>
@@ -286,19 +283,10 @@ async function deleteSelected() {
       preset="toolbar"
       category="string"
       name="Invert"
-      class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
+      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
       title="Select Invert"
       :disabled="!anySelection"
       @click="selectInvertFromAllIncludes"
-    />
-    <IconButton
-      preset="toolbar"
-      category="string"
-      name="Delete"
-      class="w-auto px-1 noto-sans-kr text-[14px] font-extrabold"
-      title="Delete selected targets"
-      :disabled="!anySelection"
-      @click="deleteSelected"
     />
   </ButtonGroup>
 </template>

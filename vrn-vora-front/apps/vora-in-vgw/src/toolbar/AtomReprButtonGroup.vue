@@ -414,7 +414,7 @@ function colorByElement() {
       preset="toolbar"
       category="string"
       name="Off"
-      class="noto-sans-kr text-[14px] font-extrabold"
+      class="noto-sans-kr text-[11px] font-extrabold"
       title="Off"
       @click="off"
     />
@@ -428,7 +428,7 @@ function colorByElement() {
         @click="hideNonPolarHydrogen"
       >
         <div
-          class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center pl-px text-[16px] text-[#6659a9]! font-extrabold"
+          class="absolute left-0 right-0 z-1 w-full h-full flex items-center justify-center text-[11px] text-[#6659a9]! font-extrabold"
         >
           H
         </div>
@@ -440,7 +440,7 @@ function colorByElement() {
           preset="toolbar"
           category="string"
           name="All"
-          class="noto-sans-kr text-[16px] font-extrabold w-fit p-2"
+          class="noto-sans-kr text-[11px] font-extrabold w-fit p-2"
           title="Show Polar Hydrogens Only"
           @click="showAllHydrogen"
         />
