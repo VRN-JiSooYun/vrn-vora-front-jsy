@@ -13,11 +13,11 @@ services:
         cd /app/vrn-vora-front
         bun --version
         bun install
-        bun run build
+        # bun run build
         # CI 안정 배포 우선 모드(타입체크 제외 vite build-only)가 필요하면 아래를 사용
-        # cd /app/vrn-vora-front/components/base && bunx vite build
-        # cd /app/vrn-vora-front/components/molstar && bunx vite build
-        # cd /app/vrn-vora-front/apps/vora-in-vgw && bunx vite build
+        cd /app/vrn-vora-front/components/base && bunx vite build
+        cd /app/vrn-vora-front/components/molstar && bunx vite build
+        cd /app/vrn-vora-front/apps/vora-in-vgw && bunx vite build
         test -f /app/static/vora/css/vora_v2.css
         test -f /app/static/vora/js/vora_v2.js
         ls -la /app/static/vora
