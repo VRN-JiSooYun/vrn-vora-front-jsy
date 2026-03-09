@@ -12,7 +12,7 @@ function openInquiry() {
       preset="toolbar"
       category="string"
       name="Inquire"
-      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
+      class="w-auto px-2 noto-sans-kr text-[13px] font-extrabold"
       title="Inquire"
       @click="openInquiry"
     />

@@ -227,7 +227,7 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
       preset="toolbar"
       category="string"
       name="Off"
-      class="noto-sans-kr text-[11px] font-extrabold"
+      class="noto-sans-kr text-[13px] font-extrabold"
       title="Off"
       @click="off"
     />
@@ -354,7 +354,7 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
           preset="toolbar"
           category="string"
           :name="`${100 - n * 100}%`"
-          class="w-full noto-sans-kr text-[12px] font-extrabold"
+          class="w-full noto-sans-kr text-[13px] font-extrabold"
           :class="{
             'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
               alpha === n,
@@ -369,7 +369,7 @@ const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
       category="string"
       name="Missing"
       title="Polymer Gap (dashed link) On/Off"
-      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
+      class="w-auto px-2 noto-sans-kr text-[13px] font-extrabold"
       :class="{
         'bg-green-400! hover:bg-green-500! hover:active:bg-green-600!':
           vm$.polymerGapVisible,

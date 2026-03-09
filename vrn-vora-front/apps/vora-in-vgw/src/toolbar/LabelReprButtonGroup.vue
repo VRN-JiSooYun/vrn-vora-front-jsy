@@ -110,7 +110,7 @@ async function turnOnLabel(level: 'residue' | 'element') {
       preset="toolbar"
       category="string"
       name="Off"
-      class="noto-sans-kr text-[11px] font-extrabold"
+      class="noto-sans-kr text-[13px] font-extrabold"
       title="Off"
       @click="turnOffLabel"
     />
