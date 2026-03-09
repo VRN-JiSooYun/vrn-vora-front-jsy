@@ -40,7 +40,7 @@ function openPDBSummary() {
       preset="toolbar"
       category="string"
       name="RCSB"
-      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
+      class="w-auto px-2 noto-sans-kr text-[13px] font-extrabold"
       title="Load from RCSB"
       @click="setCommander(LoadRCSBCommander)"
     />

@@ -288,7 +288,9 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
 
       <MeasurementButtonGroup />
 
-      <InquiryButtonGroup />
+      <div class="ml-auto">
+        <InquiryButtonGroup />
+      </div>
     </template>
 
     <template #activitybar-favorite>

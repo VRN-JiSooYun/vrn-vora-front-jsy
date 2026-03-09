@@ -110,7 +110,7 @@ function selectInvertFromAllIncludes() {
         category="string"
         name="All"
         title="Select All"
-        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[13px] font-extrabold"
         @click="selectAllIncludes"
       />
       <div
@@ -121,7 +121,7 @@ function selectInvertFromAllIncludes() {
           category="string"
           name="All"
           title="Deselect All"
-          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[13px] font-extrabold line-through decoration-2"
           @click="deselectAllIncludes"
         />
       </div>
@@ -132,7 +132,7 @@ function selectInvertFromAllIncludes() {
         preset="toolbar"
         category="string"
         name="P"
-        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[13px] font-extrabold"
         title="Select All Proteins"
         @click="selectAllIncludesProteins"
       />
@@ -143,7 +143,7 @@ function selectInvertFromAllIncludes() {
           preset="toolbar"
           category="string"
           name="P"
-          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[13px] font-extrabold line-through decoration-2"
           title="Deselect All Proteins"
           @click="deselectAllIncludesProteins"
         />
@@ -155,7 +155,7 @@ function selectInvertFromAllIncludes() {
         preset="toolbar"
         category="string"
         name="L"
-        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[13px] font-extrabold"
         title="Select All Ligands"
         @click="selectAllIncludesLigands"
       />
@@ -166,7 +166,7 @@ function selectInvertFromAllIncludes() {
           preset="toolbar"
           category="string"
           name="L"
-          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[13px] font-extrabold line-through decoration-2"
           title="Deselect All Ligands"
           @click="deselectAllIncludesLigands"
         />
@@ -178,7 +178,7 @@ function selectInvertFromAllIncludes() {
         preset="toolbar"
         category="string"
         name="N"
-        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[13px] font-extrabold"
         title="Select All Nucleic Acids"
         @click="selectAllIncludesNucleic"
       />
@@ -189,7 +189,7 @@ function selectInvertFromAllIncludes() {
           preset="toolbar"
           category="string"
           name="N"
-          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[13px] font-extrabold line-through decoration-2"
           title="Deselect All Nucleic Acids"
           @click="deselectAllIncludesNucleic"
         />
@@ -201,7 +201,7 @@ function selectInvertFromAllIncludes() {
         preset="toolbar"
         category="string"
         name="I"
-        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[13px] font-extrabold"
         title="Select All Ions"
         @click="selectAllIncludesIons"
       />
@@ -212,7 +212,7 @@ function selectInvertFromAllIncludes() {
           preset="toolbar"
           category="string"
           name="I"
-          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[13px] font-extrabold line-through decoration-2"
           title="Deselect All Ions"
           @click="deselectAllIncludesIons"
         />
@@ -224,7 +224,7 @@ function selectInvertFromAllIncludes() {
         preset="toolbar"
         category="string"
         name="S"
-        class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
+        class="w-auto px-2 noto-sans-kr text-[13px] font-extrabold"
         title="Select All Waters"
         @click="selectAllIncludesWaters"
       />
@@ -235,7 +235,7 @@ function selectInvertFromAllIncludes() {
           preset="toolbar"
           category="string"
           name="S"
-          class="noto-sans-kr text-[11px] font-extrabold line-through decoration-2"
+          class="noto-sans-kr text-[13px] font-extrabold line-through decoration-2"
           title="Deselect All Waters"
           @click="deselectAllIncludesWaters"
         />
@@ -253,8 +253,8 @@ function selectInvertFromAllIncludes() {
         @click="vm$.vm?.managers.interaction.selectSurroundingResidues(4)"
       >
         <span>
-          <span class="text-[11px] font-extrabold mr-px">4</span>
-          <span class="text-[10px] font-light">Å</span>
+          <span class="text-[13px] font-extrabold mr-px">4</span>
+          <span class="text-[12px] font-light">Å</span>
         </span>
       </IconButton>
 
@@ -273,8 +273,8 @@ function selectInvertFromAllIncludes() {
           @click="vm$.vm?.managers.interaction.selectSurroundingResidues(n)"
         >
           <span>
-            <span class="text-[11px] font-extrabold mr-px">{{ n }}</span>
-            <span class="text-[10px] font-light">Å</span>
+            <span class="text-[13px] font-extrabold mr-px">{{ n }}</span>
+            <span class="text-[12px] font-light">Å</span>
           </span>
         </IconButton>
       </div>
@@ -283,7 +283,7 @@ function selectInvertFromAllIncludes() {
       preset="toolbar"
       category="string"
       name="Invert"
-      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold"
+      class="w-auto px-2 noto-sans-kr text-[13px] font-extrabold"
       title="Select Invert"
       :disabled="!anySelection"
       @click="selectInvertFromAllIncludes"
