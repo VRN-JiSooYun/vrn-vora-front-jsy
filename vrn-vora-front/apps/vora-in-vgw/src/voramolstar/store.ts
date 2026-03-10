@@ -350,13 +350,6 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   function hasVisibleStructureCompat(
     model: (typeof models.value)[number],
   ) {
-    const checker = (model as (typeof model) & {
-      hasVisibleStructure?: () => boolean
-    }).hasVisibleStructure
-    if (typeof checker === 'function') {
-      return checker.call(model)
-    }
-
     if (!model.modelVisible) return false
     return [
       model.protein,
