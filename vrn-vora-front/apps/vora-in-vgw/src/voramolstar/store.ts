@@ -317,6 +317,11 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
           }
         }),
       )
+      subscription.add(
+        vm.plugin.managers.structure.selection.events.changed.subscribe(() => {
+          preferredDeleteScope.value = null
+        }),
+      )
       return subscription
     })(),
   )
