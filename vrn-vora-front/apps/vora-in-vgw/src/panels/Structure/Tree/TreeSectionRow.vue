@@ -23,6 +23,10 @@ const emit = defineEmits<{
 const reference = useTemplateRef('row')
 const isFloatingOpened = ref(false)
 const vm$ = useVoraMolstar()
+type VisibleExportLease = {
+  structure: (typeof props.row)['target']
+  dispose: () => Promise<void>
+}
 
 function isRowSelected() {
   switch (props.row.type) {
@@ -35,6 +39,12 @@ function isRowSelected() {
     case 'residue':
       return props.row.residue.selection.state !== 'none'
   }
+}
+
+function getRowModel(row: Row) {
+  return props.vm.managers.structure.entries
+    .flatMap((entry) => entry.models)
+    .find((model) => model.structure.ref === row.entryTarget.ref)
 }
 
 async function exportToCif() {
@@ -56,14 +66,29 @@ async function exportToCif() {
       ? props.row.model.transformedStructureRef
       : props.row.target
 
-  const file = props.vm.managers.structure.exportToCif(filename, [target])
+  const rowModel = getRowModel(props.row)
+  let visibleExport: VisibleExportLease | undefined
+  try {
+    if (rowModel) {
+      visibleExport = await rowModel.createVisibleExportStructure(
+        target,
+        `${filename}_visible_export`,
+      )
+    }
 
-  const fileUrl = URL.createObjectURL(file)
-  const filea = document.createElement('a')
-  filea.href = fileUrl
-  filea.download = `${filename}.cif`
-  filea.click()
-  URL.revokeObjectURL(fileUrl)
+    const file = props.vm.managers.structure.exportToCif(filename, [
+      visibleExport?.structure ?? target,
+    ])
+
+    const fileUrl = URL.createObjectURL(file)
+    const filea = document.createElement('a')
+    filea.href = fileUrl
+    filea.download = `${filename}.cif`
+    filea.click()
+    URL.revokeObjectURL(fileUrl)
+  } finally {
+    if (visibleExport) await visibleExport.dispose()
+  }
 }
 
 async function deleteFromTreeContextMenu() {

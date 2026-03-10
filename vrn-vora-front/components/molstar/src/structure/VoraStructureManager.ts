@@ -64,6 +64,7 @@ export class VoraStructureManager {
   readonly #reasonCounts: Record<VoraStructureChangedReason, number> = {
     selection: 0,
     structure: 0,
+    'soft-delete': 0,
     repr: 0,
     interaction: 0,
     ui: 0,
@@ -91,6 +92,7 @@ export class VoraStructureManager {
     this.#perf.interactionExecuted = 0
     this.#reasonCounts.selection = 0
     this.#reasonCounts.structure = 0
+    this.#reasonCounts['soft-delete'] = 0
     this.#reasonCounts.repr = 0
     this.#reasonCounts.interaction = 0
     this.#reasonCounts.ui = 0
@@ -231,7 +233,7 @@ export class VoraStructureManager {
                 },
               },
               representations: ['cartoon'],
-              selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
+              selection: VoraStructureSelectionQueries.ProteinNucleic,
             },
             exists,
           )
@@ -515,6 +517,7 @@ export class VoraStructureManager {
 export type VoraStructureChangedReason =
   | 'selection'
   | 'structure'
+  | 'soft-delete'
   | 'repr'
   | 'interaction'
   | 'ui'

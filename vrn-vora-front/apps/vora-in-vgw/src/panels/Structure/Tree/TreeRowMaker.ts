@@ -117,6 +117,10 @@ function getRowsFromModel(model: VoraModel): Row[] {
       ...getRowsFromEntity(model.water, entryTarget),
     ]
 
+    if (rowsFromEntity.length === 0) {
+      return []
+    }
+
     rowsFromEntity.unshift(modelRow)
     return rowsFromEntity
   }
@@ -153,6 +157,10 @@ function getRowsFromEntity(
       .toArray()
       .sort((a, b) => a[0].localeCompare(b[0]))
       .flatMap(([, chain]) => getRowsFromChain(chain, entryTarget))
+
+    if (rowsFromChains.length === 0) {
+      return []
+    }
 
     rowsFromChains.unshift(entityRow)
     return rowsFromChains

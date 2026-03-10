@@ -28,27 +28,47 @@ const isAlignToAble = computed(
 )
 
 async function alignTo() {
-  const reference = vm.managers.structure.entriesIsPdbOrCif
-    .flatMap((e) => e.models)
-    .filter((m) => m.selection.state !== 'none')
-    .map((model) => ({
-      model,
-      file: vm.managers.structure.exportToCif('reference', [model.structure]),
-    }))
-    .at(0)!
+  const leases = [] as { dispose: () => Promise<void> }[]
 
-  const mobiles = vm.managers.structure.entriesIsPdbOrCif
-    .flatMap((e) => e.models)
-    .filter((m) => m.modelVisible && m !== reference.model)
-    .map((model, index) => ({
-      model,
-      file: vm.managers.structure.exportToCif(`mobile_${index + 1}`, [
-        model.structure,
-      ]),
-    }))
+  const createVisibleExportFile = async (
+    model: (typeof vm.managers.structure.entriesIsPdbOrCif)[number]['models'][number],
+    filename: string,
+  ) => {
+    const lease = await model.createVisibleExportStructure(
+      model.structure,
+      `${filename}_visible_export`,
+    )
+    leases.push(lease)
+    return vm.managers.structure.exportToCif(filename, [lease.structure])
+  }
 
   // order is retained
   try {
+    const referenceModel = vm.managers.structure.entriesIsPdbOrCif
+      .flatMap((e) => e.models)
+      .filter((m) => m.selection.state !== 'none')
+      .at(0)
+    if (referenceModel == null) return
+
+    const reference = {
+      model: referenceModel,
+      file: await createVisibleExportFile(referenceModel, 'reference'),
+    }
+
+    const mobiles = [] as {
+      model: (typeof referenceModel)
+      file: File
+    }[]
+    const mobileModels = vm.managers.structure.entriesIsPdbOrCif
+      .flatMap((e) => e.models)
+      .filter((m) => m.modelVisible && m !== reference.model)
+    for (const [index, model] of mobileModels.entries()) {
+      mobiles.push({
+        model,
+        file: await createVisibleExportFile(model, `mobile_${index + 1}`),
+      })
+    }
+
     const mobilesWithMatrix = await superposeClient.alignTo(
       reference.file,
       mobiles.map((m) => m.file),
@@ -81,6 +101,8 @@ async function alignTo() {
       title: `Failed to perform Superpose Align To`,
       detail: (error as Error).message,
     })
+  } finally {
+    await Promise.all(leases.map((lease) => lease.dispose()))
   }
 }
 </script>

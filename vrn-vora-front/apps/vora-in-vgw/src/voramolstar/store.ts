@@ -336,6 +336,64 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     }
   }
 
+  function hasVisibleStructureCompat(
+    model: (typeof models.value)[number],
+  ) {
+    const checker = (model as (typeof model) & {
+      hasVisibleStructure?: () => boolean
+    }).hasVisibleStructure
+    if (typeof checker === 'function') {
+      return checker.call(model)
+    }
+
+    if (!model.modelVisible) return false
+    return [
+      model.protein,
+      model.nucleic,
+      model.ligand,
+      model.lipid,
+      model.ion,
+      model.water,
+    ].some((entity) =>
+      entity.chains.values().some((chain) => {
+        if (model.isChainDeleted(chain.chain)) return false
+        return chain.residues.some(
+          (residue) => !model.isResidueDeleted(residue.residue),
+        )
+      }),
+    )
+  }
+
+  async function cleanupFullyDeletedStructures() {
+    const vm = vmRef.value
+    if (vm == null) return
+
+    const allEntries = vm.managers.structure.entries.slice()
+    const entriesToDelete = allEntries.filter((entry) =>
+      entry.models.every((model) => !hasVisibleStructureCompat(model)),
+    )
+    const entryRefsToDelete = new Set(entriesToDelete.map((entry) => entry.data.ref))
+
+    const modelsToHide = allEntries
+      .flatMap((entry) => entry.models)
+      .filter((model) => !hasVisibleStructureCompat(model))
+      .filter((model) => model.modelVisible)
+      .filter((model) => !entryRefsToDelete.has(model.entry.data.ref))
+
+    for (const model of modelsToHide) {
+      await model.setModelVisibility(false, { emitChanged: false })
+    }
+
+    if (entriesToDelete.length > 0) {
+      await vm.cmd.deleteObjects(entriesToDelete.map((entry) => entry.data))
+      return
+    }
+
+    if (modelsToHide.length > 0) {
+      vm.managers.structure.changed.next({ reason: 'soft-delete' })
+    }
+  }
+
   async function deleteSelectedTargets(scope: DeleteScope | 'auto' = 'auto') {
     const vm = vmRef.value
     if (vm == null) return 0
@@ -344,10 +402,24 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     const targetModels = includedModels.value
     if (targetModels.length === 0) return 0
 
-    for (const model of targetModels) {
-      await model.deleteSelection(targetScope)
+    const hasScheduler = 'scheduler' in window
+    const BATCH_SIZE = 8
+    for (let i = 0; i < targetModels.length; i += BATCH_SIZE) {
+      const batch = targetModels.slice(i, i + BATCH_SIZE)
+      for (const model of batch) {
+        await model.deleteSelection(targetScope, { emitChanged: false })
+      }
+
+      if (hasScheduler) {
+        // @ts-expect-error scheduler typing is not available in TS lib yet
+        await window.scheduler.yield()
+      } else {
+        await Promise.resolve()
+      }
     }
+    await cleanupFullyDeletedStructures()
     vm.managers.interaction.clearSelections()
+    vm.managers.structure.changed.next({ reason: 'soft-delete' })
     return targetModels.length
   }
 
