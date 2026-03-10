@@ -94,11 +94,12 @@ async function exportToCif() {
 async function deleteFromTreeContextMenu() {
   // 이미 다중 선택 상태면 그 선택 집합 전체를 삭제하고,
   // 선택이 없으면 현재 우클릭 row를 선택 후 삭제한다.
+  const scope = props.row.type === 'residue' ? 'residue' : 'chain'
+  vm$.setPreferredDeleteScope(scope)
   if (!isRowSelected()) {
     props.vm.managers.interaction.selectOnly(props.row.target)
     await new Promise((resolve) => setTimeout(resolve, 0))
   }
-  const scope = props.row.type === 'residue' ? 'residue' : 'chain'
   await vm$.deleteSelectedTargets(scope)
   isFloatingOpened.value = false
 }

@@ -34,6 +34,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   )
 
   const vmRef = shallowRef<VoraMolstar>()
+  const preferredDeleteScope = shallowRef<DeleteScope | null>(null)
   const includeBusy = shallowRef(false)
   let includeBusyCount = 0
   const INCLUDE_BUSY_MIN_VISIBLE_MS = 180
@@ -104,6 +105,10 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
         }
       })
     }
+  }
+
+  function setPreferredDeleteScope(scope: DeleteScope | null) {
+    preferredDeleteScope.value = scope
   }
 
   const route = useRoute()
@@ -299,15 +304,21 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   const entries = shallowRef<VoraStructureEntry[]>([])
   const modelFirstSeenAt = new Map<string, number>()
   whenVMReady((vm) =>
-    vm.managers.structure.changed.subscribe(() => {
-      entries.value = vmRef.value?.managers.structure.entries.slice() ?? []
-      const now = Date.now()
-      for (const model of entries.value.flatMap((entry) => entry.models)) {
-        if (!modelFirstSeenAt.has(model.model.ref)) {
-          modelFirstSeenAt.set(model.model.ref, now)
-        }
-      }
-    }),
+    (() => {
+      const subscription = new Subscription()
+      subscription.add(
+        vm.managers.structure.changed.subscribe(() => {
+          entries.value = vmRef.value?.managers.structure.entries.slice() ?? []
+          const now = Date.now()
+          for (const model of entries.value.flatMap((entry) => entry.models)) {
+            if (!modelFirstSeenAt.has(model.model.ref)) {
+              modelFirstSeenAt.set(model.model.ref, now)
+            }
+          }
+        }),
+      )
+      return subscription
+    })(),
   )
 
   const models = computed(() => entries.value.flatMap((e) => e.models))
@@ -398,7 +409,10 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     const vm = vmRef.value
     if (vm == null) return 0
 
-    const targetScope = scope === 'auto' ? getDeleteScopeFromGranularity() : scope
+    const targetScope =
+      scope === 'auto'
+        ? (preferredDeleteScope.value ?? getDeleteScopeFromGranularity())
+        : scope
     const targetModels = includedModels.value
     if (targetModels.length === 0) return 0
 
@@ -419,6 +433,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     }
     await cleanupFullyDeletedStructures()
     vm.managers.interaction.clearSelections()
+    preferredDeleteScope.value = null
     vm.managers.structure.changed.next({ reason: 'soft-delete' })
     return targetModels.length
   }
@@ -596,6 +611,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     entries,
     models,
     includedModels,
+    setPreferredDeleteScope,
     deleteSelectedTargets,
     modelMemoryCosts,
     totalMemoryCostScore,

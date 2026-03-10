@@ -85,6 +85,10 @@ const treeVirtualBottomSpacerHeight = computed(() =>
 let lastClickedSelected = null as Row | null
 let ensureResidueComponentsInFlight = false
 
+function getDeleteScopeFromRow(row: Row) {
+  return row.type === 'residue' ? 'residue' : 'chain'
+}
+
 watch(
   rows,
   (nextRows) => {
@@ -121,6 +125,7 @@ watch(
 function handleSelectionCtrlClick(row: Row) {
   if (row.target == null) return
   void hydrateChainRowIfNeeded(row)
+  vm$.setPreferredDeleteScope(getDeleteScopeFromRow(row))
 
   props.vm.managers.interaction.selectToggle(row.target)
 
@@ -130,6 +135,7 @@ function handleSelectionCtrlClick(row: Row) {
 function handleSelectionShiftClick(row: Row) {
   if (row.target == null) return
   void hydrateChainRowIfNeeded(row)
+  vm$.setPreferredDeleteScope(getDeleteScopeFromRow(row))
 
   if (lastClickedSelected == null) {
     handleSelectionClick(row)
@@ -278,6 +284,7 @@ function handleSelectionDblClick(row: Row, event: PointerEvent) {
 function handleSelectionClick(row: Row) {
   if (row.target == null) return
   void hydrateChainRowIfNeeded(row)
+  vm$.setPreferredDeleteScope(getDeleteScopeFromRow(row))
 
   props.vm.managers.interaction.selectOnly(row.target)
 
