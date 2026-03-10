@@ -435,11 +435,33 @@ async function tryMakeDockingJob() {
   const structures = [
     entry!.firstModel.transformedStructureRef ?? entry!.firstModel.structure!,
   ]
-
-  const file = vm.managers.structure.exportToCif(
-    `${entry!.data.obj!.label}_${chains.join('_')}`,
-    structures,
-  )
+  let file: File
+  let exportLease:
+    | {
+      structure: (typeof structures)[number]
+      dispose: () => Promise<void>
+    }
+    | undefined
+  try {
+    exportLease = await entry!.firstModel.createVisibleExportStructure(
+      structures[0]!,
+      `${entry!.data.obj!.label}_${chains.join('_')}_visible_export`,
+    )
+    file = vm.managers.structure.exportToCif(
+      `${entry!.data.obj!.label}_${chains.join('_')}`,
+      [exportLease.structure],
+    )
+  } catch (error) {
+    noti$.push({
+      type: 'error',
+      service: 'docking',
+      title: 'Failed to prepare protein export for docking.',
+      detail: (error as Error).message,
+    })
+    return
+  } finally {
+    if (exportLease) await exportLease.dispose()
+  }
 
   const protein = {
     file,

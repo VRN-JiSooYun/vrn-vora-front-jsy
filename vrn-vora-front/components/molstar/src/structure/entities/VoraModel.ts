@@ -10,6 +10,12 @@ import type { VoraStructureEntry } from '../VoraStructureEntry'
 import { Subject, type Subscription } from 'rxjs'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
 import {
+  StructureElement,
+  Unit,
+  type Structure as MolStructure,
+} from 'molstar/lib/mol-model/structure'
+import type { UnitIndex } from 'molstar/lib/mol-model/structure/structure/element/util'
+import {
   type StateBuilder,
   StateObjectRef,
   StateObjectSelector,
@@ -21,6 +27,7 @@ import type { SymmetryOperator } from 'molstar/lib/mol-math/geometry'
 import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import { MmcifFormat } from 'molstar/lib/mol-model-formats/structure/mmcif'
+import type { StructureSelectionQuery } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import { ReprProps } from './VoraResidue'
 import type { StructureRepresentationRegistry } from 'molstar/lib/mol-repr/structure/registry'
@@ -190,6 +197,129 @@ export class VoraModel {
     if (this.#deletedAtomElementIds.has(elementId)) return true
     if (residue == null) return false
     return this.isResidueDeleted(residue)
+  }
+
+  hasVisibleStructure(baseTarget: Component = this.structure) {
+    const targetStructure = baseTarget.data
+    if (targetStructure == null) return false
+
+    if (!this.hasDeletedTargets) {
+      return targetStructure.units.some((unit) => unit.elements.length > 0)
+    }
+
+    const loci = this.#buildVisibleExportLoci(targetStructure)
+    return !StructureElement.Loci.isEmpty(loci)
+  }
+
+  async createVisibleExportStructure(
+    baseTarget: Component,
+    label: string,
+  ): Promise<{
+    structure: Component
+    dispose: () => Promise<void>
+  }> {
+    const targetStructure = baseTarget.data
+    if (targetStructure == null || !this.hasDeletedTargets) {
+      return {
+        structure: baseTarget,
+        dispose: async () => {},
+      }
+    }
+
+    const loci = this.#buildVisibleExportLoci(targetStructure)
+    if (StructureElement.Loci.isEmpty(loci)) {
+      throw new Error('No visible structure remains after delete filter')
+    }
+
+    const bundle = StructureElement.Bundle.fromLoci(loci)
+    const update = this.#vm.plugin.build()
+    const selection = update.to(baseTarget).apply(
+      StateTransforms.Model.StructureSelectionFromBundle,
+      {
+        bundle,
+        label,
+      },
+    )
+    await update.commit()
+
+    const selector = selection.selector
+    return {
+      structure: selector,
+      dispose: async () => {
+        const cleanup = this.#vm.plugin.build()
+        cleanup.delete(selector)
+        await cleanup.commit()
+      },
+    }
+  }
+
+  #buildVisibleExportLoci(structure: MolStructure) {
+    const hierarchy = this.model.data?.atomicHierarchy
+    if (hierarchy == null) {
+      return StructureElement.Loci.all(structure)
+    }
+
+    const chains = hierarchy.chains
+    const residues = hierarchy.residues
+    const chainAtomSegments = hierarchy.chainAtomSegments
+    const elementsPerUnit = [] as {
+      unit: Unit
+      indices: OrderedSet<UnitIndex>
+    }[]
+
+    for (const unit of structure.units) {
+      if (unit.kind !== Unit.Kind.Atomic) {
+        const allIndices = [] as number[]
+        for (let i = 0; i < unit.elements.length; i += 1) {
+          allIndices.push(i)
+        }
+        if (allIndices.length > 0) {
+          elementsPerUnit.push({
+            unit,
+            indices: OrderedSet.ofSortedArray(
+              Int32Array.from(allIndices),
+            ) as OrderedSet<UnitIndex>,
+          })
+        }
+        continue
+      }
+
+      const atomicUnit = unit as Unit.Atomic
+      const visibleIndices = [] as number[]
+      for (let i = 0; i < atomicUnit.elements.length; i += 1) {
+        const elementIdx = atomicUnit.elements[i]!
+
+        if (this.#deletedAtomElementIds.has(elementIdx)) continue
+
+        const chainIdx = chainAtomSegments.index[elementIdx]
+        if (chainIdx == null) continue
+        const chain = chains.label_asym_id.value(chainIdx)
+        if (this.#deletedChainIds.has(chain)) continue
+
+        const residueIdx = atomicUnit.residueIndex[elementIdx]
+        const authSeqId =
+          residueIdx == null ? undefined : residues.auth_seq_id.value(residueIdx)
+        if (
+          authSeqId != null &&
+          (this.#deletedResidueIds.get(chain)?.has(authSeqId) ?? false)
+        ) {
+          continue
+        }
+
+        visibleIndices.push(i)
+      }
+
+      if (visibleIndices.length > 0) {
+        elementsPerUnit.push({
+          unit: atomicUnit,
+          indices: OrderedSet.ofSortedArray(
+            Int32Array.from(visibleIndices),
+          ) as OrderedSet<UnitIndex>,
+        })
+      }
+    }
+
+    return StructureElement.Loci(structure, elementsPerUnit)
   }
   get structureVisible(): boolean | 'indeterminate' {
     const visibles = this.#allEntities
@@ -439,6 +569,16 @@ export class VoraModel {
     return this.#allChains().flatMap((chain) => chain.residues)
   }
   static readonly GROUPED_REPR_SYNC_RESIDUE_LIMIT = 256
+  static readonly DELETE_YIELD_CHUNK_SIZE = 512
+
+  async #yieldMainThread() {
+    if ('scheduler' in window) {
+      // @ts-expect-error scheduler typing is not available in TS lib yet
+      await window.scheduler.yield()
+      return
+    }
+    await Promise.resolve()
+  }
 
   #getSelectedElementIndices() {
     const selectionEntry =
@@ -456,9 +596,16 @@ export class VoraModel {
     return selectedElements
   }
 
-  async deleteSelection(scope: 'atom' | 'residue' | 'chain') {
+  async deleteSelection(
+    scope: 'atom' | 'residue' | 'chain',
+    options?: {
+      emitChanged?: boolean
+    },
+  ) {
+    const emitChanged = options?.emitChanged ?? true
     let selectedElements = new Set<number>()
     let groupedReprTargets = [] as Residue[]
+    let themeSelectionQuery: StructureSelectionQuery | undefined
 
     if (scope === 'chain') {
       const selectedChains = this.#allChains().filter(
@@ -469,7 +616,17 @@ export class VoraModel {
       const selectedChainIds = new Set(
         selectedChains.map((chain) => chain.chain),
       )
-      for (const chainId of selectedChainIds) this.#deletedChainIds.add(chainId)
+      if (selectedChainIds.size > 0) {
+        themeSelectionQuery = inChains(Array.from(selectedChainIds))
+      }
+      let index = 0
+      for (const chainId of selectedChainIds) {
+        this.#deletedChainIds.add(chainId)
+        index += 1
+        if (index % VoraModel.DELETE_YIELD_CHUNK_SIZE === 0) {
+          await this.#yieldMainThread()
+        }
+      }
 
       // 대량 체인 삭제 시 grouped repr 정리는 비용이 커서 건너뛴다.
       groupedReprTargets = []
@@ -479,7 +636,19 @@ export class VoraModel {
       )
       if (selectedResidues.length === 0) return
       groupedReprTargets = selectedResidues.map((r) => r.residue)
+      const residuesByChain = new Map(
+        Array.from(
+          Map.groupBy(
+            selectedResidues.map((r) => r.residue),
+            (residue) => residue.chain,
+          ).entries(),
+        ).map(([chain, residues]) => [
+          chain,
+          residues.map((residue) => residue.authSeqId),
+        ]),
+      )
 
+      let index = 0
       for (const residue of selectedResidues) {
         const authSeqIds = this.#deletedResidueIds.get(residue.chain.chain)
         if (authSeqIds == null) {
@@ -490,21 +659,38 @@ export class VoraModel {
         } else {
           authSeqIds.add(residue.residue.authSeqId)
         }
+        index += 1
+        if (index % VoraModel.DELETE_YIELD_CHUNK_SIZE === 0) {
+          await this.#yieldMainThread()
+        }
       }
 
       if (groupedReprTargets.length > VoraModel.GROUPED_REPR_SYNC_RESIDUE_LIMIT) {
         groupedReprTargets = []
       }
+      if (selectedResidues.length > 0) {
+        themeSelectionQuery = inMultiChainResidues(
+          residuesByChain,
+        )
+      }
     } else {
       selectedElements = this.#getSelectedElementIndices()
       if (selectedElements.size === 0) return
 
+      let index = 0
       for (const elementId of selectedElements) {
         this.#deletedAtomElementIds.add(elementId)
+        index += 1
+        if (index % VoraModel.DELETE_YIELD_CHUNK_SIZE === 0) {
+          await this.#yieldMainThread()
+        }
       }
     }
 
-    await this.#syncAfterDeletedChanged(groupedReprTargets)
+    await this.#syncAfterDeletedChanged(groupedReprTargets, {
+      emitChanged,
+      themeSelectionQuery,
+    })
   }
 
   async restoreSelection(scope?: 'atom' | 'residue' | 'chain') {
@@ -556,7 +742,14 @@ export class VoraModel {
     await this.#syncAfterDeletedChanged()
   }
 
-  async #syncAfterDeletedChanged(residuesForGroupedRepr?: readonly Residue[]) {
+  async #syncAfterDeletedChanged(
+    residuesForGroupedRepr?: readonly Residue[],
+    options?: {
+      emitChanged?: boolean
+      themeSelectionQuery?: StructureSelectionQuery
+    },
+  ) {
+    const emitChanged = options?.emitChanged ?? true
     if (residuesForGroupedRepr != null && residuesForGroupedRepr.length > 0) {
       await this.removeResiduesFromGroupedAtomRepr(residuesForGroupedRepr)
       await this.removeResiduesFromGroupedLabel(residuesForGroupedRepr)
@@ -565,12 +758,14 @@ export class VoraModel {
     // 기존 표현(예: ball-and-stick)을 유지하기 위해 전체 repr 재생성은 피하고,
     // 삭제 selection에 투명도 테마만 덮어써서 canvas를 동기화한다.
     if (this.modelVisible) {
-      await this.#applyDeletedMaskTheme()
+      await this.#applyDeletedMaskTheme(options?.themeSelectionQuery)
     }
-    this.#vm.managers.structure.changed.next({ reason: 'structure' })
+    if (emitChanged) {
+      this.#vm.managers.structure.changed.next({ reason: 'soft-delete' })
+    }
   }
 
-  async #applyDeletedMaskTheme() {
+  async #applyDeletedMaskTheme(themeSelectionQuery?: StructureSelectionQuery) {
     const targets = this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
       (structure) => structure.cell.transform.ref === this.structure.ref,
     )
@@ -588,11 +783,14 @@ export class VoraModel {
       selectionQueries.push(inMultiChainResidues(new Map(residueEntries)))
     }
 
-    if (selectionQueries.length === 0) return
-
-    const deletedSelection = selectionQueries.reduce((prev, cur) =>
-      VoraSSQOperators.Union(prev, cur),
-    )
+    const deletedSelection =
+      themeSelectionQuery ??
+      (selectionQueries.length === 0
+        ? undefined
+        : selectionQueries.reduce((prev, cur) =>
+            VoraSSQOperators.Union(prev, cur),
+          ))
+    if (deletedSelection == null) return
 
     await this.#vm.plugin.managers.structure.component.applyTheme(
       {
