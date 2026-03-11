@@ -9,6 +9,8 @@ import EntityContent from './TreeSectionRowEntityContent.vue'
 import ChainContent from './TreeSectionRowChainContent.vue'
 import ResidueContent from './TreeSectionRowResidueContent.vue'
 import ContextMenu from '../../../contextmenu/ContextMenu.vue'
+import voraClient from '../../../clients/VORAClient'
+import { useNotificationStore } from '../../../notification/store'
 import { vClickOrDblclick } from '../../../utils/directives/clickOrDblclick'
 import { useVoraMolstar } from '../../../voramolstar/store'
 
@@ -23,6 +25,7 @@ const emit = defineEmits<{
 const reference = useTemplateRef('row')
 const isFloatingOpened = ref(false)
 const vm$ = useVoraMolstar()
+const notification$ = useNotificationStore()
 type VisibleExportLease = {
   structure: (typeof props.row)['target']
   dispose: () => Promise<void>
@@ -144,16 +147,17 @@ function exportChemicalFile(
 }
 
 async function exportStructure(
-  format: 'cif' | 'mol' | 'mol2' | 'sdf',
+  format: 'cif' | 'pdb' | 'mol' | 'mol2' | 'sdf',
 ) {
   if (format !== 'cif' && !canExportChemicalFormat()) {
-    return
+    if (format !== 'pdb') return
   }
 
   const filename = getRowExportName()
   const target = getRowExportTarget()
   const rowModel = getRowModel(props.row)
   let visibleExport: VisibleExportLease | undefined
+  const endBusy = format === 'pdb' ? vm$.beginIncludeBusy() : undefined
   try {
     if (rowModel) {
       visibleExport = await rowModel.createVisibleExportStructure(
@@ -166,6 +170,12 @@ async function exportStructure(
     const file =
       format === 'cif'
         ? props.vm.managers.structure.exportToCif(filename, [exportTarget])
+        : format === 'pdb'
+          ? await voraClient.convert(
+              'cif',
+              'pdb',
+              props.vm.managers.structure.exportToCif(filename, [exportTarget]),
+            )
         : exportChemicalFile(format, filename, exportTarget, rowModel)
     if (file == null) return
 
@@ -178,13 +188,24 @@ async function exportStructure(
     isFloatingOpened.value = false
   } catch (error) {
     console.error(error)
+    notification$.push({
+      service: 'tree',
+      type: 'error',
+      title: `Export to ${format.toUpperCase()} failed`,
+      detail: error instanceof Error ? error.message : String(error),
+    })
   } finally {
+    endBusy?.()
     if (visibleExport) await visibleExport.dispose()
   }
 }
 
 async function exportToCif() {
   await exportStructure('cif')
+}
+
+async function exportToPdb() {
+  await exportStructure('pdb')
 }
 
 async function exportToMol() {
@@ -285,6 +306,18 @@ async function deleteFromTreeContextMenu() {
         class="mr-2"
       />
       Export to CIF
+    </button>
+    <button
+      type="button"
+      class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
+      @click="exportToPdb"
+    >
+      <IconifyIcon
+        collection="mdi"
+        name="file-export-outline"
+        class="mr-2"
+      />
+      Export to PDB
     </button>
     <button
       type="button"

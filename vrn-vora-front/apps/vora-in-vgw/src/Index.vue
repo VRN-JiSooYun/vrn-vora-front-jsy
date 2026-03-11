@@ -143,6 +143,14 @@ useEventListener(window, 'contextmenu', (event) => {
   event.preventDefault()
 })
 
+useEventListener(window, 'keydown', (event: KeyboardEvent) => {
+  if (!vm$.includeBusy) return
+
+  event.preventDefault()
+  event.stopPropagation()
+  event.stopImmediatePropagation()
+}, { capture: true })
+
 useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   // **Shortcuts switcher MUST BE WRITTEN ORDERED by priority.**
   switch (true) {
