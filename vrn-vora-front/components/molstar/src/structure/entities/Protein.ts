@@ -211,6 +211,7 @@ class VoraProteinChain extends VoraChain<VoraProteinResidue> {
     }
   }
 }
+// return StateObjectSelector for protein entity, which can be used to create component with StructureSelectionQueries.protein
 
 class VoraProteinEntity extends VoraEntity<
   VoraProteinChain,
@@ -222,6 +223,10 @@ class VoraProteinEntity extends VoraEntity<
 
   get type() {
     return 'protein'
+  }
+
+  protected get defaultEntityReprProps(): StructureRepresentationBuiltInProps {
+    return ProteinEntityDefaultProps
   }
 
   get query() {
@@ -254,6 +259,11 @@ const ProteinSecondaryStructureProps: StructureRepresentationBuiltInProps = {
     quality: 'highest', // TODO: use RenderingQuality type
   },
   color: 'secondary-structure',
+} as const
+
+const ProteinEntityDefaultProps: StructureRepresentationBuiltInProps = {
+  type: 'cartoon',
+  color: 'element-symbol',
 } as const
 // ,
 // sizeFactor: 1,

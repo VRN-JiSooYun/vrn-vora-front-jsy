@@ -6,6 +6,7 @@ import {
   VoraResidue,
   type VoraResidueCtorParams,
 } from './VoraResidue'
+import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 
 class VoraWaterResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
@@ -41,6 +42,10 @@ class VoraWaterEntity extends VoraEntity<VoraWaterChain, VoraWaterResidue> {
     return 'water'
   }
 
+  protected get defaultEntityReprProps(): StructureRepresentationBuiltInProps {
+    return WaterEntityDefaultProps
+  }
+
   get query() {
     return StructureSelectionQueries.water
   }
@@ -49,5 +54,10 @@ class VoraWaterEntity extends VoraEntity<VoraWaterChain, VoraWaterResidue> {
     return VoraWaterChain.create(...params)
   }
 }
+
+const WaterEntityDefaultProps: StructureRepresentationBuiltInProps = {
+  type: 'ball-and-stick',
+  color: 'element-symbol',
+} as const
 
 export { VoraWaterResidue, VoraWaterChain, VoraWaterEntity }

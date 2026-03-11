@@ -85,6 +85,17 @@ export class VoraModel {
     return false
   }
 
+  get allEntities() {
+    return [
+      this.protein,
+      this.nucleic,
+      this.ligand,
+      this.lipid,
+      this.ion,
+      this.water,
+    ] as const
+  }
+
   get #allEntities() {
     return [
       this.protein,
@@ -397,28 +408,14 @@ export class VoraModel {
   }
 
   buildDefaultRepr(reprs: StateBuilder.Root) {
-    this.protein.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
-    )
-
-    this.nucleic.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
-    )
-
-    this.ligand.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
-    )
-
-    this.lipid.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
-    )
-    this.ion.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
-    )
-
-    this.water.chains.forEach((c) =>
-      c.residues.forEach((r) => r.buildDefaultRepr(reprs)),
-    )
+    // Canvas FPS에 직접적인 영향을 주는 부분.
+    // Residue 단위로 repr을 build 하면, 렌더링해야할 객체가 많아져서 FPS가 떨어짐.
+    this.protein.buildDefaultRepr(reprs)
+    this.ligand.buildDefaultRepr(reprs)
+    this.ion.buildDefaultRepr(reprs)
+    this.water.buildDefaultRepr(reprs)
+    this.nucleic.buildDefaultRepr(reprs)
+    this.lipid.buildDefaultRepr(reprs)
   }
 
   _refreshSelection() {

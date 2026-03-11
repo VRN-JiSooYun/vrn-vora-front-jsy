@@ -1,4 +1,5 @@
 import { type StructureSelectionQuery } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
+import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import type { Component } from '../../types'
 import type { VoraMolstar } from '../../VoraMolstar'
 import { type VoraChain, type VoraChainCtorParams } from './VoraChain'
@@ -6,6 +7,7 @@ import type { VoraResidue } from './VoraResidue'
 import { mapAndExistsAsync } from '../../utils/async'
 import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { VoraModel } from './VoraModel'
+import type { StateBuilder } from 'molstar/lib/mol-state'
 
 abstract class VoraEntity<
   VoraChainWithType extends VoraChain<VoraResidueWithType>,
@@ -75,6 +77,59 @@ abstract class VoraEntity<
     return `${this.model.exportName}_${this.type}`
   }
 
+  buildRepr(
+    builder: StateBuilder.Root,
+    props: StructureRepresentationBuiltInProps,
+    tag = this.type,
+  ) {
+    const repr =
+      this.vm.plugin.builders.structure.representation.buildRepresentation(
+        builder,
+        this.component,
+        props,
+        { tag, initialState: { isHidden: false } },
+      )
+
+    if (repr == null) return
+
+    this.vm.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
+    return repr
+  }
+
+  buildDefaultRepr(builder: StateBuilder.Root) {
+    return this.buildRepr(
+      builder,
+      this.defaultEntityReprProps,
+      this.defaultEntityReprTag,
+    )
+  }
+
+  clearRepr(_builder?: StateBuilder.Root) {
+    const componentRef = this.component?.cell?.transform.ref
+    if (componentRef == null) return
+
+    const hierarchy = this.vm.plugin.managers.structure.hierarchy
+    const structures = [
+      ...hierarchy.current.structures,
+      ...hierarchy.selection.structures,
+    ]
+
+    const reprs = structures
+      .flatMap((structure) => structure.components ?? [])
+      .filter(
+        (component: any) => component?.cell?.transform?.ref === componentRef,
+      )
+      .flatMap((component: any) => component.representations ?? [])
+
+    const seen = new Set<string>()
+    for (const repr of reprs as any[]) {
+      const ref = repr?.cell?.transform.ref
+      if (ref == null || seen.has(ref)) continue
+      seen.add(ref)
+      this.vm.plugin.state.data.updateCellState(ref, { isHidden: true })
+    }
+  }
+
   setSubtreeVisibility(visible: boolean) {
     this.vm.cmd.setSubtreeVisibility(this.component, visible)
   }
@@ -112,6 +167,10 @@ abstract class VoraEntity<
   }
 
   abstract get type(): string
+  protected abstract get defaultEntityReprProps(): StructureRepresentationBuiltInProps
+  protected get defaultEntityReprTag(): string {
+    return `${this.type}-default`
+  }
   protected abstract get query(): StructureSelectionQuery
   protected abstract createChain(
     ...params: VoraChainCtorParams<VoraResidueWithType>

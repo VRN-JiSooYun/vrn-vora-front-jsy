@@ -40,6 +40,16 @@ function getSelection() {
     : VoraStructureSelectionQueries.ProteinNucleic
 }
 
+function getVoraProteinNucleicEntity() {
+  const entities = vm$.includedModels
+    .flatMap((m) => m.allEntities)
+    .filter((e) => e.type === 'protein' || e.type === 'nucleic')
+
+  return vm$.vm!.managers.interaction.anySelection.value
+    ? entities.filter((e) => e.selection.state !== 'none')
+    : entities
+}
+
 function getVoraProteinNucleicResidues() {
   const allProteinNucleicResidues = vm$.includedModels
     .flatMap((m) => [
@@ -54,34 +64,52 @@ function getVoraProteinNucleicResidues() {
 }
 
 function off() {
-  const residues = getVoraProteinNucleicResidues()
-  if (residues.length === 0) return
+  const entities = getVoraProteinNucleicEntity()
+  console.log(entities)
 
-  for (const r of residues) {
-    r.offRepr('cartoon')
-  }
+  vm$.vm!.managers.camera.updateOnPaused((update) => {
+    for (const e of entities) {
+      e.clearRepr(update)
+    }
+  })
+
+  // const residues = getVoraProteinNucleicResidues()
+  // if (residues.length === 0) return
+
+  // for (const r of residues) {
+  //   r.offRepr('cartoon')
+  // }
 }
 
 function on() {
-  const residues = getVoraProteinNucleicResidues()
-  if (residues.length === 0) return
+  const entities = getVoraProteinNucleicEntity()
+  console.log(entities)
 
   vm$.vm!.managers.camera.updateOnPaused((update) => {
-    const hasCartoons = []
-    const noCartoons = []
-    for (const r of residues) {
-      if (r.representations.has('cartoon')) hasCartoons.push(r)
-      else noCartoons.push(r)
-    }
-
-    for (const r of hasCartoons) {
-      const repr = r.representations.get('cartoon')!
-      vm$.vm!.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
-    }
-    for (const r of noCartoons) {
-      r.buildCartoonRepr(update)
+    for (const e of entities) {
+      e.buildDefaultRepr(update)
     }
   })
+
+  // const residues = getVoraProteinNucleicResidues()
+  // if (residues.length === 0) return
+
+  // vm$.vm!.managers.camera.updateOnPaused((update) => {
+  //   const hasCartoons = []
+  //   const noCartoons = []
+  //   for (const r of residues) {
+  //     if (r.representations.has('cartoon')) hasCartoons.push(r)
+  //     else noCartoons.push(r)
+  //   }
+
+  //   for (const r of hasCartoons) {
+  //     const repr = r.representations.get('cartoon')!
+  //     vm$.vm!.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
+  //   }
+  //   for (const r of noCartoons) {
+  //     r.buildCartoonRepr(update)
+  //   }
+  // })
 }
 
 const [show, toggle] = useToggle()

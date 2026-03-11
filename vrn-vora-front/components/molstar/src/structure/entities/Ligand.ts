@@ -67,6 +67,10 @@ class VoraLigandEntity extends VoraEntity<VoraLigandChain, VoraLigandResidue> {
     return 'ligand'
   }
 
+  protected get defaultEntityReprProps(): StructureRepresentationBuiltInProps {
+    return LigandEntityDefaultProps
+  }
+
   get query() {
     return StructureSelectionQueries.ligand
   }
@@ -102,5 +106,10 @@ const LigandElementLabelProps: StructureRepresentationBuiltInProps = {
     // value: Color.fromHexStyle('#00ff00'),
   },
 }
+
+const LigandEntityDefaultProps: StructureRepresentationBuiltInProps = {
+  type: 'ball-and-stick',
+  color: 'element-symbol',
+} as const
 
 export { VoraLigandResidue, VoraLigandChain, VoraLigandEntity }

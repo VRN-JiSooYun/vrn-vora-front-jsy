@@ -48,6 +48,31 @@ export class VoraMolstar {
     this.plugin.handleResize()
   }
 
+  logComponentList() {
+    const structures =
+      this.plugin.managers.structure.hierarchy.current.structures
+
+    const list = structures.flatMap((structure, structureIndex) =>
+      (structure.components ?? []).map((component: any, componentIndex) => ({
+        structureIndex,
+        componentIndex,
+        structureRef: structure.cell.transform.ref,
+        structureLabel: structure.cell.obj?.label,
+        componentRef: component.cell?.transform.ref ?? component.cell?.ref,
+        componentLabel: component.cell?.obj?.label,
+        isHidden: !!component.cell?.state?.isHidden,
+        representations: (component.representations ?? []).map((r: any) => ({
+          ref: r.cell?.transform.ref ?? r.cell?.ref,
+          label: r.cell?.obj?.label,
+          isHidden: !!r.cell?.state?.isHidden,
+        })),
+      })),
+    )
+
+    console.log('[VoraMolstar] component list', list)
+    return list
+  }
+
   cmd = {
     toggleVisibility: (selector: StateObjectSelector) => {
       return this.plugin.commands

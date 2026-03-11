@@ -58,6 +58,10 @@ class VoraNucleicEntity extends VoraEntity<
     return 'nucleic'
   }
 
+  protected get defaultEntityReprProps(): StructureRepresentationBuiltInProps {
+    return NucleicEntityDefaultProps
+  }
+
   get query() {
     return StructureSelectionQueries.nucleic
   }
@@ -89,6 +93,11 @@ const NucleicSecondaryStructureProps: StructureRepresentationBuiltInProps = {
     quality: 'highest', // TODO: use RenderingQuality type
   },
   color: 'secondary-structure',
+} as const
+
+const NucleicEntityDefaultProps: StructureRepresentationBuiltInProps = {
+  type: 'cartoon',
+  color: 'element-symbol',
 } as const
 
 export { VoraNucleicResidue, VoraNucleicChain, VoraNucleicEntity }
