@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 import { useLocalStorage, useToggle } from '@vueuse/core'
 import { Color } from 'molstar/lib/mol-util/color'
-import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import {
   ButtonGroup,
   ColorPicker,
@@ -10,33 +9,12 @@ import {
 } from '@vrn-vora-front/components-base'
 import {
   BasicColors,
-  VoraSSQOperators,
-  VoraStructureSelectionQueries,
+  type ResidueReprKey,
 } from '@vrn-vora-front/components-molstar'
 import { useVoraMolstar } from '../voramolstar/store'
 
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
-
-function getTargets() {
-  const targets = (
-    vm.managers.interaction.anySelection.value
-      ? vm.plugin.managers.structure.hierarchy.selection.structures
-      : vm.plugin.managers.structure.hierarchy.current.structures
-  )
-    .filter((s) => vm.plugin.state.data.cells.has(s.cell.transform.ref))
-    .filter((s) =>
-      vm$.includedModels.some((m) => m.structure.ref === s.cell.transform.ref),
-    ) // included only
-
-  return targets
-}
-
-function getSelection() {
-  return vm.managers.interaction.anySelection.value
-    ? StructureSelectionQueries.current
-    : StructureSelectionQueries.all
-}
 
 function getResidues() {
   const allResidues = vm$.includedModels // included only
@@ -55,75 +33,94 @@ function getResidues() {
     : allResidues
 }
 
-function off() {
+type ResidueLike = {
+  model: { structure: { ref: string } }
+  residue: { chain: string; authSeqId: number }
+}
+
+type AtomReprKind =
+  | 'line'
+  | 'stick-very-thin'
+  | 'stick-thin'
+  | 'stick-medium'
+  | 'stick-thick'
+  | 'stick-very-thick'
+  | 'ball-and-stick'
+  | 'spacefill'
+
+function toResidueReprKey(residue: ResidueLike): ResidueReprKey {
+  return {
+    structureRef: residue.model.structure.ref,
+    chainId: residue.residue.chain,
+    authSeqId: residue.residue.authSeqId,
+  }
+}
+
+async function applyAtomReprKind(kind?: AtomReprKind) {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  for (const r of residues) {
-    r.offRepr('vora-atom-reprs')
-  }
+  const keys = residues.map(toResidueReprKey)
+  const structureManager = vm.managers.structure
+  structureManager.setAtomReprKind(keys, kind)
+  await structureManager.reapplyAtomRepresentations()
+}
+
+async function off() {
+  await applyAtomReprKind(undefined)
 }
 
 async function hideNonPolarHydrogen() {
   const residues = getResidues()
+  if (residues.length === 0) return
 
-  const update = vm.plugin.build()
-  for (const r of residues) r.hideNonPolarHydrogens(update)
-  await update.commit()
+  const keys = residues.map(toResidueReprKey)
+  const structureManager = vm.managers.structure
+  structureManager.setAtomReprHydrogenMode(keys, 'non-polar')
+  await structureManager.reapplyAtomRepresentations()
 }
 
 async function showAllHydrogen() {
   const residues = getResidues()
-
-  const update = vm.plugin.build()
-  for (const r of residues) r.showAllHydrogens(update)
-  await update.commit()
-}
-
-function turnOnLine() {
-  const residues = getResidues()
   if (residues.length === 0) return
 
-  vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildLineRepr(update)
-    }
-  })
+  const keys = residues.map(toResidueReprKey)
+  const structureManager = vm.managers.structure
+  structureManager.setAtomReprHydrogenMode(keys, 'all')
+  await structureManager.reapplyAtomRepresentations()
 }
 
-function turnOnStick(
+async function turnOnLine() {
+  await applyAtomReprKind('line')
+}
+
+async function turnOnStick(
   thickness: 'very-thin' | 'thin' | 'medium' | 'thick' | 'very-thick',
 ) {
-  const residues = getResidues()
-  if (residues.length === 0) return
-
-  return vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildStickRepr(update, thickness)
+  const kind: AtomReprKind = (() => {
+    switch (thickness) {
+      case 'very-thin':
+        return 'stick-very-thin'
+      case 'thin':
+        return 'stick-thin'
+      case 'medium':
+        return 'stick-medium'
+      case 'thick':
+        return 'stick-thick'
+      case 'very-thick':
+        return 'stick-very-thick'
     }
-  })
+  })()
+
+  await applyAtomReprKind(kind)
 }
 
-function turnOnBallAndStick() {
-  const residues = getResidues()
-  if (residues.length === 0) return
-
-  vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildBallAndStickRepr(update)
-    }
-  })
+async function turnOnBallAndStick() {
+  await applyAtomReprKind('ball-and-stick')
 }
 
-function turnOnCPK() {
-  const residues = getResidues()
-  if (residues.length === 0) return
-
-  vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildCPKRepr(update)
-    }
-  })
+async function turnOnCPK() {
+  await applyAtomReprKind('spacefill')
 }
 
 const [show, toggle] = useToggle()
@@ -149,27 +146,21 @@ function changeColor(hexStyle: `#${string}`) {
     changeColorAnimationFrame = null
   }
 
-  changeColorAnimationFrame = requestAnimationFrame(() => {
+  changeColorAnimationFrame = requestAnimationFrame(async () => {
     changeColorAnimationFrame = null
 
-    const selection = getSelection()
+    const residues = getResidues()
+    if (residues.length === 0) return
 
+    const keys = residues.map(toResidueReprKey)
     const color = Color.fromHexStyle(hexStyle)
-    vm.plugin.managers.structure.component.applyTheme(
-      {
-        action: { name: 'color', params: { color } },
-        representations: ['line', 'ball-and-stick', 'spacefill'],
-        selection: carbonAtomsOnly.value
-          ? selection === StructureSelectionQueries.all
-            ? VoraStructureSelectionQueries.Carbon
-            : VoraSSQOperators.Intersect(
-                selection,
-                VoraStructureSelectionQueries.Carbon,
-              )
-          : selection,
-      },
-      getTargets(),
+    const structureManager = vm.managers.structure
+    structureManager.setAtomReprColor(
+      keys,
+      color,
+      carbonAtomsOnly.value ? 'carbon' : 'all',
     )
+    await structureManager.reapplyAtomRepresentations()
 
     vm.managers.interaction.clearEveryMarks()
 
@@ -214,19 +205,15 @@ function changeColor(hexStyle: `#${string}`) {
 }
 
 // currently, this function does resetting color only
-// because repr is already colored by element when created
-function colorByElement() {
-  vm.plugin.managers.structure.component.applyTheme(
-    {
-      action: {
-        name: 'resetColor',
-        params: {},
-      },
-      representations: ['line', 'ball-and-stick', 'spacefill'],
-      selection: getSelection(),
-    },
-    getTargets(),
-  )
+// because repr uses element-symbol theme by default.
+async function colorByElement() {
+  const residues = getResidues()
+  if (residues.length === 0) return
+
+  const keys = residues.map(toResidueReprKey)
+  const structureManager = vm.managers.structure
+  structureManager.setAtomReprColor(keys, undefined)
+  await structureManager.reapplyAtomRepresentations()
 }
 </script>
 

@@ -28,6 +28,9 @@ import {
   type StructureRepresentationBuiltInProps,
 } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import { StructureRepresentation3D } from 'molstar/lib/mol-plugin-state/transforms/representation'
+import { StructureQueryHelper } from 'molstar/lib/mol-plugin-state/helpers/structure-query'
+import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
+import { ReprProps } from './entities/VoraResidue'
 
 export type ProteinNucleicHiddenResidueKey = {
   structureRef: string
@@ -40,6 +43,26 @@ export type ResidueReprKey = {
   structureRef: string
   chainId: string
   authSeqId: number
+}
+
+type AtomReprKind =
+  | 'line'
+  | 'stick-very-thin'
+  | 'stick-thin'
+  | 'stick-medium'
+  | 'stick-thick'
+  | 'stick-very-thick'
+  | 'ball-and-stick'
+  | 'spacefill'
+
+type AtomColorTarget = 'all' | 'carbon'
+type AtomHydrogenMode = 'all' | 'non-polar'
+
+type AtomReprStyle = {
+  repr?: AtomReprKind
+  color?: Color
+  colorTarget?: AtomColorTarget
+  hydrogenMode?: AtomHydrogenMode
 }
 
 export class VoraStructureManager {
@@ -62,10 +85,15 @@ export class VoraStructureManager {
   readonly #themeQueue = new PromiseQueue()
   // Separate queue so label rebuild and protein/nucleic transparency rebuild do not cancel each other.
   readonly #labelQueue = new PromiseQueue()
+  // Atom representations have independent rebuild queue/state from label and cartoon groups.
+  readonly #atomReprQueue = new PromiseQueue()
   readonly #proteinNucleicHiddenResidues = new Map<
     string,
     ProteinNucleicHiddenResidueKey
   >()
+  readonly #atomReprStyles = new Map<string, AtomReprStyle>()
+  readonly #atomReprStyleResidues = new Map<string, ResidueReprKey>()
+  readonly #atomOverlayComponentRefs = new Map<string, string>()
   readonly #residueLabelResidues = new Map<string, ResidueReprKey>()
   readonly #atomLabelResidues = new Map<string, ResidueReprKey>()
   // One overlay component per structure for each label level.
@@ -206,6 +234,213 @@ export class VoraStructureManager {
       })
   }
 
+  setAtomReprKind(residues: Iterable<ResidueReprKey>, kind?: AtomReprKind) {
+    let changed = false
+
+    for (const residue of residues) {
+      const key = residueReprKey(residue)
+      const prev = this.#atomReprStyles.get(key) ?? {}
+
+      if (prev.repr === kind) continue
+
+      const next: AtomReprStyle = { ...prev, repr: kind }
+      if (next.repr == null) delete next.repr
+
+      if (isEmptyAtomReprStyle(next)) {
+        this.#atomReprStyles.delete(key)
+        this.#atomReprStyleResidues.delete(key)
+      } else {
+        this.#atomReprStyles.set(key, next)
+        this.#atomReprStyleResidues.set(key, residue)
+      }
+
+      changed = true
+    }
+
+    return changed
+  }
+
+  setAtomReprColor(
+    residues: Iterable<ResidueReprKey>,
+    color?: Color,
+    colorTarget: AtomColorTarget = 'all',
+  ) {
+    let changed = false
+
+    for (const residue of residues) {
+      const key = residueReprKey(residue)
+      const prev = this.#atomReprStyles.get(key) ?? {}
+
+      const sameColor = prev.color === color
+      const sameTarget =
+        (prev.colorTarget ?? 'all') === colorTarget ||
+        (color == null && prev.colorTarget == null)
+      if (sameColor && sameTarget) continue
+
+      const next: AtomReprStyle = {
+        ...prev,
+        color,
+        colorTarget: color == null ? undefined : colorTarget,
+      }
+
+      if (next.color == null) delete next.color
+      if (next.colorTarget == null) delete next.colorTarget
+
+      if (isEmptyAtomReprStyle(next)) {
+        this.#atomReprStyles.delete(key)
+        this.#atomReprStyleResidues.delete(key)
+      } else {
+        this.#atomReprStyles.set(key, next)
+        this.#atomReprStyleResidues.set(key, residue)
+      }
+
+      changed = true
+    }
+
+    return changed
+  }
+
+  setAtomReprHydrogenMode(
+    residues: Iterable<ResidueReprKey>,
+    hydrogenMode: AtomHydrogenMode,
+  ) {
+    let changed = false
+
+    for (const residue of residues) {
+      const key = residueReprKey(residue)
+      const prev = this.#atomReprStyles.get(key) ?? {}
+      const normalized = hydrogenMode === 'all' ? undefined : hydrogenMode
+      if (prev.hydrogenMode === normalized) continue
+
+      const next: AtomReprStyle = { ...prev, hydrogenMode: normalized }
+      if (next.hydrogenMode == null) delete next.hydrogenMode
+
+      if (isEmptyAtomReprStyle(next)) {
+        this.#atomReprStyles.delete(key)
+        this.#atomReprStyleResidues.delete(key)
+      } else {
+        this.#atomReprStyles.set(key, next)
+        this.#atomReprStyleResidues.set(key, residue)
+      }
+
+      changed = true
+    }
+
+    return changed
+  }
+
+  async reapplyAtomRepresentations() {
+    this.#atomReprQueue.clear()
+    await this.#atomReprQueue.enqueue(async () => {
+      this.vm.managers.camera
+        .updateOnPaused((update) => {
+          const structures =
+            this.#plugin.managers.structure.hierarchy.current.structures.filter(
+              (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
+            )
+          const structureByRef = new Map(
+            structures.map((s) => [s.cell.transform.ref, s] as const),
+          )
+          const existingRefs = new Set(structureByRef.keys())
+
+          // Remove stale style keys if related structure is gone.
+          for (const [key, residue] of this.#atomReprStyleResidues.entries()) {
+            if (existingRefs.has(residue.structureRef)) continue
+            this.#atomReprStyleResidues.delete(key)
+            this.#atomReprStyles.delete(key)
+          }
+
+          // Clear all previous atom overlay components before rebuilding.
+          for (const ref of this.#atomOverlayComponentRefs.values()) {
+            update.delete(ref)
+          }
+          this.#atomOverlayComponentRefs.clear()
+
+          const buckets = new Map<
+            string,
+            {
+              structureRef: string
+              kind: AtomReprKind
+              hydrogenMode: AtomHydrogenMode
+              residues: ResidueReprKey[]
+            }
+          >()
+
+          for (const [key, style] of this.#atomReprStyles.entries()) {
+            if (style.repr == null) continue
+
+            const residue = this.#atomReprStyleResidues.get(key)
+            if (!residue) continue
+            if (!structureByRef.has(residue.structureRef)) continue
+
+            const hydrogenMode = style.hydrogenMode ?? 'all'
+            const bucketKey = atomReprBucketKey(
+              residue.structureRef,
+              style.repr,
+              hydrogenMode,
+            )
+
+            const bucket = buckets.get(bucketKey)
+            if (bucket) {
+              bucket.residues.push(residue)
+            } else {
+              buckets.set(bucketKey, {
+                structureRef: residue.structureRef,
+                kind: style.repr,
+                hydrogenMode,
+                residues: [residue],
+              })
+            }
+          }
+
+          for (const [bucketKey, bucket] of buckets.entries()) {
+            const targetStructure = structureByRef.get(bucket.structureRef)
+              ?.cell.obj?.data
+            if (!targetStructure) continue
+
+            const expression = createResidueReprExpression(bucket.residues)
+            if (!expression) continue
+
+            const component = update
+              .to(bucket.structureRef)
+              .apply(StructureSelectionFromExpression, {
+                label: `Vora Atom Overlay ${bucket.kind}`,
+                expression,
+              })
+
+            const reprProps = createAtomReprProps(
+              bucket.kind,
+              bucket.hydrogenMode,
+            )
+            const reprParams = createStructureRepresentationParams(
+              this.#plugin,
+              targetStructure,
+              reprProps,
+            )
+            const repr = component.apply(StructureRepresentation3D, reprParams)
+
+            const layers = buildAtomOverpaintLayers(
+              targetStructure,
+              bucket.residues,
+              this.#atomReprStyles,
+            )
+            if (layers.length > 0) {
+              repr.apply(
+                StateTransforms.Representation
+                  .OverpaintStructureRepresentation3DFromBundle,
+                { layers },
+              )
+            }
+
+            this.#atomOverlayComponentRefs.set(bucketKey, component.ref)
+          }
+        })
+        .catch(() => {
+          // rejected by queue cleared
+        })
+    })
+  }
+
   addResidueLabels(residues: Iterable<ResidueReprKey>) {
     let changed = false
     for (const residue of residues) {
@@ -253,108 +488,110 @@ export class VoraStructureManager {
   async reapplyLabels() {
     // Rebuild policy: always clear + rebuild from the current full sets.
     this.#labelQueue.clear()
-    await this.#labelQueue
-      .enqueue(async () => {
-        const structures =
-          this.#plugin.managers.structure.hierarchy.current.structures.filter(
-            (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
+    await this.#labelQueue.enqueue(async () => {
+      this.vm.managers.camera
+        .updateOnPaused((update) => {
+          const structures =
+            this.#plugin.managers.structure.hierarchy.current.structures.filter(
+              (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
+            )
+          const structureByRef = new Map(
+            structures.map((s) => [s.cell.transform.ref, s] as const),
           )
-        const structureByRef = new Map(
-          structures.map((s) => [s.cell.transform.ref, s] as const),
-        )
-        const existingRefs = new Set(structureByRef.keys())
+          const existingRefs = new Set(structureByRef.keys())
 
-        // Keep state map clean when a structure was removed/reloaded.
-        for (const [key, residue] of this.#residueLabelResidues.entries()) {
-          if (existingRefs.has(residue.structureRef)) continue
-          this.#residueLabelResidues.delete(key)
-        }
-        for (const [key, residue] of this.#atomLabelResidues.entries()) {
-          if (existingRefs.has(residue.structureRef)) continue
-          this.#atomLabelResidues.delete(key)
-        }
+          // Keep state map clean when a structure was removed/reloaded.
+          for (const [key, residue] of this.#residueLabelResidues.entries()) {
+            if (existingRefs.has(residue.structureRef)) continue
+            this.#residueLabelResidues.delete(key)
+          }
+          for (const [key, residue] of this.#atomLabelResidues.entries()) {
+            if (existingRefs.has(residue.structureRef)) continue
+            this.#atomLabelResidues.delete(key)
+          }
 
-        // start of transaction
-        const update = this.#plugin.build()
+          // start of transaction
+          // const update = this.#plugin.build()
 
-        // Drop old overlays first; representation children are removed together.
-        for (const ref of this.#residueLabelOverlayComponentRefs.values()) {
-          update.delete(ref)
-        }
-        for (const ref of this.#atomLabelOverlayComponentRefs.values()) {
-          update.delete(ref)
-        }
-        this.#residueLabelOverlayComponentRefs.clear()
-        this.#atomLabelOverlayComponentRefs.clear()
+          // Drop old overlays first; representation children are removed together.
+          for (const ref of this.#residueLabelOverlayComponentRefs.values()) {
+            update.delete(ref)
+          }
+          for (const ref of this.#atomLabelOverlayComponentRefs.values()) {
+            update.delete(ref)
+          }
+          this.#residueLabelOverlayComponentRefs.clear()
+          this.#atomLabelOverlayComponentRefs.clear()
 
-        const residueBuckets = groupResidueReprKeysByStructure(
-          this.#residueLabelResidues.values(),
-        )
-        const atomBuckets = groupResidueReprKeysByStructure(
-          this.#atomLabelResidues.values(),
-        )
-
-        // Build one residue-label overlay per structure.
-        for (const [structureRef, residues] of residueBuckets.entries()) {
-          const targetStructure =
-            structureByRef.get(structureRef)?.cell.obj?.data
-          if (!targetStructure) continue
-          const expression = createResidueReprExpression(residues)
-          if (!expression) continue
-
-          const component = update
-            .to(structureRef)
-            .apply(StructureSelectionFromExpression, {
-              label: 'Vora Label Overlay Residue',
-              expression,
-            })
-
-          // Create repr params from plugin defaults to avoid missing/invalid theme params.
-          const reprParams = createStructureRepresentationParams(
-            this.#plugin,
-            targetStructure,
-            LabelResidueOverlayReprProps,
+          const residueBuckets = groupResidueReprKeysByStructure(
+            this.#residueLabelResidues.values(),
           )
-          component.apply(StructureRepresentation3D, reprParams)
-
-          this.#residueLabelOverlayComponentRefs.set(
-            structureRef,
-            component.ref,
+          const atomBuckets = groupResidueReprKeysByStructure(
+            this.#atomLabelResidues.values(),
           )
-        }
 
-        // Build one atom-label overlay per structure.
-        for (const [structureRef, residues] of atomBuckets.entries()) {
-          const targetStructure =
-            structureByRef.get(structureRef)?.cell.obj?.data
-          if (!targetStructure) continue
-          const expression = createResidueReprExpression(residues)
-          if (!expression) continue
+          // Build one residue-label overlay per structure.
+          for (const [structureRef, residues] of residueBuckets.entries()) {
+            const targetStructure =
+              structureByRef.get(structureRef)?.cell.obj?.data
+            if (!targetStructure) continue
+            const expression = createResidueReprExpression(residues)
+            if (!expression) continue
 
-          const component = update
-            .to(structureRef)
-            .apply(StructureSelectionFromExpression, {
-              label: 'Vora Label Overlay Atom',
-              expression,
-            })
+            const component = update
+              .to(structureRef)
+              .apply(StructureSelectionFromExpression, {
+                label: 'Vora Label Overlay Residue',
+                expression,
+              })
 
-          // Create repr params from plugin defaults to avoid missing/invalid theme params.
-          const reprParams = createStructureRepresentationParams(
-            this.#plugin,
-            targetStructure,
-            LabelAtomOverlayReprProps,
-          )
-          component.apply(StructureRepresentation3D, reprParams)
+            // Create repr params from plugin defaults to avoid missing/invalid theme params.
+            const reprParams = createStructureRepresentationParams(
+              this.#plugin,
+              targetStructure,
+              LabelResidueOverlayReprProps,
+            )
+            component.apply(StructureRepresentation3D, reprParams)
 
-          this.#atomLabelOverlayComponentRefs.set(structureRef, component.ref)
-        }
+            this.#residueLabelOverlayComponentRefs.set(
+              structureRef,
+              component.ref,
+            )
+          }
 
-        // commit transaction
-        await update.commit()
-      })
-      .catch(() => {
-        // rejected by queue cleared
-      })
+          // Build one atom-label overlay per structure.
+          for (const [structureRef, residues] of atomBuckets.entries()) {
+            const targetStructure =
+              structureByRef.get(structureRef)?.cell.obj?.data
+            if (!targetStructure) continue
+            const expression = createResidueReprExpression(residues)
+            if (!expression) continue
+
+            const component = update
+              .to(structureRef)
+              .apply(StructureSelectionFromExpression, {
+                label: 'Vora Label Overlay Atom',
+                expression,
+              })
+
+            // Create repr params from plugin defaults to avoid missing/invalid theme params.
+            const reprParams = createStructureRepresentationParams(
+              this.#plugin,
+              targetStructure,
+              LabelAtomOverlayReprProps,
+            )
+            component.apply(StructureRepresentation3D, reprParams)
+
+            this.#atomLabelOverlayComponentRefs.set(structureRef, component.ref)
+          }
+
+          // commit transaction
+          // await update.commit()
+        })
+        .catch(() => {
+          // rejected by queue cleared
+        })
+    })
   }
 
   async createEntryFromUrl(url: string) {
@@ -517,6 +754,23 @@ function residueReprKey(residue: ResidueReprKey) {
   return `${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`
 }
 
+function atomReprBucketKey(
+  structureRef: string,
+  kind: AtomReprKind,
+  hydrogenMode: AtomHydrogenMode,
+) {
+  return `${structureRef}:${kind}:${hydrogenMode}`
+}
+
+function isEmptyAtomReprStyle(style: AtomReprStyle) {
+  return (
+    style.repr == null &&
+    style.color == null &&
+    style.colorTarget == null &&
+    style.hydrogenMode == null
+  )
+}
+
 function groupResidueReprKeysByStructure(keys: Iterable<ResidueReprKey>) {
   // Bucket by structure so each structure gets one overlay component per label level.
   const grouped = new Map<string, ResidueReprKey[]>()
@@ -548,6 +802,121 @@ function createResidueReprExpression(residues: ResidueReprKey[]) {
   return residueExpressions.length === 1
     ? residueExpressions[0]
     : MS.struct.combinator.merge(residueExpressions)
+}
+
+function createResidueCarbonExpression(residues: ResidueReprKey[]) {
+  if (residues.length === 0) return undefined
+
+  // Carbon-only expression for per-residue overpaint layers.
+  const residueExpressions = residues.map((r) =>
+    MS.struct.generator.atomGroups({
+      'chain-test': MS.core.rel.eq([
+        MS.struct.atomProperty.macromolecular.auth_asym_id(),
+        r.chainId,
+      ]),
+      'residue-test': MS.core.rel.eq([
+        MS.struct.atomProperty.macromolecular.auth_seq_id(),
+        r.authSeqId,
+      ]),
+      'atom-test': MS.core.set.has([MS.set('C'), MS.acp('elementSymbol')]),
+    }),
+  )
+
+  return residueExpressions.length === 1
+    ? residueExpressions[0]
+    : MS.struct.combinator.merge(residueExpressions)
+}
+
+function createAtomReprProps(
+  kind: AtomReprKind,
+  hydrogenMode: AtomHydrogenMode,
+): StructureRepresentationBuiltInProps {
+  const props: StructureRepresentationBuiltInProps = structuredClone(
+    (() => {
+      switch (kind) {
+        case 'line':
+          return ReprProps.Line
+        case 'stick-very-thin':
+          return ReprProps.StickVeryThin
+        case 'stick-thin':
+          return ReprProps.StickThin
+        case 'stick-medium':
+          return ReprProps.StickMedium
+        case 'stick-thick':
+          return ReprProps.StickThick
+        case 'stick-very-thick':
+          return ReprProps.StickVeryThick
+        case 'ball-and-stick':
+          return ReprProps.BallAndStick
+        case 'spacefill':
+          return ReprProps.CPK
+      }
+    })(),
+  )
+
+  const useNonPolar = hydrogenMode === 'non-polar'
+  props.typeParams = {
+    ...(props.typeParams ?? {}),
+    ignoreHydrogens: useNonPolar,
+    ignoreHydrogensVariant: useNonPolar ? 'non-polar' : 'all',
+  }
+
+  return props
+}
+
+function buildAtomOverpaintLayers(
+  structure: Structure,
+  residues: ResidueReprKey[],
+  styles: Map<string, AtomReprStyle>,
+) {
+  const groupedByColor = new Map<
+    string,
+    {
+      color: Color
+      target: AtomColorTarget
+      residues: ResidueReprKey[]
+    }
+  >()
+
+  for (const residue of residues) {
+    const style = styles.get(residueReprKey(residue))
+    if (style?.color == null) continue
+
+    const target = style.colorTarget ?? 'all'
+    const key = `${style.color}:${target}`
+    const group = groupedByColor.get(key)
+    if (group) {
+      group.residues.push(residue)
+    } else {
+      groupedByColor.set(key, {
+        color: style.color,
+        target,
+        residues: [residue],
+      })
+    }
+  }
+
+  const layers: Array<{ bundle: any; color: Color; clear: boolean }> = []
+  for (const group of groupedByColor.values()) {
+    const expression =
+      group.target === 'carbon'
+        ? createResidueCarbonExpression(group.residues)
+        : createResidueReprExpression(group.residues)
+    if (!expression) continue
+
+    const { selection } = StructureQueryHelper.createAndRun(
+      structure,
+      expression,
+    )
+    const bundle = StructureElement.Bundle.fromSelection(selection)
+    layers.push({
+      bundle,
+      color: group.color,
+      clear: false,
+    })
+  }
+
+  return layers
 }
 
 function createHiddenResiduesSelection(
