@@ -22,6 +22,7 @@ import { VoraInteractionHighlightLabelManager } from './VoraInteractionHighlight
 
 export class VoraInteractionManager {
   readonly vm: VoraMolstar
+  #lastPrimaryClickLoci: Loci | null = null
 
   get #plugin() {
     return this.vm.plugin
@@ -589,6 +590,60 @@ export class VoraInteractionManager {
       return StructureElement.Loci.all(structure)
     } else {
       return selectorOrLoci
+    }
+  }
+
+  #logResidueComponentSelectionState = (loci: Loci) => {
+    const normalized = this.#normalizeLoci(loci)
+    if (normalized.kind !== 'element-loci') return
+
+    const matched = this.vm.managers.structure.entries
+      .flatMap((entry) => entry.models)
+      .flatMap((model) => [model.protein, model.nucleic])
+      .flatMap((entity) =>
+        entity.chains
+          .values()
+          .flatMap((chain) => chain.residues)
+          .toArray(),
+      )
+      .flatMap((residue) => {
+        const residueComp = residue.component?.data
+        if (residueComp == null) return []
+
+        const residueLociOnComp = Structure.toStructureElementLoci(residueComp)
+        const residueLociOnStructure = StructureElement.Loci.remap(
+          residueLociOnComp,
+          normalized.structure,
+        )
+
+        if (StructureElement.Loci.isEmpty(residueLociOnStructure)) return []
+        if (
+          !StructureElement.Loci.areIntersecting(
+            normalized,
+            residueLociOnStructure,
+          )
+        ) {
+          return []
+        }
+
+        return [
+          {
+            model: residue.model.exportName,
+            chain: residue.chain.chain,
+            residue: `${residue.residue.labelCompId}_${residue.residue.authSeqId}`,
+            selectionState: residue.selection.state,
+            componentRef:
+              residue.component.cell?.transform.ref ?? residue.component.ref,
+            componentCellState: residue.component.cell?.state,
+          },
+        ]
+      })
+
+    if (matched.length > 0) {
+      console.log(
+        '[VoraInteractionManager] residue click -> component select state',
+        matched,
+      )
     }
   }
 

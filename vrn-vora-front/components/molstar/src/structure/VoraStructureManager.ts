@@ -17,6 +17,17 @@ import {
 } from 'molstar/lib/mol-model/structure'
 import { VoraStructureSelectionQueries } from './query'
 import { PromiseQueue } from '../utils/PromiseQueue'
+import { MolScriptBuilder as MS } from 'molstar/lib/mol-script/language/builder'
+import {
+  StructureSelectionCategory,
+  StructureSelectionQuery,
+} from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
+
+export type ProteinNucleicHiddenResidueKey = {
+  structureRef: string
+  chainId: string
+  authSeqId: number
+}
 
 export class VoraStructureManager {
   readonly vm: VoraMolstar
@@ -35,6 +46,11 @@ export class VoraStructureManager {
   readonly proteinNucleicCartoonReprAdded = new Subject<void>()
 
   #entryCreatedCount = 0
+  readonly #themeQueue = new PromiseQueue()
+  readonly #proteinNucleicHiddenResidues = new Map<
+    string,
+    ProteinNucleicHiddenResidueKey
+  >()
 
   get #plugin() {
     return this.vm.plugin
@@ -55,21 +71,63 @@ export class VoraStructureManager {
       this.changed.next(null)
     })
 
-    const pg = new PromiseQueue()
-
     merge(
       this.changed,
       this.proteinNucleicReprAlpha.pipe(distinctUntilChanged()),
       this.proteinNucleicCartoonReprAdded,
       this.interaction.enabled.pipe(distinctUntilChanged()),
     ).subscribe(() => {
-      pg.clear()
+      void this.reapplyProteinNucleicTransparency()
+    })
+  }
 
-      pg.enqueue(async () => {
+  addProteinNucleicHiddenResidues(
+    residues: Iterable<ProteinNucleicHiddenResidueKey>,
+  ) {
+    let changed = false
+    for (const residue of residues) {
+      const key = residueToKey(residue)
+      if (this.#proteinNucleicHiddenResidues.has(key)) continue
+      this.#proteinNucleicHiddenResidues.set(key, residue)
+      changed = true
+    }
+
+    return changed
+  }
+
+  removeProteinNucleicHiddenResidues(
+    residues: Iterable<ProteinNucleicHiddenResidueKey>,
+  ) {
+    let changed = false
+    for (const residue of residues) {
+      const key = residueToKey(residue)
+      if (!this.#proteinNucleicHiddenResidues.delete(key)) continue
+      changed = true
+    }
+
+    return changed
+  }
+
+  clearProteinNucleicHiddenResidues() {
+    if (this.#proteinNucleicHiddenResidues.size === 0) return false
+    this.#proteinNucleicHiddenResidues.clear()
+    return true
+  }
+
+  getProteinNucleicHiddenResidues() {
+    return [...this.#proteinNucleicHiddenResidues.values()]
+  }
+
+  async reapplyProteinNucleicTransparency() {
+    this.#themeQueue.clear()
+    await this.#themeQueue
+      .enqueue(async () => {
         const exists =
           this.#plugin.managers.structure.hierarchy.current.structures.filter(
             (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
           )
+
+        // 1) reset cartoon transparency by alpha for all protein/nucleic.
         await this.#plugin.managers.structure.component.applyTheme(
           {
             action: {
@@ -79,19 +137,53 @@ export class VoraStructureManager {
               },
             },
             representations: ['cartoon'],
-            selection: VoraStructureSelectionQueries.ProteinNucleic, // only protein
+            selection: VoraStructureSelectionQueries.ProteinNucleic,
           },
           exists,
         )
+
+        // 2) rebuild from the full hidden residue set and apply full transparency.
+        if (this.#proteinNucleicHiddenResidues.size > 0) {
+          const structureByRef = new Map(
+            exists.map((s) => [s.cell.transform.ref, s] as const),
+          )
+
+          const grouped = new Map<string, ProteinNucleicHiddenResidueKey[]>()
+          for (const residue of this.#proteinNucleicHiddenResidues.values()) {
+            if (!structureByRef.has(residue.structureRef)) continue
+
+            const bucket = grouped.get(residue.structureRef)
+            if (bucket) bucket.push(residue)
+            else grouped.set(residue.structureRef, [residue])
+          }
+
+          for (const [structureRef, residues] of grouped.entries()) {
+            const target = structureByRef.get(structureRef)
+            if (!target) continue
+
+            const selection = createHiddenResiduesSelection(residues)
+            await this.#plugin.managers.structure.component.applyTheme(
+              {
+                action: {
+                  name: 'transparency',
+                  params: { value: 1 },
+                },
+                representations: ['cartoon'],
+                selection,
+              },
+              [target],
+            )
+          }
+        }
 
         await this.interaction.clearInteractions().then(() => {
           if (this.interaction.enabled.value)
             return this.interaction.showIncludedLigandsInteractions()
         })
-      }).catch(() => {
+      })
+      .catch(() => {
         // rejected by queue cleared
       })
-    })
   }
 
   async createEntryFromUrl(url: string) {
@@ -244,6 +336,40 @@ export class VoraStructureManager {
 
     return false
   }
+}
+
+function residueToKey(residue: ProteinNucleicHiddenResidueKey) {
+  return `${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`
+}
+
+function createHiddenResiduesSelection(
+  residues: ProteinNucleicHiddenResidueKey[],
+) {
+  const residueSelections = residues.map((r) =>
+    MS.struct.generator.atomGroups({
+      'chain-test': MS.core.rel.eq([
+        MS.struct.atomProperty.macromolecular.auth_asym_id(),
+        r.chainId,
+      ]),
+      'residue-test': MS.core.rel.eq([
+        MS.struct.atomProperty.macromolecular.auth_seq_id(),
+        r.authSeqId,
+      ]),
+    }),
+  )
+
+  const expression =
+    residueSelections.length === 1
+      ? residueSelections[0]!
+      : MS.struct.combinator.merge(residueSelections)
+
+  return StructureSelectionQuery(
+    'Hidden Protein/Nucleic Residues',
+    expression,
+    {
+      category: StructureSelectionCategory.Type,
+    },
+  )
 }
 
 function convertToChemicalExtension(ext: string) {

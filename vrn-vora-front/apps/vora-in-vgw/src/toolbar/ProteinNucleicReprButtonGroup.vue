@@ -9,6 +9,7 @@ import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/
 import { Color } from 'molstar/lib/mol-util/color'
 import {
   BasicColors,
+  type ProteinNucleicHiddenResidueKey,
   VoraSSQOperators,
   VoraStructureSelectionQueries,
 } from '@vrn-vora-front/components-molstar'
@@ -40,16 +41,6 @@ function getSelection() {
     : VoraStructureSelectionQueries.ProteinNucleic
 }
 
-function getVoraProteinNucleicEntity() {
-  const entities = vm$.includedModels
-    .flatMap((m) => m.allEntities)
-    .filter((e) => e.type === 'protein' || e.type === 'nucleic')
-
-  return vm$.vm!.managers.interaction.anySelection.value
-    ? entities.filter((e) => e.selection.state !== 'none')
-    : entities
-}
-
 function getVoraProteinNucleicResidues() {
   const allProteinNucleicResidues = vm$.includedModels
     .flatMap((m) => [
@@ -63,53 +54,49 @@ function getVoraProteinNucleicResidues() {
     : allProteinNucleicResidues
 }
 
-function off() {
-  const entities = getVoraProteinNucleicEntity()
-  console.log(entities)
-
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
-    for (const e of entities) {
-      e.clearRepr(update)
-    }
-  })
-
-  // const residues = getVoraProteinNucleicResidues()
-  // if (residues.length === 0) return
-
-  // for (const r of residues) {
-  //   r.offRepr('cartoon')
-  // }
+type ProteinNucleicResidueLike = {
+  model: { structure: { ref: string } }
+  residue: { chain: string; authSeqId: number }
 }
 
-function on() {
-  const entities = getVoraProteinNucleicEntity()
-  console.log(entities)
+function toHiddenResidueKey(
+  residue: ProteinNucleicResidueLike,
+): ProteinNucleicHiddenResidueKey {
+  return {
+    structureRef: residue.model.structure.ref,
+    chainId: residue.residue.chain,
+    authSeqId: residue.residue.authSeqId,
+  }
+}
 
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
-    for (const e of entities) {
-      e.buildDefaultRepr(update)
-    }
-  })
+async function off() {
+  const residues = getVoraProteinNucleicResidues()
+  if (residues.length === 0) return
 
-  // const residues = getVoraProteinNucleicResidues()
-  // if (residues.length === 0) return
+  const structureManager = vm$.vm!.managers.structure
+  structureManager.addProteinNucleicHiddenResidues(
+    residues.map(toHiddenResidueKey),
+  )
+  await structureManager.reapplyProteinNucleicTransparency()
+}
 
-  // vm$.vm!.managers.camera.updateOnPaused((update) => {
-  //   const hasCartoons = []
-  //   const noCartoons = []
-  //   for (const r of residues) {
-  //     if (r.representations.has('cartoon')) hasCartoons.push(r)
-  //     else noCartoons.push(r)
-  //   }
+async function on() {
+  const structureManager = vm$.vm!.managers.structure
+  const isSelecting = vm$.vm!.managers.interaction.anySelection.value
 
-  //   for (const r of hasCartoons) {
-  //     const repr = r.representations.get('cartoon')!
-  //     vm$.vm!.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
-  //   }
-  //   for (const r of noCartoons) {
-  //     r.buildCartoonRepr(update)
-  //   }
-  // })
+  if (!isSelecting) {
+    structureManager.clearProteinNucleicHiddenResidues()
+    await structureManager.reapplyProteinNucleicTransparency()
+    return
+  }
+
+  const residues = getVoraProteinNucleicResidues()
+  if (residues.length === 0) return
+
+  structureManager.removeProteinNucleicHiddenResidues(
+    residues.map(toHiddenResidueKey),
+  )
+  await structureManager.reapplyProteinNucleicTransparency()
 }
 
 const [show, toggle] = useToggle()
