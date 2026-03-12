@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../voramolstar/store'
+import type { ResidueReprKey } from '@vrn-vora-front/components-molstar'
 
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
@@ -23,37 +24,48 @@ function getResidues() {
     : allResidues
 }
 
-function turnOffLabel() {
-  const residues = getResidues()
-  if (residues.length === 0) return
+type ResidueLike = {
+  model: { structure: { ref: string } }
+  residue: { chain: string; authSeqId: number }
+}
 
-  for (const r of residues) {
-    r.offRepr('vora-label-chain')
-    r.offRepr('vora-label-residue')
-    r.offRepr('vora-label-element')
+function toResidueReprKey(residue: ResidueLike): ResidueReprKey {
+  // Key format matches manager-side overlay state maps.
+  return {
+    structureRef: residue.model.structure.ref,
+    chainId: residue.residue.chain,
+    authSeqId: residue.residue.authSeqId,
   }
 }
 
-function turnOnResidueLabel() {
+async function turnOffLabel() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildLabelRepr(update, 'residue')
-    }
-  })
+  const structureManager = vm.managers.structure
+  // Remove both label levels, then rebuild overlays from full state.
+  structureManager.removeLabels(residues.map(toResidueReprKey))
+  await structureManager.reapplyLabels()
 }
 
-function turnOnAtomLabel() {
+async function turnOnResidueLabel() {
   const residues = getResidues()
   if (residues.length === 0) return
 
-  vm.managers.camera.updateOnPaused((update) => {
-    for (const r of residues) {
-      r.buildLabelRepr(update, 'element')
-    }
-  })
+  const structureManager = vm.managers.structure
+  // Add residue label targets, then rebuild overlays from full state.
+  structureManager.addResidueLabels(residues.map(toResidueReprKey))
+  await structureManager.reapplyLabels()
+}
+
+async function turnOnAtomLabel() {
+  const residues = getResidues()
+  if (residues.length === 0) return
+
+  const structureManager = vm.managers.structure
+  // Add atom label targets, then rebuild overlays from full state.
+  structureManager.addAtomLabels(residues.map(toResidueReprKey))
+  await structureManager.reapplyLabels()
 }
 </script>
 

@@ -22,8 +22,21 @@ import {
   StructureSelectionCategory,
   StructureSelectionQuery,
 } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
+import { StructureSelectionFromExpression } from 'molstar/lib/mol-plugin-state/transforms/model'
+import {
+  createStructureRepresentationParams,
+  type StructureRepresentationBuiltInProps,
+} from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
+import { StructureRepresentation3D } from 'molstar/lib/mol-plugin-state/transforms/representation'
 
 export type ProteinNucleicHiddenResidueKey = {
+  structureRef: string
+  chainId: string
+  authSeqId: number
+}
+
+export type ResidueReprKey = {
+  // Identify a residue across multi-structure sessions.
   structureRef: string
   chainId: string
   authSeqId: number
@@ -47,10 +60,17 @@ export class VoraStructureManager {
 
   #entryCreatedCount = 0
   readonly #themeQueue = new PromiseQueue()
+  // Separate queue so label rebuild and protein/nucleic transparency rebuild do not cancel each other.
+  readonly #labelQueue = new PromiseQueue()
   readonly #proteinNucleicHiddenResidues = new Map<
     string,
     ProteinNucleicHiddenResidueKey
   >()
+  readonly #residueLabelResidues = new Map<string, ResidueReprKey>()
+  readonly #atomLabelResidues = new Map<string, ResidueReprKey>()
+  // One overlay component per structure for each label level.
+  readonly #residueLabelOverlayComponentRefs = new Map<string, string>()
+  readonly #atomLabelOverlayComponentRefs = new Map<string, string>()
 
   get #plugin() {
     return this.vm.plugin
@@ -180,6 +200,157 @@ export class VoraStructureManager {
           if (this.interaction.enabled.value)
             return this.interaction.showIncludedLigandsInteractions()
         })
+      })
+      .catch(() => {
+        // rejected by queue cleared
+      })
+  }
+
+  addResidueLabels(residues: Iterable<ResidueReprKey>) {
+    let changed = false
+    for (const residue of residues) {
+      const key = residueReprKey(residue)
+      if (this.#residueLabelResidues.has(key)) continue
+      this.#residueLabelResidues.set(key, residue)
+      changed = true
+    }
+    return changed
+  }
+
+  addAtomLabels(residues: Iterable<ResidueReprKey>) {
+    let changed = false
+    for (const residue of residues) {
+      const key = residueReprKey(residue)
+      if (this.#atomLabelResidues.has(key)) continue
+      this.#atomLabelResidues.set(key, residue)
+      changed = true
+    }
+    return changed
+  }
+
+  removeLabels(residues: Iterable<ResidueReprKey>) {
+    let changed = false
+    for (const residue of residues) {
+      const key = residueReprKey(residue)
+      if (this.#residueLabelResidues.delete(key)) changed = true
+      if (this.#atomLabelResidues.delete(key)) changed = true
+    }
+    return changed
+  }
+
+  clearAllLabels() {
+    if (
+      this.#residueLabelResidues.size === 0 &&
+      this.#atomLabelResidues.size === 0
+    )
+      return false
+
+    this.#residueLabelResidues.clear()
+    this.#atomLabelResidues.clear()
+    return true
+  }
+
+  async reapplyLabels() {
+    // Rebuild policy: always clear + rebuild from the current full sets.
+    this.#labelQueue.clear()
+    await this.#labelQueue
+      .enqueue(async () => {
+        const structures =
+          this.#plugin.managers.structure.hierarchy.current.structures.filter(
+            (s) => this.#plugin.state.data.cells.has(s.cell.transform.ref),
+          )
+        const structureByRef = new Map(
+          structures.map((s) => [s.cell.transform.ref, s] as const),
+        )
+        const existingRefs = new Set(structureByRef.keys())
+
+        // Keep state map clean when a structure was removed/reloaded.
+        for (const [key, residue] of this.#residueLabelResidues.entries()) {
+          if (existingRefs.has(residue.structureRef)) continue
+          this.#residueLabelResidues.delete(key)
+        }
+        for (const [key, residue] of this.#atomLabelResidues.entries()) {
+          if (existingRefs.has(residue.structureRef)) continue
+          this.#atomLabelResidues.delete(key)
+        }
+
+        // start of transaction
+        const update = this.#plugin.build()
+
+        // Drop old overlays first; representation children are removed together.
+        for (const ref of this.#residueLabelOverlayComponentRefs.values()) {
+          update.delete(ref)
+        }
+        for (const ref of this.#atomLabelOverlayComponentRefs.values()) {
+          update.delete(ref)
+        }
+        this.#residueLabelOverlayComponentRefs.clear()
+        this.#atomLabelOverlayComponentRefs.clear()
+
+        const residueBuckets = groupResidueReprKeysByStructure(
+          this.#residueLabelResidues.values(),
+        )
+        const atomBuckets = groupResidueReprKeysByStructure(
+          this.#atomLabelResidues.values(),
+        )
+
+        // Build one residue-label overlay per structure.
+        for (const [structureRef, residues] of residueBuckets.entries()) {
+          const targetStructure =
+            structureByRef.get(structureRef)?.cell.obj?.data
+          if (!targetStructure) continue
+          const expression = createResidueReprExpression(residues)
+          if (!expression) continue
+
+          const component = update
+            .to(structureRef)
+            .apply(StructureSelectionFromExpression, {
+              label: 'Vora Label Overlay Residue',
+              expression,
+            })
+
+          // Create repr params from plugin defaults to avoid missing/invalid theme params.
+          const reprParams = createStructureRepresentationParams(
+            this.#plugin,
+            targetStructure,
+            LabelResidueOverlayReprProps,
+          )
+          component.apply(StructureRepresentation3D, reprParams)
+
+          this.#residueLabelOverlayComponentRefs.set(
+            structureRef,
+            component.ref,
+          )
+        }
+
+        // Build one atom-label overlay per structure.
+        for (const [structureRef, residues] of atomBuckets.entries()) {
+          const targetStructure =
+            structureByRef.get(structureRef)?.cell.obj?.data
+          if (!targetStructure) continue
+          const expression = createResidueReprExpression(residues)
+          if (!expression) continue
+
+          const component = update
+            .to(structureRef)
+            .apply(StructureSelectionFromExpression, {
+              label: 'Vora Label Overlay Atom',
+              expression,
+            })
+
+          // Create repr params from plugin defaults to avoid missing/invalid theme params.
+          const reprParams = createStructureRepresentationParams(
+            this.#plugin,
+            targetStructure,
+            LabelAtomOverlayReprProps,
+          )
+          component.apply(StructureRepresentation3D, reprParams)
+
+          this.#atomLabelOverlayComponentRefs.set(structureRef, component.ref)
+        }
+
+        // commit transaction
+        await update.commit()
       })
       .catch(() => {
         // rejected by queue cleared
@@ -342,6 +513,43 @@ function residueToKey(residue: ProteinNucleicHiddenResidueKey) {
   return `${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`
 }
 
+function residueReprKey(residue: ResidueReprKey) {
+  return `${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`
+}
+
+function groupResidueReprKeysByStructure(keys: Iterable<ResidueReprKey>) {
+  // Bucket by structure so each structure gets one overlay component per label level.
+  const grouped = new Map<string, ResidueReprKey[]>()
+  for (const key of keys) {
+    const bucket = grouped.get(key.structureRef)
+    if (bucket) bucket.push(key)
+    else grouped.set(key.structureRef, [key])
+  }
+  return grouped
+}
+
+function createResidueReprExpression(residues: ResidueReprKey[]) {
+  if (residues.length === 0) return undefined
+
+  // Build a union expression of residue predicates.
+  const residueExpressions = residues.map((r) =>
+    MS.struct.generator.atomGroups({
+      'chain-test': MS.core.rel.eq([
+        MS.struct.atomProperty.macromolecular.auth_asym_id(),
+        r.chainId,
+      ]),
+      'residue-test': MS.core.rel.eq([
+        MS.struct.atomProperty.macromolecular.auth_seq_id(),
+        r.authSeqId,
+      ]),
+    }),
+  )
+
+  return residueExpressions.length === 1
+    ? residueExpressions[0]
+    : MS.struct.combinator.merge(residueExpressions)
+}
+
 function createHiddenResiduesSelection(
   residues: ProteinNucleicHiddenResidueKey[],
 ) {
@@ -370,6 +578,22 @@ function createHiddenResiduesSelection(
       category: StructureSelectionCategory.Type,
     },
   )
+}
+
+const LabelResidueOverlayReprProps: StructureRepresentationBuiltInProps = {
+  // Label text on residue center.
+  type: 'label',
+  typeParams: {
+    level: 'residue',
+  },
+}
+
+const LabelAtomOverlayReprProps: StructureRepresentationBuiltInProps = {
+  // Label text on atom level.
+  type: 'label',
+  typeParams: {
+    level: 'element',
+  },
 }
 
 function convertToChemicalExtension(ext: string) {
