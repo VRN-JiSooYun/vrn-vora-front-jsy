@@ -183,11 +183,7 @@ function getRowsFromChain(
   if (chain.model.isChainDeleted(chain.chain)) {
     return []
   }
-
-  const visibleResidues = chain.residues.filter(
-    (residue) => !chain.model.isResidueDeleted(residue.residue),
-  )
-  if (visibleResidues.length === 0) {
+  if (!chain.model.hasVisibleResiduesInChain(chain.chain, chain.residueCount)) {
     return []
   }
 
@@ -203,6 +199,12 @@ function getRowsFromChain(
   if (chainRow.isCollapsed) {
     return [chainRow]
   } else {
+    const visibleResidues = chain.residues.filter(
+      (residue) => !chain.model.isResidueDeleted(residue.residue),
+    )
+    if (visibleResidues.length === 0) {
+      return [chainRow]
+    }
     const rowsFromResidue = visibleResidues.flatMap((r) =>
       getRowsFromResidue(r, entryTarget),
     )

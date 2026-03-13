@@ -1,9 +1,11 @@
-import { computed, onScopeDispose, shallowRef, watch } from 'vue'
+import { computed, nextTick, onScopeDispose, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { defineStore } from 'pinia'
 import { useLocalStorage, whenever } from '@vueuse/core'
 import type {
   VoraMolstar,
+  VoraModelDeleteHistorySnapshot,
+  VoraModelSessionSnapshot,
   VoraStructureEntry,
 } from '@vrn-vora-front/components-molstar'
 import { useNotificationStore } from '../notification/store'
@@ -14,11 +16,222 @@ type Recent =
   | [type: 'minkyspick', category: string, detail: string]
   | [type: 'rcsb', code: string]
 type DeleteScope = 'atom' | 'residue' | 'chain'
+type SessionHistorySnapshot = {
+  modelRefs: string[]
+  models: {
+    ref: string
+    label: string
+    snapshot: VoraModelSessionSnapshot
+  }[]
+}
+type SessionHistoryExternalState = {
+  pinnedRefs: string[]
+}
+type SessionHistoryModelDelta = {
+  ref: string
+  label: string
+  before: VoraModelSessionSnapshot
+  after: VoraModelSessionSnapshot
+}
+type PerfSnapshot = {
+  label: string
+  capturedAt: string
+  jsHeapUsedSize: number | null
+  historyLength: number
+  historyIndex: number
+  perfStats: ReturnType<VoraMolstar['managers']['structure']['getPerfStats']> | null
+  models: {
+    ref: string
+    label: string
+    visible: boolean
+  }[]
+}
+type SessionHistoryCapturedModelState = {
+  ref: string
+  label: string
+  signature: string
+  snapshot: VoraModelSessionSnapshot
+}
+type AtomColorHistoryCapturedModelState = {
+  ref: string
+  label: string
+  signature: string
+  atomColors: VoraModelSessionSnapshot['atomColors']
+}
+type DeleteHistoryCapturedModelState = {
+  ref: string
+  label: string
+  signature: string
+  deleted: VoraModelDeleteHistorySnapshot
+}
+type PolymerCartoonColorHistoryCapturedModelState = {
+  ref: string
+  label: string
+  signature: string
+  polymerCartoonColors: VoraModelSessionSnapshot['polymerCartoonColors']
+}
+type SessionHistoryBaselineEntry = {
+  id: number
+  label: string
+  detail?: string
+  createdAt: number
+  kind: 'baseline'
+  modelRefs: string[]
+  snapshot: SessionHistorySnapshot
+  externalState: SessionHistoryExternalState
+}
+type SessionHistoryDeltaEntry = {
+  id: number
+  label: string
+  detail?: string
+  createdAt: number
+  kind: 'delta'
+  modelRefs: string[]
+  deltas: SessionHistoryModelDelta[]
+  externalBefore: SessionHistoryExternalState
+  externalAfter: SessionHistoryExternalState
+}
+type AtomColorHistoryEntry = {
+  id: number
+  label: string
+  detail?: string
+  createdAt: number
+  kind: 'atom-color'
+  modelRefs: string[]
+  deltas: {
+    ref: string
+    label: string
+    before: VoraModelSessionSnapshot['atomColors']
+    after: VoraModelSessionSnapshot['atomColors']
+  }[]
+}
+type DeleteHistoryEntry = {
+  id: number
+  label: string
+  detail?: string
+  createdAt: number
+  kind: 'delete'
+  modelRefs: string[]
+  deltas: {
+    ref: string
+    label: string
+    before: VoraModelDeleteHistorySnapshot
+    after: VoraModelDeleteHistorySnapshot
+  }[]
+}
+type PolymerCartoonColorHistoryEntry = {
+  id: number
+  label: string
+  detail?: string
+  createdAt: number
+  kind: 'polymer-color'
+  modelRefs: string[]
+  deltas: {
+    ref: string
+    label: string
+    before: VoraModelSessionSnapshot['polymerCartoonColors']
+    after: VoraModelSessionSnapshot['polymerCartoonColors']
+  }[]
+}
+type SessionHistoryEntry =
+  | SessionHistoryBaselineEntry
+  | SessionHistoryDeltaEntry
+  | DeleteHistoryEntry
+  | AtomColorHistoryEntry
+  | PolymerCartoonColorHistoryEntry
+
+type SessionHistoryListEntry = SessionHistoryEntry & {
+  index: number
+  active: boolean
+  title: string
+  detail: string
+}
 
 const MAX_RECENTS = 20
+const MAX_SESSION_HISTORY = 50
 const READONLY_OVERLAY_CHAIN_THRESHOLD = 30
 const READONLY_OVERLAY_RESIDUE_THRESHOLD = 3000
 const READONLY_OVERLAY_ATOM_THRESHOLD = 30000
+
+function normalizeHistoryLabel(label: string) {
+  switch (label) {
+    case '현재 상태':
+      return 'Current state'
+    case '구조 상태 변경':
+      return 'Structure set changed'
+    case '세션 초기화':
+      return 'Session reset'
+    case '구조 로드':
+      return 'Structure loaded'
+    case '모델 표시 전환':
+      return 'Toggle model visibility'
+    case '모델 표시 범위 확장':
+      return 'Expand visible model range'
+    case '모델 고정 표시':
+      return 'Pin model visibility'
+    case '모델 고정 해제':
+      return 'Unpin model visibility'
+    case '모델 단독 표시':
+      return 'Show only model'
+    case '모델 첫 행으로 이동':
+      return 'Move model to first'
+    case '모델 위로 이동':
+      return 'Move model up'
+    case '모델 아래로 이동':
+      return 'Move model down'
+    case '모델 마지막 행으로 이동':
+      return 'Move model to last'
+    case '라벨 끄기':
+      return 'Labels off'
+    case '라벨 residue':
+      return 'Residue labels'
+    case '라벨 element':
+      return 'Element labels'
+    case '원자 표현 끄기':
+      return 'Atom repr off'
+    case '원자 표현 line':
+      return 'Atom repr line'
+    case '원자 표현 ball-and-stick':
+      return 'Atom repr ball-and-stick'
+    case '원자 표현 spacefill':
+      return 'Atom repr spacefill'
+    case '원자 색상 변경':
+      return 'Atom color change'
+    case '원자 색상 초기화':
+      return 'Atom color reset'
+    case 'Protein/Nucleic 색상 변경':
+      return 'Polymer color change'
+    default: {
+      const stick = label.match(/^원자 표현 stick \((.+)\)$/)
+      if (stick) return `Atom repr stick (${stick[1]})`
+
+      const deletion = label.match(/^삭제 \((atom|residue|chain)\)$/)
+      if (deletion) return `Delete (${deletion[1]})`
+
+      const treeModel = label.match(/^트리 모델 (표시|숨김)$/)
+      if (treeModel) {
+        return `Tree model ${treeModel[1] === '표시' ? 'show' : 'hide'}`
+      }
+
+      const treeEntity = label.match(/^트리 엔티티 (표시|숨김)$/)
+      if (treeEntity) {
+        return `Tree entity ${treeEntity[1] === '표시' ? 'show' : 'hide'}`
+      }
+
+      const treeChain = label.match(/^트리 체인 (표시|숨김)$/)
+      if (treeChain) {
+        return `Tree chain ${treeChain[1] === '표시' ? 'show' : 'hide'}`
+      }
+
+      const treeResidue = label.match(/^트리 residue (표시|숨김)$/)
+      if (treeResidue) {
+        return `Tree residue ${treeResidue[1] === '표시' ? 'show' : 'hide'}`
+      }
+
+      return label
+    }
+  }
+}
 
 export const useVoraMolstar = defineStore('voramolstar', () => {
   const largeStructureMode = computed(() => 'auto' as const)
@@ -35,6 +248,18 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
 
   const vmRef = shallowRef<VoraMolstar>()
   const preferredDeleteScope = shallowRef<DeleteScope | null>(null)
+  const sessionHistory = shallowRef<SessionHistoryEntry[]>([])
+  const sessionHistoryIndex = shallowRef(-1)
+  const historyApplying = shallowRef(false)
+  const beforeHistoryActionHandlers = new Set<() => Promise<void> | void>()
+  const externalHistoryStateProviders = new Set<
+    () => SessionHistoryExternalState | undefined
+  >()
+  const externalHistoryStateAppliers = new Set<
+    (state: SessionHistoryExternalState) => Promise<void> | void
+  >()
+  let historySequence = 0
+  let beforeHistoryActionFlushDepth = 0
   const includeBusy = shallowRef(false)
   let includeBusyCount = 0
   const INCLUDE_BUSY_MIN_VISIBLE_MS = 180
@@ -58,6 +283,91 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     }
   }
 
+  function capturePerfSnapshot(label: string): PerfSnapshot {
+    const vm = vmRef.value
+    const perfMemory =
+      typeof performance !== 'undefined' && 'memory' in performance
+        ? (performance.memory as { usedJSHeapSize?: number })
+        : undefined
+    return {
+      label,
+      capturedAt: new Date().toISOString(),
+      jsHeapUsedSize: perfMemory?.usedJSHeapSize ?? null,
+      historyLength: sessionHistory.value.length,
+      historyIndex: sessionHistoryIndex.value,
+      perfStats: vm?.managers.structure.getPerfStats() ?? null,
+      models: models.value.map((model) => ({
+        ref: model.model.ref,
+        label: model.label,
+        visible: model.modelVisible,
+      })),
+    }
+  }
+
+  function getHistoryModelSummary(modelRefs: string[]): string {
+    const refs = Array.from(new Set(modelRefs)).filter((ref) => ref.length > 0)
+    if (refs.length === 0) return 'No model target'
+
+    const labels = refs
+      .map((ref) => models.value.find((model) => model.model.ref === ref)?.label)
+      .filter((label): label is string => label != null)
+
+    const firstLabel = labels[0]
+    if (labels.length === 0) return `${refs.length} model${refs.length > 1 ? 's' : ''}`
+    if (firstLabel == null) return `${labels.length} models`
+    if (labels.length === 1) return firstLabel
+    return `${firstLabel} +${labels.length - 1} more`
+  }
+
+  function toSessionHistoryListEntry(
+    entry: SessionHistoryEntry,
+    index: number,
+  ): SessionHistoryListEntry {
+    return {
+      ...entry,
+      index,
+      active: index === sessionHistoryIndex.value,
+      title: normalizeHistoryLabel(entry.label),
+      detail: entry.detail ?? getHistoryModelSummary(entry.modelRefs),
+    }
+  }
+
+  async function measurePerfAction<T>(
+    label: string,
+    action: () => Promise<T> | T,
+  ) {
+    const before = capturePerfSnapshot(`${label}:before`)
+    const startedAt = performance.now()
+    const result = await action()
+    const finishedAt = performance.now()
+    const after = capturePerfSnapshot(`${label}:after`)
+
+    return {
+      label,
+      durationMs: finishedAt - startedAt,
+      before,
+      after,
+      jsHeapDelta:
+        before.jsHeapUsedSize == null || after.jsHeapUsedSize == null
+          ? null
+          : after.jsHeapUsedSize - before.jsHeapUsedSize,
+      result,
+    }
+  }
+
+  async function waitForBusyPaint() {
+    await nextTick()
+    await new Promise<void>((resolve) => {
+      setTimeout(() => resolve(), 0)
+    })
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve())
+    })
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve())
+    })
+  }
+
   const readonlyOverlay = shallowRef<{
     pdbId: string
     chainCount: number
@@ -74,6 +384,12 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       window.plugin = vm.plugin
       // @ts-expect-error
       window.vs = useVoraMolstar()
+      // @ts-expect-error for debugging purpose
+      window.vperf = {
+        capture: (label = 'manual') => useVoraMolstar().capturePerfSnapshot(label),
+        measure: <T>(label: string, action: () => Promise<T> | T) =>
+          useVoraMolstar().measurePerfAction(label, action),
+      }
     }
   }
   function whenVMReady(
@@ -317,16 +633,620 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
           }
         }),
       )
-      subscription.add(
-        vm.plugin.managers.structure.selection.events.changed.subscribe(() => {
-          preferredDeleteScope.value = null
-        }),
-      )
       return subscription
     })(),
   )
 
   const models = computed(() => entries.value.flatMap((e) => e.models))
+
+  function captureSessionSnapshot(): SessionHistorySnapshot {
+    const snapshotModels = models.value
+      .map((model) => ({
+        ref: model.model.ref,
+        label: model.label,
+        snapshot: model.captureSessionSnapshot(),
+      }))
+      .sort((a, b) => a.ref.localeCompare(b.ref))
+
+    return {
+      modelRefs: snapshotModels.map((model) => model.ref),
+      models: snapshotModels,
+    }
+  }
+
+  function currentModelRefsSignature() {
+    return models.value
+      .map((model) => model.model.ref)
+      .sort((a, b) => a.localeCompare(b))
+      .join('|')
+  }
+
+  function captureExternalHistoryState(): SessionHistoryExternalState {
+    const pinnedRefs = new Set<string>()
+    for (const provider of externalHistoryStateProviders) {
+      const state = provider()
+      if (state == null) continue
+      for (const ref of state.pinnedRefs) {
+        if (ref.length > 0) pinnedRefs.add(ref)
+      }
+    }
+    return {
+      pinnedRefs: [...pinnedRefs].sort((a, b) => a.localeCompare(b)),
+    }
+  }
+
+  function externalHistoryStateKey(state: SessionHistoryExternalState) {
+    return state.pinnedRefs.join('|')
+  }
+
+  async function applyExternalHistoryState(state: SessionHistoryExternalState) {
+    for (const apply of externalHistoryStateAppliers) {
+      await apply(state)
+    }
+  }
+
+  function resolveHistoryTargetModels(
+    options?: {
+      modelRefs?: string[] | (() => string[])
+    },
+  ) {
+    const refs =
+      typeof options?.modelRefs === 'function'
+        ? options.modelRefs()
+        : options?.modelRefs
+    if (refs == null || refs.length === 0) return models.value
+
+    const refsSet = new Set(refs)
+    return models.value.filter((model) => refsSet.has(model.model.ref))
+  }
+
+  function captureModelHistoryStates(
+    targetModels: typeof models.value,
+  ): SessionHistoryCapturedModelState[] {
+    return targetModels.map((model) => ({
+      ref: model.model.ref,
+      label: model.label,
+      signature: model.captureSessionSignature(),
+      snapshot: model.captureSessionSnapshot(),
+    }))
+  }
+
+  function captureAtomColorHistoryStates(
+    targetModels: typeof models.value,
+  ): AtomColorHistoryCapturedModelState[] {
+    return targetModels.map((model) => ({
+      ref: model.model.ref,
+      label: model.label,
+      signature: model.captureAtomColorHistorySignature(),
+      atomColors: model.captureAtomColorHistorySnapshot(),
+    }))
+  }
+
+  function captureDeleteHistoryStates(
+    targetModels: typeof models.value,
+  ): DeleteHistoryCapturedModelState[] {
+    return targetModels.map((model) => ({
+      ref: model.model.ref,
+      label: model.label,
+      signature: model.captureDeleteHistorySignature(),
+      deleted: model.captureDeleteHistorySnapshot(),
+    }))
+  }
+
+  function capturePolymerCartoonColorHistoryStates(
+    targetModels: typeof models.value,
+  ): PolymerCartoonColorHistoryCapturedModelState[] {
+    return targetModels.map((model) => ({
+      ref: model.model.ref,
+      label: model.label,
+      signature: model.capturePolymerCartoonColorHistorySignature(),
+      polymerCartoonColors: model.capturePolymerCartoonColorHistorySnapshot(),
+    }))
+  }
+
+  function trimSessionHistory(entries: SessionHistoryEntry[]) {
+    if (entries.length <= MAX_SESSION_HISTORY) return entries
+    const baseline = entries[0]
+    if (baseline == null) return entries.slice(-MAX_SESSION_HISTORY)
+    return [baseline, ...entries.slice(-(MAX_SESSION_HISTORY - 1))]
+  }
+
+  function rebaseSessionHistory(label = '현재 상태') {
+    if (vmRef.value == null) {
+      sessionHistory.value = []
+      sessionHistoryIndex.value = -1
+      return
+    }
+
+    const snapshot = captureSessionSnapshot()
+    sessionHistory.value = [
+      {
+        id: ++historySequence,
+        label: normalizeHistoryLabel(label),
+        createdAt: Date.now(),
+        kind: 'baseline',
+        modelRefs: snapshot.modelRefs,
+        snapshot,
+        externalState: captureExternalHistoryState(),
+      },
+    ]
+    sessionHistoryIndex.value = 0
+  }
+
+  async function withSessionHistory<T>(
+    label: string,
+    action: () => Promise<T> | T,
+    options?: {
+      force?: boolean
+      modelRefs?: string[] | (() => string[])
+      beforeStates?: SessionHistoryCapturedModelState[]
+      detail?: string | (() => string)
+    },
+  ) {
+    if (vmRef.value == null || historyApplying.value) return action()
+    const endBusy = beginIncludeBusy()
+
+    try {
+      await waitForBusyPaint()
+      if (beforeHistoryActionFlushDepth === 0) {
+        await flushBeforeHistoryActions()
+      }
+      const targetModelsBefore = resolveHistoryTargetModels(options)
+      const beforeStates =
+        options?.beforeStates ?? captureModelHistoryStates(targetModelsBefore)
+      const externalBefore = captureExternalHistoryState()
+      const beforeRefsSignature = currentModelRefsSignature()
+      const result = await action()
+      const afterRefsSignature = currentModelRefsSignature()
+
+      if (beforeRefsSignature !== afterRefsSignature) {
+        rebaseSessionHistory('구조 상태 변경')
+        return result
+      }
+
+      const afterStates = captureModelHistoryStates(
+        resolveHistoryTargetModels({
+          modelRefs: beforeStates.map((state) => state.ref),
+        }),
+      )
+      const afterByRef = new Map(afterStates.map((state) => [state.ref, state] as const))
+      const deltas = beforeStates
+        .map((before) => {
+          const after = afterByRef.get(before.ref)
+          if (after == null) return null
+          if (before.signature === after.signature) return null
+          return {
+            ref: before.ref,
+            label: after.label,
+            before: before.snapshot,
+            after: after.snapshot,
+          } satisfies SessionHistoryModelDelta
+        })
+        .filter((delta) => delta != null)
+      const externalAfter = captureExternalHistoryState()
+
+      if (
+        deltas.length === 0 &&
+        externalHistoryStateKey(externalBefore) ===
+          externalHistoryStateKey(externalAfter) &&
+        !options?.force
+      ) {
+        return result
+      }
+
+      const nextEntries = trimSessionHistory(
+        sessionHistory.value
+          .slice(0, sessionHistoryIndex.value + 1)
+          .concat({
+            id: ++historySequence,
+            label: normalizeHistoryLabel(label),
+            detail:
+              typeof options?.detail === 'function'
+                ? options.detail()
+                : options?.detail,
+            createdAt: Date.now(),
+            kind: 'delta',
+            modelRefs:
+              afterRefsSignature.length === 0 ? [] : afterRefsSignature.split('|'),
+            deltas,
+            externalBefore,
+            externalAfter,
+          }),
+      )
+
+      sessionHistory.value = nextEntries
+      sessionHistoryIndex.value = nextEntries.length - 1
+      return result
+    } finally {
+      endBusy()
+    }
+  }
+
+  function pushAtomColorSessionHistory(
+    label: string,
+    beforeStates: AtomColorHistoryCapturedModelState[],
+    options?: {
+      detail?: string
+    },
+  ) {
+    if (vmRef.value == null || historyApplying.value) return false
+
+    const afterStates = captureAtomColorHistoryStates(
+      resolveHistoryTargetModels({
+        modelRefs: beforeStates.map((state) => state.ref),
+      }),
+    )
+    const afterByRef = new Map(afterStates.map((state) => [state.ref, state] as const))
+    const deltas = beforeStates
+      .map((before) => {
+        const after = afterByRef.get(before.ref)
+        if (after == null) return null
+        if (before.signature === after.signature) return null
+        return {
+          ref: before.ref,
+          label: after.label,
+          before: before.atomColors,
+          after: after.atomColors,
+        }
+      })
+      .filter((delta) => delta != null)
+
+    if (deltas.length === 0) return false
+
+    const nextEntries = trimSessionHistory(
+      sessionHistory.value
+        .slice(0, sessionHistoryIndex.value + 1)
+        .concat({
+          id: ++historySequence,
+          label: normalizeHistoryLabel(label),
+          detail: options?.detail,
+          createdAt: Date.now(),
+          kind: 'atom-color',
+          modelRefs: currentModelRefsSignature().split('|').filter((ref) => ref.length > 0),
+          deltas,
+        }),
+    )
+
+    sessionHistory.value = nextEntries
+    sessionHistoryIndex.value = nextEntries.length - 1
+    return true
+  }
+
+  function pushDeleteSessionHistory(
+    label: string,
+    beforeStates: DeleteHistoryCapturedModelState[],
+    options?: {
+      detail?: string
+    },
+  ) {
+    if (vmRef.value == null || historyApplying.value) return false
+
+    const afterStates = captureDeleteHistoryStates(
+      resolveHistoryTargetModels({
+        modelRefs: beforeStates.map((state) => state.ref),
+      }),
+    )
+    const afterByRef = new Map(afterStates.map((state) => [state.ref, state] as const))
+    const deltas = beforeStates
+      .map((before) => {
+        const after = afterByRef.get(before.ref)
+        if (after == null) return null
+        if (before.signature === after.signature) return null
+        return {
+          ref: before.ref,
+          label: after.label,
+          before: before.deleted,
+          after: after.deleted,
+        }
+      })
+      .filter((delta) => delta != null)
+
+    if (deltas.length === 0) return false
+
+    const nextEntries = trimSessionHistory(
+      sessionHistory.value
+        .slice(0, sessionHistoryIndex.value + 1)
+        .concat({
+          id: ++historySequence,
+          label: normalizeHistoryLabel(label),
+          detail: options?.detail,
+          createdAt: Date.now(),
+          kind: 'delete',
+          modelRefs: currentModelRefsSignature().split('|').filter((ref) => ref.length > 0),
+          deltas,
+        }),
+    )
+
+    sessionHistory.value = nextEntries
+    sessionHistoryIndex.value = nextEntries.length - 1
+    return true
+  }
+
+  function pushPolymerCartoonColorSessionHistory(
+    label: string,
+    beforeStates: PolymerCartoonColorHistoryCapturedModelState[],
+    options?: {
+      detail?: string
+    },
+  ) {
+    if (vmRef.value == null || historyApplying.value) return false
+
+    const afterStates = capturePolymerCartoonColorHistoryStates(
+      resolveHistoryTargetModels({
+        modelRefs: beforeStates.map((state) => state.ref),
+      }),
+    )
+    const afterByRef = new Map(afterStates.map((state) => [state.ref, state] as const))
+    const deltas = beforeStates
+      .map((before) => {
+        const after = afterByRef.get(before.ref)
+        if (after == null) return null
+        if (before.signature === after.signature) return null
+        return {
+          ref: before.ref,
+          label: after.label,
+          before: before.polymerCartoonColors,
+          after: after.polymerCartoonColors,
+        }
+      })
+      .filter((delta) => delta != null)
+
+    if (deltas.length === 0) return false
+
+    const nextEntries = trimSessionHistory(
+      sessionHistory.value
+        .slice(0, sessionHistoryIndex.value + 1)
+        .concat({
+          id: ++historySequence,
+          label: normalizeHistoryLabel(label),
+          detail: options?.detail,
+          createdAt: Date.now(),
+          kind: 'polymer-color',
+          modelRefs: currentModelRefsSignature().split('|').filter((ref) => ref.length > 0),
+          deltas,
+        }),
+    )
+
+    sessionHistory.value = nextEntries
+    sessionHistoryIndex.value = nextEntries.length - 1
+    return true
+  }
+
+  const canUndoSessionHistory = computed(() => sessionHistoryIndex.value > 0)
+  const canRedoSessionHistory = computed(
+    () => sessionHistoryIndex.value >= 0 && sessionHistoryIndex.value < sessionHistory.value.length - 1,
+  )
+
+  async function applySessionHistoryIndex(nextIndex: number) {
+    const vm = vmRef.value
+    if (vm == null) return false
+    const endBusy = beginIncludeBusy()
+
+    try {
+      await waitForBusyPaint()
+      if (beforeHistoryActionFlushDepth === 0) {
+        await flushBeforeHistoryActions()
+      }
+
+      const entry = sessionHistory.value[nextIndex]
+      if (entry == null) {
+        return false
+      }
+
+      const baseline = sessionHistory.value[0]
+      const expectedRefsSignature =
+        baseline == null
+          ? ''
+          : [...baseline.modelRefs].sort((a, b) => a.localeCompare(b)).join('|')
+      if (currentModelRefsSignature() !== expectedRefsSignature) {
+        rebaseSessionHistory('구조 상태 변경')
+        return false
+      }
+
+      historyApplying.value = true
+      vm.managers.interaction.clearSelections()
+      const modelsByRef = new Map(
+        models.value.map((model) => [model.model.ref, model] as const),
+      )
+
+      const applySnapshots = async (
+        snapshots: {
+          ref: string
+          snapshot: VoraModelSessionSnapshot
+        }[],
+      ) => {
+        for (const modelSnapshot of snapshots) {
+          const model = modelsByRef.get(modelSnapshot.ref)
+          if (model == null) continue
+          await model.applySessionSnapshot(modelSnapshot.snapshot, {
+            emitChanged: false,
+          })
+          if (typeof window !== 'undefined' && 'scheduler' in window) {
+            // @ts-expect-error scheduler typing is not available in TS lib yet
+            await window.scheduler.yield()
+          } else {
+            await Promise.resolve()
+          }
+        }
+      }
+
+      if (nextIndex > sessionHistoryIndex.value) {
+        for (let index = sessionHistoryIndex.value + 1; index <= nextIndex; index += 1) {
+          const step = sessionHistory.value[index]
+          if (step?.kind === 'delta') {
+            await applySnapshots(
+              step.deltas.map((delta) => ({
+                ref: delta.ref,
+                snapshot: delta.after,
+              })),
+            )
+            await applyExternalHistoryState(step.externalAfter)
+            continue
+          }
+          if (step?.kind === 'atom-color') {
+            for (const delta of step.deltas) {
+              const model = modelsByRef.get(delta.ref)
+              if (model == null) continue
+              await model.applyAtomColorHistorySnapshot(delta.after, {
+                emitChanged: false,
+              })
+              if (typeof window !== 'undefined' && 'scheduler' in window) {
+                // @ts-expect-error scheduler typing is not available in TS lib yet
+                await window.scheduler.yield()
+              } else {
+                await Promise.resolve()
+              }
+            }
+          }
+          if (step?.kind === 'delete') {
+            for (const delta of step.deltas) {
+              const model = modelsByRef.get(delta.ref)
+              if (model == null) continue
+              await model.applyDeleteHistorySnapshot(delta.after, {
+                emitChanged: false,
+              })
+              if (typeof window !== 'undefined' && 'scheduler' in window) {
+                // @ts-expect-error scheduler typing is not available in TS lib yet
+                await window.scheduler.yield()
+              } else {
+                await Promise.resolve()
+              }
+            }
+          }
+          if (step?.kind === 'polymer-color') {
+            for (const delta of step.deltas) {
+              const model = modelsByRef.get(delta.ref)
+              if (model == null) continue
+              await model.applyPolymerCartoonColorHistorySnapshot(delta.after, {
+                emitChanged: false,
+              })
+              if (typeof window !== 'undefined' && 'scheduler' in window) {
+                // @ts-expect-error scheduler typing is not available in TS lib yet
+                await window.scheduler.yield()
+              } else {
+                await Promise.resolve()
+              }
+            }
+          }
+        }
+      } else {
+        for (let index = sessionHistoryIndex.value; index > nextIndex; index -= 1) {
+          const step = sessionHistory.value[index]
+          if (step?.kind === 'delta') {
+            await applySnapshots(
+              step.deltas.map((delta) => ({
+                ref: delta.ref,
+                snapshot: delta.before,
+              })),
+            )
+            await applyExternalHistoryState(step.externalBefore)
+            continue
+          }
+          if (step?.kind === 'atom-color') {
+            for (const delta of step.deltas) {
+              const model = modelsByRef.get(delta.ref)
+              if (model == null) continue
+              await model.applyAtomColorHistorySnapshot(delta.before, {
+                emitChanged: false,
+              })
+              if (typeof window !== 'undefined' && 'scheduler' in window) {
+                // @ts-expect-error scheduler typing is not available in TS lib yet
+                await window.scheduler.yield()
+              } else {
+                await Promise.resolve()
+              }
+            }
+          }
+          if (step?.kind === 'delete') {
+            for (const delta of step.deltas) {
+              const model = modelsByRef.get(delta.ref)
+              if (model == null) continue
+              await model.applyDeleteHistorySnapshot(delta.before, {
+                emitChanged: false,
+              })
+              if (typeof window !== 'undefined' && 'scheduler' in window) {
+                // @ts-expect-error scheduler typing is not available in TS lib yet
+                await window.scheduler.yield()
+              } else {
+                await Promise.resolve()
+              }
+            }
+          }
+          if (step?.kind === 'polymer-color') {
+            for (const delta of step.deltas) {
+              const model = modelsByRef.get(delta.ref)
+              if (model == null) continue
+              await model.applyPolymerCartoonColorHistorySnapshot(delta.before, {
+                emitChanged: false,
+              })
+              if (typeof window !== 'undefined' && 'scheduler' in window) {
+                // @ts-expect-error scheduler typing is not available in TS lib yet
+                await window.scheduler.yield()
+              } else {
+                await Promise.resolve()
+              }
+            }
+          }
+        }
+      }
+
+      preferredDeleteScope.value = null
+      vm.managers.structure.changed.next({ reason: 'structure' })
+      sessionHistoryIndex.value = nextIndex
+      return true
+    } finally {
+      endBusy()
+      historyApplying.value = false
+    }
+  }
+
+  async function undoSessionHistory() {
+    if (!canUndoSessionHistory.value) return false
+    return applySessionHistoryIndex(sessionHistoryIndex.value - 1)
+  }
+
+  async function redoSessionHistory() {
+    if (!canRedoSessionHistory.value) return false
+    return applySessionHistoryIndex(sessionHistoryIndex.value + 1)
+  }
+
+  async function flushBeforeHistoryActions() {
+    if (beforeHistoryActionHandlers.size === 0) return
+
+    beforeHistoryActionFlushDepth += 1
+    try {
+      for (const handler of beforeHistoryActionHandlers) {
+        await handler()
+      }
+    } finally {
+      beforeHistoryActionFlushDepth = Math.max(0, beforeHistoryActionFlushDepth - 1)
+    }
+  }
+
+  function registerBeforeHistoryAction(handler: () => Promise<void> | void) {
+    beforeHistoryActionHandlers.add(handler)
+    return () => {
+      beforeHistoryActionHandlers.delete(handler)
+    }
+  }
+
+  function registerExternalHistoryState(
+    provider: () => SessionHistoryExternalState | undefined,
+    apply: (state: SessionHistoryExternalState) => Promise<void> | void,
+  ) {
+    externalHistoryStateProviders.add(provider)
+    externalHistoryStateAppliers.add(apply)
+    return () => {
+      externalHistoryStateProviders.delete(provider)
+      externalHistoryStateAppliers.delete(apply)
+    }
+  }
+
+  const sessionHistoryEntries = computed<SessionHistoryListEntry[]>(() =>
+    sessionHistory.value.map((entry, index) =>
+      toSessionHistoryListEntry(entry, index),
+    ),
+  )
 
   const includedModels = computed(() =>
     models.value.filter((m) => m.modelVisible),
@@ -393,12 +1313,20 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       await model.setModelVisibility(false, { emitChanged: false })
     }
 
-    if (entriesToDelete.length > 0) {
-      await vm.cmd.deleteObjects(entriesToDelete.map((entry) => entry.data))
-      return
+    const fullyDeletedModels = entriesToDelete.flatMap((entry) => entry.models)
+    const targetModelsToHide = [...modelsToHide, ...fullyDeletedModels].filter(
+      (model, index, source) =>
+        source.findIndex((candidate) => candidate.model.ref === model.model.ref) === index,
+    )
+
+    for (const model of targetModelsToHide) {
+      await model.setModelVisibility(false, {
+        emitChanged: false,
+        preferFastHide: true,
+      })
     }
 
-    if (modelsToHide.length > 0) {
+    if (targetModelsToHide.length > 0) {
       vm.managers.structure.changed.next({ reason: 'soft-delete' })
     }
   }
@@ -406,33 +1334,54 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   async function deleteSelectedTargets(scope: DeleteScope | 'auto' = 'auto') {
     const vm = vmRef.value
     if (vm == null) return 0
+    if (!vm.managers.interaction.anySelection.value) return 0
 
     const targetScope =
       scope === 'auto'
         ? (preferredDeleteScope.value ?? getDeleteScopeFromGranularity())
         : scope
-    const targetModels = includedModels.value
+    const targetModels = includedModels.value.filter((model) => {
+      switch (targetScope) {
+        case 'chain':
+        case 'residue':
+          return model.selection.state !== 'none'
+        case 'atom':
+          return model.selection.state !== 'none'
+      }
+    })
     if (targetModels.length === 0) return 0
+    const endBusy = beginIncludeBusy()
+    try {
+      await waitForBusyPaint()
+      const beforeStates = captureDeleteHistoryStates(targetModels)
+      vm.managers.interaction.clearHighlights()
+      vm.managers.interaction.clearEveryMarks()
+      await waitForBusyPaint()
+      const hasScheduler = 'scheduler' in window
+      const BATCH_SIZE = 1
+      for (let i = 0; i < targetModels.length; i += BATCH_SIZE) {
+        const batch = targetModels.slice(i, i + BATCH_SIZE)
+        for (const model of batch) {
+          await model.deleteSelection(targetScope, { emitChanged: false })
+        }
 
-    const hasScheduler = 'scheduler' in window
-    const BATCH_SIZE = 8
-    for (let i = 0; i < targetModels.length; i += BATCH_SIZE) {
-      const batch = targetModels.slice(i, i + BATCH_SIZE)
-      for (const model of batch) {
-        await model.deleteSelection(targetScope, { emitChanged: false })
+        if (hasScheduler) {
+          // @ts-expect-error scheduler typing is not available in TS lib yet
+          await window.scheduler.yield()
+        } else {
+          await Promise.resolve()
+        }
       }
-
-      if (hasScheduler) {
-        // @ts-expect-error scheduler typing is not available in TS lib yet
-        await window.scheduler.yield()
-      } else {
-        await Promise.resolve()
-      }
+      await cleanupFullyDeletedStructures()
+      vm.managers.interaction.clearSelections()
+      preferredDeleteScope.value = null
+      vm.managers.structure.changed.next({ reason: 'soft-delete' })
+      pushDeleteSessionHistory(`삭제 (${targetScope})`, beforeStates, {
+        detail: `${targetModels[0]?.label ?? 'Selection'}${targetModels.length > 1 ? ` +${targetModels.length - 1} more` : ''} / ${targetScope}`,
+      })
+    } finally {
+      endBusy()
     }
-    await cleanupFullyDeletedStructures()
-    vm.managers.interaction.clearSelections()
-    preferredDeleteScope.value = null
-    vm.managers.structure.changed.next({ reason: 'soft-delete' })
     return targetModels.length
   }
 
@@ -596,10 +1545,24 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     { immediate: true },
   )
 
+  watch(
+    () => models.value.map((model) => model.model.ref).sort().join('|'),
+    (signature, previous) => {
+      if (historyApplying.value) return
+      if (vmRef.value == null) return
+      if (signature === previous && sessionHistory.value.length > 0) return
+
+      rebaseSessionHistory(signature.length === 0 ? '세션 초기화' : '구조 로드')
+    },
+    { immediate: true },
+  )
+
   return {
     vm: vmRef,
     includeBusy,
     beginIncludeBusy,
+    capturePerfSnapshot,
+    measurePerfAction,
     setVM,
     whenVMReady,
     addDataFromFile,
@@ -609,6 +1572,19 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     entries,
     models,
     includedModels,
+    sessionHistoryEntries,
+    sessionHistoryIndex,
+    canUndoSessionHistory,
+    canRedoSessionHistory,
+    registerBeforeHistoryAction,
+    registerExternalHistoryState,
+    withSessionHistory,
+    pushDeleteSessionHistory,
+    pushAtomColorSessionHistory,
+    pushPolymerCartoonColorSessionHistory,
+    undoSessionHistory,
+    redoSessionHistory,
+    goToSessionHistory: applySessionHistoryIndex,
     setPreferredDeleteScope,
     deleteSelectedTargets,
     modelMemoryCosts,

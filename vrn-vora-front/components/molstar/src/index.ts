@@ -12,7 +12,11 @@ export type { VoraStructureEntry } from './structure/VoraStructureEntry'
 export type { VoraChain } from './structure/entities/VoraChain'
 export type { VoraResidue } from './structure/entities/VoraResidue'
 export type { VoraEntity } from './structure/entities/VoraEntity'
-export type { VoraModel } from './structure/entities/VoraModel'
+export type {
+  VoraModel,
+  VoraModelDeleteHistorySnapshot,
+  VoraModelSessionSnapshot,
+} from './structure/entities/VoraModel'
 
 export type {
   EmptyLabel,

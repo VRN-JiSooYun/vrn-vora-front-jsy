@@ -12,6 +12,21 @@ export const useList = defineStore('list', () => {
   const rows = computed(() => getRows(vm$.entries, pinneds.value))
 
   vm$.whenVMReady((vm) => {
+    const unregister = vm$.registerExternalHistoryState(
+      () => ({
+        pinnedRefs: [...toRaw(pinneds.value)].sort((a, b) => a.localeCompare(b)),
+      }),
+      (state) => {
+        const modelRefs = new Set(
+          vm.managers.structure.entries.flatMap((e) =>
+            e.models.map((m) => m.model.ref),
+          ),
+        )
+        pinneds.value = new Set(
+          state.pinnedRefs.filter((ref) => modelRefs.has(ref)),
+        )
+      },
+    )
     vm.managers.structure.changed.subscribe(() => {
       const modelRefs = new Set(
         vm.managers.structure.entries.flatMap((e) =>
@@ -25,6 +40,7 @@ export const useList = defineStore('list', () => {
       selecteds.value = toRaw(selecteds.value).intersection(modelRefs)
       pinneds.value = toRaw(pinneds.value).intersection(modelRefs)
     })
+    return unregister
   })
 
   return {

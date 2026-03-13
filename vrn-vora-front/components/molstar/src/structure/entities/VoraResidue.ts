@@ -105,6 +105,9 @@ abstract class VoraResidue {
   }
 
   get visible(): boolean {
+    if (this.chain.component?.cell?.state.isHidden) {
+      return false
+    }
     if (this.component == null) {
       return !this.chain.component.cell?.state.isHidden
     }

@@ -2,8 +2,13 @@
 import type { EntityRow } from './TreeRowMaker'
 import { computed } from 'vue'
 import { CustomIcon, IconifyIcon } from '@vrn-vora-front/components-base'
+import { useVoraMolstar } from '../../../voramolstar/store'
 
 const props = defineProps<{ row: EntityRow }>()
+const vm$ = useVoraMolstar()
+const entityModelRef = computed(
+  () => props.row.entity.chains.values().next().value?.model.model.ref,
+)
 
 const icon = computed(() => {
   switch (props.row.entity.type) {
@@ -24,15 +29,32 @@ const icon = computed(() => {
 })
 
 const visible = computed(() => props.row.entity.visible)
-function nextVisibility() {
+async function nextVisibility() {
+  const nextVisible = !(visible.value === true || visible.value === 'indeterminate')
+  await vm$.withSessionHistory(
+    `트리 엔티티 ${nextVisible ? '표시' : '숨김'}`,
+    async () => {
+      const model = props.row.entity.chains.values().next().value?.model
+      if (model == null) return
+      await model.setTreeEntityVisibility(props.row.entity.type, nextVisible)
+    },
+    {
+      modelRefs:
+        entityModelRef.value == null ? undefined : [entityModelRef.value],
+      detail: `${props.row.entity.model.label} / ${props.row.entity.type}`,
+    },
+  )
+}
+
+function handleVisibilityClick() {
   switch (visible.value) {
     case 'indeterminate':
     case true:
-      props.row.entity.setSubtreeVisibility(false)
+      void nextVisibility()
       break
 
     default:
-      props.row.entity.setSubtreeVisibility(true)
+      void nextVisibility()
       break
   }
 }
@@ -44,7 +66,7 @@ function nextVisibility() {
       type="checkbox"
       :checked="typeof visible === 'boolean' ? visible : undefined"
       :indeterminate="visible === 'indeterminate' ? true : undefined"
-      @click.stop="nextVisibility"
+      @click.stop="handleVisibilityClick"
     />
 
     <IconifyIcon

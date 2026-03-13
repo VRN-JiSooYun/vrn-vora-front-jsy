@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, onScopeDispose } from 'vue'
 import {
   ButtonGroup,
   IconButton,
@@ -65,6 +66,53 @@ function getVoraProteinNucleicResidues() {
     : allProteinNucleicResidues
 }
 
+function groupResiduesByModel(
+  residues: ReturnType<typeof getVoraProteinNucleicResidues>,
+) {
+  const residuesByModel = new Map<
+    (typeof vm$.includedModels)[number],
+    (typeof residues)[number]['residue'][]
+  >()
+  for (const residue of residues) {
+    const groupedResidues = residuesByModel.get(residue.model)
+    if (groupedResidues == null) {
+      residuesByModel.set(residue.model, [residue.residue])
+    } else {
+      groupedResidues.push(residue.residue)
+    }
+  }
+  return residuesByModel
+}
+
+function getPolymerColorTargetModels() {
+  if (!vm$.vm!.managers.interaction.anySelection.value) {
+    return vm$.includedModels.filter(
+      (model) =>
+        model.protein.chains.size > 0 ||
+        model.nucleic.chains.size > 0,
+    )
+  }
+  return vm$.includedModels.filter((model) => model.selection.state !== 'none')
+}
+
+function getPolymerTargetDetail() {
+  const targetModels = getPolymerColorTargetModels()
+  const scope = vm$.vm!.managers.interaction.anySelection.value
+    ? 'selected protein/nucleic residues'
+    : 'all visible protein/nucleic'
+
+  if (targetModels.length === 0) return scope
+  if (targetModels.length === 1) return `${targetModels[0]!.label} / ${scope}`
+  return `${targetModels[0]!.label} +${targetModels.length - 1} more / ${scope}`
+}
+
+async function waitForBusyPaint() {
+  await nextTick()
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve())
+  })
+}
+
 async function off() {
   // Hide cartoon on current selection scope.
   await vm$.vm!.plugin.managers.structure.component.applyTheme(
@@ -128,95 +176,221 @@ const recentColors = useLocalStorage<
 
 let changeColorDebounceTimeoutId: number | null = null
 let changeColorAnimationFrame: number | null = null
+let pendingPolymerColorHistoryCommit:
+  | {
+      beforeStates: {
+        ref: string
+        label: string
+        signature: string
+        polymerCartoonColors: ReturnType<
+          (typeof vm$.includedModels)[number]['capturePolymerCartoonColorHistorySnapshot']
+        >
+      }[]
+    }
+  | null = null
+
+async function flushPendingPolymerColorHistoryCommit() {
+  if (pendingPolymerColorHistoryCommit == null) return
+  if (changeColorDebounceTimeoutId != null) {
+    clearTimeout(changeColorDebounceTimeoutId)
+    changeColorDebounceTimeoutId = null
+  }
+
+  const pending = pendingPolymerColorHistoryCommit
+  pendingPolymerColorHistoryCommit = null
+  vm$.pushPolymerCartoonColorSessionHistory(
+    'Protein/Nucleic 색상 변경',
+    pending.beforeStates,
+    {
+      detail: getPolymerTargetDetail(),
+    },
+  )
+}
+
+const unregisterBeforeHistoryAction = vm$.registerBeforeHistoryAction(() =>
+  flushPendingPolymerColorHistoryCommit(),
+)
+onScopeDispose(() => {
+  unregisterBeforeHistoryAction()
+})
+
 function changeColor(hexStyle: `#${string}`) {
   if (changeColorAnimationFrame !== null) {
     cancelAnimationFrame(changeColorAnimationFrame)
     changeColorAnimationFrame = null
   }
 
-  changeColorAnimationFrame = requestAnimationFrame(() => {
+  changeColorAnimationFrame = requestAnimationFrame(async () => {
     changeColorAnimationFrame = null
+    const endBusy = vm$.beginIncludeBusy()
 
-    const color = Color.fromHexStyle(hexStyle)
-    vm$.vm!.plugin.managers.structure.component.applyTheme(
-      {
-        action: { name: 'color', params: { color } },
-        representations: proteinNucleicRepresentationTypes,
-        selection: getSelection(),
-      },
-      getTargets(),
-    )
+    try {
+      await waitForBusyPaint()
+      const targetModels = getPolymerColorTargetModels()
+      if (targetModels.length === 0) return
 
-    vm$.vm?.managers.interaction.clearEveryMarks()
+      const isAllSelection = !vm$.vm!.managers.interaction.anySelection.value
+      const residues = isAllSelection ? [] : getVoraProteinNucleicResidues()
+      const residuesByModel = isAllSelection
+        ? undefined
+        : groupResiduesByModel(residues)
+      const beforeStates =
+        pendingPolymerColorHistoryCommit?.beforeStates ??
+        targetModels.map((model) => ({
+          ref: model.model.ref,
+          label: model.label,
+          signature: model.capturePolymerCartoonColorHistorySignature(),
+          polymerCartoonColors: model.capturePolymerCartoonColorHistorySnapshot(),
+        }))
 
-    if (changeColorDebounceTimeoutId) clearTimeout(changeColorDebounceTimeoutId)
-
-    changeColorDebounceTimeoutId = setTimeout(() => {
-      const existIndex = recentColors.value.findIndex(
-        (rc) => rc.color.toLowerCase() === hexStyle.toLowerCase(),
-      )
-
-      let next = recentColors.value
-      if (existIndex < 0) {
-        next = [
-          ...recentColors.value,
-          {
-            pinnded: false,
-            color: hexStyle,
-          },
-        ]
-      } else {
-        const exist = recentColors.value.at(existIndex)!
-        if (!exist.pinnded) {
-          next = recentColors.value.toSpliced(existIndex, 1).concat({
-            pinnded: false,
-            color: exist.color,
-          })
+      const color = Color.fromHexStyle(hexStyle)
+      if (isAllSelection) {
+        for (const model of targetModels) {
+          await model.applyAllVisiblePolymerCartoonColor(hexStyle)
         }
-      }
-
-      if (next.length > 8) {
-        const pinnded = next.filter((rc) => rc.pinnded)
-        const unpinned = next.filter((rc) => !rc.pinnded)
-        unpinned.shift()
-
-        recentColors.value = pinnded.concat(unpinned)
       } else {
-        recentColors.value = next
+        await vm$.vm!.plugin.managers.structure.component.applyTheme(
+          {
+            action: { name: 'color', params: { color } },
+            representations: proteinNucleicRepresentationTypes,
+            selection: getSelection(),
+          },
+          getTargets(),
+        )
       }
-      changeColorDebounceTimeoutId = null
-    }, 200)
+
+      for (const model of targetModels) {
+        if (isAllSelection) {
+          model.rememberAllVisiblePolymerCartoonColor(hexStyle)
+          continue
+        }
+        const modelResidues = residuesByModel?.get(model)
+        if (modelResidues == null) continue
+        model.rememberPolymerCartoonColor(modelResidues, hexStyle)
+      }
+
+      vm$.vm?.managers.interaction.clearEveryMarks()
+
+      if (changeColorDebounceTimeoutId) clearTimeout(changeColorDebounceTimeoutId)
+
+      pendingPolymerColorHistoryCommit = {
+        beforeStates,
+      }
+
+      changeColorDebounceTimeoutId = setTimeout(() => {
+        void flushPendingPolymerColorHistoryCommit().finally(() => {
+          const existIndex = recentColors.value.findIndex(
+            (rc) => rc.color.toLowerCase() === hexStyle.toLowerCase(),
+          )
+
+          let next = recentColors.value
+          if (existIndex < 0) {
+            next = [
+              ...recentColors.value,
+              {
+                pinnded: false,
+                color: hexStyle,
+              },
+            ]
+          } else {
+            const exist = recentColors.value.at(existIndex)!
+            if (!exist.pinnded) {
+              next = recentColors.value.toSpliced(existIndex, 1).concat({
+                pinnded: false,
+                color: exist.color,
+              })
+            }
+          }
+
+          if (next.length > 8) {
+            const pinnded = next.filter((rc) => rc.pinnded)
+            const unpinned = next.filter((rc) => !rc.pinnded)
+            unpinned.shift()
+
+            recentColors.value = pinnded.concat(unpinned)
+          } else {
+            recentColors.value = next
+          }
+          changeColorDebounceTimeoutId = null
+        })
+      }, 200)
+    } finally {
+      endBusy()
+    }
   })
 }
 
-function colorBySecondaryType() {
-  const residues = getVoraProteinNucleicResidues()
+async function colorBySecondaryType() {
+  const targetModels = getPolymerColorTargetModels()
+  if (targetModels.length === 0) return
 
-  if (residues.length === 0) return
+  const endBusy = vm$.beginIncludeBusy()
+  try {
+    await waitForBusyPaint()
+    await flushPendingPolymerColorHistoryCommit()
 
-  // reset color first
-  // because color by secondary structure is transform param for cartoon repr that overpainted by theme
-  // so if not reset first, color by secondary structure may not be applied properly
-  vm$.vm!.plugin.managers.structure.component.applyTheme(
-    {
-      action: { name: 'resetColor', params: {} },
-      representations: proteinNucleicRepresentationTypes,
-      selection: getSelection(),
-    },
-    getTargets(),
-  )
+    const isAllSelection = !vm$.vm!.managers.interaction.anySelection.value
+    const residues = getVoraProteinNucleicResidues()
+    if (!isAllSelection && residues.length === 0) return
 
-  vm$.vm!.managers.camera.updateOnPaused(
-    (update) => {
-      for (const r of residues) {
-        r.buildCartoonSecondaryStructureRepr(update)
+    const residuesByModel = groupResiduesByModel(residues)
+    const beforeStates = targetModels.map((model) => ({
+      ref: model.model.ref,
+      label: model.label,
+      signature: model.capturePolymerCartoonColorHistorySignature(),
+      polymerCartoonColors: model.capturePolymerCartoonColorHistorySnapshot(),
+    }))
+
+    if (isAllSelection) {
+      for (const model of targetModels) {
+        await model.applyAllVisiblePolymerCartoonSecondary()
       }
-    },
-    () => {
-      vm$.vm!.managers.structure.proteinNucleicCartoonReprAdded.next()
-      vm$.vm?.managers.interaction.clearEveryMarks()
-    },
-  )
+    } else {
+      await vm$.vm!.plugin.managers.structure.component.applyTheme(
+        {
+          action: { name: 'resetColor', params: {} },
+          representations: proteinNucleicRepresentationTypes,
+          selection: getSelection(),
+        },
+        getTargets(),
+      )
+
+      await new Promise<void>((resolve) => {
+        vm$.vm!.managers.camera.updateOnPaused(
+          (update) => {
+            for (const r of residues) {
+              r.buildCartoonSecondaryStructureRepr(update)
+            }
+          },
+          () => {
+            vm$.vm!.managers.structure.proteinNucleicCartoonReprAdded.next()
+            vm$.vm?.managers.interaction.clearEveryMarks()
+            resolve()
+          },
+        )
+      })
+    }
+
+    for (const model of targetModels) {
+      if (isAllSelection) {
+        model.rememberAllVisiblePolymerCartoonSecondary()
+        continue
+      }
+      const modelResidues = residuesByModel.get(model)
+      if (modelResidues == null) continue
+      model.rememberPolymerCartoonSecondary(modelResidues)
+    }
+
+    vm$.pushPolymerCartoonColorSessionHistory(
+      'Protein/Nucleic 색상 변경',
+      beforeStates,
+      {
+        detail: getPolymerTargetDetail(),
+      },
+    )
+  } finally {
+    endBusy()
+  }
 }
 const alpha = useSubject(vm$.vm!.managers.structure.proteinNucleicReprAlpha)
 </script>

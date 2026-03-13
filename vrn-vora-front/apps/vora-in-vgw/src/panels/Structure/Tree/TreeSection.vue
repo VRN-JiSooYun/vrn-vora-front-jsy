@@ -25,6 +25,7 @@ const treeViewportHeight = ref(0)
 const TREE_ROW_HEIGHT_PX = 22
 const TREE_VIRTUAL_OVERSCAN = 12
 const TREE_VIRTUAL_ROW_THRESHOLD = 200
+const TREE_RESIDUE_HYDRATE_PRIORITY_MIN = 24
 
 const treeVirtualized = computed(
   () => rows.value.length > TREE_VIRTUAL_ROW_THRESHOLD,
@@ -82,6 +83,12 @@ const treeVirtualBottomSpacerHeight = computed(() =>
     : 0,
 )
 
+async function yieldTreeHydration() {
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve())
+  })
+}
+
 let lastClickedSelected = null as Row | null
 let ensureResidueComponentsInFlight = false
 
@@ -96,24 +103,51 @@ watch(
 
     const expandedChains = nextRows.filter(
       (row) => row.type === 'chain' && !row.isCollapsed,
-    )
+    ) as ChainRow[]
     if (expandedChains.length === 0 || ensureResidueComponentsInFlight) return
 
-    const residues = expandedChains
-      .flatMap((row) => (row as ChainRow).chain.residues)
-      .filter((residue) => residue.component == null)
+    const visibleExpandedChainIds = new Set(
+      treeVirtualRows.value
+        .filter((row) => row.type === 'chain' && !row.isCollapsed)
+        .map((row) => row.id),
+    )
+
+    const orderedExpandedChains = expandedChains.toSorted((a, b) => {
+      const aVisible = visibleExpandedChainIds.has(a.id) ? 0 : 1
+      const bVisible = visibleExpandedChainIds.has(b.id) ? 0 : 1
+      return aVisible - bVisible
+    })
+
+    const priorityResidues = []
+    const deferredResidues = []
+    const priorityResidueCount = Math.max(
+      TREE_RESIDUE_HYDRATE_PRIORITY_MIN,
+      treeVirtualVisibleCount.value,
+    )
+
+    for (const row of orderedExpandedChains) {
+      const pendingResidues = row.chain.residues.filter(
+        (residue) => residue.component == null,
+      )
+      if (pendingResidues.length === 0) continue
+
+      priorityResidues.push(...pendingResidues.slice(0, priorityResidueCount))
+      deferredResidues.push(...pendingResidues.slice(priorityResidueCount))
+    }
+
+    const residues = [...priorityResidues, ...deferredResidues]
     if (residues.length === 0) return
 
     ensureResidueComponentsInFlight = true
     void (async () => {
       try {
-        const batchSize = 12
+        const batchSize = 4
         for (let i = 0; i < residues.length; i += batchSize) {
           const batch = residues.slice(i, i + batchSize)
           await Promise.all(batch.map((residue) => residue.ensureComponent()))
+          props.vm.managers.structure.changed.next({ reason: 'ui' })
+          await yieldTreeHydration()
         }
-
-        props.vm.managers.structure.changed.next({ reason: 'ui' })
       } finally {
         ensureResidueComponentsInFlight = false
       }

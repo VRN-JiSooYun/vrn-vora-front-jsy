@@ -72,8 +72,6 @@ export function getRows(
 }
 
 function modelHasVisibleContent(model: VoraModel) {
-  if (!model.modelVisible) return false
-
   const entities = [
     model.protein,
     model.nucleic,

@@ -51,7 +51,9 @@ watch(rows, () => {
 })
 
 function handleIncludeCtrlClick(model: VoraModel) {
-  model.setModelVisibility(!model.modelVisible)
+  void vm$.withSessionHistory('모델 표시 전환', async () => {
+    await model.setModelVisibility(!model.modelVisible)
+  })
   lastClickedInclude = model
 }
 function handleIncludeShiftClick(model: VoraModel) {
@@ -72,11 +74,13 @@ function handleIncludeShiftClick(model: VoraModel) {
     number,
   ]
 
-  list$.rows.slice(start, end + 1).forEach((r) => {
-    switch (r.type) {
-      case 'entry-singlemodel':
-      case 'model':
-        r.model.setModelVisibility(true)
+  void vm$.withSessionHistory('모델 표시 범위 확장', async () => {
+    for (const r of list$.rows.slice(start, end + 1)) {
+      switch (r.type) {
+        case 'entry-singlemodel':
+        case 'model':
+          await r.model.setModelVisibility(true)
+      }
     }
   })
 
@@ -90,19 +94,26 @@ function handleIncludeDblClick(model: VoraModel) {
   if (list$.pinneds.has(modelRef)) {
     list$.pinneds.delete(modelRef)
   } else {
-    if (model.modelVisible === false) model.setModelVisibility(true)
+    if (model.modelVisible === false) {
+      void vm$.withSessionHistory('모델 고정 표시', async () => {
+        await model.setModelVisibility(true)
+      })
+    }
     list$.pinneds.add(modelRef)
   }
 
   lastClickedInclude = model
 }
 function handleIncludeClick(model: VoraModel) {
-  list$.rows
-    .filter((row) => row.type !== 'entry-multimodel')
-    .filter((row) => list$.pinneds.has(row.id) === false)
-    .forEach((row) => row.model.setModelVisibility(false))
+  void vm$.withSessionHistory('모델 단독 표시', async () => {
+    for (const row of list$.rows
+      .filter((candidate) => candidate.type !== 'entry-multimodel')
+      .filter((candidate) => list$.pinneds.has(candidate.id) === false)) {
+      await row.model.setModelVisibility(false)
+    }
 
-  model.setModelVisibility(true)
+    await model.setModelVisibility(true)
+  })
 
   lastClickedInclude = model
 }
@@ -127,21 +138,20 @@ function scrollIntoModelRef(modelRef: string) {
 function handleMoveIncludeToTop() {
   if (rows.value.length === 0) return
 
-  rows.value
-    .filter(
+  const first = rows.value.at(0)!
+  void vm$.withSessionHistory('모델 첫 행으로 이동', async () => {
+    for (const row of rows.value.filter(
       (r, i) =>
         r.model.modelVisible &&
         !list$.pinneds.has(r.model.model.ref) &&
         i !== 0,
-    )
-    .forEach((r) => {
-      r.model.setModelVisibility(false)
-    })
+    )) {
+      await row.model.setModelVisibility(false)
+    }
 
-  const first = rows.value.at(0)!
-
-  first.model.setModelVisibility(true)
-  scrollIntoModelRef(first.model.model.ref)
+    await first.model.setModelVisibility(true)
+    scrollIntoModelRef(first.model.model.ref)
+  })
 
   lastClickedInclude = first.model
 }
@@ -151,7 +161,9 @@ function handleMoveIncludeUp() {
     if (rows.value.length === 0) return
     else {
       const last = rows.value.at(-1)!
-      last.model.setModelVisibility(true)
+      void vm$.withSessionHistory('모델 위로 이동', async () => {
+        await last.model.setModelVisibility(true)
+      })
       lastClickedInclude = last.model
       return
     }
@@ -165,13 +177,20 @@ function handleMoveIncludeUp() {
 
   // 끈다
   if (list$.pinneds.has(lastClickedInclude.model.ref) === false) {
-    lastClickedInclude.setModelVisibility(false)
+    void vm$.withSessionHistory('모델 위로 이동', async () => {
+      await lastClickedInclude!.setModelVisibility(false)
+      const nextInRow = rows.value.at(rowIndex - 1)!
+      await nextInRow.model.setModelVisibility(true)
+      scrollIntoModelRef(nextInRow.model.model.ref)
+    })
+  } else {
+    const nextInRow = rows.value.at(rowIndex - 1)!
+    void vm$.withSessionHistory('모델 위로 이동', async () => {
+      await nextInRow.model.setModelVisibility(true)
+      scrollIntoModelRef(nextInRow.model.model.ref)
+    })
   }
-
-  // 켠다
   const nextInRow = rows.value.at(rowIndex - 1)!
-  nextInRow.model.setModelVisibility(true)
-  scrollIntoModelRef(nextInRow.model.model.ref)
 
   lastClickedInclude = nextInRow.model
 }
@@ -181,7 +200,9 @@ function handleMoveIncludeDown() {
     if (rows.value.length === 0) return
     else {
       const first = rows.value.at(0)!
-      first.model.setModelVisibility(true)
+      void vm$.withSessionHistory('모델 아래로 이동', async () => {
+        await first.model.setModelVisibility(true)
+      })
       lastClickedInclude = first.model
       return
     }
@@ -195,34 +216,40 @@ function handleMoveIncludeDown() {
 
   // 끈다
   if (list$.pinneds.has(lastClickedInclude.model.ref) === false) {
-    lastClickedInclude.setModelVisibility(false)
+    void vm$.withSessionHistory('모델 아래로 이동', async () => {
+      await lastClickedInclude!.setModelVisibility(false)
+      const nextInRow = rows.value.at((rowIndex + 1) % rows.value.length)!
+      await nextInRow.model.setModelVisibility(true)
+      scrollIntoModelRef(nextInRow.model.model.ref)
+    })
+  } else {
+    const nextInRow = rows.value.at((rowIndex + 1) % rows.value.length)!
+    void vm$.withSessionHistory('모델 아래로 이동', async () => {
+      await nextInRow.model.setModelVisibility(true)
+      scrollIntoModelRef(nextInRow.model.model.ref)
+    })
   }
-
-  // 켠다
   const nextInRow = rows.value.at((rowIndex + 1) % rows.value.length)!
-  nextInRow.model.setModelVisibility(true)
-  scrollIntoModelRef(nextInRow.model.model.ref)
 
   lastClickedInclude = nextInRow.model
 }
 function handleMoveIncludeToBottom() {
   if (rows.value.length === 0) return
 
-  rows.value
-    .filter(
+  const last = rows.value.at(-1)!
+  void vm$.withSessionHistory('모델 마지막 행으로 이동', async () => {
+    for (const row of rows.value.filter(
       (r, i) =>
         r.model.modelVisible &&
         !list$.pinneds.has(r.model.model.ref) &&
         i !== rows.value.length - 1,
-    )
-    .forEach((r) => {
-      r.model.setModelVisibility(false)
-    })
+    )) {
+      await row.model.setModelVisibility(false)
+    }
 
-  const last = rows.value.at(-1)!
-
-  last.model.setModelVisibility(true)
-  scrollIntoModelRef(last.model.model.ref)
+    await last.model.setModelVisibility(true)
+    scrollIntoModelRef(last.model.model.ref)
+  })
 
   lastClickedInclude = last.model
 }

@@ -1,16 +1,38 @@
 <script setup lang="ts">
 import type { ResidueRow } from './TreeRowMaker'
+import { computed } from 'vue'
 import { CustomIcon } from '@vrn-vora-front/components-base'
+import { useVoraMolstar } from '../../../voramolstar/store'
 
-defineProps<{ row: ResidueRow }>()
+const props = defineProps<{ row: ResidueRow }>()
+const vm$ = useVoraMolstar()
+
+const visible = computed(() => props.row.residue.visible)
+
+async function nextVisibility() {
+  const nextVisible = !visible.value
+  await vm$.withSessionHistory(
+    `트리 residue ${nextVisible ? '표시' : '숨김'}`,
+    async () => {
+      await props.row.residue.model.setTreeResidueVisibility(
+        props.row.residue.residue,
+        nextVisible,
+      )
+    },
+    {
+      modelRefs: [props.row.residue.model.model.ref],
+      detail: `${props.row.residue.model.label} / ${props.row.residue.residue.chain}:${props.row.residue.residue.labelCompId} ${props.row.residue.residue.authSeqId}`,
+    },
+  )
+}
 </script>
 
 <template>
   <div class="flex items-center w-full h-[22px]">
     <input
       type="checkbox"
-      :checked="row.residue.visible"
-      @click.stop="row.residue.toggleVisibility()"
+      :checked="visible"
+      @click.stop="void nextVisibility()"
     />
 
     <!-- 29px = input 13px + margin 68px  -->
