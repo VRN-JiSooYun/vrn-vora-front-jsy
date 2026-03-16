@@ -35,7 +35,7 @@ function loadRecent(recent: (typeof vm$)['recents'][number]) {
 
 <template>
   <PanelBase title="History">
-    <PanelSection title="SESSION HISTORY">
+    <PanelSection title="SESSION HISTORY" :initial="{ open: false }">
       <div class="px-2.5 py-2 text-[12px] text-white/70">
         Tracked actions: delete/restore, model visibility, tree visibility,
         atom repr, atom color, polymer color, and labels
@@ -87,7 +87,7 @@ function loadRecent(recent: (typeof vm$)['recents'][number]) {
       </div>
     </PanelSection>
 
-    <PanelSection title="RECENTLY OPENED FILES">
+    <PanelSection title="RECENTLY OPENED FILES" :initial="{ open: false }">
       <div class="py-1 w-full flex flex-col gap-1">
         <button
           v-for="recent of vm$.recents"

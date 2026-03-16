@@ -4189,6 +4189,16 @@ export class VoraModel {
         await window.scheduler.yield()
       }
     }
+
+    // rebuildDefaultRepr 은 entry.color 기반으로 repr 을 재생성하므로
+    // 이전에 사용자가 적용한 색상/secondary 상태를 다시 덮어써야 한다.
+    await this.#reapplyPolymerCartoonColorState()
+  }
+
+  async #reapplyPolymerCartoonColorState() {
+    if (this.#polymerCartoonAllVisibleState == null && this.#polymerCartoonStates.size === 0) return
+    const snapshot = this.#serializePolymerCartoonColorStates()
+    await this.#applyPolymerCartoonColorSnapshot(snapshot)
   }
 
   get defaultReprCommitSize() {

@@ -9,6 +9,7 @@ const vm$ = useVoraMolstar()
 
 const canUndo = computed(() => vm$.canUndoSessionHistory)
 const canRedo = computed(() => vm$.canRedoSessionHistory)
+const canSave = computed(() => vm$.includedModels.length > 0)
 const sessionFileDialog = useDialog<'save' | 'load'>()
 </script>
 
@@ -20,6 +21,7 @@ const sessionFileDialog = useDialog<'save' | 'load'>()
       name="Save"
       class="w-auto px-2 noto-sans-kr text-[12px] font-extrabold"
       title="Save session file"
+      :disabled="!canSave"
       @click="sessionFileDialog.reveal('save')"
     />
     <IconButton

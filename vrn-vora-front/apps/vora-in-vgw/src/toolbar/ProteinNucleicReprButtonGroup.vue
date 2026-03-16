@@ -27,6 +27,14 @@ async function reapplyDeletedMaskForIncludedModels() {
 
 function togglePolymerGap() {
   vm$.polymerGapVisible = !vm$.polymerGapVisible
+
+  // rebuildDefaultRepr 후 투명도 theme이 캐시로 인해 재적용되지 않는 문제를 방지.
+  // alpha가 1이 아닌 경우(투명도 적용 상태) alpha를 강제로 재emit하여 투명도를 재적용한다.
+  const currentAlpha = vm$.vm!.managers.structure.proteinNucleicReprAlpha.value
+  if (currentAlpha !== 1) {
+    vm$.vm!.managers.structure.proteinNucleicReprAlpha.next(1)
+    vm$.vm!.managers.structure.proteinNucleicReprAlpha.next(currentAlpha)
+  }
 }
 
 function getTargets() {
