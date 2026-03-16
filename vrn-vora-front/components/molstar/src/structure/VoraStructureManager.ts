@@ -45,6 +45,11 @@ export type ResidueReprKey = {
   authSeqId: number
 }
 
+export type AtomReprResidueKey = ResidueReprKey & {
+  // Entity component ref to scope atom overlays per entity.
+  entityRef: string
+}
+
 type AtomReprKind =
   | 'line'
   | 'stick-very-thin'
@@ -92,7 +97,7 @@ export class VoraStructureManager {
     ProteinNucleicHiddenResidueKey
   >()
   readonly #atomReprStyles = new Map<string, AtomReprStyle>()
-  readonly #atomReprStyleResidues = new Map<string, ResidueReprKey>()
+  readonly #atomReprStyleResidues = new Map<string, AtomReprResidueKey>()
   readonly #atomOverlayComponentRefs = new Map<string, string>()
   readonly #residueLabelResidues = new Map<string, ResidueReprKey>()
   readonly #atomLabelResidues = new Map<string, ResidueReprKey>()
@@ -234,11 +239,11 @@ export class VoraStructureManager {
       })
   }
 
-  setAtomReprKind(residues: Iterable<ResidueReprKey>, kind?: AtomReprKind) {
+  setAtomReprKind(residues: Iterable<AtomReprResidueKey>, kind?: AtomReprKind) {
     let changed = false
 
     for (const residue of residues) {
-      const key = residueReprKey(residue)
+      const key = atomResidueReprKey(residue)
       const prev = this.#atomReprStyles.get(key) ?? {}
 
       if (prev.repr === kind) continue
@@ -261,14 +266,14 @@ export class VoraStructureManager {
   }
 
   setAtomReprColor(
-    residues: Iterable<ResidueReprKey>,
+    residues: Iterable<AtomReprResidueKey>,
     color?: Color,
     colorTarget: AtomColorTarget = 'all',
   ) {
     let changed = false
 
     for (const residue of residues) {
-      const key = residueReprKey(residue)
+      const key = atomResidueReprKey(residue)
       const prev = this.#atomReprStyles.get(key) ?? {}
 
       const sameColor = prev.color === color
@@ -301,13 +306,13 @@ export class VoraStructureManager {
   }
 
   setAtomReprHydrogenMode(
-    residues: Iterable<ResidueReprKey>,
+    residues: Iterable<AtomReprResidueKey>,
     hydrogenMode: AtomHydrogenMode,
   ) {
     let changed = false
 
     for (const residue of residues) {
-      const key = residueReprKey(residue)
+      const key = atomResidueReprKey(residue)
       const prev = this.#atomReprStyles.get(key) ?? {}
       const normalized = hydrogenMode === 'all' ? undefined : hydrogenMode
       if (prev.hydrogenMode === normalized) continue
@@ -341,11 +346,27 @@ export class VoraStructureManager {
           const structureByRef = new Map(
             structures.map((s) => [s.cell.transform.ref, s] as const),
           )
-          const existingRefs = new Set(structureByRef.keys())
+          const existingStructureRefs = new Set(structureByRef.keys())
 
-          // Remove stale style keys if related structure is gone.
+          const entityByRef = new Map<string, Component>()
+          for (const entry of this.entries) {
+            for (const model of entry.models) {
+              for (const entity of model.allEntities) {
+                const component = entity.component
+                if (component == null) continue
+                if (!this.#plugin.state.data.cells.has(component.ref)) continue
+                entityByRef.set(component.ref, component)
+              }
+            }
+          }
+
+          // Remove stale style keys if related structure/entity is gone.
           for (const [key, residue] of this.#atomReprStyleResidues.entries()) {
-            if (existingRefs.has(residue.structureRef)) continue
+            if (
+              existingStructureRefs.has(residue.structureRef) &&
+              entityByRef.has(residue.entityRef)
+            )
+              continue
             this.#atomReprStyleResidues.delete(key)
             this.#atomReprStyles.delete(key)
           }
@@ -359,10 +380,11 @@ export class VoraStructureManager {
           const buckets = new Map<
             string,
             {
+              entityRef: string
               structureRef: string
               kind: AtomReprKind
               hydrogenMode: AtomHydrogenMode
-              residues: ResidueReprKey[]
+              residues: AtomReprResidueKey[]
             }
           >()
 
@@ -372,10 +394,11 @@ export class VoraStructureManager {
             const residue = this.#atomReprStyleResidues.get(key)
             if (!residue) continue
             if (!structureByRef.has(residue.structureRef)) continue
+            if (!entityByRef.has(residue.entityRef)) continue
 
             const hydrogenMode = style.hydrogenMode ?? 'all'
             const bucketKey = atomReprBucketKey(
-              residue.structureRef,
+              residue.entityRef,
               style.repr,
               hydrogenMode,
             )
@@ -385,6 +408,7 @@ export class VoraStructureManager {
               bucket.residues.push(residue)
             } else {
               buckets.set(bucketKey, {
+                entityRef: residue.entityRef,
                 structureRef: residue.structureRef,
                 kind: style.repr,
                 hydrogenMode,
@@ -394,19 +418,24 @@ export class VoraStructureManager {
           }
 
           for (const [bucketKey, bucket] of buckets.entries()) {
-            const targetStructure = structureByRef.get(bucket.structureRef)
-              ?.cell.obj?.data
+            const sourceEntity = entityByRef.get(bucket.entityRef)
+            const targetStructure = sourceEntity?.data
             if (!targetStructure) continue
+            const sourceIsHidden = !!sourceEntity?.cell?.state.isHidden
 
             const expression = createResidueReprExpression(bucket.residues)
             if (!expression) continue
 
-            const component = update
-              .to(bucket.structureRef)
-              .apply(StructureSelectionFromExpression, {
+            const component = update.to(bucket.entityRef).apply(
+              StructureSelectionFromExpression,
+              {
                 label: `Vora Atom Overlay ${bucket.kind}`,
                 expression,
-              })
+              },
+              {
+                state: { isHidden: sourceIsHidden },
+              },
+            )
 
             const reprProps = createAtomReprProps(
               bucket.kind,
@@ -417,7 +446,13 @@ export class VoraStructureManager {
               targetStructure,
               reprProps,
             )
-            const repr = component.apply(StructureRepresentation3D, reprParams)
+            const repr = component.apply(
+              StructureRepresentation3D,
+              reprParams,
+              {
+                state: { isHidden: sourceIsHidden },
+              },
+            )
 
             const layers = buildAtomOverpaintLayers(
               targetStructure,
@@ -754,12 +789,16 @@ function residueReprKey(residue: ResidueReprKey) {
   return `${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`
 }
 
+function atomResidueReprKey(residue: AtomReprResidueKey) {
+  return `${residue.entityRef}:${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`
+}
+
 function atomReprBucketKey(
-  structureRef: string,
+  entityRef: string,
   kind: AtomReprKind,
   hydrogenMode: AtomHydrogenMode,
 ) {
-  return `${structureRef}:${kind}:${hydrogenMode}`
+  return `${entityRef}:${kind}:${hydrogenMode}`
 }
 
 function isEmptyAtomReprStyle(style: AtomReprStyle) {
@@ -866,7 +905,7 @@ function createAtomReprProps(
 
 function buildAtomOverpaintLayers(
   structure: Structure,
-  residues: ResidueReprKey[],
+  residues: AtomReprResidueKey[],
   styles: Map<string, AtomReprStyle>,
 ) {
   const groupedByColor = new Map<
@@ -879,7 +918,7 @@ function buildAtomOverpaintLayers(
   >()
 
   for (const residue of residues) {
-    const style = styles.get(residueReprKey(residue))
+    const style = styles.get(atomResidueReprKey(residue))
     if (style?.color == null) continue
 
     const target = style.colorTarget ?? 'all'

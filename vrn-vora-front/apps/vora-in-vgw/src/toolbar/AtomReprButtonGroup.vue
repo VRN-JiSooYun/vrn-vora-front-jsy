@@ -9,7 +9,7 @@ import {
 } from '@vrn-vora-front/components-base'
 import {
   BasicColors,
-  type ResidueReprKey,
+  type AtomReprResidueKey,
 } from '@vrn-vora-front/components-molstar'
 import { useVoraMolstar } from '../voramolstar/store'
 
@@ -35,6 +35,7 @@ function getResidues() {
 
 type ResidueLike = {
   model: { structure: { ref: string } }
+  chain: { entity: { component: { ref: string } } }
   residue: { chain: string; authSeqId: number }
 }
 
@@ -48,8 +49,9 @@ type AtomReprKind =
   | 'ball-and-stick'
   | 'spacefill'
 
-function toResidueReprKey(residue: ResidueLike): ResidueReprKey {
+function toResidueReprKey(residue: ResidueLike): AtomReprResidueKey {
   return {
+    entityRef: residue.chain.entity.component.ref,
     structureRef: residue.model.structure.ref,
     chainId: residue.residue.chain,
     authSeqId: residue.residue.authSeqId,
