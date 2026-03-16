@@ -180,10 +180,19 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
   }
 
   get visible(): boolean | 'indeterminate' {
-    const visibles = this.residues.filter((r) => r.visible)
+    if (this.component?.cell?.state.isHidden) {
+      return false
+    }
+    const visibleResidueViews = this.residues.filter(
+      (residue) => !this.model.isResidueDeleted(residue.residue),
+    )
+    if (visibleResidueViews.length === 0) {
+      return false
+    }
+    const visibles = visibleResidueViews.filter((r) => r.visible)
 
     switch (visibles.length) {
-      case this.residues.length:
+      case visibleResidueViews.length:
         return true
       case 0:
         return false
@@ -197,6 +206,7 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
   }
 
   setSubtreeVisibility(visible: boolean) {
+    if (this.component == null) return
     this.vm.cmd.setSubtreeVisibility(this.component, visible)
   }
   toggleVisiblity() {

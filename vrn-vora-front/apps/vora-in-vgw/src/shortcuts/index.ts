@@ -36,6 +36,8 @@ export function useGlobalShortcut(switcher: (keys: Keys) => void) {
       case ctrlKey && code === 'KeyJ': // Download
       case ctrlKey && code === 'KeyJ': // Open history
       case ctrlKey && code === 'KeyK': // Start internet searching
+      case ctrlKey && code === 'KeyY': // Redo
+      case ctrlKey && code === 'KeyZ': // Undo / Redo
 
       case ctrlKey && shiftKey && code === 'KeyB': // Toggle bookmark bar
 

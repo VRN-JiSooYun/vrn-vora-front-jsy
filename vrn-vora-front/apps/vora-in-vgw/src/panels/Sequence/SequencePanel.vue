@@ -5,7 +5,9 @@ import { useLayoutStore } from '../../layout/store'
 import { useVoraMolstar } from '../../voramolstar/store'
 import SequencePanelRow from './SequencePanelRow.vue'
 import type { VoraProteinChain } from '@vrn-vora-front/components-molstar'
-import { StructureElement } from 'molstar/lib/mol-model/structure'
+import { StructureElement, Unit } from 'molstar/lib/mol-model/structure'
+import { OrderedSet } from 'molstar/lib/mol-data/int'
+import type { UnitIndex } from 'molstar/lib/mol-model/structure/structure/element/util'
 import { DefaultLayout } from '@vrn-vora-front/components-base'
 
 const layout$ = useLayoutStore()
@@ -146,14 +148,70 @@ watch(
 
 let lastClickedSelected: { proteinRef: string; index: number } | null = null
 
+async function yieldSequenceSelection() {
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => resolve())
+  })
+}
+
 async function ensureResidues(
   residues: { ensureComponent: () => Promise<unknown> }[],
-  batchSize = 12,
+  batchSize = 4,
 ) {
   for (let i = 0; i < residues.length; i += batchSize) {
     const batch = residues.slice(i, i + batchSize)
     await Promise.all(batch.map((residue) => residue.ensureComponent()))
+    await yieldSequenceSelection()
   }
+}
+
+function buildResidueRangeLoci(
+  residues: {
+    residue: {
+      model: { structure: { ref: string; data: NonNullable<(typeof vm)['managers']['structure']['entries'][number]['models'][number]['structure']['data']> } }
+      residue: { elements: Int32Array }
+    }
+  }[],
+) {
+  const grouped = Map.groupBy(residues, (item) => item.residue.model.structure.ref)
+  return grouped
+    .entries()
+    .flatMap(([, groupedResidues]) => {
+      const structure = groupedResidues[0]?.residue.model.structure.data
+      if (structure == null) return []
+
+      const selectedElements = new Set<number>()
+      for (const groupedResidue of groupedResidues) {
+        for (const element of groupedResidue.residue.residue.elements) {
+          selectedElements.add(element)
+        }
+      }
+
+      const elementsPerUnit = [] as {
+        unit: Unit
+        indices: OrderedSet<UnitIndex>
+      }[]
+
+      for (const unit of structure.units) {
+        const localIndices = [] as number[]
+        for (let i = 0; i < unit.elements.length; i += 1) {
+          const element = unit.elements[i]
+          if (element != null && selectedElements.has(element)) {
+            localIndices.push(i)
+          }
+        }
+        if (localIndices.length === 0) continue
+        elementsPerUnit.push({
+          unit,
+          indices: OrderedSet.ofSortedArray(
+            Int32Array.from(localIndices),
+          ) as OrderedSet<UnitIndex>,
+        })
+      }
+
+      if (elementsPerUnit.length === 0) return []
+      return [StructureElement.Loci(structure, elementsPerUnit)]
+    })
 }
 
 async function handleSelectionClick(protein: VoraProteinChain, index: number) {
@@ -213,25 +271,11 @@ async function handleSelectionShiftClick(
       (a, b) => a - b,
     ) as [number, number]
 
-    await ensureResidues(
-      protein.sequence
-        .slice(start, end + 1)
-        .filter((p) => p.missing === false)
-        .map((p) => p.residue),
-    )
-
-    const remappedBase = protein.component.data!
-
-    const loci = protein.sequence
+    const selectedResidues = protein.sequence
       .slice(start, end + 1)
       .filter((p) => p.missing === false)
-      .reduce((acc, cur) => {
-        const curLoci = StructureElement.Loci.all(cur.residue.component.data!)
-        const remapped = StructureElement.Loci.remap(curLoci, remappedBase)
-        return StructureElement.Loci.union(acc, remapped)
-      }, StructureElement.Loci.none(remappedBase))
-
-    vm.managers.interaction.select(loci)
+    const loci = buildResidueRangeLoci(selectedResidues)
+    loci.forEach((item) => vm.managers.interaction.select(item))
   } else {
     // range across different protein chains
     const lastPartProteinIndex = proteinsPerChain.value.findIndex(
@@ -268,27 +312,7 @@ async function handleSelectionShiftClick(
       end.proteinIndex + 1,
     )
 
-    await ensureResidues(
-      rangeProteins.flatMap((p, i, arr) => {
-        switch (i) {
-          case 0:
-            return p.sequence
-              .slice(start.residueIndex)
-              .filter((part) => part.missing === false)
-              .map((part) => part.residue)
-          case arr.length - 1:
-            return p.sequence
-              .slice(0, end.residueIndex + 1)
-              .filter((part) => part.missing === false)
-              .map((part) => part.residue)
-          default:
-            return []
-        }
-      }),
-    )
-
-    Map.groupBy(
-      rangeProteins.flatMap((p, i, arr) => {
+    const selectedResidues = rangeProteins.flatMap((p, i, arr) => {
         const structure = p.model.structure
         switch (i) {
           case 0:
@@ -298,7 +322,7 @@ async function handleSelectionShiftClick(
               .filter((part) => part.missing === false)
               .map((part) => ({
                 structure,
-                comp: part.residue.component,
+                residue: part.residue,
               }))
 
           case arr.length - 1:
@@ -308,27 +332,22 @@ async function handleSelectionShiftClick(
               .filter((part) => part.missing === false)
               .map((part) => ({
                 structure,
-                comp: part.residue.component,
+                residue: part.residue,
               }))
 
           // middle protein chains
           default:
-            return { structure, comp: p.component }
+            return p.sequence
+              .filter((part) => part.missing === false)
+              .map((part) => ({
+                structure,
+                residue: part.residue,
+              }))
         }
-      }),
-      (part) => part.structure.ref,
-    ).forEach((parts) => {
-      const remapBase = parts.at(0)!.structure.data!
-      const emptyLoci = StructureElement.Loci.none(remapBase)
+      })
 
-      const loci = parts.reduce((acc, cur) => {
-        const curLoci = StructureElement.Loci.all(cur.comp.data!)
-        const remapped = StructureElement.Loci.remap(curLoci, remapBase)
-        return StructureElement.Loci.union(acc, remapped)
-      }, emptyLoci)
-
-      vm.managers.interaction.select(loci)
-    })
+    const loci = buildResidueRangeLoci(selectedResidues)
+    loci.forEach((item) => vm.managers.interaction.select(item))
   }
 
   lastClickedSelected = { proteinRef: protein.component.ref, index }

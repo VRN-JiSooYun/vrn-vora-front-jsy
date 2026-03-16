@@ -136,7 +136,19 @@ abstract class VoraEntity<
   }
 
   get visible(): boolean | 'indeterminate' {
-    const visibles = this.chains.values().map((c) => c.visible)
+    if (this.component?.cell?.state.isHidden) {
+      return false
+    }
+    const chainViews = this.chains
+      .values()
+      .filter((chain) =>
+        this.model.hasVisibleResiduesInChain(chain.chain, chain.residueCount),
+      )
+      .toArray()
+    if (chainViews.length === 0) {
+      return false
+    }
+    const visibles = chainViews.map((c) => c.visible)
 
     let visibleCount = 0
     let invisibleCount = 0
@@ -162,6 +174,7 @@ abstract class VoraEntity<
   }
 
   setSubtreeVisibility(visible: boolean) {
+    if (this.component == null) return
     this.vm.cmd.setSubtreeVisibility(this.component, visible)
   }
   toggleVisiblity() {

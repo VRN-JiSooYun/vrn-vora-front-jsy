@@ -39,6 +39,7 @@ import LoadDataButtonGroup from './toolbar/LoadDataButtonGroup.vue'
 import InteractButtonGroup from './toolbar/InteractButtonGroup.vue'
 import MeasurementButtonGroup from './toolbar/MeasurementButtonGroup.vue'
 import InquiryButtonGroup from './toolbar/InquiryButtonGroup.vue'
+import SessionHistoryButtonGroup from './toolbar/SessionHistoryButtonGroup.vue'
 import ServiceStatus from './status/ServiceStatus.vue'
 import SequencePanel from './panels/Sequence/SequencePanel.vue'
 import LogoContextMenu from './metadata/LogoContextMenu.vue'
@@ -143,11 +144,31 @@ useEventListener(window, 'contextmenu', (event) => {
   event.preventDefault()
 })
 
+useEventListener(window, 'keydown', (event: KeyboardEvent) => {
+  if (!vm$.includeBusy) return
+
+  event.preventDefault()
+  event.stopPropagation()
+  event.stopImmediatePropagation()
+}, { capture: true })
+
 useGlobalShortcut(({ ctrl, shift, alt, code }) => {
   // **Shortcuts switcher MUST BE WRITTEN ORDERED by priority.**
   switch (true) {
     case ctrl && shift && code === 'KeyB':
       layout.activityBar.favorite.visible = !layout.activityBar.favorite.visible
+      break
+    case ctrl && shift && code === 'KeyZ':
+      if (isEditableTarget(document.activeElement)) break
+      void vm$.redoSessionHistory()
+      break
+    case ctrl && code === 'KeyY':
+      if (isEditableTarget(document.activeElement)) break
+      void vm$.redoSessionHistory()
+      break
+    case ctrl && code === 'KeyZ':
+      if (isEditableTarget(document.activeElement)) break
+      void vm$.undoSessionHistory()
       break
     case ctrl && alt && code === 'KeyB':
       layout.rightPanel.open = !layout.rightPanel.open
@@ -287,6 +308,8 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
       <CameraButtonGroup />
 
       <MeasurementButtonGroup />
+
+      <SessionHistoryButtonGroup />
 
       <div class="ml-auto">
         <InquiryButtonGroup />

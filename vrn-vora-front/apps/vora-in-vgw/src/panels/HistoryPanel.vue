@@ -35,7 +35,59 @@ function loadRecent(recent: (typeof vm$)['recents'][number]) {
 
 <template>
   <PanelBase title="History">
-    <PanelSection title="RECENTLY OPENED FILES">
+    <PanelSection title="SESSION HISTORY" :initial="{ open: false }">
+      <div class="px-2.5 py-2 text-[12px] text-white/70">
+        Tracked actions: delete/restore, model visibility, tree visibility,
+        atom repr, atom color, polymer color, and labels
+      </div>
+
+      <div class="px-2.5 pb-2 flex gap-2">
+        <button
+          type="button"
+          class="flex-1 py-1 cursor-pointer text-white bg-black/20 hover:bg-black/35 disabled:opacity-40 disabled:cursor-not-allowed"
+          :disabled="!vm$.canUndoSessionHistory"
+          @click="vm$.undoSessionHistory()"
+        >
+          Undo
+        </button>
+        <button
+          type="button"
+          class="flex-1 py-1 cursor-pointer text-white bg-black/20 hover:bg-black/35 disabled:opacity-40 disabled:cursor-not-allowed"
+          :disabled="!vm$.canRedoSessionHistory"
+          @click="vm$.redoSessionHistory()"
+        >
+          Redo
+        </button>
+      </div>
+
+      <div class="py-1 w-full flex flex-col gap-1">
+        <button
+          v-for="entry of [...vm$.sessionHistoryEntries].reverse()"
+          :key="entry.id"
+          type="button"
+          class="w-full flex flex-col items-start text-left text-[13px] px-2.5 py-1 cursor-pointer text-white hover:bg-black/35 hover:active:bg-black/50"
+          :class="entry.active ? 'bg-black/45' : 'bg-black/20'"
+          @click="vm$.goToSessionHistory(entry.index)"
+        >
+          <span class="font-bold">{{ entry.title }}</span>
+          <span class="text-[11px] text-white/70">
+            {{ entry.detail }}
+          </span>
+          <span class="text-[11px] text-white/60">
+            {{ new Date(entry.createdAt).toLocaleTimeString() }}
+          </span>
+        </button>
+
+        <div
+          v-if="vm$.sessionHistoryEntries.length === 0"
+          class="px-2.5 py-3 text-[12px] text-white/60"
+        >
+          No session actions recorded yet.
+        </div>
+      </div>
+    </PanelSection>
+
+    <PanelSection title="RECENTLY OPENED FILES" :initial="{ open: false }">
       <div class="py-1 w-full flex flex-col gap-1">
         <button
           v-for="recent of vm$.recents"

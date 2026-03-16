@@ -50,6 +50,17 @@ function getTargetModelsForLabel() {
     : models
 }
 
+function getLabelTargetDetail() {
+  const targetModels = getTargetModelsForLabel()
+  const scope = vm.managers.interaction.anySelection.value
+    ? 'selected residues'
+    : 'all visible models'
+
+  if (targetModels.length === 0) return scope
+  if (targetModels.length === 1) return `${targetModels[0]!.label} / ${scope}`
+  return `${targetModels[0]!.label} +${targetModels.length - 1} more / ${scope}`
+}
+
 async function ensureResidueComponents(
   residues: ReturnType<typeof getResidues>,
   batchSize = 8,
@@ -61,46 +72,56 @@ async function ensureResidueComponents(
 }
 
 async function turnOffLabel() {
-  const residues = getResidues()
+  await vm$.withSessionHistory('라벨 끄기', async () => {
+    const residues = getResidues()
 
-  const residuesByModel = new Map<
-    (typeof vm$.includedModels)[number],
-    (typeof residues)[number]['residue'][]
-  >()
-  for (const residue of residues) {
-    const groupedResidues = residuesByModel.get(residue.model)
-    if (groupedResidues == null) {
-      residuesByModel.set(residue.model, [residue.residue])
-    } else {
-      groupedResidues.push(residue.residue)
+    const residuesByModel = new Map<
+      (typeof vm$.includedModels)[number],
+      (typeof residues)[number]['residue'][]
+    >()
+    for (const residue of residues) {
+      const groupedResidues = residuesByModel.get(residue.model)
+      if (groupedResidues == null) {
+        residuesByModel.set(residue.model, [residue.residue])
+      } else {
+        groupedResidues.push(residue.residue)
+      }
     }
-  }
 
-  for (const [model, modelResidues] of residuesByModel.entries()) {
-    await model.removeResiduesFromGroupedLabel(modelResidues)
-  }
+    for (const [model, modelResidues] of residuesByModel.entries()) {
+      await model.removeResiduesFromGroupedLabel(modelResidues)
+    }
+  }, {
+    modelRefs: () => getTargetModelsForLabel().map((model) => model.model.ref),
+    detail: getLabelTargetDetail,
+  })
 }
 
 async function turnOnLabel(level: 'residue' | 'element') {
-  const residues = getResidues()
+  await vm$.withSessionHistory(`라벨 ${level}`, async () => {
+    const residues = getResidues()
 
-  const residuesByModel = new Map<
-    (typeof vm$.includedModels)[number],
-    (typeof residues)[number]['residue'][]
-  >()
+    const residuesByModel = new Map<
+      (typeof vm$.includedModels)[number],
+      (typeof residues)[number]['residue'][]
+    >()
 
-  for (const residue of residues) {
-    const groupedResidues = residuesByModel.get(residue.model)
-    if (groupedResidues == null) {
-      residuesByModel.set(residue.model, [residue.residue])
-    } else {
-      groupedResidues.push(residue.residue)
+    for (const residue of residues) {
+      const groupedResidues = residuesByModel.get(residue.model)
+      if (groupedResidues == null) {
+        residuesByModel.set(residue.model, [residue.residue])
+      } else {
+        groupedResidues.push(residue.residue)
+      }
     }
-  }
 
-  for (const [model, modelResidues] of residuesByModel.entries()) {
-    await model.addResiduesToGroupedLabel(level, modelResidues)
-  }
+    for (const [model, modelResidues] of residuesByModel.entries()) {
+      await model.addResiduesToGroupedLabel(level, modelResidues)
+    }
+  }, {
+    modelRefs: () => getTargetModelsForLabel().map((model) => model.model.ref),
+    detail: getLabelTargetDetail,
+  })
 }
 </script>
 

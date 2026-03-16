@@ -1,4 +1,6 @@
 import { type StateObjectSelector } from 'molstar/lib/mol-state'
+import 'molstar/lib/mol-model-formats/structure/mmcif'
+import type { Model as MolstarModel } from 'molstar/lib/mol-model/structure/model/model'
 import { getFileExtension, getFileName } from '../utils/file'
 import { getExtensionFromUrl, getNameFromUrl } from '../utils/url'
 import type { VoraMolstar } from '../VoraMolstar'
@@ -24,8 +26,28 @@ import {
   StructureElement,
   to_mmCIF,
 } from 'molstar/lib/mol-model/structure'
+import { encode_mmCIF_categories } from 'molstar/lib/mol-model/structure/export/mmcif'
+import { MolWriter } from 'molstar/lib/mol-io/writer/mol'
+import { Mol2Writer } from 'molstar/lib/mol-io/writer/mol2'
+import { SdfWriter } from 'molstar/lib/mol-io/writer/sdf'
+import type { LigandEncoder } from 'molstar/lib/mol-io/writer/ligand-encoder'
+import { CifField } from 'molstar/lib/mol-io/reader/cif/data-model'
+import { toTable } from 'molstar/lib/mol-io/reader/cif/schema'
+import { CCD_Schema } from 'molstar/lib/mol-io/reader/cif/schema/ccd'
+import { Table } from 'molstar/lib/mol-data/db'
+import { MmcifFormat } from 'molstar/lib/mol-model-formats/structure/mmcif'
+import { ComponentAtom } from 'molstar/lib/mol-model-formats/structure/property/atoms/chem_comp'
+import { ComponentBond } from 'molstar/lib/mol-model-formats/structure/property/bonds/chem_comp'
 import { VoraStructureSelectionQueries } from './query'
 import { PromiseQueue } from '../utils/PromiseQueue'
+
+const chemCompAtomFallbackSchema = {
+  comp_id: CCD_Schema.chem_comp_atom.comp_id,
+  atom_id: CCD_Schema.chem_comp_atom.atom_id,
+  charge: CCD_Schema.chem_comp_atom.charge,
+  pdbx_stereo_config: CCD_Schema.chem_comp_atom.pdbx_stereo_config,
+}
+type ComponentAtomData = NonNullable<ReturnType<typeof ComponentAtom.Provider.get>>
 
 export class VoraStructureManager {
   static readonly INTERACTION_AUDIT_MS = 80
@@ -437,6 +459,156 @@ export class VoraStructureManager {
     })
 
     return file
+  }
+
+  #exportToLigandFormat(
+    filename: string,
+    structure: Component,
+    format: 'mol' | 'mol2' | 'sdf',
+    sourceModel?: MolstarModel,
+  ) {
+    filename = filename.trim().replaceAll(' ', '_')
+
+    const exportedStructure = structure.data
+    if (exportedStructure == null) {
+      throw new Error('No structure data available for export')
+    }
+    if (exportedStructure.models.length !== 1) {
+      throw new Error('MOL/MOL2/SDF export supports only single-model structures')
+    }
+
+    const model = exportedStructure.models[0]!
+    const componentSourceModel = sourceModel ?? model
+    const atomData = this.#getComponentAtomData(componentSourceModel)
+    const bondData = ComponentBond.Provider.get(componentSourceModel)
+    if (atomData == null || bondData == null) {
+      throw new Error('Chemical component data is not available for this export target')
+    }
+
+    const encoder = (() => {
+      switch (format) {
+        case 'mol':
+          return MolWriter.createEncoder({
+            encoderName: 'mol*',
+            hydrogens: true,
+          })
+        case 'mol2':
+          return Mol2Writer.createEncoder({
+            encoderName: 'mol*',
+            hydrogens: true,
+          })
+        case 'sdf':
+          return SdfWriter.createEncoder({
+            encoderName: 'mol*',
+            hydrogens: true,
+          })
+      }
+    })() as LigandEncoder
+
+    encoder.startDataBlock()
+    encoder.setComponentAtomData(atomData)
+    encoder.setComponentBondData(bondData)
+    encode_mmCIF_categories(encoder, exportedStructure, {
+      copyAllCategories: false,
+    })
+    encoder.encode()
+
+    const content = encoder.getData()
+    const metadata = {
+      mol: {
+        extension: 'mol',
+        mimeType: 'chemical/x-mdl-molfile',
+      },
+      mol2: {
+        extension: 'mol2',
+        mimeType: 'chemical/x-mol2',
+      },
+      sdf: {
+        extension: 'sdf',
+        mimeType: 'chemical/x-mdl-sdfile',
+      },
+    }[format]
+
+    return new File([content], `${filename}.${metadata.extension}`, {
+      type: metadata.mimeType,
+    })
+  }
+
+  #getComponentAtomData(model: MolstarModel): ComponentAtomData | undefined {
+    const provided = ComponentAtom.Provider.get(model)
+    if (provided != null) return provided
+
+    const frame = MmcifFormat.is(model.sourceData) ? model.sourceData.data.frame : undefined
+    const chemCompAtomCategory = frame?.categories.chem_comp_atom
+    if (
+      chemCompAtomCategory == null ||
+      typeof chemCompAtomCategory !== 'object' ||
+      !('rowCount' in chemCompAtomCategory)
+    ) {
+      return undefined
+    }
+
+    const compId = chemCompAtomCategory.getField('comp_id')
+    const atomId = chemCompAtomCategory.getField('atom_id')
+    const charge =
+      chemCompAtomCategory.getField('charge') ??
+      CifField.ofNumbers(new Int32Array(chemCompAtomCategory.rowCount))
+    const stereoConfig = chemCompAtomCategory.getField('pdbx_stereo_config')
+    if (compId == null || atomId == null || stereoConfig == null) {
+      return undefined
+    }
+
+    const data = Table.pick(
+      toTable(chemCompAtomFallbackSchema, {
+        rowCount: chemCompAtomCategory.rowCount,
+        name: chemCompAtomCategory.name,
+        fieldNames: ['comp_id', 'atom_id', 'charge', 'pdbx_stereo_config'],
+        getField(name) {
+          switch (name) {
+            case 'comp_id':
+              return compId
+            case 'atom_id':
+              return atomId
+            case 'charge':
+              return charge
+            case 'pdbx_stereo_config':
+              return stereoConfig
+            default:
+              return undefined
+          }
+        },
+      }),
+      chemCompAtomFallbackSchema,
+      (i) => model.properties.chemicalComponentMap.has(compId.str(i)),
+    ) as unknown as ComponentAtomData['data']
+    if (data._rowCount === 0) return undefined
+
+    const entries = ComponentAtom.getEntriesFromChemCompAtom(
+      data as unknown as Parameters<typeof ComponentAtom.getEntriesFromChemCompAtom>[0],
+    )
+    const value: ComponentAtomData = { data, entries }
+    ComponentAtom.Provider.set(model, value)
+    return value
+  }
+
+  canExportChemicalFormat(sourceModel?: MolstarModel) {
+    if (sourceModel == null) return false
+    return (
+      this.#getComponentAtomData(sourceModel) != null &&
+      ComponentBond.Provider.get(sourceModel) != null
+    )
+  }
+
+  exportToMol(filename: string, structure: Component, sourceModel?: MolstarModel) {
+    return this.#exportToLigandFormat(filename, structure, 'mol', sourceModel)
+  }
+
+  exportToMol2(filename: string, structure: Component, sourceModel?: MolstarModel) {
+    return this.#exportToLigandFormat(filename, structure, 'mol2', sourceModel)
+  }
+
+  exportToSdf(filename: string, structure: Component, sourceModel?: MolstarModel) {
+    return this.#exportToLigandFormat(filename, structure, 'sdf', sourceModel)
   }
 
   async #createEntry(

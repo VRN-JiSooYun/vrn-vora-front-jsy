@@ -98,7 +98,11 @@ let lastClickedInclude = null as Row | null
 function handleIncludeCtrlClick(row: Row) {
   if (row.type === 'entry-multimodel') return
 
-  row.model.setModelVisibility(!row.model.modelVisible)
+  void vm$.withSessionHistory('모델 표시 전환', async () => {
+    await row.model.setModelVisibility(!row.model.modelVisible)
+  }, {
+    modelRefs: [row.model.model.ref],
+  })
   lastClickedInclude = row
 }
 function handleIncludeShiftClick(row: Row) {
@@ -117,44 +121,80 @@ function handleIncludeShiftClick(row: Row) {
     number,
   ]
 
-  list$.rows.slice(start, end + 1).forEach((r) => {
-    switch (r.type) {
-      case 'entry-singlemodel':
-      case 'model':
-        r.model.setModelVisibility(true)
+  void vm$.withSessionHistory('모델 표시 범위 확장', async () => {
+    for (const r of list$.rows.slice(start, end + 1)) {
+      switch (r.type) {
+        case 'entry-singlemodel':
+        case 'model':
+          await r.model.setModelVisibility(true)
+      }
     }
-  })
 
-  if (row.type === 'entry-multimodel')
-    for (const m of row.entry.models) m.setModelVisibility(true)
+    if (row.type === 'entry-multimodel') {
+      for (const m of row.entry.models) await m.setModelVisibility(true)
+    }
+  }, {
+    modelRefs: () =>
+      list$.rows
+        .slice(start, end + 1)
+        .flatMap((r) => {
+          switch (r.type) {
+            case 'entry-singlemodel':
+            case 'model':
+              return [r.model.model.ref]
+            case 'entry-multimodel':
+              return r.entry.models.map((model) => model.model.ref)
+          }
+        }),
+  })
 
   lastClickedInclude = row
 }
 function handleIncludeDblClick(row: Row) {
   if (row.type === 'entry-multimodel') return
 
-  if (list$.pinneds.has(row.id)) {
-    list$.pinneds.delete(row.id)
-  } else {
-    if (row.model.modelVisible === false) row.model.setModelVisibility(true)
-    list$.pinneds.add(row.id)
-  }
+  const nextPinned = !list$.pinneds.has(row.id)
+  void vm$.withSessionHistory(
+    nextPinned ? '모델 고정 표시' : '모델 고정 해제',
+    async () => {
+      if (nextPinned) {
+        if (row.model.modelVisible === false) {
+          await row.model.setModelVisibility(true)
+        }
+        list$.pinneds.add(row.id)
+      } else {
+        list$.pinneds.delete(row.id)
+      }
+    },
+    {
+      modelRefs: [row.model.model.ref],
+      detail: `${row.model.label}`,
+    },
+  )
 
   lastClickedInclude = row
 }
 function handleIncludeClick(row: Row) {
   if (row.type === 'entry-multimodel') return
 
-  // Hide every unpinned model first, then show only the clicked one.
-  const allModels = vm$.vm?.managers.structure.entries.flatMap((e) => e.models) ?? []
-  allModels
-    .filter((model) => list$.pinneds.has(model.model.ref) === false)
-    .forEach((model) => model.setModelVisibility(false))
+  void vm$.withSessionHistory('모델 단독 표시', async () => {
+    const allModels = vm$.vm?.managers.structure.entries.flatMap((e) => e.models) ?? []
+    for (const model of allModels.filter(
+      (candidate) => list$.pinneds.has(candidate.model.ref) === false,
+    )) {
+      await model.setModelVisibility(false)
+    }
 
-  row.model.setModelVisibility(true)
-  vm$.vm?.plugin.canvas3d?.requestDraw()
-  requestAnimationFrame(() => {
+    await row.model.setModelVisibility(true)
     vm$.vm?.plugin.canvas3d?.requestDraw()
+    requestAnimationFrame(() => {
+      vm$.vm?.plugin.canvas3d?.requestDraw()
+    })
+  }, {
+    modelRefs: () =>
+      (vm$.vm?.managers.structure.entries.flatMap((e) => e.models) ?? []).map(
+        (model) => model.model.ref,
+      ),
   })
 
   lastClickedInclude = row

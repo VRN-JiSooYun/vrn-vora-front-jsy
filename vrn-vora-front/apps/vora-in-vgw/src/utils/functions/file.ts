@@ -1,8 +1,13 @@
-async function loadFile(): Promise<File[]> {
+type LoadFileOptions = {
+  multiple?: boolean
+  accept?: string
+}
+
+async function loadFile(options: LoadFileOptions = {}): Promise<File[]> {
   const fileInput = document.createElement('input')
   fileInput.type = 'file'
-  fileInput.multiple = true // Allow multiple file selection
-  fileInput.accept = '.cif,.pdb,.sdf' // Accept CIF, PDB, and SDF files
+  fileInput.multiple = options.multiple ?? true
+  fileInput.accept = options.accept ?? '.cif,.pdb,.sdf'
 
   return new Promise<File[]>((resolve) => {
     fileInput.onchange = () => {

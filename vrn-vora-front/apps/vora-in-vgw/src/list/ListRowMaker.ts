@@ -72,8 +72,6 @@ export function getRows(
 }
 
 function modelHasVisibleContent(model: VoraModel) {
-  if (!model.modelVisible) return false
-
   const entities = [
     model.protein,
     model.nucleic,
@@ -103,14 +101,7 @@ function getRowsFromEntry(
   entry: VoraStructureEntry,
   pinneds: Set<string>,
 ): Row[] {
-  const visibleModels = entry.models.filter((model) => {
-    const hasVisibleStructure = (model as VoraModel & {
-      hasVisibleStructure?: () => boolean
-    }).hasVisibleStructure
-    return typeof hasVisibleStructure === 'function'
-      ? hasVisibleStructure.call(model)
-      : modelHasVisibleContent(model)
-  })
+  const visibleModels = entry.models.filter((model) => modelHasVisibleContent(model))
   if (visibleModels.length === 0) return []
 
   return visibleModels.length > 1

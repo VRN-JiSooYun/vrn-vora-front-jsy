@@ -9,6 +9,8 @@ import EntityContent from './TreeSectionRowEntityContent.vue'
 import ChainContent from './TreeSectionRowChainContent.vue'
 import ResidueContent from './TreeSectionRowResidueContent.vue'
 import ContextMenu from '../../../contextmenu/ContextMenu.vue'
+import voraClient from '../../../clients/VORAClient'
+import { useNotificationStore } from '../../../notification/store'
 import { vClickOrDblclick } from '../../../utils/directives/clickOrDblclick'
 import { useVoraMolstar } from '../../../voramolstar/store'
 
@@ -23,10 +25,13 @@ const emit = defineEmits<{
 const reference = useTemplateRef('row')
 const isFloatingOpened = ref(false)
 const vm$ = useVoraMolstar()
+const notification$ = useNotificationStore()
 type VisibleExportLease = {
   structure: (typeof props.row)['target']
   dispose: () => Promise<void>
 }
+type ChemicalExportFormat = 'mol' | 'mol2' | 'sdf'
+const smallMoleculeEntityTypes = new Set(['ligand', 'lipid', 'ion', 'water'])
 
 function isRowSelected() {
   switch (props.row.type) {
@@ -47,27 +52,112 @@ function getRowModel(row: Row) {
     .find((model) => model.structure.ref === row.entryTarget.ref)
 }
 
-async function exportToCif() {
-  const filename = (() => {
-    switch (props.row.type) {
-      case 'model':
-        return props.row.model.exportName
-      case 'entity':
-        return props.row.entity.exportName
-      case 'chain':
-        return props.row.chain.exportName
-      case 'residue':
-        return props.row.residue.exportName
-    }
-  })()
+function getRowExportName() {
+  switch (props.row.type) {
+    case 'model':
+      return props.row.model.exportName
+    case 'entity':
+      return props.row.entity.exportName
+    case 'chain':
+      return props.row.chain.exportName
+    case 'residue':
+      return props.row.residue.exportName
+  }
+}
 
-  const target =
-    props.row.type === 'model' && props.row.model.transformedStructureRef
-      ? props.row.model.transformedStructureRef
-      : props.row.target
+function getRowExportTarget() {
+  return props.row.type === 'model' && props.row.model.transformedStructureRef
+    ? props.row.model.transformedStructureRef
+    : props.row.target
+}
 
+function getVisibleResidueCountForChemicalExport() {
+  switch (props.row.type) {
+    case 'model':
+      return 0
+    case 'entity':
+      if (!smallMoleculeEntityTypes.has(props.row.entity.type)) return 0
+      return props.row.entity.chains
+        .values()
+        .toArray()
+        .flatMap((chain) =>
+          chain.residues.filter(
+            (residue) => !chain.model.isResidueDeleted(residue.residue),
+          ),
+        ).length
+    case 'chain':
+      if (!smallMoleculeEntityTypes.has(props.row.chain.entity.type)) return 0
+      return props.row.chain.residues.filter(
+        (residue) => !props.row.chain.model.isResidueDeleted(residue.residue),
+      ).length
+    case 'residue':
+      return smallMoleculeEntityTypes.has(props.row.residue.chain.entity.type)
+        ? 1
+        : 0
+  }
+}
+
+function canExportChemicalFormat() {
+  const rowModel = getRowModel(props.row)
+  return (
+    getVisibleResidueCountForChemicalExport() === 1 &&
+    canUseChemicalExportManager() &&
+    (props.vm.managers.structure.canExportChemicalFormat?.(rowModel?.model.data) ??
+      false)
+  )
+}
+
+function canUseChemicalExportManager() {
+  return (
+    typeof props.vm.managers.structure.canExportChemicalFormat === 'function' &&
+    typeof props.vm.managers.structure.exportToMol === 'function' &&
+    typeof props.vm.managers.structure.exportToMol2 === 'function' &&
+    typeof props.vm.managers.structure.exportToSdf === 'function'
+  )
+}
+
+function exportChemicalFile(
+  format: ChemicalExportFormat,
+  filename: string,
+  exportTarget: VisibleExportLease['structure'],
+  sourceModel: ReturnType<typeof getRowModel> | undefined,
+) {
+  if (!canUseChemicalExportManager()) return undefined
+
+  switch (format) {
+    case 'mol':
+      return props.vm.managers.structure.exportToMol?.(
+        filename,
+        exportTarget,
+        sourceModel?.model.data,
+      )
+    case 'mol2':
+      return props.vm.managers.structure.exportToMol2?.(
+        filename,
+        exportTarget,
+        sourceModel?.model.data,
+      )
+    case 'sdf':
+      return props.vm.managers.structure.exportToSdf?.(
+        filename,
+        exportTarget,
+        sourceModel?.model.data,
+      )
+  }
+}
+
+async function exportStructure(
+  format: 'cif' | 'pdb' | 'mol' | 'mol2' | 'sdf',
+) {
+  if (format !== 'cif' && !canExportChemicalFormat()) {
+    if (format !== 'pdb') return
+  }
+
+  const filename = getRowExportName()
+  const target = getRowExportTarget()
   const rowModel = getRowModel(props.row)
   let visibleExport: VisibleExportLease | undefined
+  const endBusy = format === 'pdb' ? vm$.beginIncludeBusy() : undefined
   try {
     if (rowModel) {
       visibleExport = await rowModel.createVisibleExportStructure(
@@ -76,19 +166,58 @@ async function exportToCif() {
       )
     }
 
-    const file = props.vm.managers.structure.exportToCif(filename, [
-      visibleExport?.structure ?? target,
-    ])
+    const exportTarget = visibleExport?.structure ?? target
+    const file =
+      format === 'cif'
+        ? props.vm.managers.structure.exportToCif(filename, [exportTarget])
+        : format === 'pdb'
+          ? await voraClient.convert(
+              'cif',
+              'pdb',
+              props.vm.managers.structure.exportToCif(filename, [exportTarget]),
+            )
+        : exportChemicalFile(format, filename, exportTarget, rowModel)
+    if (file == null) return
 
     const fileUrl = URL.createObjectURL(file)
     const filea = document.createElement('a')
     filea.href = fileUrl
-    filea.download = `${filename}.cif`
+    filea.download = `${filename}.${format}`
     filea.click()
     URL.revokeObjectURL(fileUrl)
+    isFloatingOpened.value = false
+  } catch (error) {
+    console.error(error)
+    notification$.push({
+      service: 'tree',
+      type: 'error',
+      title: `Export to ${format.toUpperCase()} failed`,
+      detail: error instanceof Error ? error.message : String(error),
+    })
   } finally {
+    endBusy?.()
     if (visibleExport) await visibleExport.dispose()
   }
+}
+
+async function exportToCif() {
+  await exportStructure('cif')
+}
+
+async function exportToPdb() {
+  await exportStructure('pdb')
+}
+
+async function exportToMol() {
+  await exportStructure('mol')
+}
+
+async function exportToMol2() {
+  await exportStructure('mol2')
+}
+
+async function exportToSdf() {
+  await exportStructure('sdf')
 }
 
 async function deleteFromTreeContextMenu() {
@@ -177,6 +306,57 @@ async function deleteFromTreeContextMenu() {
         class="mr-2"
       />
       Export to CIF
+    </button>
+    <button
+      type="button"
+      class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
+      @click="exportToPdb"
+    >
+      <IconifyIcon
+        collection="mdi"
+        name="file-export-outline"
+        class="mr-2"
+      />
+      Export to PDB
+    </button>
+    <button
+      type="button"
+      class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
+      :disabled="!canExportChemicalFormat()"
+      @click="exportToMol"
+    >
+      <IconifyIcon
+        collection="mdi"
+        name="file-export-outline"
+        class="mr-2"
+      />
+      Export to MOL
+    </button>
+    <button
+      type="button"
+      class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
+      :disabled="!canExportChemicalFormat()"
+      @click="exportToMol2"
+    >
+      <IconifyIcon
+        collection="mdi"
+        name="file-export-outline"
+        class="mr-2"
+      />
+      Export to MOL2
+    </button>
+    <button
+      type="button"
+      class="cursor-pointer flex items-center w-full px-1 py-0.5 rounded-sm not-disabled:hover:bg-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed"
+      :disabled="!canExportChemicalFormat()"
+      @click="exportToSdf"
+    >
+      <IconifyIcon
+        collection="mdi"
+        name="file-export-outline"
+        class="mr-2"
+      />
+      Export to SDF
     </button>
     <button
       type="button"

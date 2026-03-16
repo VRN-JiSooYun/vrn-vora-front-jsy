@@ -69,6 +69,7 @@ export class VoraMolstar {
         })
     },
     setSubtreeVisibility: (selector: StateObjectSelector, visible: boolean) => {
+      if (selector?.ref == null) return
       // 3rd param is isHidden
       setSubtreeVisibility(this.plugin.state.data, selector.ref, !visible)
       this.managers.structure.changed.next({ reason: 'structure' })
