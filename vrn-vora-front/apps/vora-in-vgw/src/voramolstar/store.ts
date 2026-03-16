@@ -11,6 +11,24 @@ import type {
 import { useNotificationStore } from '../notification/store'
 import { rcsbClient } from '../clients/RCSBClient'
 import { Subscription } from 'rxjs'
+import {
+  arrayBufferToBase64,
+  base64ToUint8Array,
+  buildDefaultSessionFilename,
+  createSessionFileBlob,
+  downloadBlob,
+  openSessionFileWithPicker,
+  overwriteSessionFile,
+  readSessionFile,
+  saveSessionFileWithPicker,
+  supportsFileSystemAccessApi,
+  type SessionFileEncryptionMode,
+  type SessionFileExternalState,
+  type SessionFileHandle,
+  type SessionFileHistoryEntry,
+  type SessionFileModelKey,
+  type VoraSessionFilePayload,
+} from './session-file'
 
 type Recent =
   | [type: 'minkyspick', category: string, detail: string]
@@ -146,6 +164,21 @@ type SessionHistoryListEntry = SessionHistoryEntry & {
   title: string
   detail: string
 }
+type SessionFileModelLocator = {
+  key: SessionFileModelKey
+  entryIndex: number
+  modelIndex: number
+  entryRef: string
+  modelRef: string
+}
+type SessionFileSerializedSnapshot = {
+  modelKeys: SessionFileModelKey[]
+  models: {
+    key: SessionFileModelKey
+    label: string
+    snapshot: VoraModelSessionSnapshot
+  }[]
+}
 
 const MAX_RECENTS = 20
 const MAX_SESSION_HISTORY = 50
@@ -251,6 +284,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   const sessionHistory = shallowRef<SessionHistoryEntry[]>([])
   const sessionHistoryIndex = shallowRef(-1)
   const historyApplying = shallowRef(false)
+  const sessionFileApplying = shallowRef(false)
+  const sessionFileHandle = shallowRef<SessionFileHandle | null>(null)
+  const sessionFileName = shallowRef<string | null>(null)
   const beforeHistoryActionHandlers = new Set<() => Promise<void> | void>()
   const externalHistoryStateProviders = new Set<
     () => SessionHistoryExternalState | undefined
@@ -682,6 +718,329 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   async function applyExternalHistoryState(state: SessionHistoryExternalState) {
     for (const apply of externalHistoryStateAppliers) {
       await apply(state)
+    }
+  }
+
+  function makeSessionFileModelKey(entryIndex: number, modelIndex: number) {
+    return `${entryIndex}:${modelIndex}`
+  }
+
+  function createSessionFileModelLocators() {
+    const locators = [] as SessionFileModelLocator[]
+    const modelRefToKey = new Map<string, SessionFileModelKey>()
+    const modelKeyToRef = new Map<SessionFileModelKey, string>()
+
+    entries.value.forEach((entry, entryIndex) => {
+      entry.models.forEach((model, modelIndex) => {
+        const key = makeSessionFileModelKey(entryIndex, modelIndex)
+        const locator = {
+          key,
+          entryIndex,
+          modelIndex,
+          entryRef: entry.data.ref,
+          modelRef: model.model.ref,
+        } satisfies SessionFileModelLocator
+
+        locators.push(locator)
+        modelRefToKey.set(locator.modelRef, key)
+        modelKeyToRef.set(key, locator.modelRef)
+      })
+    })
+
+    return {
+      locators,
+      modelRefToKey,
+      modelKeyToRef,
+    }
+  }
+
+  function serializeExternalStateForSessionFile(
+    state: SessionHistoryExternalState,
+    modelRefToKey: Map<string, SessionFileModelKey>,
+  ): SessionFileExternalState {
+    return {
+      pinnedModelKeys: state.pinnedRefs
+        .map((ref) => modelRefToKey.get(ref))
+        .filter((key): key is SessionFileModelKey => key != null)
+        .sort((a, b) => a.localeCompare(b)),
+    }
+  }
+
+  function deserializeExternalStateFromSessionFile(
+    state: SessionFileExternalState,
+    modelKeyToRef: Map<SessionFileModelKey, string>,
+  ): SessionHistoryExternalState {
+    return {
+      pinnedRefs: state.pinnedModelKeys
+        .map((key) => modelKeyToRef.get(key))
+        .filter((ref): ref is string => ref != null)
+        .sort((a, b) => a.localeCompare(b)),
+    }
+  }
+
+  function serializeSnapshotForSessionFile(
+    snapshot: SessionHistorySnapshot,
+    modelRefToKey: Map<string, SessionFileModelKey>,
+  ) {
+    return {
+      modelKeys: snapshot.modelRefs
+        .map((ref) => modelRefToKey.get(ref))
+        .filter((key): key is SessionFileModelKey => key != null),
+      models: snapshot.models
+        .map((model) => {
+          const key = modelRefToKey.get(model.ref)
+          if (key == null) return null
+          return {
+            key,
+            label: model.label,
+            snapshot: model.snapshot,
+          }
+        })
+        .filter(
+          (
+            model,
+          ): model is SessionFileSerializedSnapshot['models'][number] =>
+            model != null,
+        ),
+    }
+  }
+
+  function deserializeSnapshotFromSessionFile(
+    snapshot: SessionFileSerializedSnapshot,
+    modelKeyToRef: Map<SessionFileModelKey, string>,
+  ): SessionHistorySnapshot {
+    const models = snapshot.models
+      .map((model) => {
+        const ref = modelKeyToRef.get(model.key)
+        if (ref == null) return null
+        return {
+          ref,
+          label: model.label,
+          snapshot: model.snapshot,
+        }
+      })
+      .filter(
+        (
+          model,
+        ): model is SessionHistorySnapshot['models'][number] => model != null,
+      )
+
+    return {
+      modelRefs: snapshot.modelKeys
+        .map((key) => modelKeyToRef.get(key))
+        .filter((ref): ref is string => ref != null),
+      models,
+    }
+  }
+
+  function serializeSessionHistoryEntryForSessionFile(
+    entry: SessionHistoryEntry,
+    modelRefToKey: Map<string, SessionFileModelKey>,
+  ): SessionFileHistoryEntry | null {
+    switch (entry.kind) {
+      case 'baseline':
+        return {
+          ...entry,
+          modelKeys: entry.modelRefs
+            .map((ref) => modelRefToKey.get(ref))
+            .filter((key): key is SessionFileModelKey => key != null),
+          snapshot: serializeSnapshotForSessionFile(entry.snapshot, modelRefToKey),
+          externalState: serializeExternalStateForSessionFile(
+            entry.externalState,
+            modelRefToKey,
+          ),
+        }
+      case 'delta':
+        return {
+          ...entry,
+          modelKeys: entry.modelRefs
+            .map((ref) => modelRefToKey.get(ref))
+            .filter((key): key is SessionFileModelKey => key != null),
+          deltas: entry.deltas
+            .map((delta) => {
+              const key = modelRefToKey.get(delta.ref)
+              if (key == null) return null
+              return {
+                key,
+                label: delta.label,
+                before: delta.before,
+                after: delta.after,
+              }
+            })
+            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+          externalBefore: serializeExternalStateForSessionFile(
+            entry.externalBefore,
+            modelRefToKey,
+          ),
+          externalAfter: serializeExternalStateForSessionFile(
+            entry.externalAfter,
+            modelRefToKey,
+          ),
+        }
+      case 'atom-color':
+        return {
+          ...entry,
+          modelKeys: entry.modelRefs
+            .map((ref) => modelRefToKey.get(ref))
+            .filter((key): key is SessionFileModelKey => key != null),
+          deltas: entry.deltas
+            .map((delta) => {
+              const key = modelRefToKey.get(delta.ref)
+              if (key == null) return null
+              return {
+                key,
+                label: delta.label,
+                before: delta.before,
+                after: delta.after,
+              }
+            })
+            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+        }
+      case 'delete':
+        return {
+          ...entry,
+          modelKeys: entry.modelRefs
+            .map((ref) => modelRefToKey.get(ref))
+            .filter((key): key is SessionFileModelKey => key != null),
+          deltas: entry.deltas
+            .map((delta) => {
+              const key = modelRefToKey.get(delta.ref)
+              if (key == null) return null
+              return {
+                key,
+                label: delta.label,
+                before: delta.before,
+                after: delta.after,
+              }
+            })
+            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+        }
+      case 'polymer-color':
+        return {
+          ...entry,
+          modelKeys: entry.modelRefs
+            .map((ref) => modelRefToKey.get(ref))
+            .filter((key): key is SessionFileModelKey => key != null),
+          deltas: entry.deltas
+            .map((delta) => {
+              const key = modelRefToKey.get(delta.ref)
+              if (key == null) return null
+              return {
+                key,
+                label: delta.label,
+                before: delta.before,
+                after: delta.after,
+              }
+            })
+            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+        }
+    }
+  }
+
+  function deserializeSessionHistoryEntryFromSessionFile(
+    entry: SessionFileHistoryEntry,
+    modelKeyToRef: Map<SessionFileModelKey, string>,
+  ): SessionHistoryEntry {
+    switch (entry.kind) {
+      case 'baseline':
+        return {
+          ...entry,
+          modelRefs: entry.modelKeys
+            .map((key) => modelKeyToRef.get(key))
+            .filter((ref): ref is string => ref != null),
+          snapshot: deserializeSnapshotFromSessionFile(
+            entry.snapshot,
+            modelKeyToRef,
+          ),
+          externalState: deserializeExternalStateFromSessionFile(
+            entry.externalState,
+            modelKeyToRef,
+          ),
+        }
+      case 'delta':
+        return {
+          ...entry,
+          modelRefs: entry.modelKeys
+            .map((key) => modelKeyToRef.get(key))
+            .filter((ref): ref is string => ref != null),
+          deltas: entry.deltas
+            .map((delta) => {
+              const ref = modelKeyToRef.get(delta.key)
+              if (ref == null) return null
+              return {
+                ref,
+                label: delta.label,
+                before: delta.before,
+                after: delta.after,
+              }
+            })
+            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+          externalBefore: deserializeExternalStateFromSessionFile(
+            entry.externalBefore,
+            modelKeyToRef,
+          ),
+          externalAfter: deserializeExternalStateFromSessionFile(
+            entry.externalAfter,
+            modelKeyToRef,
+          ),
+        }
+      case 'atom-color':
+        return {
+          ...entry,
+          modelRefs: entry.modelKeys
+            .map((key) => modelKeyToRef.get(key))
+            .filter((ref): ref is string => ref != null),
+          deltas: entry.deltas
+            .map((delta) => {
+              const ref = modelKeyToRef.get(delta.key)
+              if (ref == null) return null
+              return {
+                ref,
+                label: delta.label,
+                before: delta.before,
+                after: delta.after,
+              }
+            })
+            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+        }
+      case 'delete':
+        return {
+          ...entry,
+          modelRefs: entry.modelKeys
+            .map((key) => modelKeyToRef.get(key))
+            .filter((ref): ref is string => ref != null),
+          deltas: entry.deltas
+            .map((delta) => {
+              const ref = modelKeyToRef.get(delta.key)
+              if (ref == null) return null
+              return {
+                ref,
+                label: delta.label,
+                before: delta.before,
+                after: delta.after,
+              }
+            })
+            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+        }
+      case 'polymer-color':
+        return {
+          ...entry,
+          modelRefs: entry.modelKeys
+            .map((key) => modelKeyToRef.get(key))
+            .filter((ref): ref is string => ref != null),
+          deltas: entry.deltas
+            .map((delta) => {
+              const ref = modelKeyToRef.get(delta.key)
+              if (ref == null) return null
+              return {
+                ref,
+                label: delta.label,
+                before: delta.before,
+                after: delta.after,
+              }
+            })
+            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+        }
     }
   }
 
@@ -1242,6 +1601,228 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     }
   }
 
+  async function clearLoadedEntries() {
+    const vm = vmRef.value
+    if (vm == null) return
+    const currentEntries = vm.managers.structure.entries.slice()
+    if (currentEntries.length === 0) return
+    await vm.cmd.deleteObjects(currentEntries.map((entry) => entry.data))
+  }
+
+  async function pickSessionFile() {
+    return openSessionFileWithPicker()
+  }
+
+  async function captureSessionFilePayload(): Promise<VoraSessionFilePayload> {
+    await flushBeforeHistoryActions()
+
+    const { modelRefToKey } = createSessionFileModelLocators()
+
+    const payloadEntries = await Promise.all(
+      entries.value.map(async (entry, entryIndex) => {
+        const file = entry.dataFile
+        const dataBase64 = arrayBufferToBase64(await file.arrayBuffer())
+
+        return {
+          entryKey: `entry:${entryIndex}`,
+          label: entry.label,
+          format: entry.format,
+          filename: file.name,
+          dataBase64,
+          models: entry.models.map((model, modelIndex) => ({
+            key: makeSessionFileModelKey(entryIndex, modelIndex),
+            label: model.label,
+            metadata: {
+              stars: model.metadata.stars,
+              memo: model.metadata.memo,
+            },
+            snapshot: model.captureSessionSnapshot(),
+          })),
+        }
+      }),
+    )
+
+    return {
+      version: 1,
+      savedAt: new Date().toISOString(),
+      app: {
+        name: 'VORA',
+        feature: 'session-file',
+      },
+      entries: payloadEntries,
+      externalState: serializeExternalStateForSessionFile(
+        captureExternalHistoryState(),
+        modelRefToKey,
+      ),
+      history: {
+        entries: sessionHistory.value
+          .map((entry) =>
+            serializeSessionHistoryEntryForSessionFile(entry, modelRefToKey),
+          )
+          .filter(
+            (entry): entry is SessionFileHistoryEntry => entry != null,
+          ),
+        index: sessionHistoryIndex.value,
+      },
+    }
+  }
+
+  async function exportSessionFile(
+    options?: {
+      password?: string
+      filename?: string
+      encryptionMode?: SessionFileEncryptionMode
+      overwrite?: boolean
+    },
+  ) {
+    const payload = await captureSessionFilePayload()
+    const password =
+      options?.encryptionMode === 'password' ? options.password : undefined
+    const blob = await createSessionFileBlob(payload, {
+      password,
+    })
+    const nextFilename = options?.filename?.trim() || buildDefaultSessionFilename()
+    if (options?.overwrite && sessionFileHandle.value != null) {
+      await overwriteSessionFile(sessionFileHandle.value, blob)
+      sessionFileName.value = sessionFileHandle.value.name
+      return sessionFileHandle.value.name
+    }
+
+    if (supportsFileSystemAccessApi()) {
+      try {
+        const handle = await saveSessionFileWithPicker(blob, nextFilename)
+        sessionFileHandle.value = handle
+        sessionFileName.value = handle.name
+        return handle.name
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          throw new Error('Session file save was canceled.')
+        }
+      }
+    }
+
+    downloadBlob(blob, nextFilename)
+    sessionFileHandle.value = null
+    sessionFileName.value = nextFilename
+    return nextFilename
+  }
+
+  async function importSessionFile(
+    file: File,
+    options?: {
+      password?: string
+      fileHandle?: SessionFileHandle | null
+    },
+  ) {
+    const vm = vmRef.value
+    if (vm == null) {
+      throw new Error('Plugin is not initialized.')
+    }
+
+    const payload = await readSessionFile(file, {
+      password: options?.password,
+    })
+    if (payload.version !== 1) {
+      throw new Error('Unsupported session file version.')
+    }
+
+    sessionFileApplying.value = true
+
+    try {
+      await flushBeforeHistoryActions()
+      await clearLoadedEntries()
+
+      sessionHistory.value = []
+      sessionHistoryIndex.value = -1
+      historySequence = 0
+
+      const loadedEntries = [] as VoraStructureEntry[]
+      for (const savedEntry of payload.entries) {
+        const fileBytes = base64ToUint8Array(savedEntry.dataBase64)
+        const restoredFile = new File([fileBytes], savedEntry.filename, {
+          type:
+            savedEntry.format === 'mmcif'
+              ? 'chemical/x-mmcif'
+              : savedEntry.format === 'pdb'
+                ? 'chemical/x-pdb'
+                : 'chemical/x-mdl-sdfile',
+        })
+        const entry = await addDataFromFile(restoredFile)
+        if (entry == null) {
+          throw new Error(`Failed to load file: ${savedEntry.filename}`)
+        }
+        loadedEntries.push(entry)
+      }
+
+      const modelKeyToRef = new Map<SessionFileModelKey, string>()
+
+      payload.entries.forEach((savedEntry, entryIndex) => {
+        const loadedEntry = loadedEntries[entryIndex]
+        if (loadedEntry == null) return
+
+        if (loadedEntry.label !== savedEntry.label) {
+          loadedEntry.rename(savedEntry.label)
+        }
+
+        savedEntry.models.forEach((savedModel, modelIndex) => {
+          const loadedModel = loadedEntry.models[modelIndex]
+          if (loadedModel == null) return
+
+          modelKeyToRef.set(savedModel.key, loadedModel.model.ref)
+
+          if (loadedModel.label !== savedModel.label) {
+            loadedModel.rename(savedModel.label)
+          }
+          loadedModel.metadata.stars = savedModel.metadata.stars
+          loadedModel.metadata.memo = savedModel.metadata.memo
+        })
+      })
+
+      for (const [entryIndex, savedEntry] of payload.entries.entries()) {
+        const loadedEntry = loadedEntries[entryIndex]
+        if (loadedEntry == null) continue
+
+        for (const [modelIndex, savedModel] of savedEntry.models.entries()) {
+          const loadedModel = loadedEntry.models[modelIndex]
+          if (loadedModel == null) continue
+          await loadedModel.applySessionSnapshot(savedModel.snapshot, {
+            emitChanged: false,
+          })
+        }
+      }
+
+      await applyExternalHistoryState(
+        deserializeExternalStateFromSessionFile(
+          payload.externalState,
+          modelKeyToRef,
+        ),
+      )
+
+      sessionHistory.value = payload.history.entries.map((entry) =>
+        deserializeSessionHistoryEntryFromSessionFile(entry, modelKeyToRef),
+      )
+      sessionHistoryIndex.value =
+        sessionHistory.value.length === 0
+          ? -1
+          : Math.min(
+              Math.max(payload.history.index, 0),
+              sessionHistory.value.length - 1,
+            )
+      historySequence = sessionHistory.value.reduce(
+        (max, entry) => Math.max(max, entry.id),
+        0,
+      )
+      sessionFileHandle.value = options?.fileHandle ?? null
+      sessionFileName.value =
+        options?.fileHandle?.name ?? file.name
+      preferredDeleteScope.value = null
+      vm.managers.structure.changed.next({ reason: 'structure' })
+      vm.plugin.canvas3d?.requestDraw()
+    } finally {
+      sessionFileApplying.value = false
+    }
+  }
+
   const sessionHistoryEntries = computed<SessionHistoryListEntry[]>(() =>
     sessionHistory.value.map((entry, index) =>
       toSessionHistoryListEntry(entry, index),
@@ -1548,7 +2129,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   watch(
     () => models.value.map((model) => model.model.ref).sort().join('|'),
     (signature, previous) => {
-      if (historyApplying.value) return
+      if (historyApplying.value || sessionFileApplying.value) return
       if (vmRef.value == null) return
       if (signature === previous && sessionHistory.value.length > 0) return
 
@@ -1579,6 +2160,15 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     registerBeforeHistoryAction,
     registerExternalHistoryState,
     withSessionHistory,
+    captureSessionFilePayload,
+    pickSessionFile,
+    exportSessionFile,
+    importSessionFile,
+    supportsSessionFileOverwrite: computed(
+      () => supportsFileSystemAccessApi() && sessionFileHandle.value != null,
+    ),
+    supportsSessionFileFilePicker: computed(() => supportsFileSystemAccessApi()),
+    sessionFileName,
     pushDeleteSessionHistory,
     pushAtomColorSessionHistory,
     pushPolymerCartoonColorSessionHistory,

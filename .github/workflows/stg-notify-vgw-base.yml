@@ -20,6 +20,8 @@ jobs:
           fetch-depth: 0
 
       - name: Build frontend static to vora/static
+        env:
+          VITE_SESSION_FILE_DEFAULT_KEY: ${{ secrets.VITE_SESSION_FILE_DEFAULT_KEY }}
         run: |
           docker compose -f docker-compose.build.yml up --build --abort-on-container-exit --exit-code-from vora-frontend-build
 

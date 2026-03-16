@@ -2,15 +2,34 @@
 import { ButtonGroup, IconButton } from '@vrn-vora-front/components-base'
 import { computed } from 'vue'
 import { useVoraMolstar } from '../voramolstar/store'
+import { useDialog } from '../dialog/useDialog'
+import SessionFileDialog from './SessionFileDialog.vue'
 
 const vm$ = useVoraMolstar()
 
 const canUndo = computed(() => vm$.canUndoSessionHistory)
 const canRedo = computed(() => vm$.canRedoSessionHistory)
+const sessionFileDialog = useDialog<'save' | 'load'>()
 </script>
 
 <template>
   <ButtonGroup>
+    <IconButton
+      preset="toolbar"
+      category="string"
+      name="Save"
+      class="w-auto px-2 noto-sans-kr text-[12px] font-extrabold"
+      title="Save session file"
+      @click="sessionFileDialog.reveal('save')"
+    />
+    <IconButton
+      preset="toolbar"
+      category="string"
+      name="Load"
+      class="w-auto px-2 noto-sans-kr text-[12px] font-extrabold"
+      title="Load session file"
+      @click="sessionFileDialog.reveal('load')"
+    />
     <IconButton
       preset="toolbar"
       category="codicon"
@@ -28,4 +47,6 @@ const canRedo = computed(() => vm$.canRedoSessionHistory)
       @click="vm$.redoSessionHistory()"
     />
   </ButtonGroup>
+
+  <SessionFileDialog :dialog="sessionFileDialog" />
 </template>

@@ -5,6 +5,7 @@ services:
     container_name: vora-frontend-build
     environment:
       - HUSKY=0
+      - VITE_SESSION_FILE_DEFAULT_KEY=${VITE_SESSION_FILE_DEFAULT_KEY}
     volumes:
       - .:/app
     command: >
