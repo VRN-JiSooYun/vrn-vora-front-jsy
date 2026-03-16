@@ -50,6 +50,11 @@ export type AtomReprResidueKey = ResidueReprKey & {
   entityRef: string
 }
 
+export type LabelReprResidueKey = ResidueReprKey & {
+  // Entity component ref to scope label overlays per entity.
+  entityRef: string
+}
+
 type AtomReprKind =
   | 'line'
   | 'stick-very-thin'
@@ -99,8 +104,8 @@ export class VoraStructureManager {
   readonly #atomReprStyles = new Map<string, AtomReprStyle>()
   readonly #atomReprStyleResidues = new Map<string, AtomReprResidueKey>()
   readonly #atomOverlayComponentRefs = new Map<string, string>()
-  readonly #residueLabelResidues = new Map<string, ResidueReprKey>()
-  readonly #atomLabelResidues = new Map<string, ResidueReprKey>()
+  readonly #residueLabelResidues = new Map<string, LabelReprResidueKey>()
+  readonly #atomLabelResidues = new Map<string, LabelReprResidueKey>()
   // One overlay component per structure for each label level.
   readonly #residueLabelOverlayComponentRefs = new Map<string, string>()
   readonly #atomLabelOverlayComponentRefs = new Map<string, string>()
@@ -476,10 +481,10 @@ export class VoraStructureManager {
     })
   }
 
-  addResidueLabels(residues: Iterable<ResidueReprKey>) {
+  addResidueLabels(residues: Iterable<LabelReprResidueKey>) {
     let changed = false
     for (const residue of residues) {
-      const key = residueReprKey(residue)
+      const key = labelResidueReprKey(residue)
       if (this.#residueLabelResidues.has(key)) continue
       this.#residueLabelResidues.set(key, residue)
       changed = true
@@ -487,10 +492,10 @@ export class VoraStructureManager {
     return changed
   }
 
-  addAtomLabels(residues: Iterable<ResidueReprKey>) {
+  addAtomLabels(residues: Iterable<LabelReprResidueKey>) {
     let changed = false
     for (const residue of residues) {
-      const key = residueReprKey(residue)
+      const key = labelResidueReprKey(residue)
       if (this.#atomLabelResidues.has(key)) continue
       this.#atomLabelResidues.set(key, residue)
       changed = true
@@ -498,10 +503,10 @@ export class VoraStructureManager {
     return changed
   }
 
-  removeLabels(residues: Iterable<ResidueReprKey>) {
+  removeLabels(residues: Iterable<LabelReprResidueKey>) {
     let changed = false
     for (const residue of residues) {
-      const key = residueReprKey(residue)
+      const key = labelResidueReprKey(residue)
       if (this.#residueLabelResidues.delete(key)) changed = true
       if (this.#atomLabelResidues.delete(key)) changed = true
     }
@@ -533,15 +538,35 @@ export class VoraStructureManager {
           const structureByRef = new Map(
             structures.map((s) => [s.cell.transform.ref, s] as const),
           )
-          const existingRefs = new Set(structureByRef.keys())
+          const existingStructureRefs = new Set(structureByRef.keys())
+
+          const entityByRef = new Map<string, Component>()
+          for (const entry of this.entries) {
+            for (const model of entry.models) {
+              for (const entity of model.allEntities) {
+                const component = entity.component
+                if (component == null) continue
+                if (!this.#plugin.state.data.cells.has(component.ref)) continue
+                entityByRef.set(component.ref, component)
+              }
+            }
+          }
 
           // Keep state map clean when a structure was removed/reloaded.
           for (const [key, residue] of this.#residueLabelResidues.entries()) {
-            if (existingRefs.has(residue.structureRef)) continue
+            if (
+              existingStructureRefs.has(residue.structureRef) &&
+              entityByRef.has(residue.entityRef)
+            )
+              continue
             this.#residueLabelResidues.delete(key)
           }
           for (const [key, residue] of this.#atomLabelResidues.entries()) {
-            if (existingRefs.has(residue.structureRef)) continue
+            if (
+              existingStructureRefs.has(residue.structureRef) &&
+              entityByRef.has(residue.entityRef)
+            )
+              continue
             this.#atomLabelResidues.delete(key)
           }
 
@@ -558,27 +583,32 @@ export class VoraStructureManager {
           this.#residueLabelOverlayComponentRefs.clear()
           this.#atomLabelOverlayComponentRefs.clear()
 
-          const residueBuckets = groupResidueReprKeysByStructure(
+          const residueBuckets = groupLabelReprKeysByEntity(
             this.#residueLabelResidues.values(),
           )
-          const atomBuckets = groupResidueReprKeysByStructure(
+          const atomBuckets = groupLabelReprKeysByEntity(
             this.#atomLabelResidues.values(),
           )
 
-          // Build one residue-label overlay per structure.
-          for (const [structureRef, residues] of residueBuckets.entries()) {
-            const targetStructure =
-              structureByRef.get(structureRef)?.cell.obj?.data
+          // Build one residue-label overlay per entity.
+          for (const [entityRef, residues] of residueBuckets.entries()) {
+            const sourceEntity = entityByRef.get(entityRef)
+            const targetStructure = sourceEntity?.data
             if (!targetStructure) continue
+            const sourceIsHidden = !!sourceEntity?.cell?.state.isHidden
             const expression = createResidueReprExpression(residues)
             if (!expression) continue
 
-            const component = update
-              .to(structureRef)
-              .apply(StructureSelectionFromExpression, {
+            const component = update.to(entityRef).apply(
+              StructureSelectionFromExpression,
+              {
                 label: 'Vora Label Overlay Residue',
                 expression,
-              })
+              },
+              {
+                state: { isHidden: sourceIsHidden },
+              },
+            )
 
             // Create repr params from plugin defaults to avoid missing/invalid theme params.
             const reprParams = createStructureRepresentationParams(
@@ -586,28 +616,32 @@ export class VoraStructureManager {
               targetStructure,
               LabelResidueOverlayReprProps,
             )
-            component.apply(StructureRepresentation3D, reprParams)
+            component.apply(StructureRepresentation3D, reprParams, {
+              state: { isHidden: sourceIsHidden },
+            })
 
-            this.#residueLabelOverlayComponentRefs.set(
-              structureRef,
-              component.ref,
-            )
+            this.#residueLabelOverlayComponentRefs.set(entityRef, component.ref)
           }
 
-          // Build one atom-label overlay per structure.
-          for (const [structureRef, residues] of atomBuckets.entries()) {
-            const targetStructure =
-              structureByRef.get(structureRef)?.cell.obj?.data
+          // Build one atom-label overlay per entity.
+          for (const [entityRef, residues] of atomBuckets.entries()) {
+            const sourceEntity = entityByRef.get(entityRef)
+            const targetStructure = sourceEntity?.data
             if (!targetStructure) continue
+            const sourceIsHidden = !!sourceEntity?.cell?.state.isHidden
             const expression = createResidueReprExpression(residues)
             if (!expression) continue
 
-            const component = update
-              .to(structureRef)
-              .apply(StructureSelectionFromExpression, {
+            const component = update.to(entityRef).apply(
+              StructureSelectionFromExpression,
+              {
                 label: 'Vora Label Overlay Atom',
                 expression,
-              })
+              },
+              {
+                state: { isHidden: sourceIsHidden },
+              },
+            )
 
             // Create repr params from plugin defaults to avoid missing/invalid theme params.
             const reprParams = createStructureRepresentationParams(
@@ -615,9 +649,11 @@ export class VoraStructureManager {
               targetStructure,
               LabelAtomOverlayReprProps,
             )
-            component.apply(StructureRepresentation3D, reprParams)
+            component.apply(StructureRepresentation3D, reprParams, {
+              state: { isHidden: sourceIsHidden },
+            })
 
-            this.#atomLabelOverlayComponentRefs.set(structureRef, component.ref)
+            this.#atomLabelOverlayComponentRefs.set(entityRef, component.ref)
           }
 
           // commit transaction
@@ -793,6 +829,10 @@ function atomResidueReprKey(residue: AtomReprResidueKey) {
   return `${residue.entityRef}:${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`
 }
 
+function labelResidueReprKey(residue: LabelReprResidueKey) {
+  return `${residue.entityRef}:${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`
+}
+
 function atomReprBucketKey(
   entityRef: string,
   kind: AtomReprKind,
@@ -810,13 +850,13 @@ function isEmptyAtomReprStyle(style: AtomReprStyle) {
   )
 }
 
-function groupResidueReprKeysByStructure(keys: Iterable<ResidueReprKey>) {
-  // Bucket by structure so each structure gets one overlay component per label level.
-  const grouped = new Map<string, ResidueReprKey[]>()
+function groupLabelReprKeysByEntity(keys: Iterable<LabelReprResidueKey>) {
+  // Bucket by entity so each entity gets one overlay component per label level.
+  const grouped = new Map<string, LabelReprResidueKey[]>()
   for (const key of keys) {
-    const bucket = grouped.get(key.structureRef)
+    const bucket = grouped.get(key.entityRef)
     if (bucket) bucket.push(key)
-    else grouped.set(key.structureRef, [key])
+    else grouped.set(key.entityRef, [key])
   }
   return grouped
 }

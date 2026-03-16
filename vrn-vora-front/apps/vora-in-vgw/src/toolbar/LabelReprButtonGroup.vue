@@ -26,12 +26,18 @@ function getResidues() {
 
 type ResidueLike = {
   model: { structure: { ref: string } }
+  chain: { entity: { component: { ref: string } } }
   residue: { chain: string; authSeqId: number }
 }
 
-function toResidueReprKey(residue: ResidueLike): ResidueReprKey {
+type LabelReprResidueKey = ResidueReprKey & {
+  entityRef: string
+}
+
+function toResidueReprKey(residue: ResidueLike): LabelReprResidueKey {
   // Key format matches manager-side overlay state maps.
   return {
+    entityRef: residue.chain.entity.component.ref,
     structureRef: residue.model.structure.ref,
     chainId: residue.residue.chain,
     authSeqId: residue.residue.authSeqId,
