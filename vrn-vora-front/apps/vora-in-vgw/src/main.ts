@@ -19,7 +19,7 @@ import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community'
 ModuleRegistry.registerModules([AllCommunityModule])
 
 const appEnv = import.meta.env.VITE_APP_ENV
-if (appEnv) {
+if (appEnv && appEnv !== 'prod') {
   let prefix: string
   switch (appEnv) {
     case 'dev': prefix = 'DEV'; break
