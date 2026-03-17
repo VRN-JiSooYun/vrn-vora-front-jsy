@@ -78,8 +78,6 @@ async function off() {
     residues.map(toHiddenResidueKey),
   )
   await structureManager.reapplyProteinNucleicTransparency()
-  await structureManager.reapplyAtomRepresentations()
-  await structureManager.reapplyLabels()
 }
 
 async function on() {
@@ -89,8 +87,6 @@ async function on() {
   if (!isSelecting) {
     structureManager.clearProteinNucleicHiddenResidues()
     await structureManager.reapplyProteinNucleicTransparency()
-    await structureManager.reapplyAtomRepresentations()
-    await structureManager.reapplyLabels()
     return
   }
 
@@ -101,8 +97,6 @@ async function on() {
     residues.map(toHiddenResidueKey),
   )
   await structureManager.reapplyProteinNucleicTransparency()
-  await structureManager.reapplyAtomRepresentations()
-  await structureManager.reapplyLabels()
 }
 
 const [show, toggle] = useToggle()
