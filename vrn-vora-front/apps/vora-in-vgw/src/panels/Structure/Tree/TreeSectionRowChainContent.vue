@@ -52,9 +52,9 @@ async function nextVisibility() {
 
   if (isProteinOrNucleic) {
     if (nextVisible) {
-      structureManager.removeProteinNucleicHiddenResidues(residues)
+      structureManager.removeProteinNucleicTreeHiddenResidues(residues)
     } else {
-      structureManager.addProteinNucleicHiddenResidues(residues)
+      structureManager.addProteinNucleicTreeHiddenResidues(residues)
     }
     await structureManager.reapplyProteinNucleicTransparency()
   }

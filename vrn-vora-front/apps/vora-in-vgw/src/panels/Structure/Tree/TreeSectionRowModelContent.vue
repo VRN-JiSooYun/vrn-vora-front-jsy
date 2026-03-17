@@ -54,9 +54,11 @@ async function nextVisibility() {
   }
 
   if (nextVisible) {
-    structureManager.removeProteinNucleicHiddenResidues(proteinNucleicResidues)
+    structureManager.removeProteinNucleicTreeHiddenResidues(
+      proteinNucleicResidues,
+    )
   } else {
-    structureManager.addProteinNucleicHiddenResidues(proteinNucleicResidues)
+    structureManager.addProteinNucleicTreeHiddenResidues(proteinNucleicResidues)
   }
   await structureManager.reapplyProteinNucleicTransparency()
   await structureManager.reapplyAtomRepresentations()

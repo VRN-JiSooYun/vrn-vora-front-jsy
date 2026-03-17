@@ -44,9 +44,9 @@ async function nextVisibility() {
     entity.type === 'protein' || entity.type === 'nucleic'
   if (isProteinOrNucleic) {
     if (nextVisible) {
-      structureManager.removeProteinNucleicHiddenResidues([residueKey])
+      structureManager.removeProteinNucleicTreeHiddenResidues([residueKey])
     } else {
-      structureManager.addProteinNucleicHiddenResidues([residueKey])
+      structureManager.addProteinNucleicTreeHiddenResidues([residueKey])
     }
   }
 

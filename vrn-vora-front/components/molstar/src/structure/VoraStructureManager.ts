@@ -105,6 +105,12 @@ export class VoraStructureManager {
   readonly #atomReprQueue = new PromiseQueue()
   // Residues hidden by tree chain visibility (all entity types).
   readonly #chainHiddenResidues = new Map<string, ResidueReprKey>()
+  // Hidden set controlled by Tree visibility interactions (protein/nucleic only).
+  readonly #proteinNucleicTreeHiddenResidues = new Map<
+    string,
+    ProteinNucleicHiddenResidueKey
+  >()
+  // Hidden set controlled by ProteinNucleicReprButtonGroup off/on actions.
   readonly #proteinNucleicHiddenResidues = new Map<
     string,
     ProteinNucleicHiddenResidueKey
@@ -197,6 +203,31 @@ export class VoraStructureManager {
     return [...this.#proteinNucleicHiddenResidues.values()]
   }
 
+  addProteinNucleicTreeHiddenResidues(
+    residues: Iterable<ProteinNucleicHiddenResidueKey>,
+  ) {
+    let changed = false
+    for (const residue of residues) {
+      const key = residueToKey(residue)
+      if (this.#proteinNucleicTreeHiddenResidues.has(key)) continue
+      this.#proteinNucleicTreeHiddenResidues.set(key, residue)
+      changed = true
+    }
+    return changed
+  }
+
+  removeProteinNucleicTreeHiddenResidues(
+    residues: Iterable<ProteinNucleicHiddenResidueKey>,
+  ) {
+    let changed = false
+    for (const residue of residues) {
+      const key = residueToKey(residue)
+      if (!this.#proteinNucleicTreeHiddenResidues.delete(key)) continue
+      changed = true
+    }
+    return changed
+  }
+
   addChainHiddenResidues(residues: Iterable<ResidueReprKey>) {
     let changed = false
     for (const residue of residues) {
@@ -242,14 +273,22 @@ export class VoraStructureManager {
           exists,
         )
 
-        // 2) rebuild from the full hidden residue set and apply full transparency.
-        if (this.#proteinNucleicHiddenResidues.size > 0) {
+        // 2) rebuild from hidden residue sets and apply full transparency.
+        const hiddenResidues = new Map<string, ProteinNucleicHiddenResidueKey>()
+        for (const residue of this.#proteinNucleicHiddenResidues.values()) {
+          hiddenResidues.set(residueToKey(residue), residue)
+        }
+        for (const residue of this.#proteinNucleicTreeHiddenResidues.values()) {
+          hiddenResidues.set(residueToKey(residue), residue)
+        }
+
+        if (hiddenResidues.size > 0) {
           const structureByRef = new Map(
             exists.map((s) => [s.cell.transform.ref, s] as const),
           )
 
           const grouped = new Map<string, ProteinNucleicHiddenResidueKey[]>()
-          for (const residue of this.#proteinNucleicHiddenResidues.values()) {
+          for (const residue of hiddenResidues.values()) {
             if (!structureByRef.has(residue.structureRef)) continue
 
             const bucket = grouped.get(residue.structureRef)

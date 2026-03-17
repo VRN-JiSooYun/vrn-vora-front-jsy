@@ -64,9 +64,9 @@ async function nextVisibility() {
     props.row.entity.type === 'protein' || props.row.entity.type === 'nucleic'
   if (isProteinOrNucleic) {
     if (nextVisible) {
-      structureManager.removeProteinNucleicHiddenResidues(residues)
+      structureManager.removeProteinNucleicTreeHiddenResidues(residues)
     } else {
-      structureManager.addProteinNucleicHiddenResidues(residues)
+      structureManager.addProteinNucleicTreeHiddenResidues(residues)
     }
     await structureManager.reapplyProteinNucleicTransparency()
   }
