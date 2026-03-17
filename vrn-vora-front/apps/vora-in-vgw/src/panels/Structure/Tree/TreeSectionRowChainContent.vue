@@ -29,25 +29,26 @@ async function nextVisibility() {
   const nextVisible = !(
     visible.value === true || visible.value === 'indeterminate'
   )
-  // Ion Repr 적용 후 체인 단위 Hidden 처리 시 에러 발생 TypeError: Cannot read properties of undefined (reading 'ref')
-  // console.log('target', props.row.target)
   props.row.chain.setSubtreeVisibility(nextVisible)
 
-  const residues = props.row.chain.residues.map(toHiddenResidueKey)
-  if (residues.length === 0) return
-
   const structureManager = vm.managers.structure
+  const residues = props.row.chain.residues.map(toHiddenResidueKey)
   if (nextVisible) {
-    structureManager.removeProteinNucleicHiddenResidues(residues)
+    structureManager.removeChainHiddenResidues(residues)
   } else {
-    structureManager.addProteinNucleicHiddenResidues(residues)
+    structureManager.addChainHiddenResidues(residues)
   }
 
-  // console.log(props.row.chain.entity.type, 'chain visibility changed to', nextVisible)
-  if (
+  const isProteinOrNucleic =
     props.row.chain.entity.type === 'protein' ||
     props.row.chain.entity.type === 'nucleic'
-  ) {
+
+  if (isProteinOrNucleic) {
+    if (nextVisible) {
+      structureManager.removeProteinNucleicHiddenResidues(residues)
+    } else {
+      structureManager.addProteinNucleicHiddenResidues(residues)
+    }
     await structureManager.reapplyProteinNucleicTransparency()
   }
   await structureManager.reapplyAtomRepresentations()

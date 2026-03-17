@@ -103,6 +103,8 @@ export class VoraStructureManager {
   readonly #labelQueue = new PromiseQueue()
   // Atom representations have independent rebuild queue/state from label and cartoon groups.
   readonly #atomReprQueue = new PromiseQueue()
+  // Residues hidden by tree chain visibility (all entity types).
+  readonly #chainHiddenResidues = new Map<string, ResidueReprKey>()
   readonly #proteinNucleicHiddenResidues = new Map<
     string,
     ProteinNucleicHiddenResidueKey
@@ -150,7 +152,6 @@ export class VoraStructureManager {
     })
 
     merge(
-      this.changed,
       this.proteinNucleicReprAlpha.pipe(distinctUntilChanged()),
       this.proteinNucleicCartoonReprAdded,
       this.interaction.enabled.pipe(distinctUntilChanged()),
@@ -194,6 +195,27 @@ export class VoraStructureManager {
 
   getProteinNucleicHiddenResidues() {
     return [...this.#proteinNucleicHiddenResidues.values()]
+  }
+
+  addChainHiddenResidues(residues: Iterable<ResidueReprKey>) {
+    let changed = false
+    for (const residue of residues) {
+      const key = residueReprKey(residue)
+      if (this.#chainHiddenResidues.has(key)) continue
+      this.#chainHiddenResidues.set(key, residue)
+      changed = true
+    }
+    return changed
+  }
+
+  removeChainHiddenResidues(residues: Iterable<ResidueReprKey>) {
+    let changed = false
+    for (const residue of residues) {
+      const key = residueReprKey(residue)
+      if (!this.#chainHiddenResidues.delete(key)) continue
+      changed = true
+    }
+    return changed
   }
 
   async reapplyProteinNucleicTransparency() {
@@ -494,16 +516,7 @@ export class VoraStructureManager {
 
             const residue = this.#atomReprStyleResidues.get(key)
             if (!residue) continue
-            if (
-              this.#proteinNucleicHiddenResidues.has(
-                residueToKey({
-                  structureRef: residue.structureRef,
-                  chainId: residue.chainId,
-                  authSeqId: residue.authSeqId,
-                }),
-              )
-            )
-              continue
+            if (this.#isResidueHidden(residue)) continue
             if (!structureByRef.has(residue.structureRef)) continue
             if (!entityByRef.has(residue.entityRef)) continue
 
@@ -688,28 +701,10 @@ export class VoraStructureManager {
 
           const visibleResidueLabelKeys = Array.from(
             this.#residueLabelResidues.values(),
-          ).filter(
-            (residue) =>
-              !this.#proteinNucleicHiddenResidues.has(
-                residueToKey({
-                  structureRef: residue.structureRef,
-                  chainId: residue.chainId,
-                  authSeqId: residue.authSeqId,
-                }),
-              ),
-          )
+          ).filter((residue) => !this.#isResidueHidden(residue))
           const visibleAtomLabelKeys = Array.from(
             this.#atomLabelResidues.values(),
-          ).filter(
-            (residue) =>
-              !this.#proteinNucleicHiddenResidues.has(
-                residueToKey({
-                  structureRef: residue.structureRef,
-                  chainId: residue.chainId,
-                  authSeqId: residue.authSeqId,
-                }),
-              ),
-          )
+          ).filter((residue) => !this.#isResidueHidden(residue))
 
           const residueBuckets = groupLabelReprKeysByEntity(
             visibleResidueLabelKeys,
@@ -786,6 +781,14 @@ export class VoraStructureManager {
           // rejected by queue cleared
         })
     })
+  }
+
+  #isResidueHidden(residue: ResidueReprKey) {
+    const key = residueReprKey(residue)
+    return (
+      this.#chainHiddenResidues.has(key) ||
+      this.#proteinNucleicHiddenResidues.has(key)
+    )
   }
 
   async createEntryFromUrl(url: string) {
@@ -924,7 +927,10 @@ export class VoraStructureManager {
     // camera auto fit이 entry 생성과 동시에 여러 번 호출되는 것을 방지하기 위해, entry 생성 후 한 번만 호출하도록 변경
     this.changed.next(null)
     requestAnimationFrame(() => {
-      void this.reapplyAtomRepresentations()
+      void (async () => {
+        await this.reapplyProteinNucleicTransparency()
+        await this.reapplyAtomRepresentations()
+      })()
     })
 
     return entry

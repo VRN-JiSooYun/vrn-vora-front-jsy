@@ -75,6 +75,9 @@ export class VoraMolstar {
 
   cmd = {
     toggleVisibility: (selector: StateObjectSelector) => {
+      if (!selector?.ref || !this.plugin.state.data.cells.has(selector.ref))
+        return Promise.resolve()
+
       return this.plugin.commands
         .dispatch(PluginCommands.State.ToggleVisibility, {
           state: this.plugin.state.data,
@@ -85,12 +88,19 @@ export class VoraMolstar {
         })
     },
     setSubtreeVisibility: (selector: StateObjectSelector, visible: boolean) => {
+      if (!selector?.ref || !this.plugin.state.data.cells.has(selector.ref))
+        return
+
       // 3rd param is isHidden
       setSubtreeVisibility(this.plugin.state.data, selector.ref, !visible)
       this.managers.structure.changed.next(null)
     },
 
     toggleCollapsed: (selector: StateObjectSelector) => {
+      if (!selector?.ref || !this.plugin.state.data.cells.has(selector.ref))
+        return Promise.resolve()
+      if (selector.cell?.parent == null) return Promise.resolve()
+
       return this.plugin.commands
         .dispatch(PluginCommands.State.ToggleExpanded, {
           state: selector.cell!.parent!,
