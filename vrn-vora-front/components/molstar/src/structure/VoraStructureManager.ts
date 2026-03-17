@@ -398,6 +398,16 @@ export class VoraStructureManager {
 
             const residue = this.#atomReprStyleResidues.get(key)
             if (!residue) continue
+            if (
+              this.#proteinNucleicHiddenResidues.has(
+                residueToKey({
+                  structureRef: residue.structureRef,
+                  chainId: residue.chainId,
+                  authSeqId: residue.authSeqId,
+                }),
+              )
+            )
+              continue
             if (!structureByRef.has(residue.structureRef)) continue
             if (!entityByRef.has(residue.entityRef)) continue
 
@@ -570,9 +580,6 @@ export class VoraStructureManager {
             this.#atomLabelResidues.delete(key)
           }
 
-          // start of transaction
-          // const update = this.#plugin.build()
-
           // Drop old overlays first; representation children are removed together.
           for (const ref of this.#residueLabelOverlayComponentRefs.values()) {
             update.delete(ref)
@@ -583,12 +590,35 @@ export class VoraStructureManager {
           this.#residueLabelOverlayComponentRefs.clear()
           this.#atomLabelOverlayComponentRefs.clear()
 
-          const residueBuckets = groupLabelReprKeysByEntity(
+          const visibleResidueLabelKeys = Array.from(
             this.#residueLabelResidues.values(),
+          ).filter(
+            (residue) =>
+              !this.#proteinNucleicHiddenResidues.has(
+                residueToKey({
+                  structureRef: residue.structureRef,
+                  chainId: residue.chainId,
+                  authSeqId: residue.authSeqId,
+                }),
+              ),
           )
-          const atomBuckets = groupLabelReprKeysByEntity(
+          const visibleAtomLabelKeys = Array.from(
             this.#atomLabelResidues.values(),
+          ).filter(
+            (residue) =>
+              !this.#proteinNucleicHiddenResidues.has(
+                residueToKey({
+                  structureRef: residue.structureRef,
+                  chainId: residue.chainId,
+                  authSeqId: residue.authSeqId,
+                }),
+              ),
           )
+
+          const residueBuckets = groupLabelReprKeysByEntity(
+            visibleResidueLabelKeys,
+          )
+          const atomBuckets = groupLabelReprKeysByEntity(visibleAtomLabelKeys)
 
           // Build one residue-label overlay per entity.
           for (const [entityRef, residues] of residueBuckets.entries()) {
@@ -655,9 +685,6 @@ export class VoraStructureManager {
 
             this.#atomLabelOverlayComponentRefs.set(entityRef, component.ref)
           }
-
-          // commit transaction
-          // await update.commit()
         })
         .catch(() => {
           // rejected by queue cleared

@@ -2,21 +2,56 @@
 import type { ChainRow } from './TreeRowMaker'
 import { computed } from 'vue'
 import { IconifyIcon } from '@vrn-vora-front/components-base'
+import { useVoraMolstar } from '../../../voramolstar/store'
+import type { ProteinNucleicHiddenResidueKey } from '@vrn-vora-front/components-molstar'
 
 const props = defineProps<{ row: ChainRow }>()
+const vm$ = useVoraMolstar()
+const vm = vm$.vm!
 
 const visible = computed(() => props.row.chain.visible)
-function nextVisibility() {
-  switch (visible.value) {
-    case 'indeterminate':
-    case true:
-      props.row.chain.setSubtreeVisibility(false)
-      break
+type ProteinNucleicResidueLike = {
+  model: { structure: { ref: string } }
+  residue: { chain: string; authSeqId: number }
+}
 
-    default:
-      props.row.chain.setSubtreeVisibility(true)
-      break
+function toHiddenResidueKey(
+  residue: ProteinNucleicResidueLike,
+): ProteinNucleicHiddenResidueKey {
+  return {
+    structureRef: residue.model.structure.ref,
+    chainId: residue.residue.chain,
+    authSeqId: residue.residue.authSeqId,
   }
+}
+
+async function nextVisibility() {
+  const nextVisible = !(
+    visible.value === true || visible.value === 'indeterminate'
+  )
+  // Ion Repr 적용 후 체인 단위 Hidden 처리 시 에러 발생 TypeError: Cannot read properties of undefined (reading 'ref')
+  // console.log('target', props.row.target)
+  props.row.chain.setSubtreeVisibility(nextVisible)
+
+  const residues = props.row.chain.residues.map(toHiddenResidueKey)
+  if (residues.length === 0) return
+
+  const structureManager = vm.managers.structure
+  if (nextVisible) {
+    structureManager.removeProteinNucleicHiddenResidues(residues)
+  } else {
+    structureManager.addProteinNucleicHiddenResidues(residues)
+  }
+
+  // console.log(props.row.chain.entity.type, 'chain visibility changed to', nextVisible)
+  if (
+    props.row.chain.entity.type === 'protein' ||
+    props.row.chain.entity.type === 'nucleic'
+  ) {
+    await structureManager.reapplyProteinNucleicTransparency()
+  }
+  await structureManager.reapplyAtomRepresentations()
+  await structureManager.reapplyLabels()
 }
 </script>
 
