@@ -26,10 +26,7 @@ function toHiddenResidueKey(
 }
 
 async function nextVisibility() {
-  const nextVisible = !(
-    visible.value === true || visible.value === 'indeterminate'
-  )
-  props.row.chain.setSubtreeVisibility(nextVisible)
+  const nextVisible = visible.value !== true
 
   const structureManager = vm.managers.structure
   const residues = props.row.chain.residues.map(toHiddenResidueKey)
@@ -42,6 +39,16 @@ async function nextVisibility() {
   const isProteinOrNucleic =
     props.row.chain.entity.type === 'protein' ||
     props.row.chain.entity.type === 'nucleic'
+
+  const entityHidden = !!props.row.chain.entity.component.cell?.state.isHidden
+  if (nextVisible && entityHidden) {
+    props.row.chain.entity.setSubtreeVisibility(true)
+    for (const chain of props.row.chain.entity.chains.values()) {
+      chain.setSubtreeVisibility(chain === props.row.chain)
+    }
+  } else {
+    props.row.chain.setSubtreeVisibility(nextVisible)
+  }
 
   if (isProteinOrNucleic) {
     if (nextVisible) {

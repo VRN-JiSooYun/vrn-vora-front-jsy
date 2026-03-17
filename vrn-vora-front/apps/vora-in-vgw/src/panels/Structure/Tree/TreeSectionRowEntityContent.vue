@@ -2,8 +2,12 @@
 import type { EntityRow } from './TreeRowMaker'
 import { computed } from 'vue'
 import { CustomIcon, IconifyIcon } from '@vrn-vora-front/components-base'
+import { useVoraMolstar } from '../../../voramolstar/store'
+import type { ProteinNucleicHiddenResidueKey } from '@vrn-vora-front/components-molstar'
 
 const props = defineProps<{ row: EntityRow }>()
+const vm$ = useVoraMolstar()
+const vm = vm$.vm!
 
 const icon = computed(() => {
   switch (props.row.entity.type) {
@@ -24,17 +28,51 @@ const icon = computed(() => {
 })
 
 const visible = computed(() => props.row.entity.visible)
-function nextVisibility() {
-  switch (visible.value) {
-    case 'indeterminate':
-    case true:
-      props.row.entity.setSubtreeVisibility(false)
-      break
+type ProteinNucleicResidueLike = {
+  model: { structure: { ref: string } }
+  residue: { chain: string; authSeqId: number }
+}
 
-    default:
-      props.row.entity.setSubtreeVisibility(true)
-      break
+function toHiddenResidueKey(
+  residue: ProteinNucleicResidueLike,
+): ProteinNucleicHiddenResidueKey {
+  return {
+    structureRef: residue.model.structure.ref,
+    chainId: residue.residue.chain,
+    authSeqId: residue.residue.authSeqId,
   }
+}
+
+async function nextVisibility() {
+  const nextVisible = visible.value !== true
+  props.row.entity.setSubtreeVisibility(nextVisible)
+
+  const residues: ProteinNucleicHiddenResidueKey[] = []
+  for (const chain of props.row.entity.chains.values()) {
+    for (const residue of chain.residues)
+      residues.push(toHiddenResidueKey(residue))
+  }
+
+  const structureManager = vm.managers.structure
+  if (nextVisible) {
+    structureManager.removeChainHiddenResidues(residues)
+  } else {
+    structureManager.addChainHiddenResidues(residues)
+  }
+
+  const isProteinOrNucleic =
+    props.row.entity.type === 'protein' || props.row.entity.type === 'nucleic'
+  if (isProteinOrNucleic) {
+    if (nextVisible) {
+      structureManager.removeProteinNucleicHiddenResidues(residues)
+    } else {
+      structureManager.addProteinNucleicHiddenResidues(residues)
+    }
+    await structureManager.reapplyProteinNucleicTransparency()
+  }
+
+  await structureManager.reapplyAtomRepresentations()
+  await structureManager.reapplyLabels()
 }
 </script>
 
