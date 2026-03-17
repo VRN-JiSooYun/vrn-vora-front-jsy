@@ -1,16 +1,93 @@
 <script setup lang="ts">
 import type { ResidueRow } from './TreeRowMaker'
+import { computed } from 'vue'
 import { CustomIcon } from '@vrn-vora-front/components-base'
+import { useVoraMolstar } from '../../../voramolstar/store'
+import type { ProteinNucleicHiddenResidueKey } from '@vrn-vora-front/components-molstar'
 
-defineProps<{ row: ResidueRow }>()
+const props = defineProps<{ row: ResidueRow }>()
+const vm$ = useVoraMolstar()
+const vm = vm$.vm!
+
+const visible = computed(() => props.row.residue.visible)
+
+type ProteinNucleicResidueLike = {
+  model: { structure: { ref: string } }
+  residue: { chain: string; authSeqId: number }
+}
+
+function toHiddenResidueKey(
+  residue: ProteinNucleicResidueLike,
+): ProteinNucleicHiddenResidueKey {
+  return {
+    structureRef: residue.model.structure.ref,
+    chainId: residue.residue.chain,
+    authSeqId: residue.residue.authSeqId,
+  }
+}
+
+async function nextVisibility() {
+  const nextVisible = visible.value !== true
+  const residue = props.row.residue
+  const chain = residue.chain
+  const entity = chain.entity
+
+  const structureManager = vm.managers.structure
+  const residueKey = toHiddenResidueKey(residue)
+  if (nextVisible) {
+    structureManager.removeChainHiddenResidues([residueKey])
+  } else {
+    structureManager.addChainHiddenResidues([residueKey])
+  }
+
+  const isProteinOrNucleic =
+    entity.type === 'protein' || entity.type === 'nucleic'
+  if (isProteinOrNucleic) {
+    if (nextVisible) {
+      structureManager.removeProteinNucleicHiddenResidues([residueKey])
+    } else {
+      structureManager.addProteinNucleicHiddenResidues([residueKey])
+    }
+  }
+
+  if (nextVisible) {
+    const entityHidden = !!entity.component.cell?.state.isHidden
+    const chainHidden = !!chain.component.cell?.state.isHidden
+
+    if (entityHidden) {
+      entity.setSubtreeVisibility(true)
+      for (const c of entity.chains.values()) {
+        c.setSubtreeVisibility(c === chain)
+      }
+    } else if (chainHidden) {
+      chain.setSubtreeVisibility(true)
+    }
+
+    if (entityHidden || chainHidden) {
+      for (const r of chain.residues) {
+        r.setSubtreeVisibility(r === residue)
+      }
+    } else {
+      residue.setSubtreeVisibility(true)
+    }
+  } else {
+    residue.setSubtreeVisibility(false)
+  }
+
+  if (isProteinOrNucleic) {
+    await structureManager.reapplyProteinNucleicTransparency()
+  }
+  await structureManager.reapplyAtomRepresentations()
+  await structureManager.reapplyLabels()
+}
 </script>
 
 <template>
   <div class="flex items-center w-full h-[22px]">
     <input
       type="checkbox"
-      :checked="row.residue.visible"
-      @click.stop="row.residue.toggleVisibility()"
+      :checked="visible"
+      @click.stop="nextVisibility"
     />
 
     <!-- 29px = input 13px + margin 68px  -->
