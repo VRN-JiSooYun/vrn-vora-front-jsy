@@ -4,6 +4,7 @@ import { Subject, type Subscription } from 'rxjs'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 
 import type { Color } from 'molstar/lib/mol-util/color'
+import type { BuildDefaultReprOptions } from './entities/VoraEntity'
 import { VoraModel } from './entities/VoraModel'
 
 type SupportedStructureChemicalFormat = 'mmcif' | 'pdb' | 'sdf'
@@ -121,10 +122,11 @@ export class VoraStructureEntry {
         await window.scheduler.yield()
       }
     }
+  }
 
-    // You must build representations after all models are created
+  async buildDefaultRepr(opts?: BuildDefaultReprOptions) {
     const reprs = this.#vm.plugin.build()
-    for (const model of this.models) model.buildDefaultRepr(reprs)
+    for (const model of this.models) model.buildDefaultRepr(reprs, opts)
     await reprs.commit()
   }
   #subscriptions = new Set<Subscription>()

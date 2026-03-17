@@ -6,6 +6,7 @@ import { VoraLipidEntity } from './Lipid'
 import { VoraNucleicEntity } from './Nucleic'
 import { VoraProteinEntity } from './Protein'
 import { VoraWaterEntity } from './Water'
+import type { BuildDefaultReprOptions } from './VoraEntity'
 import type { VoraStructureEntry } from '../VoraStructureEntry'
 import { Subject, type Subscription } from 'rxjs'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
@@ -407,15 +408,19 @@ export class VoraModel {
     this.#subscriptions.add(removed$)
   }
 
-  buildDefaultRepr(reprs: StateBuilder.Root) {
+  buildDefaultRepr(reprs: StateBuilder.Root, opts?: BuildDefaultReprOptions) {
     // Canvas FPS에 직접적인 영향을 주는 부분.
     // Residue 단위로 repr을 build 하면, 렌더링해야할 객체가 많아져서 FPS가 떨어짐.
-    this.protein.buildDefaultRepr(reprs)
-    this.ligand.buildDefaultRepr(reprs)
-    this.ion.buildDefaultRepr(reprs)
-    this.water.buildDefaultRepr(reprs)
-    this.nucleic.buildDefaultRepr(reprs)
-    this.lipid.buildDefaultRepr(reprs)
+    for (const entity of [
+      this.protein,
+      this.ligand,
+      this.ion,
+      this.water,
+      this.nucleic,
+      this.lipid,
+    ]) {
+      entity.buildDefaultRepr(reprs, opts)
+    }
   }
 
   _refreshSelection() {

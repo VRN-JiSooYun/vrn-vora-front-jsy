@@ -1,6 +1,10 @@
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { VoraChain, type VoraChainCtorParams } from './VoraChain'
-import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
+import {
+  VoraEntity,
+  type BuildDefaultReprOptions,
+  type VoraEntityCtorParams,
+} from './VoraEntity'
 import {
   ReprProps,
   VoraResidue,
@@ -9,6 +13,17 @@ import {
 import type { StateBuilder } from 'molstar/lib/mol-state'
 import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import { Color } from 'molstar/lib/mol-util/color'
+import type { AtomReprResidueKey } from '../VoraStructureManager'
+
+type AtomReprKind =
+  | 'line'
+  | 'stick-very-thin'
+  | 'stick-thin'
+  | 'stick-medium'
+  | 'stick-thick'
+  | 'stick-very-thick'
+  | 'ball-and-stick'
+  | 'spacefill'
 
 class VoraLigandResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
@@ -77,6 +92,58 @@ class VoraLigandEntity extends VoraEntity<VoraLigandChain, VoraLigandResidue> {
 
   protected createChain(...params: VoraChainCtorParams<VoraLigandResidue>) {
     return VoraLigandChain.create(...params)
+  }
+
+  #toResidueReprKey(residue: VoraLigandResidue): AtomReprResidueKey {
+    return {
+      entityRef: residue.chain.entity.component.ref,
+      structureRef: residue.model.structure.ref,
+      chainId: residue.residue.chain,
+      authSeqId: residue.residue.authSeqId,
+    }
+  }
+
+  async #applyAtomReprKind(
+    kind: AtomReprKind,
+    residues: readonly VoraLigandResidue[],
+  ) {
+    if (residues.length === 0) return
+
+    const keys = residues.map((residue) => this.#toResidueReprKey(residue))
+    const structureManager = this.vm.managers.structure
+    const changed = structureManager.setAtomReprKind(keys, kind)
+    if (!changed) return
+
+    await structureManager.reapplyAtomRepresentations()
+  }
+
+  override buildDefaultRepr(
+    _builder: StateBuilder.Root,
+    opts?: BuildDefaultReprOptions,
+  ) {
+    const sourceTargetResidues =
+      opts?.ligand?.targetResidues ??
+      this.vm.managers.structure.getTargetResidues({
+        scope: 'all',
+        entityTypes: ['ligand'],
+      })
+
+    const targetResidues = sourceTargetResidues.filter(
+      (residue): residue is VoraLigandResidue => residue.chain.entity === this,
+    )
+
+    const residueCount = targetResidues.length
+    const shouldSimplifyByThreshold =
+      opts?.ligand?.residueThreshold != null &&
+      residueCount > opts.ligand.residueThreshold
+
+    const kind: AtomReprKind =
+      opts?.ligand?.simplified || shouldSimplifyByThreshold
+        ? 'spacefill'
+        : 'ball-and-stick'
+
+    void this.#applyAtomReprKind(kind, targetResidues)
+    return undefined
   }
 }
 

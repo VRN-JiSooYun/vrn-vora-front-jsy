@@ -31,6 +31,10 @@ import { StructureRepresentation3D } from 'molstar/lib/mol-plugin-state/transfor
 import { StructureQueryHelper } from 'molstar/lib/mol-plugin-state/helpers/structure-query'
 import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
 import { ReprProps } from './entities/VoraResidue'
+import {
+  collectTargetResidues,
+  type TargetResiduesOptions,
+} from './targetResidues'
 
 export type ProteinNucleicHiddenResidueKey = {
   structureRef: string
@@ -75,6 +79,8 @@ type AtomReprStyle = {
   hydrogenMode?: AtomHydrogenMode
 }
 
+type AtomReprState = AtomReprResidueKey & AtomReprStyle
+
 export class VoraStructureManager {
   readonly vm: VoraMolstar
   readonly measurement: VoraStructureMeasurementManager
@@ -109,6 +115,20 @@ export class VoraStructureManager {
   // One overlay component per structure for each label level.
   readonly #residueLabelOverlayComponentRefs = new Map<string, string>()
   readonly #atomLabelOverlayComponentRefs = new Map<string, string>()
+
+  getIncludedModels() {
+    return this.entries
+      .flatMap((entry) => entry.models)
+      .filter((m) => m.modelVisible)
+  }
+
+  getTargetResidues(options: TargetResiduesOptions = {}) {
+    return collectTargetResidues(
+      this.getIncludedModels(),
+      this.vm.managers.interaction.anySelection.value,
+      options,
+    )
+  }
 
   get #plugin() {
     return this.vm.plugin
@@ -337,6 +357,82 @@ export class VoraStructureManager {
     }
 
     return changed
+  }
+
+  async applyAtomRepresentations(atomReprs: Iterable<AtomReprState>) {
+    const nextStyles = new Map<string, AtomReprStyle>()
+    const nextResidues = new Map<string, AtomReprResidueKey>()
+
+    for (const atomRepr of atomReprs) {
+      const key = atomResidueReprKey(atomRepr)
+
+      const style: AtomReprStyle = {
+        repr: atomRepr.repr,
+        color: atomRepr.color,
+        colorTarget: atomRepr.color == null ? undefined : atomRepr.colorTarget,
+        hydrogenMode:
+          atomRepr.hydrogenMode === 'all' ? undefined : atomRepr.hydrogenMode,
+      }
+
+      if (style.repr == null) delete style.repr
+      if (style.color == null) delete style.color
+      if (style.colorTarget == null) delete style.colorTarget
+      if (style.hydrogenMode == null) delete style.hydrogenMode
+
+      if (isEmptyAtomReprStyle(style)) continue
+
+      nextStyles.set(key, style)
+      nextResidues.set(key, {
+        entityRef: atomRepr.entityRef,
+        structureRef: atomRepr.structureRef,
+        chainId: atomRepr.chainId,
+        authSeqId: atomRepr.authSeqId,
+      })
+    }
+
+    let changed = false
+
+    if (
+      this.#atomReprStyles.size !== nextStyles.size ||
+      this.#atomReprStyleResidues.size !== nextResidues.size
+    ) {
+      changed = true
+    } else {
+      for (const [key, nextStyle] of nextStyles) {
+        const prevStyle = this.#atomReprStyles.get(key)
+        const prevResidue = this.#atomReprStyleResidues.get(key)
+        const nextResidue = nextResidues.get(key)!
+
+        if (
+          prevStyle?.repr !== nextStyle.repr ||
+          prevStyle?.color !== nextStyle.color ||
+          prevStyle?.colorTarget !== nextStyle.colorTarget ||
+          prevStyle?.hydrogenMode !== nextStyle.hydrogenMode ||
+          prevResidue?.entityRef !== nextResidue.entityRef ||
+          prevResidue?.structureRef !== nextResidue.structureRef ||
+          prevResidue?.chainId !== nextResidue.chainId ||
+          prevResidue?.authSeqId !== nextResidue.authSeqId
+        ) {
+          changed = true
+          break
+        }
+      }
+    }
+
+    if (!changed) return false
+
+    this.#atomReprStyles.clear()
+    this.#atomReprStyleResidues.clear()
+
+    for (const [key, style] of nextStyles) {
+      this.#atomReprStyles.set(key, style)
+    }
+    for (const [key, residue] of nextResidues) {
+      this.#atomReprStyleResidues.set(key, residue)
+    }
+
+    await this.reapplyAtomRepresentations()
+    return true
   }
 
   async reapplyAtomRepresentations() {
@@ -800,6 +896,16 @@ export class VoraStructureManager {
       Color.fromHexStyle(color),
     )
     this.entries.push(entry)
+
+    await entry.buildDefaultRepr({
+      ligand: {
+        simplified: true,
+        targetResidues: this.getTargetResidues({
+          scope: 'all',
+          entityTypes: ['ligand'],
+        }),
+      },
+    })
 
     this.changed.next(null)
 

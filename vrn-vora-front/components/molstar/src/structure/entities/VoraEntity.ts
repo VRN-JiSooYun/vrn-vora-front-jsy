@@ -96,7 +96,10 @@ abstract class VoraEntity<
     return repr
   }
 
-  buildDefaultRepr(builder: StateBuilder.Root) {
+  buildDefaultRepr(
+    builder: StateBuilder.Root,
+    _opts?: BuildDefaultReprOptions,
+  ) {
     return this.buildRepr(
       builder,
       this.defaultEntityReprProps,
@@ -177,6 +180,14 @@ abstract class VoraEntity<
   ): Promise<VoraChainWithType | undefined>
 }
 
+type BuildDefaultReprOptions = {
+  ligand?: {
+    simplified?: boolean
+    residueThreshold?: number
+    targetResidues?: readonly VoraResidue[]
+  }
+}
+
 type VoraEntityCtorParams = ConstructorParameters<typeof VoraEntity>
 
-export { VoraEntity, type VoraEntityCtorParams }
+export { VoraEntity, type VoraEntityCtorParams, type BuildDefaultReprOptions }

@@ -13,24 +13,12 @@ import {
 } from '@vrn-vora-front/components-molstar'
 import { useVoraMolstar } from '../voramolstar/store'
 
-const vm$ = useVoraMolstar()
-const vm = vm$.vm!
+const vm = useVoraMolstar().vm!
 
 function getResidues() {
-  const allResidues = vm$.includedModels // included only
-    .flatMap((m) => [
-      ...m.protein.chains.values().toArray(),
-      ...m.nucleic.chains.values().toArray(),
-      ...m.ligand.chains.values().toArray(),
-      ...m.lipid.chains.values().toArray(),
-      ...m.ion.chains.values().toArray(),
-      ...m.water.chains.values().toArray(),
-    ])
-    .flatMap((c) => c.residues.values().toArray())
-
-  return vm.managers.interaction.anySelection.value
-    ? allResidues.filter((r) => r.selection.state !== 'none')
-    : allResidues
+  return vm.managers.structure.getTargetResidues({
+    scope: 'selected-or-all',
+  })
 }
 
 type ResidueLike = {
