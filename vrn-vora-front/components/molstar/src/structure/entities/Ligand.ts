@@ -103,18 +103,16 @@ class VoraLigandEntity extends VoraEntity<VoraLigandChain, VoraLigandResidue> {
     }
   }
 
-  async #applyAtomReprKind(
+  // 키 생성 + 구조 매니저에 atom repr kind 설정만 수행함
+  #applyAtomReprKind(
     kind: AtomReprKind,
     residues: readonly VoraLigandResidue[],
   ) {
-    if (residues.length === 0) return
+    if (residues.length === 0) return false
 
     const keys = residues.map((residue) => this.#toResidueReprKey(residue))
     const structureManager = this.vm.managers.structure
-    const changed = structureManager.setAtomReprKind(keys, kind)
-    if (!changed) return
-
-    await structureManager.reapplyAtomRepresentations()
+    return structureManager.setAtomReprKind(keys, kind)
   }
 
   override buildDefaultRepr(
@@ -137,12 +135,9 @@ class VoraLigandEntity extends VoraEntity<VoraLigandChain, VoraLigandResidue> {
       opts?.ligand?.residueThreshold != null &&
       residueCount > opts.ligand.residueThreshold
 
-    const kind: AtomReprKind =
-      opts?.ligand?.simplified || shouldSimplifyByThreshold
-        ? 'spacefill'
-        : 'ball-and-stick'
+    const kind: AtomReprKind = 'ball-and-stick'
 
-    void this.#applyAtomReprKind(kind, targetResidues)
+    this.#applyAtomReprKind(kind, targetResidues)
     return undefined
   }
 }

@@ -899,15 +899,33 @@ export class VoraStructureManager {
 
     await entry.buildDefaultRepr({
       ligand: {
-        simplified: true,
+        simplified: false,
         targetResidues: this.getTargetResidues({
           scope: 'all',
           entityTypes: ['ligand'],
         }),
       },
+      water: {
+        simplified: false,
+        targetResidues: this.getTargetResidues({
+          scope: 'all',
+          entityTypes: ['water'],
+        }),
+      },
+      ion: {
+        simplified: false,
+        targetResidues: this.getTargetResidues({
+          scope: 'all',
+          entityTypes: ['ion'],
+        }),
+      },
     })
 
+    // camera auto fit이 entry 생성과 동시에 여러 번 호출되는 것을 방지하기 위해, entry 생성 후 한 번만 호출하도록 변경
     this.changed.next(null)
+    requestAnimationFrame(() => {
+      void this.reapplyAtomRepresentations()
+    })
 
     return entry
   }

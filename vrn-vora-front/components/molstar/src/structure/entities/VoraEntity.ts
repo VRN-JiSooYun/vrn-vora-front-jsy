@@ -186,6 +186,21 @@ type BuildDefaultReprOptions = {
     residueThreshold?: number
     targetResidues?: readonly VoraResidue[]
   }
+  water?: {
+    simplified?: boolean
+    residueThreshold?: number
+    targetResidues?: readonly VoraResidue[]
+  }
+  ion?: {
+    simplified?: boolean
+    residueThreshold?: number
+    targetResidues?: readonly VoraResidue[]
+  }
+  lipid?: {
+    simplified?: boolean
+    residueThreshold?: number
+    targetResidues?: readonly VoraResidue[]
+  }
 }
 
 type VoraEntityCtorParams = ConstructorParameters<typeof VoraEntity>
