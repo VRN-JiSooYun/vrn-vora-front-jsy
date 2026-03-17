@@ -325,6 +325,22 @@ export async function createSessionFileBlob(
   })
 }
 
+export type SessionFileMode = 'plain' | 'password' | 'app_key' | 'unknown'
+
+export async function peekSessionFileMode(file: File): Promise<SessionFileMode> {
+  const bytes = new Uint8Array(await file.slice(0, VORA_SESSION_FILE_MAGIC.length + 2).arrayBuffer())
+  if (bytes.length < VORA_SESSION_FILE_MAGIC.length + 2) return 'unknown'
+
+  const magic = new TextDecoder().decode(bytes.subarray(0, VORA_SESSION_FILE_MAGIC.length))
+  if (magic !== VORA_SESSION_FILE_MAGIC) return 'unknown'
+
+  const mode = bytes[VORA_SESSION_FILE_MAGIC.length + 1]
+  if (mode === VORA_SESSION_FILE_MODE_PLAIN) return 'plain'
+  if (mode === VORA_SESSION_FILE_MODE_PASSWORD) return 'password'
+  if (mode === VORA_SESSION_FILE_MODE_APP_KEY) return 'app_key'
+  return 'unknown'
+}
+
 export async function readSessionFile(
   file: File,
   options?: {

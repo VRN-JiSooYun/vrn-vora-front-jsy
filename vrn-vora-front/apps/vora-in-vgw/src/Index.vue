@@ -48,14 +48,66 @@ import { loadFile } from './utils/functions/file'
 import { dockingClient } from './clients/DockingClient'
 import { isSmiles } from './composables/useFormValidation'
 import ReadonlyMolstarOverlay from './overlay/ReadonlyMolstarOverlay.vue'
+import { peekSessionFileMode } from './voramolstar/session-file'
+import { useDialog } from './dialog/useDialog'
+import DropVoraPasswordDialog from './toolbar/DropVoraPasswordDialog.vue'
 
 const vm$ = useVoraMolstar()
 const vmRef = useTemplateRef('voramolstar')
 const vmContainer = computed(() => vmRef.value?.container)
+const noti$ = useNotificationStore()
+const dropVoraPasswordDialog = useDialog<string, string | null, null>()
+const sessionHistoryButtonGroup = useTemplateRef('sessionHistoryButtonGroup')
+
+async function handleDropVoraFile(file: File) {
+  const mode = await peekSessionFileMode(file)
+
+  let password: string | undefined
+
+  if (mode === 'password') {
+    const result = await dropVoraPasswordDialog.reveal(file.name)
+    if (!result.isCanceled && result.data != null) {
+      password = result.data
+    } else {
+      return
+    }
+  }
+
+  const progressId = noti$.push({
+    type: 'progress',
+    service: 'session-file',
+    title: 'Loading session file',
+    detail: file.name,
+    progress: Number.POSITIVE_INFINITY,
+  })
+  try {
+    await vm$.importSessionFile(file, { password })
+    noti$.push({
+      type: 'success',
+      service: 'session-file',
+      title: 'Session file loaded',
+      detail: file.name,
+    })
+  } catch (error) {
+    noti$.push({
+      type: 'error',
+      service: 'session-file',
+      title: 'Failed to load session file',
+      detail: error instanceof Error ? error.message : 'Unknown error',
+    })
+  } finally {
+    noti$.remove(progressId)
+  }
+}
+
 const { files: dzFiles, isOverDropZone } = useDropZone(vmContainer, {
   async onDrop(files) {
     for (const file of files ?? []) {
-      await vm$.addDataFromFile(file)
+      if (file.name.endsWith('.vora')) {
+        await handleDropVoraFile(file)
+      } else {
+        await vm$.addDataFromFile(file)
+      }
     }
     // CLEAR THE DROP ZONE AFTER DROP
     dzFiles.value = []
@@ -76,7 +128,6 @@ useEventListener(vmContainer, 'paste', async (event: ClipboardEvent) => {
     return
   }
 
-  const noti$ = useNotificationStore()
   const loadingId = noti$.push({
     type: 'progress',
     service: 'docking',
@@ -169,6 +220,11 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
     case ctrl && code === 'KeyZ':
       if (isEditableTarget(document.activeElement)) break
       void vm$.undoSessionHistory()
+      break
+    case ctrl && code === 'KeyS':
+      if (sessionHistoryButtonGroup.value?.canSave) {
+        sessionHistoryButtonGroup.value.openSave()
+      }
       break
     case ctrl && alt && code === 'KeyB':
       layout.rightPanel.open = !layout.rightPanel.open
@@ -309,7 +365,7 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
 
       <MeasurementButtonGroup />
 
-      <SessionHistoryButtonGroup />
+      <SessionHistoryButtonGroup ref="sessionHistoryButtonGroup" />
 
       <div class="ml-auto">
         <InquiryButtonGroup />
@@ -382,7 +438,8 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
         <p>
           <code class="text-green-400">.pdb</code>,
           <code class="text-green-400">.cif</code>,
-          <code class="text-green-400">.sdf</code>
+          <code class="text-green-400">.sdf</code>,
+          <code class="text-yellow-400">.vora</code>
           files are supported.
         </p>
       </div>
@@ -531,6 +588,8 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
   </RootLayout>
 
   <LogoContextMenu ref="logoContextMenu" />
+
+  <DropVoraPasswordDialog :dialog="dropVoraPasswordDialog" />
 
   <ReadonlyMolstarOverlay
     :open="!!vm$.readonlyOverlay"

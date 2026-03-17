@@ -4,7 +4,7 @@ import Dialog from '../dialog/Dialog.vue'
 import type { useDialog } from '../dialog/useDialog'
 import { useVoraMolstar } from '../voramolstar/store'
 import { useNotificationStore } from '../notification/store'
-import { buildDefaultSessionFilename } from '../voramolstar/session-file'
+import { buildDefaultSessionFilename, peekSessionFileMode } from '../voramolstar/session-file'
 import type { SessionFileHandle } from '../voramolstar/session-file'
 import { hasDefaultSessionFileEncryptionKey } from '../voramolstar/session-file'
 
@@ -27,6 +27,9 @@ const overwriteConfirmed = ref(false)
 const overwriteExistingFile = ref(false)
 const hasDefaultEncryptionKey = hasDefaultSessionFileEncryptionKey()
 
+const detectedFileMode = ref<'plain' | 'password' | 'app_key' | 'unknown' | null>(null)
+const fileNeedsPassword = computed(() => detectedFileMode.value === 'password')
+
 function resetDialog(nextMode: SessionFileDialogMode) {
   mode.value = nextMode
   usePassword.value = false
@@ -36,6 +39,7 @@ function resetDialog(nextMode: SessionFileDialogMode) {
   selectedFileHandle.value = null
   overwriteConfirmed.value = false
   overwriteExistingFile.value = false
+  detectedFileMode.value = null
 }
 
 props.dialog.onReveal((nextMode) => {
@@ -54,7 +58,7 @@ const canConfirm = computed(() => {
   }
 
   if (selectedFile.value == null) return false
-  if (usePassword.value && password.value.trim().length === 0) return false
+  if (fileNeedsPassword.value && password.value.trim().length === 0) return false
   if (hasSessionToReplace.value && !overwriteConfirmed.value) return false
   return true
 })
@@ -63,17 +67,29 @@ const hasSessionToReplace = computed(
   () => vm$.entries.length > 0 || vm$.sessionHistoryEntries.length > 0,
 )
 
-function handleFileChange(event: Event) {
+async function applySelectedFile(file: File, handle: SessionFileHandle | null = null) {
+  selectedFile.value = file
+  selectedFileHandle.value = handle
+  password.value = ''
+  detectedFileMode.value = await peekSessionFileMode(file)
+}
+
+async function handleFileChange(event: Event) {
   const input = event.target as HTMLInputElement | null
-  selectedFile.value = input?.files?.[0] ?? null
-  selectedFileHandle.value = null
+  const file = input?.files?.[0] ?? null
+  if (file == null) {
+    selectedFile.value = null
+    selectedFileHandle.value = null
+    detectedFileMode.value = null
+    return
+  }
+  await applySelectedFile(file)
 }
 
 async function pickSessionFileWithHandle() {
   try {
     const { file, handle } = await vm$.pickSessionFile()
-    selectedFile.value = file
-    selectedFileHandle.value = handle
+    await applySelectedFile(file, handle)
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return
     noti$.push({
@@ -137,7 +153,7 @@ props.dialog.onConfirm(async () => {
 
   try {
     await vm$.importSessionFile(file, {
-      password: usePassword.value ? password.value : undefined,
+      password: fileNeedsPassword.value ? password.value : undefined,
       fileHandle: selectedFileHandle.value,
     })
     noti$.push({
@@ -220,6 +236,41 @@ props.dialog.onConfirm(async () => {
         >
           Selected: {{ selectedFile.name }}
         </p>
+
+        <template v-if="selectedFile && detectedFileMode !== null">
+          <div
+            v-if="fileNeedsPassword"
+            class="rounded border border-yellow-400/60 bg-yellow-50 px-3 py-2 text-sm text-yellow-900"
+          >
+            This file is password-protected. Please enter the password below.
+          </div>
+          <p
+            v-else-if="detectedFileMode === 'app_key' && hasDefaultEncryptionKey"
+            class="text-xs text-black/70 leading-5"
+          >
+            This file is encrypted with the app default key and will be loaded automatically.
+          </p>
+          <p
+            v-else-if="detectedFileMode === 'plain'"
+            class="text-xs text-black/70 leading-5"
+          >
+            This file is not encrypted and will be loaded directly.
+          </p>
+        </template>
+
+        <label
+          v-if="fileNeedsPassword"
+          class="flex flex-col gap-1 text-sm font-semibold"
+        >
+          Password
+          <input
+            v-model="password"
+            type="password"
+            class="rounded border border-black/30 bg-white px-3 py-2 font-normal"
+            placeholder="Enter password"
+          />
+        </label>
+
         <div
           v-if="hasSessionToReplace"
           class="rounded border border-red-900/30 bg-red-100 px-3 py-2 text-sm text-red-900"
@@ -228,58 +279,51 @@ props.dialog.onConfirm(async () => {
           will be replaced by the contents of the selected session file.
           If you need to keep the current work, save it first.
         </div>
+
+        <label
+          v-if="hasSessionToReplace"
+          class="flex items-start gap-2 text-sm font-semibold"
+        >
+          <input
+            v-model="overwriteConfirmed"
+            type="checkbox"
+            class="mt-1"
+          />
+          <span>
+            I understand that the current session will be replaced.
+          </span>
+        </label>
       </template>
 
-      <label class="flex items-center gap-2 text-sm font-semibold">
-        <input
-          v-model="usePassword"
-          type="checkbox"
-        />
-        <span>
-          {{ mode === 'save' ? 'Use password encryption' : 'This file requires a password' }}
-        </span>
-      </label>
+      <template v-if="mode === 'save'">
+        <label class="flex items-center gap-2 text-sm font-semibold">
+          <input
+            v-model="usePassword"
+            type="checkbox"
+          />
+          <span>Use password encryption</span>
+        </label>
 
-      <p
-        v-if="mode === 'save' && !usePassword && hasDefaultEncryptionKey"
-        class="text-xs text-black/70 leading-5"
-      >
-        Password is off, but this file will still be encrypted with the app default key from the environment.
-      </p>
+        <p
+          v-if="!usePassword && hasDefaultEncryptionKey"
+          class="text-xs text-black/70 leading-5"
+        >
+          Password is off, but this file will still be encrypted with the app default key from the environment.
+        </p>
 
-      <p
-        v-if="mode === 'load' && !usePassword && hasDefaultEncryptionKey"
-        class="text-xs text-black/70 leading-5"
-      >
-        If this file was saved without a user password, the app default key from the environment will be used automatically.
-      </p>
-
-      <label
-        v-if="usePassword"
-        class="flex flex-col gap-1 text-sm font-semibold"
-      >
-        Password
-        <input
-          v-model="password"
-          type="password"
-          class="rounded border border-black/30 bg-white px-3 py-2 font-normal"
-          placeholder="Enter password"
-        />
-      </label>
-
-      <label
-        v-if="mode === 'load' && hasSessionToReplace"
-        class="flex items-start gap-2 text-sm font-semibold"
-      >
-        <input
-          v-model="overwriteConfirmed"
-          type="checkbox"
-          class="mt-1"
-        />
-        <span>
-          I understand that the current session will be replaced.
-        </span>
-      </label>
+        <label
+          v-if="usePassword"
+          class="flex flex-col gap-1 text-sm font-semibold"
+        >
+          Password
+          <input
+            v-model="password"
+            type="password"
+            class="rounded border border-black/30 bg-white px-3 py-2 font-normal"
+            placeholder="Enter password"
+          />
+        </label>
+      </template>
 
       <p class="text-xs text-black/70 leading-5">
         <template v-if="mode === 'save'">

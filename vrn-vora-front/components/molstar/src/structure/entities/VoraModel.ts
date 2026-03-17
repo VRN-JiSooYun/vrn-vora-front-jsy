@@ -1405,6 +1405,9 @@ export class VoraModel {
     if (residuesForGroupedRepr != null && residuesForGroupedRepr.length > 0) {
       await this.removeResiduesFromGroupedAtomRepr(residuesForGroupedRepr)
       await this.removeResiduesFromGroupedLabel(residuesForGroupedRepr)
+      // grouped repr 재렌더링 시 새 component가 생성되면 overpaint가 초기화되므로
+      // 저장된 atomColor 상태를 다시 적용한다.
+      await this.#reapplyAtomColorState()
     }
 
     // 기존 표현(예: ball-and-stick)을 유지하기 위해 전체 repr 재생성은 피하고,
@@ -4199,6 +4202,12 @@ export class VoraModel {
     if (this.#polymerCartoonAllVisibleState == null && this.#polymerCartoonStates.size === 0) return
     const snapshot = this.#serializePolymerCartoonColorStates()
     await this.#applyPolymerCartoonColorSnapshot(snapshot)
+  }
+
+  async #reapplyAtomColorState() {
+    if (this.#atomColorAllVisibleState == null && this.#atomColorStates.size === 0) return
+    const snapshot = this.#serializeAtomColorStates()
+    await this.#applyAtomColorSnapshot(snapshot)
   }
 
   get defaultReprCommitSize() {
