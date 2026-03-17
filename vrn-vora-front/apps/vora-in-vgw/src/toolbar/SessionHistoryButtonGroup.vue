@@ -11,6 +11,11 @@ const canUndo = computed(() => vm$.canUndoSessionHistory)
 const canRedo = computed(() => vm$.canRedoSessionHistory)
 const canSave = computed(() => vm$.includedModels.length > 0)
 const sessionFileDialog = useDialog<'save' | 'load'>()
+
+defineExpose({
+  canSave,
+  openSave: () => sessionFileDialog.reveal('save'),
+})
 </script>
 
 <template>

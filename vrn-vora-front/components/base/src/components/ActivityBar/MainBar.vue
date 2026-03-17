@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useFullscreen } from '@vueuse/core'
 
 import type { Layout } from '../../types/layout'
@@ -29,6 +30,18 @@ function openNewVora() {
   const url = currentUrl.origin + currentUrl.pathname + '?startFrom=empty'
   window.open(url.toString(), '_blank', 'popup=true')
 }
+
+const envBadge = computed<string | null>(() => {
+  const appEnv = import.meta.env.VITE_APP_ENV
+  if (!appEnv) return null
+  switch (appEnv) {
+    case 'dev': return 'DEV'
+    case 'dev-thmoon': return 'DEV-TAEHOON'
+    case 'stg': return 'STG'
+    case 'local':
+    default: return 'LOCAL'
+  }
+})
 </script>
 
 <template>
@@ -39,6 +52,10 @@ function openNewVora() {
     >
       <CompanyLogo class="fill-white" />
       <span class="hubot-sans text-white font-bold uppercase">vora</span>
+      <span
+        v-if="envBadge"
+        class="hubot-sans text-[10px] font-bold uppercase bg-white/20 text-white/90 px-1 py-px rounded"
+      >{{ envBadge }}</span>
     </div>
 
     <div

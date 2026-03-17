@@ -37,9 +37,41 @@ onMounted(() => {
   >
     <div class="p-4 pb-6 flex flex-col gap-5">
       <section>
+        <h1>v2.1.0</h1>
+        <time>2026-03-17</time>
+        <ul>
+          <li>
+            삭제 기능 추가
+            <ul>
+              <li>선택된 Residue, Chain, Model 단위 삭제</li>
+              <li>Tree 패널에서 팝업 호출 시 삭제 메뉴 추가</li>
+            </ul>
+          </li>
+          <li>
+            키보드 입력 기능 추가
+            <ul>
+              <li>삭제  : Delete</li>
+              <li>Undo : Ctrl + Z</li>
+              <li>Redo : Ctrl + Shift + Z</li>
+              <li>Save : Ctrl + S</li>
+            </ul>
+          </li>
+          <li>
+            Tree 패널 팝업 내보내기 기능 추가, 삭제된 구조는 내보내기 목록에서 제외 후 저장
+            <ul>
+              <li>CIF</li>
+              <li>PDB</li>
+              <li>MOL</li>
+              <li>MOL2</li>
+              <li>SDF</li>
+            </ul>
+          </li>
+          <li><b>VORA 확장자 Save/Load 기능 추가</b></li>
+        </ul>
+      </section>
+      <section>
         <h1>v2.0.8</h1>
         <time>2026-03-04</time>
-
         <ul>
           <li>
             구조 성능 개선
