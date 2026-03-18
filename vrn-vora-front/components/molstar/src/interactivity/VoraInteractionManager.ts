@@ -13,6 +13,7 @@ import {
   Structure,
   StructureElement,
 } from 'molstar/lib/mol-model/structure'
+import type { UnitIndex } from 'molstar/lib/mol-model/structure/structure/element/util'
 import { EveryLoci, isEmptyLoci, Loci } from 'molstar/lib/mol-model/loci'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
 import { BehaviorSubject, Subject } from 'rxjs'
@@ -221,6 +222,7 @@ export class VoraInteractionManager {
 
   readonly #dblclickTimeout = 200
   #clickTimeoutId: ReturnType<typeof setTimeout> | null = null
+  #lastClickedPolymerResidue: VoraResidue | null = null
   #handleClickRaw = (e: InteractivityManager.ClickEvent) => {
     if (this.#clickTimeoutId) {
       clearTimeout(this.#clickTimeoutId)
@@ -265,10 +267,21 @@ export class VoraInteractionManager {
     if (e.button === ButtonsType.Flag.Primary) {
       await this.#hydrateChainsFromLoci(e.current.loci)
       switch (true) {
+        case e.modifiers.control && e.modifiers.shift:
+          break
         case e.modifiers.shift:
-          // TODO
+          if (!(await this.#selectPolymerResidueRange(e.current.loci))) {
+            const clickedResidue = this.#getClickedPolymerResidue(e.current.loci)
+            this.#plugin.managers.interactivity.lociSelects.deselectAll()
+            this.#plugin.managers.interactivity.lociSelects.selectOnly({
+              loci: e.current.loci,
+            })
+            this.#lastClickedPolymerResidue = clickedResidue
+          }
           break
         case e.modifiers.control:
+          this.#lastClickedPolymerResidue =
+            this.#getClickedPolymerResidue(e.current.loci)
           this.#plugin.managers.interactivity.lociSelects.toggle({
             loci: e.current.loci,
             // without representation.
@@ -276,6 +289,8 @@ export class VoraInteractionManager {
           break
 
         default:
+          this.#lastClickedPolymerResidue =
+            this.#getClickedPolymerResidue(e.current.loci)
           this.#plugin.managers.interactivity.lociSelects.deselectAll()
           this.#plugin.managers.interactivity.lociSelects.selectOnly({
             loci: e.current.loci,
@@ -664,6 +679,166 @@ export class VoraInteractionManager {
       loci.kind === 'bond-loci' ? Bond.toStructureElementLoci(loci) : loci,
       granularity,
     ) as StructureElement.Loci
+  }
+
+  #toElementLoci = (loci: Loci) => {
+    return (loci.kind === 'bond-loci' ? Bond.toStructureElementLoci(loci) : loci) as StructureElement.Loci
+  }
+
+  #buildResidueRangeLoci = (residues: VoraResidue[]) => {
+    const grouped = new Map<string, VoraResidue[]>()
+    for (const residue of residues) {
+      const key = residue.model.structure.ref
+      const items = grouped.get(key)
+      if (items == null) {
+        grouped.set(key, [residue])
+      } else {
+        items.push(residue)
+      }
+    }
+
+    const locis = [] as StructureElement.Loci[]
+
+    for (const groupedResidues of grouped.values()) {
+      const structure = groupedResidues[0]?.model.structure.data
+      if (structure == null) continue
+
+      const selectedElements = new Set<number>()
+      for (const residue of groupedResidues) {
+        for (const element of residue.residue.elements) {
+          selectedElements.add(element)
+        }
+      }
+
+      const elementsPerUnit = [] as {
+        unit: (typeof structure.units)[number]
+        indices: OrderedSet<UnitIndex>
+      }[]
+
+      for (const unit of structure.units) {
+        const localIndices = [] as number[]
+        for (let index = 0; index < unit.elements.length; index += 1) {
+          const element = unit.elements[index]
+          if (element != null && selectedElements.has(element)) {
+            localIndices.push(index)
+          }
+        }
+        if (localIndices.length === 0) continue
+        elementsPerUnit.push({
+          unit,
+          indices: OrderedSet.ofSortedArray(
+            Int32Array.from(localIndices),
+          ) as OrderedSet<UnitIndex>,
+        })
+      }
+
+      if (elementsPerUnit.length === 0) continue
+      locis.push(StructureElement.Loci(structure, elementsPerUnit))
+    }
+
+    return locis
+  }
+
+  #getVisiblePolymerResidues = () => {
+    return this.vm.managers.structure.entries
+      .flatMap((entry) => entry.models)
+      .filter((model) => model.modelVisible)
+      .flatMap((model) => [
+        ...model.protein.chains.values().toArray(),
+        ...model.nucleic.chains.values().toArray(),
+      ])
+      .filter((chain) => !chain.model.isChainDeleted(chain.chain))
+      .flatMap((chain) =>
+        chain.residues.filter(
+          (residue) => !chain.model.isResidueDeleted(residue.residue),
+        ),
+      )
+  }
+
+  #getClickedPolymerResidue = (rawLoci: Loci) => {
+    const loci = this.#toElementLoci(rawLoci)
+    if (loci.kind !== 'element-loci') return null
+
+    const firstElementLoci = loci.elements.at(0)
+    if (firstElementLoci == null) return null
+
+    let firstLocalIndex: number | undefined
+    OrderedSet.forEach(firstElementLoci.indices, (index) => {
+      if (firstLocalIndex == null) {
+        firstLocalIndex = index
+      }
+    })
+    if (firstLocalIndex == null) return null
+
+    const atomIndex = firstElementLoci.unit.elements[firstLocalIndex]
+    if (atomIndex == null) return null
+
+    const model = firstElementLoci.unit.model
+    const residueIndex = model.atomicHierarchy.residueAtomSegments.index[atomIndex]
+    const chainIndex = model.atomicHierarchy.chainAtomSegments.index[atomIndex]
+    if (residueIndex == null || chainIndex == null) return null
+
+    const chainId = model.atomicHierarchy.chains.label_asym_id.value(chainIndex)
+    const authSeqId = model.atomicHierarchy.residues.auth_seq_id.value(residueIndex)
+    const labelSeqId = model.atomicHierarchy.residues.label_seq_id.value(residueIndex)
+    const entryModel = this.vm.managers.structure.entries
+      .flatMap((entry) => entry.models)
+      .find((modelEntry) => modelEntry.model.data?.id === model.id)
+    if (entryModel == null) return null
+
+    const chains = [
+      ...entryModel.protein.chains.values().toArray(),
+      ...entryModel.nucleic.chains.values().toArray(),
+    ]
+
+    for (const chain of chains) {
+      if (chain.chain !== chainId) continue
+      const residue = chain.residues.find(
+        (item) =>
+          item.residue.authSeqId === authSeqId &&
+          item.residue.labelSeqId === labelSeqId,
+      )
+      if (residue != null) {
+        return residue
+      }
+    }
+
+    return null
+  }
+
+  #selectPolymerResidueRange = async (rawLoci: Loci) => {
+    const clickedResidue = this.#getClickedPolymerResidue(rawLoci)
+    if (clickedResidue == null) return false
+
+    const anchorResidue = this.#lastClickedPolymerResidue
+    this.#lastClickedPolymerResidue = clickedResidue
+
+    if (anchorResidue == null) {
+      return false
+    }
+
+    const visibleResidues = this.#getVisiblePolymerResidues()
+    const anchorIndex = visibleResidues.findIndex((residue) => residue === anchorResidue)
+    const clickedIndex = visibleResidues.findIndex((residue) => residue === clickedResidue)
+    if (anchorIndex === -1 || clickedIndex === -1) {
+      return false
+    }
+
+    const [start, end] = [anchorIndex, clickedIndex].sort((a, b) => a - b) as [
+      number,
+      number,
+    ]
+    const rangeResidues = visibleResidues.slice(start, end + 1)
+    const locis = this.#buildResidueRangeLoci(rangeResidues)
+    if (locis.length === 0) {
+      return false
+    }
+
+    for (const loci of locis) {
+      this.#plugin.managers.interactivity.lociSelects.select({ loci })
+    }
+
+    return true
   }
 
   #levelUpLoci = (baseLoci: StructureElement.Loci) => {

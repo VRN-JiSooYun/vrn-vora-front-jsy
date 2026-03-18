@@ -60,6 +60,13 @@ const dropVoraPasswordDialog = useDialog<string, string | null, null>()
 const sessionHistoryButtonGroup = useTemplateRef('sessionHistoryButtonGroup')
 
 async function handleDropVoraFile(file: File) {
+  if (vm$.entries.length > 0 || vm$.sessionHistoryEntries.length > 0) {
+    const confirmed = window.confirm(
+      'Loading this session file will replace the current session. Save first if you want to keep your work.',
+    )
+    if (!confirmed) return
+  }
+
   const mode = await peekSessionFileMode(file)
 
   let password: string | undefined
