@@ -272,6 +272,9 @@ import VoraCustom_AtomCPK from './atomcpk.webp'
 
 import VoraCustom_ProteinNucleic from './proteinnucleic.webp'
 
+import VoraCustom_Load from './load.svg'
+import VoraCustom_Save from './save.svg'
+
 export class VoraCustom {
   static readonly ligand = getObjectURLFromBase64PNG(VoraCustom_Ligand)
   static readonly protein = getObjectURLFromBase64PNG(VoraCustom_Protein)
@@ -292,6 +295,10 @@ export class VoraCustom {
   static readonly atomCPK = VoraCustom_AtomCPK
 
   static readonly proteinNucleic = VoraCustom_ProteinNucleic
+
+  static readonly load = VoraCustom_Load
+  static readonly save = VoraCustom_Save
+
   private constructor() {}
 }
 

@@ -57,7 +57,7 @@ const vmRef = useTemplateRef('voramolstar')
 const vmContainer = computed(() => vmRef.value?.container)
 const noti$ = useNotificationStore()
 const dropVoraPasswordDialog = useDialog<string, string | null, null>()
-const sessionHistoryButtonGroup = useTemplateRef('sessionHistoryButtonGroup')
+const screenshotButtonGroup = useTemplateRef('screenshotButtonGroup')
 
 async function handleDropVoraFile(file: File) {
   if (vm$.entries.length > 0 || vm$.sessionHistoryEntries.length > 0) {
@@ -229,8 +229,8 @@ useGlobalShortcut(({ ctrl, shift, alt, code }) => {
       void vm$.undoSessionHistory()
       break
     case ctrl && code === 'KeyS':
-      if (sessionHistoryButtonGroup.value?.canSave) {
-        sessionHistoryButtonGroup.value.openSave()
+      if (screenshotButtonGroup.value?.canSave) {
+        screenshotButtonGroup.value.openSave()
       }
       break
     case ctrl && alt && code === 'KeyB':
@@ -354,7 +354,9 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
     >
       <LoadDataButtonGroup />
 
-      <ScreenshotButtonGroup />
+      <ScreenshotButtonGroup ref="screenshotButtonGroup" />
+
+      <SessionHistoryButtonGroup />
 
       <InteractButtonGroup />
 
@@ -371,8 +373,6 @@ function openPanelMenu(position: 'left' | 'right', menu: string) {
       <CameraButtonGroup />
 
       <MeasurementButtonGroup />
-
-      <SessionHistoryButtonGroup ref="sessionHistoryButtonGroup" />
 
       <div class="ml-auto">
         <InquiryButtonGroup />
