@@ -47,8 +47,8 @@ function openPDBSummary() {
     <IconButton
       preset="toolbar"
       category="string"
-      :name="'Minky\'s\nPick'"
-      class="w-auto px-2 noto-sans-kr text-[11px] font-extrabold  [&>span]:whitespace-pre-line [&>span]:leading-[12px] [&>span]:text-center"
+      name="Minky"
+      class="w-auto px-2 noto-sans-kr text-[13px] font-extrabold  [&>span]:whitespace-pre-line [&>span]:leading-[12px] [&>span]:text-center"
       title="Load from Minky's Pick"
       @click="setCommander(LoadMinkysPickCommander)"
     />

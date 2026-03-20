@@ -43,30 +43,26 @@ onMounted(() => {
           <li>
             삭제 기능 추가
             <ul>
-              <li>선택된 Residue, Chain, Model 단위 삭제</li>
-              <li>Tree 패널에서 팝업 호출 시 삭제 메뉴 추가</li>
+              <li>Canvas에서 선택 삭제 (Delete 키)</li>
+              <li>TREE에서 선택 삭제 (Delete 키, 마우스 오른쪽 버튼)</li>
             </ul>
           </li>
           <li>
             키보드 입력 기능 추가
             <ul>
-              <li>삭제  : Delete</li>
-              <li>Undo : Ctrl + Z</li>
-              <li>Redo : Ctrl + Shift + Z</li>
-              <li>Save : Ctrl + S</li>
+              <li>삭제 : Delete</li>
+              <li>Unto : Ctrl + z</li>
+              <li>Redo : Ctrl + Shift + z</li>
+              <li>Save : Ctrl + s</li>
             </ul>
           </li>
           <li>
-            Tree 패널 팝업 내보내기 기능 추가, 삭제된 구조는 내보내기 목록에서 제외 후 저장
+            TREE에서 내보내기 기능 추가
             <ul>
-              <li>CIF</li>
-              <li>PDB</li>
-              <li>MOL</li>
-              <li>MOL2</li>
-              <li>SDF</li>
+              <li>지원되는 파일 : CIF, PDB, MOL, MOL2, SDF</li>
             </ul>
           </li>
-          <li><b>VORA 확장자 Save/Load 기능 추가</b></li>
+          <li>현재 조작 상태 저장 (VORA session 저장) 추가</li>
         </ul>
       </section>
       <section>

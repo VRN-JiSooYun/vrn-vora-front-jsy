@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, computed } from 'vue'
 import {
   ButtonGroup,
   IconButton,
@@ -7,16 +8,38 @@ import {
 import { useVoraMolstar } from '../voramolstar/store'
 import { useNotificationStore } from '../notification/store'
 import { useSubject } from '@vueuse/rxjs'
+import { useDialog } from '../dialog/useDialog'
+import SessionFileDialog from './SessionFileDialog.vue'
 
 const vm$ = useVoraMolstar()
 const noti$ = useNotificationStore()
 
+// --- Save / Load ---
+const canSave = computed(() => vm$.includedModels.length > 0)
+const sessionFileDialog = useDialog<'save' | 'load'>()
+
+defineExpose({
+  canSave,
+  openSave: () => sessionFileDialog.reveal('save'),
+})
+
+// --- Screenshot ---
 const helper = vm$.vm!.plugin.helpers.viewportScreenshot!
 
 const paramState = useSubject(helper.behaviors.values)
 
-function setResolutionToBigger() {
-  const objective = 2000
+type ScreenshotResolutionPreset = 'low' | 'medium' | 'high'
+
+const selectedResolution = ref<ScreenshotResolutionPreset>('medium')
+
+const resolutionObjectives = {
+  low: 500,
+  medium: 1000,
+  high: 2000,
+} as const
+
+function applyResolution(preset: ScreenshotResolutionPreset) {
+  const objective = resolutionObjectives[preset]
 
   const currentWidth = vm$.vm!.plugin.canvas3d?.webgl.gl.drawingBufferWidth ?? 0
   const currentHeight =
@@ -24,12 +47,10 @@ function setResolutionToBigger() {
 
   if (currentWidth === 0 || currentHeight === 0) return
 
-  const scale = Math.ceil(objective / Math.min(currentWidth, currentHeight))
+  const scale = objective / Math.min(currentWidth, currentHeight)
 
-  const targetWidth = currentWidth * scale
-  const targetHeight = currentHeight * scale
-
-  // const scale =
+  const targetWidth = Math.max(1, Math.round(currentWidth * scale))
+  const targetHeight = Math.max(1, Math.round(currentHeight * scale))
 
   helper.behaviors.values.next({
     ...paramState.value,
@@ -44,7 +65,7 @@ function setResolutionToBigger() {
 }
 
 async function copyImageToClipboard() {
-  setResolutionToBigger()
+  applyResolution(selectedResolution.value)
 
   helper.copyToClipboard()?.then(() => {
     noti$.push({
@@ -57,7 +78,7 @@ async function copyImageToClipboard() {
 }
 
 async function downloadImage() {
-  setResolutionToBigger()
+  applyResolution(selectedResolution.value)
 
   helper.download().then(() => {
     noti$.push({
@@ -72,11 +93,29 @@ async function downloadImage() {
 
 <template>
   <ButtonGroup>
+    <IconButton
+      preset="toolbar"
+      category="custom"
+      name="load"
+      class="w-auto px-1.5 *:h-[20px] *:w-auto"
+      title="Load session file"
+      @click="sessionFileDialog.reveal('load')"
+    />
+    <IconButton
+      preset="toolbar"
+      category="custom"
+      name="save"
+      class="w-auto px-1.5 *:h-[20px] *:w-auto disabled:opacity-30"
+      title="Save session file"
+      :disabled="!canSave"
+      @click="sessionFileDialog.reveal('save')"
+    />
     <div class="group relative">
       <IconButton
         preset="toolbar"
         category="codicon"
         name="device-camera"
+        class="*:scale-[110%] pt-0.5"
         title="Take a screenshot"
       />
       <div
@@ -107,6 +146,26 @@ async function downloadImage() {
           </button>
         </div>
 
+        <div class="flex flex-row border-t border-white/10">
+          <div class="flex-1 py-1 grid place-items-center">Resolution</div>
+          <div class="flex-1 flex flex-row">
+            <button
+              v-for="preset in ['low', 'medium', 'high'] as ScreenshotResolutionPreset[]"
+              :key="preset"
+              type="button"
+              class="flex-1 px-[5px] py-1 cursor-pointer capitalize transition-colors"
+              :class="
+                selectedResolution === preset
+                  ? 'bg-green-400! hover:bg-green-500! hover:active:bg-green-600! font-semibold text-white'
+                  : 'bg-black/20 hover:bg-white/10'
+              "
+              @click="selectedResolution = preset"
+            >
+              {{ preset }}
+            </button>
+          </div>
+        </div>
+
         <div class="flex flex-row">
           <div class="flex-1 py-1 grid place-items-center">Transparency</div>
           <div class="flex-1 py-1 grid place-items-center">
@@ -125,4 +184,6 @@ async function downloadImage() {
       </div>
     </div>
   </ButtonGroup>
+
+  <SessionFileDialog :dialog="sessionFileDialog" />
 </template>
