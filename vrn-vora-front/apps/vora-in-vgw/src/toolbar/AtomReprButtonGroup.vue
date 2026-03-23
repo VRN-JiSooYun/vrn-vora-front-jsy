@@ -95,7 +95,9 @@ function getAtomReprTargetContext() {
   return {
     residues,
     residuesByModel,
-    modelRefs: Array.from(residuesByModel.keys()).map((model) => model.model.ref),
+    modelRefs: Array.from(residuesByModel.keys()).map(
+      (model) => model.model.ref,
+    ),
   }
 }
 
@@ -104,9 +106,12 @@ function getAtomTargetDetail() {
     return `All visible models (${vm$.includedModels.length})`
   }
 
-  const targetModels = vm$.includedModels.filter((model) => model.selection.state !== 'none')
+  const targetModels = vm$.includedModels.filter(
+    (model) => model.selection.state !== 'none',
+  )
   if (targetModels.length === 0) return 'Selected residues'
-  if (targetModels.length === 1) return `${targetModels[0]!.label} / selected residues`
+  if (targetModels.length === 1)
+    return `${targetModels[0]!.label} / selected residues`
   return `${targetModels[0]!.label} +${targetModels.length - 1} more / selected residues`
 }
 
@@ -151,12 +156,14 @@ async function ensureResidueComponents(
   }
 }
 
+type HydrogenVisibilityOptions = {
+  ignoreHydrogens: boolean
+  ignoreHydrogensVariant: 'all' | 'non-polar'
+}
+
 async function setHydrogenVisibility(
   residues: ReturnType<typeof getResidues>,
-  options: {
-    ignoreHydrogens: boolean
-    ignoreHydrogensVariant: 'all' | 'non-polar'
-  },
+  options: HydrogenVisibilityOptions,
 ) {
   if (residues.length === 0) return
 
@@ -168,8 +175,8 @@ async function setHydrogenVisibility(
     const setHydrogenVisibilityOnAtomRepr = (
       model as {
         setHydrogenVisibilityOnAtomRepr?: (
-          residues: (typeof modelResidues),
-          options: typeof options,
+          residues: typeof modelResidues,
+          options: HydrogenVisibilityOptions,
         ) => Promise<void>
       }
     ).setHydrogenVisibilityOnAtomRepr
@@ -216,11 +223,14 @@ async function setHydrogenVisibility(
 
     fallbackUpdate
       .to(cell.transform.ref)
-      .update(StateTransforms.Representation.StructureRepresentation3D, (old) => {
-        const typeParams = old.type.params as Record<string, unknown>
-        typeParams.ignoreHydrogens = options.ignoreHydrogens
-        typeParams.ignoreHydrogensVariant = options.ignoreHydrogensVariant
-      })
+      .update(
+        StateTransforms.Representation.StructureRepresentation3D,
+        (old) => {
+          const typeParams = old.type.params as Record<string, unknown>
+          typeParams.ignoreHydrogens = options.ignoreHydrogens
+          typeParams.ignoreHydrogensVariant = options.ignoreHydrogensVariant
+        },
+      )
     touched += 1
   }
 
@@ -243,17 +253,21 @@ async function off() {
   const context = getAtomReprTargetContext()
   if (context.residues.length === 0) return
 
-  await vm$.withSessionHistory('원자 표현 끄기', async () => {
-    await processModelsInBatches(
-      context.residuesByModel.entries(),
-      async (model, modelResidues) => {
-        await model.removeResiduesFromGroupedAtomRepr(modelResidues)
-      },
-    )
-  }, {
-    modelRefs: context.modelRefs,
-    detail: getAtomTargetDetail,
-  })
+  await vm$.withSessionHistory(
+    '원자 표현 끄기',
+    async () => {
+      await processModelsInBatches(
+        context.residuesByModel.entries(),
+        async (model, modelResidues) => {
+          await model.removeResiduesFromGroupedAtomRepr(modelResidues)
+        },
+      )
+    },
+    {
+      modelRefs: context.modelRefs,
+      detail: getAtomTargetDetail,
+    },
+  )
 }
 
 async function hideNonPolarHydrogen() {
@@ -284,17 +298,21 @@ async function turnOnLine() {
   const context = getAtomReprTargetContext()
   if (context.residues.length === 0) return
 
-  await vm$.withSessionHistory('원자 표현 line', async () => {
-    await processModelsInBatches(
-      context.residuesByModel.entries(),
-      async (model, modelResidues) => {
-        await model.addResiduesToGroupedAtomRepr('line', modelResidues)
-      },
-    )
-  }, {
-    modelRefs: context.modelRefs,
-    detail: getAtomTargetDetail,
-  })
+  await vm$.withSessionHistory(
+    '원자 표현 line',
+    async () => {
+      await processModelsInBatches(
+        context.residuesByModel.entries(),
+        async (model, modelResidues) => {
+          await model.addResiduesToGroupedAtomRepr('line', modelResidues)
+        },
+      )
+    },
+    {
+      modelRefs: context.modelRefs,
+      detail: getAtomTargetDetail,
+    },
+  )
 }
 
 async function turnOnStick(
@@ -303,53 +321,68 @@ async function turnOnStick(
   const context = getAtomReprTargetContext()
   if (context.residues.length === 0) return
 
-  await vm$.withSessionHistory(`원자 표현 stick (${thickness})`, async () => {
-    await processModelsInBatches(
-      context.residuesByModel.entries(),
-      async (model, modelResidues) => {
-        await model.addResiduesToGroupedAtomRepr('stick', modelResidues, {
-          level: thickness,
-        })
-      },
-    )
-  }, {
-    modelRefs: context.modelRefs,
-    detail: getAtomTargetDetail,
-  })
+  await vm$.withSessionHistory(
+    `원자 표현 stick (${thickness})`,
+    async () => {
+      await processModelsInBatches(
+        context.residuesByModel.entries(),
+        async (model, modelResidues) => {
+          await model.addResiduesToGroupedAtomRepr('stick', modelResidues, {
+            level: thickness,
+          })
+        },
+      )
+    },
+    {
+      modelRefs: context.modelRefs,
+      detail: getAtomTargetDetail,
+    },
+  )
 }
 
 async function turnOnBallAndStick() {
   const context = getAtomReprTargetContext()
   if (context.residues.length === 0) return
 
-  await vm$.withSessionHistory('원자 표현 ball-and-stick', async () => {
-    await processModelsInBatches(
-      context.residuesByModel.entries(),
-      async (model, modelResidues) => {
-        await model.addResiduesToGroupedAtomRepr('ball-and-stick', modelResidues)
-      },
-    )
-  }, {
-    modelRefs: context.modelRefs,
-    detail: getAtomTargetDetail,
-  })
+  await vm$.withSessionHistory(
+    '원자 표현 ball-and-stick',
+    async () => {
+      await processModelsInBatches(
+        context.residuesByModel.entries(),
+        async (model, modelResidues) => {
+          await model.addResiduesToGroupedAtomRepr(
+            'ball-and-stick',
+            modelResidues,
+          )
+        },
+      )
+    },
+    {
+      modelRefs: context.modelRefs,
+      detail: getAtomTargetDetail,
+    },
+  )
 }
 
 async function turnOnCPK() {
   const context = getAtomReprTargetContext()
   if (context.residues.length === 0) return
 
-  await vm$.withSessionHistory('원자 표현 spacefill', async () => {
-    await processModelsInBatches(
-      context.residuesByModel.entries(),
-      async (model, modelResidues) => {
-        await model.addResiduesToGroupedAtomRepr('spacefill', modelResidues)
-      },
-    )
-  }, {
-    modelRefs: context.modelRefs,
-    detail: getAtomTargetDetail,
-  })
+  await vm$.withSessionHistory(
+    '원자 표현 spacefill',
+    async () => {
+      await processModelsInBatches(
+        context.residuesByModel.entries(),
+        async (model, modelResidues) => {
+          await model.addResiduesToGroupedAtomRepr('spacefill', modelResidues)
+        },
+      )
+    },
+    {
+      modelRefs: context.modelRefs,
+      detail: getAtomTargetDetail,
+    },
+  )
 }
 
 const [show, toggle] = useToggle()
@@ -369,20 +402,20 @@ const carbonAtomsOnly = ref(true)
 
 let changeColorDebounceTimeoutId: number | null = null
 let changeColorAnimationFrame: number | null = null
-let pendingColorHistoryCommit:
-  | {
-      beforeStates: {
-        ref: string
-        label: string
-        signature: string
-        atomColors: ReturnType<(typeof vm$.includedModels)[number]['captureAtomColorHistorySnapshot']>
-      }[]
-      hexStyle: `#${string}`
-      residuesByModel?: ReturnType<typeof groupResiduesByModel>
-      carbonOnly: boolean
-      allVisible: boolean
-    }
-  | null = null
+let pendingColorHistoryCommit: {
+  beforeStates: {
+    ref: string
+    label: string
+    signature: string
+    atomColors: ReturnType<
+      (typeof vm$.includedModels)[number]['captureAtomColorHistorySnapshot']
+    >
+  }[]
+  hexStyle: `#${string}`
+  residuesByModel?: ReturnType<typeof groupResiduesByModel>
+  carbonOnly: boolean
+  allVisible: boolean
+} | null = null
 
 async function flushPendingColorHistoryCommit() {
   if (pendingColorHistoryCommit == null) return
@@ -428,16 +461,17 @@ function changeColor(hexStyle: `#${string}`) {
         ? undefined
         : groupResiduesByModel(residues)
       const atomColorTargetModels = getAtomColorTargetModels()
-      const targetModelRefs = atomColorTargetModels.map((model) => model.model.ref)
+      const targetModelRefs = atomColorTargetModels.map(
+        (model) => model.model.ref,
+      )
       const beforeStates =
         pendingColorHistoryCommit?.beforeStates ??
-        atomColorTargetModels
-          .map((model) => ({
-            ref: model.model.ref,
-            label: model.label,
-            signature: model.captureAtomColorHistorySignature(),
-            atomColors: model.captureAtomColorHistorySnapshot(),
-          }))
+        atomColorTargetModels.map((model) => ({
+          ref: model.model.ref,
+          label: model.label,
+          signature: model.captureAtomColorHistorySignature(),
+          atomColors: model.captureAtomColorHistorySnapshot(),
+        }))
 
       const color = Color.fromHexStyle(hexStyle)
       if (isAllSelection) {
@@ -482,7 +516,8 @@ function changeColor(hexStyle: `#${string}`) {
 
       vm.managers.interaction.clearEveryMarks()
 
-      if (changeColorDebounceTimeoutId) clearTimeout(changeColorDebounceTimeoutId)
+      if (changeColorDebounceTimeoutId)
+        clearTimeout(changeColorDebounceTimeoutId)
 
       pendingColorHistoryCommit = {
         beforeStates,
@@ -543,25 +578,29 @@ async function colorByElement() {
   const residues = isAllSelection ? [] : getResidues()
   if (!isAllSelection && residues.length === 0) return
 
-  await vm$.withSessionHistory('원자 색상 초기화', async () => {
-    if (isAllSelection) {
-      for (const model of getAtomColorTargetModels()) {
-        await model.resetAllVisibleAtomColor()
+  await vm$.withSessionHistory(
+    '원자 색상 초기화',
+    async () => {
+      if (isAllSelection) {
+        for (const model of getAtomColorTargetModels()) {
+          await model.resetAllVisibleAtomColor()
+        }
+        return
       }
-      return
-    }
 
-    const residuesByModel = groupResiduesByModel(residues)
-    for (const [model, modelResidues] of residuesByModel.entries()) {
-      await model.resetAtomColor(modelResidues)
-    }
-  }, {
-    modelRefs: getTargetModelRefs,
-    detail: () =>
-      isAllSelection
-        ? `All visible models (${getAtomColorTargetModels().length})`
-        : getAtomTargetDetail(),
-  })
+      const residuesByModel = groupResiduesByModel(residues)
+      for (const [model, modelResidues] of residuesByModel.entries()) {
+        await model.resetAtomColor(modelResidues)
+      }
+    },
+    {
+      modelRefs: getTargetModelRefs,
+      detail: () =>
+        isAllSelection
+          ? `All visible models (${getAtomColorTargetModels().length})`
+          : getAtomTargetDetail(),
+    },
+  )
 
   vm.managers.interaction.clearEveryMarks()
 }

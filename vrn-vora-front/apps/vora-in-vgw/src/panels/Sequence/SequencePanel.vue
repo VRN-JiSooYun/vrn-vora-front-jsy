@@ -165,53 +165,76 @@ async function ensureResidues(
   }
 }
 
-function buildResidueRangeLoci(
-  residues: {
-    residue: {
-      model: { structure: { ref: string; data: NonNullable<(typeof vm)['managers']['structure']['entries'][number]['models'][number]['structure']['data']> } }
-      residue: { elements: Int32Array }
+type ResidueRangeSelectionPart = {
+  residue: {
+    model: {
+      structure: {
+        ref: string
+        data:
+          | (typeof vm)['managers']['structure']['entries'][number]['models'][number]['structure']['data']
+          | undefined
+      }
     }
-  }[],
+    residue: { elements: Int32Array }
+  }
+}
+
+function buildResidueRangeLoci(
+  residues: (
+    | ResidueRangeSelectionPart
+    | ({
+        structure: {
+          ref: string
+          data: ResidueRangeSelectionPart['residue']['model']['structure']['data']
+        }
+      } & ResidueRangeSelectionPart)
+  )[],
 ) {
-  const grouped = Map.groupBy(residues, (item) => item.residue.model.structure.ref)
-  return grouped
-    .entries()
-    .flatMap(([, groupedResidues]) => {
-      const structure = groupedResidues[0]?.residue.model.structure.data
-      if (structure == null) return []
+  const grouped = Map.groupBy(residues, (item) =>
+    'structure' in item ? item.structure.ref : item.residue.model.structure.ref,
+  )
+  return grouped.entries().flatMap(([, groupedResidues]) => {
+    const structure = (() => {
+      const first = groupedResidues[0]
+      if (first == null) return undefined
+      return 'structure' in first
+        ? first.structure.data
+        : first.residue.model.structure.data
+    })()
+    if (structure == null) return []
 
-      const selectedElements = new Set<number>()
-      for (const groupedResidue of groupedResidues) {
-        for (const element of groupedResidue.residue.residue.elements) {
-          selectedElements.add(element)
+    const selectedElements = new Set<number>()
+    for (const groupedResidue of groupedResidues) {
+      for (const element of groupedResidue.residue.residue.elements) {
+        selectedElements.add(element)
+      }
+    }
+
+    const elementsPerUnit = [] as {
+      unit: Unit
+      indices: OrderedSet<UnitIndex>
+    }[]
+
+    for (const unit of structure.units) {
+      const localIndices = [] as number[]
+      for (let i = 0; i < unit.elements.length; i += 1) {
+        const element = unit.elements[i]
+        if (element != null && selectedElements.has(element)) {
+          localIndices.push(i)
         }
       }
+      if (localIndices.length === 0) continue
+      elementsPerUnit.push({
+        unit,
+        indices: OrderedSet.ofSortedArray(
+          Int32Array.from(localIndices),
+        ) as OrderedSet<UnitIndex>,
+      })
+    }
 
-      const elementsPerUnit = [] as {
-        unit: Unit
-        indices: OrderedSet<UnitIndex>
-      }[]
-
-      for (const unit of structure.units) {
-        const localIndices = [] as number[]
-        for (let i = 0; i < unit.elements.length; i += 1) {
-          const element = unit.elements[i]
-          if (element != null && selectedElements.has(element)) {
-            localIndices.push(i)
-          }
-        }
-        if (localIndices.length === 0) continue
-        elementsPerUnit.push({
-          unit,
-          indices: OrderedSet.ofSortedArray(
-            Int32Array.from(localIndices),
-          ) as OrderedSet<UnitIndex>,
-        })
-      }
-
-      if (elementsPerUnit.length === 0) return []
-      return [StructureElement.Loci(structure, elementsPerUnit)]
-    })
+    if (elementsPerUnit.length === 0) return []
+    return [StructureElement.Loci(structure, elementsPerUnit)]
+  })
 }
 
 async function handleSelectionClick(protein: VoraProteinChain, index: number) {
@@ -313,38 +336,38 @@ async function handleSelectionShiftClick(
     )
 
     const selectedResidues = rangeProteins.flatMap((p, i, arr) => {
-        const structure = p.model.structure
-        switch (i) {
-          case 0:
-            // first protein chain
-            return p.sequence
-              .slice(start.residueIndex)
-              .filter((part) => part.missing === false)
-              .map((part) => ({
-                structure,
-                residue: part.residue,
-              }))
+      const structure = p.model.structure
+      switch (i) {
+        case 0:
+          // first protein chain
+          return p.sequence
+            .slice(start.residueIndex)
+            .filter((part) => part.missing === false)
+            .map((part) => ({
+              structure,
+              residue: part.residue,
+            }))
 
-          case arr.length - 1:
-            // last protein chain
-            return p.sequence
-              .slice(0, end.residueIndex + 1)
-              .filter((part) => part.missing === false)
-              .map((part) => ({
-                structure,
-                residue: part.residue,
-              }))
+        case arr.length - 1:
+          // last protein chain
+          return p.sequence
+            .slice(0, end.residueIndex + 1)
+            .filter((part) => part.missing === false)
+            .map((part) => ({
+              structure,
+              residue: part.residue,
+            }))
 
-          // middle protein chains
-          default:
-            return p.sequence
-              .filter((part) => part.missing === false)
-              .map((part) => ({
-                structure,
-                residue: part.residue,
-              }))
-        }
-      })
+        // middle protein chains
+        default:
+          return p.sequence
+            .filter((part) => part.missing === false)
+            .map((part) => ({
+              structure,
+              residue: part.residue,
+            }))
+      }
+    })
 
     const loci = buildResidueRangeLoci(selectedResidues)
     loci.forEach((item) => vm.managers.interaction.select(item))

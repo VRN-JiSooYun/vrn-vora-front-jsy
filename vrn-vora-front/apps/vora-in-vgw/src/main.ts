@@ -19,14 +19,22 @@ import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community'
 ModuleRegistry.registerModules([AllCommunityModule])
 
 const appEnv = import.meta.env.VITE_APP_ENV
-if (appEnv && appEnv !== 'prod') {
+if (appEnv) {
   let prefix: string
   switch (appEnv) {
-    case 'dev': prefix = 'DEV'; break
-    case 'dev-thmoon': prefix = 'DEV-THMOON'; break
-    case 'stg': prefix = 'STG'; break
+    case 'dev':
+      prefix = 'DEV'
+      break
+    case 'dev-thmoon':
+      prefix = 'DEV-THMOON'
+      break
+    case 'stg':
+      prefix = 'STG'
+      break
     case 'local':
-    default: prefix = 'LOCAL'; break
+    default:
+      prefix = 'LOCAL'
+      break
   }
   document.title = `[${prefix}] VORA`
 }

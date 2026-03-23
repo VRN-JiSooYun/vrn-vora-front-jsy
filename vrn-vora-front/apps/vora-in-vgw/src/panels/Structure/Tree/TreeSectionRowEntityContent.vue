@@ -9,6 +9,9 @@ const vm$ = useVoraMolstar()
 const entityModelRef = computed(
   () => props.row.entity.chains.values().next().value?.model.model.ref,
 )
+const entityModelLabel = computed(
+  () => props.row.entity.chains.values().next().value?.model.label,
+)
 
 const icon = computed(() => {
   switch (props.row.entity.type) {
@@ -30,7 +33,9 @@ const icon = computed(() => {
 
 const visible = computed(() => props.row.entity.visible)
 async function nextVisibility() {
-  const nextVisible = !(visible.value === true || visible.value === 'indeterminate')
+  const nextVisible = !(
+    visible.value === true || visible.value === 'indeterminate'
+  )
   await vm$.withSessionHistory(
     `트리 엔티티 ${nextVisible ? '표시' : '숨김'}`,
     async () => {
@@ -41,7 +46,7 @@ async function nextVisibility() {
     {
       modelRefs:
         entityModelRef.value == null ? undefined : [entityModelRef.value],
-      detail: `${props.row.entity.model.label} / ${props.row.entity.type}`,
+      detail: `${entityModelLabel.value ?? 'Unknown Model'} / ${props.row.entity.type}`,
     },
   )
 }

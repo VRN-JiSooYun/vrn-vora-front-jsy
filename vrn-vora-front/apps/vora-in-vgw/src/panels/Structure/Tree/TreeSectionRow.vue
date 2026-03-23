@@ -85,11 +85,13 @@ function getVisibleResidueCountForChemicalExport() {
             (residue) => !chain.model.isResidueDeleted(residue.residue),
           ),
         ).length
-    case 'chain':
-      if (!smallMoleculeEntityTypes.has(props.row.chain.entity.type)) return 0
-      return props.row.chain.residues.filter(
-        (residue) => !props.row.chain.model.isResidueDeleted(residue.residue),
+    case 'chain': {
+      const row = props.row
+      if (!smallMoleculeEntityTypes.has(row.chain.entity.type)) return 0
+      return row.chain.residues.filter(
+        (residue) => !row.chain.model.isResidueDeleted(residue.residue),
       ).length
+    }
     case 'residue':
       return smallMoleculeEntityTypes.has(props.row.residue.chain.entity.type)
         ? 1
@@ -102,7 +104,9 @@ function canExportChemicalFormat() {
   return (
     getVisibleResidueCountForChemicalExport() === 1 &&
     canUseChemicalExportManager() &&
-    (props.vm.managers.structure.canExportChemicalFormat?.(rowModel?.model.data) ??
+    (props.vm.managers.structure.canExportChemicalFormat?.(
+      rowModel?.model.data,
+    ) ??
       false)
   )
 }
@@ -146,9 +150,7 @@ function exportChemicalFile(
   }
 }
 
-async function exportStructure(
-  format: 'cif' | 'pdb' | 'mol' | 'mol2' | 'sdf',
-) {
+async function exportStructure(format: 'cif' | 'pdb' | 'mol' | 'mol2' | 'sdf') {
   if (format !== 'cif' && !canExportChemicalFormat()) {
     if (format !== 'pdb') return
   }
@@ -176,7 +178,7 @@ async function exportStructure(
               'pdb',
               props.vm.managers.structure.exportToCif(filename, [exportTarget]),
             )
-        : exportChemicalFile(format, filename, exportTarget, rowModel)
+          : exportChemicalFile(format, filename, exportTarget, rowModel)
     if (file == null) return
 
     const fileUrl = URL.createObjectURL(file)
