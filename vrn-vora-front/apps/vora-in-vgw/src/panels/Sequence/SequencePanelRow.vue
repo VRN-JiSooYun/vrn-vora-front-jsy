@@ -32,7 +32,9 @@ const chainId = computed(() => props.protein.chain)
 const parts = computedObservable(props.vm.managers.structure.changed, () => {
   return props.protein.sequence
     .filter((part) =>
-      part.missing ? true : !props.protein.model.isResidueDeleted(part.residue.residue),
+      part.missing
+        ? true
+        : !props.protein.model.isResidueDeleted(part.residue.residue),
     )
     .map((part) => ({
       ...part,
@@ -43,10 +45,27 @@ const parts = computedObservable(props.vm.managers.structure.changed, () => {
 function handleResidueMouseEnter(part: (typeof parts.value)[number]) {
   if (part.missing) return
 
-  void part.residue.ensureComponent().then((component) => {
-    if (component == null) return
-    props.vm.managers.interaction.highlightOnly(component)
-  })
+  const loci = part.residue.toLoci()
+  if (loci == null) return
+  props.vm.managers.interaction.highlightOnly(loci)
+}
+
+function handleProteinMouseEnter() {
+  const loci = props.protein.toLoci()
+  if (loci == null) return
+  props.vm.managers.interaction.highlightOnly(loci)
+}
+
+function handleProteinSelectToggle() {
+  const loci = props.protein.toLoci()
+  if (loci == null) return
+  props.vm.managers.interaction.selectToggle(loci)
+}
+
+function handleProteinSelectOnly() {
+  const loci = props.protein.toLoci()
+  if (loci == null) return
+  props.vm.managers.interaction.selectOnly(loci)
 }
 </script>
 
@@ -60,12 +79,10 @@ function handleResidueMouseEnter(part: (typeof parts.value)[number]) {
           ? `${entryLabel}\nModel Num: ${modelNum}\nChain: ${chainId}`
           : `${entryLabel}\nChain: ${chainId}`
       "
-      @mouseenter="vm.managers.interaction.highlightOnly(protein.component)"
+      @mouseenter="handleProteinMouseEnter"
       @mouseleave="vm.managers.interaction.clearHighlights()"
-      @click.ctrl.exact="
-        vm.managers.interaction.selectToggle(protein.component)
-      "
-      @click.exact="vm.managers.interaction.selectOnly(protein.component)"
+      @click.ctrl.exact="handleProteinSelectToggle"
+      @click.exact="handleProteinSelectOnly"
     >
       <span class="inline-block truncate max-w-[60px]"
         >{{ entryLabel

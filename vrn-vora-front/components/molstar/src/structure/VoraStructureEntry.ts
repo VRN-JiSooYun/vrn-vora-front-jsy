@@ -3,6 +3,7 @@ import type { VoraMolstar } from '../VoraMolstar'
 import { Subject, type Subscription } from 'rxjs'
 
 import type { Color } from 'molstar/lib/mol-util/color'
+import type { BuildDefaultReprOptions } from './entities/VoraEntity'
 import { VoraModel } from './entities/VoraModel'
 
 type SupportedStructureChemicalFormat = 'mmcif' | 'pdb' | 'sdf'
@@ -116,8 +117,6 @@ export class VoraStructureEntry {
 
   async #initializeModels() {
     const hasSchduler = 'scheduler' in window
-    const startedAtMs = performance.now()
-    const canvas3d = this.#vm.plugin.canvas3d
 
     const builder = this.#vm.plugin.builders.structure
 
@@ -136,55 +135,12 @@ export class VoraStructureEntry {
         await window.scheduler.yield()
       }
     }
+  }
 
-    const hasLargeModel = this.models.some(
-      (model) => model.metadata.largeStructureAuto,
-    )
-    if (hasLargeModel && !this.#vm.managers.structure.chainOnlyMode.value) {
-      this.#vm.managers.structure.chainOnlyMode.next(true)
-      this.#vm.managers.interaction.setGranularity('chain')
-    }
-    if (hasLargeModel) {
-      this.#vm.managers.setting.setPickScale(0.1)
-    }
-
-    // Avoid repeated draw passes while building thousands of reprs for huge structures.
-    const prevSelectionMode = this.#vm.plugin.selectionMode
-    if (hasLargeModel) {
-      this.#vm.managers.interaction.setSelectionMode(false)
-    }
-    canvas3d?.pause(true)
-    try {
-      // Build representations incrementally to reduce peak memory/GPU pressure.
-      for (const model of this.models) {
-        const steps = model.getDefaultReprBuildSteps()
-        const commitSize = model.defaultReprCommitSize
-
-        for (let i = 0; i < steps.length; i += commitSize) {
-          const reprs = this.#vm.plugin.build()
-          const batch = steps.slice(i, i + commitSize)
-          for (const step of batch) step(reprs)
-
-          await reprs.commit()
-          VoraStructureEntry.#reprBuildPerf.batchCommits += 1
-
-          if (hasSchduler) {
-            // @ts-expect-error ts has no type about scheduler
-            await window.scheduler.yield()
-          }
-        }
-      }
-    } finally {
-      canvas3d?.resume()
-      if (hasLargeModel) {
-        this.#vm.managers.interaction.setSelectionMode(prevSelectionMode)
-      }
-    }
-
-    VoraStructureEntry.#reprBuildPerf.entriesInitialized += 1
-    VoraStructureEntry.#reprBuildPerf.modelsBuilt += this.models.length
-    VoraStructureEntry.#reprBuildPerf.totalDurationMs +=
-      performance.now() - startedAtMs
+  async buildDefaultRepr(opts?: BuildDefaultReprOptions) {
+    const reprs = this.#vm.plugin.build()
+    for (const model of this.models) model.buildDefaultRepr(reprs, opts)
+    await reprs.commit()
   }
   #subscriptions = new Set<Subscription>()
   #subscribeEvents() {

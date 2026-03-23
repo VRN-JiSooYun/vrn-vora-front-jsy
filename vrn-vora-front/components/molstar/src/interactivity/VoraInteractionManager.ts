@@ -8,11 +8,7 @@ import type { Representation } from 'molstar/lib/mol-repr/representation'
 import { MarkerAction } from 'molstar/lib/mol-util/marker-action'
 import { PluginCommands } from 'molstar/lib/mol-plugin/commands'
 import { StateObjectSelector } from 'molstar/lib/mol-state'
-import {
-  Bond,
-  Structure,
-  StructureElement,
-} from 'molstar/lib/mol-model/structure'
+import { Bond, StructureElement } from 'molstar/lib/mol-model/structure'
 import type { UnitIndex } from 'molstar/lib/mol-model/structure/structure/element/util'
 import { EveryLoci, isEmptyLoci, Loci } from 'molstar/lib/mol-model/loci'
 import type { PluginStateObject } from 'molstar/lib/mol-plugin-state/objects'
@@ -24,6 +20,7 @@ import { VoraInteractionHighlightLabelManager } from './VoraInteractionHighlight
 
 export class VoraInteractionManager {
   readonly vm: VoraMolstar
+  #lastPrimaryClickLoci: Loci | null = null
 
   get #plugin() {
     return this.vm.plugin
@@ -131,23 +128,23 @@ export class VoraInteractionManager {
     this.#plugin.managers.interactivity.lociSelects.select({ loci })
   }
 
-  selectOnly(selector: StateObjectSelector) {
+  selectOnly(selector: StateObjectSelector): void
+  selectOnly(loci: Loci): void
+  selectOnly(selectorOrLoci: StateObjectSelector | Loci) {
     // you should call clearSelections
     // because selectOnly just clear structure that loci based on
     this.clearSelections()
 
-    const structure = selector?.data
-    if (!structure) return
-
-    const loci = StructureElement.Loci.all(structure)
+    const loci = this.#toLoci(selectorOrLoci)
+    if (loci == null) return
     this.#plugin.managers.interactivity.lociSelects.selectOnly({ loci })
   }
 
-  selectToggle(selector: StateObjectSelector) {
-    const structure = selector?.data
-    if (!structure) return
-
-    const loci = StructureElement.Loci.all(structure)
+  selectToggle(selector: StateObjectSelector): void
+  selectToggle(loci: Loci): void
+  selectToggle(selectorOrLoci: StateObjectSelector | Loci) {
+    const loci = this.#toLoci(selectorOrLoci)
+    if (loci == null) return
     this.#plugin.managers.interactivity.lociSelects.toggle({ loci })
   }
 
@@ -195,14 +192,23 @@ export class VoraInteractionManager {
    *
    * Not Data, Trajectory, Model
    */
-  highlightOnly(selector: StateObjectSelector) {
-    this.#plugin.commands.dispatch(
-      PluginCommands.Interactivity.Object.Highlight,
-      {
-        state: selector.cell!.parent!,
-        ref: selector.ref,
-      },
-    )
+  highlightOnly(selector: StateObjectSelector): void
+  highlightOnly(loci: Loci): void
+  highlightOnly(selectorOrLoci: StateObjectSelector | Loci) {
+    if (selectorOrLoci instanceof StateObjectSelector) {
+      this.#plugin.commands.dispatch(
+        PluginCommands.Interactivity.Object.Highlight,
+        {
+          state: selectorOrLoci.cell!.parent!,
+          ref: selectorOrLoci.ref,
+        },
+      )
+      return
+    }
+
+    this.#plugin.managers.interactivity.lociHighlights.highlightOnly({
+      loci: selectorOrLoci,
+    })
   }
   addHighlight(selector: StateObjectSelector) {
     const loci = this.#toLoci(selector)
@@ -271,7 +277,9 @@ export class VoraInteractionManager {
           break
         case e.modifiers.shift:
           if (!(await this.#selectPolymerResidueRange(e.current.loci))) {
-            const clickedResidue = this.#getClickedPolymerResidue(e.current.loci)
+            const clickedResidue = this.#getClickedPolymerResidue(
+              e.current.loci,
+            )
             this.#plugin.managers.interactivity.lociSelects.deselectAll()
             this.#plugin.managers.interactivity.lociSelects.selectOnly({
               loci: e.current.loci,
@@ -280,8 +288,9 @@ export class VoraInteractionManager {
           }
           break
         case e.modifiers.control:
-          this.#lastClickedPolymerResidue =
-            this.#getClickedPolymerResidue(e.current.loci)
+          this.#lastClickedPolymerResidue = this.#getClickedPolymerResidue(
+            e.current.loci,
+          )
           this.#plugin.managers.interactivity.lociSelects.toggle({
             loci: e.current.loci,
             // without representation.
@@ -289,8 +298,9 @@ export class VoraInteractionManager {
           break
 
         default:
-          this.#lastClickedPolymerResidue =
-            this.#getClickedPolymerResidue(e.current.loci)
+          this.#lastClickedPolymerResidue = this.#getClickedPolymerResidue(
+            e.current.loci,
+          )
           this.#plugin.managers.interactivity.lociSelects.deselectAll()
           this.#plugin.managers.interactivity.lociSelects.selectOnly({
             loci: e.current.loci,
@@ -399,63 +409,8 @@ export class VoraInteractionManager {
     }
   }
 
-  async #hydrateChainsFromLoci(rawLoci: Loci) {
-    if (!this.vm.managers.structure.chainOnlyMode.value) return
-
-    const loci = this.#normalizeLoci(rawLoci)
-    if (loci.kind !== 'element-loci') return
-
-    const chainIdsByModel = new Map<string, Set<string>>()
-    for (const elementLoci of loci.elements) {
-      const modelKey = String(elementLoci.unit.model.id)
-      const chainIds =
-        chainIdsByModel.get(modelKey) ??
-        (() => {
-          const next = new Set<string>()
-          chainIdsByModel.set(modelKey, next)
-          return next
-        })()
-
-      OrderedSet.forEach(elementLoci.indices, (i) => {
-        const atomIndex = elementLoci.unit.elements[i]!
-        const chainIndex =
-          elementLoci.unit.model.atomicHierarchy.chainAtomSegments.index[
-            atomIndex
-          ]!
-        chainIds.add(
-          elementLoci.unit.model.atomicHierarchy.chains.label_asym_id.value(
-            chainIndex,
-          ),
-        )
-      })
-    }
-
-    if (chainIdsByModel.size === 0) return
-
-    let hydrated = false
-    for (const model of this.vm.managers.structure.entries.flatMap((e) => e.models)) {
-      const modelKey = String(model.model.data?.id)
-      const chainIds = chainIdsByModel.get(modelKey)
-      if (!chainIds || chainIds.size === 0) continue
-
-      for (const chainId of chainIds) {
-        const proteinChain = model.protein.chains.get(chainId)
-        if (proteinChain != null) {
-          await proteinChain.ensureAllResidues()
-          hydrated = true
-        }
-
-        const nucleicChain = model.nucleic.chains.get(chainId)
-        if (nucleicChain != null) {
-          await nucleicChain.ensureAllResidues()
-          hydrated = true
-        }
-      }
-    }
-
-    if (hydrated) {
-      this.vm.managers.structure.changed.next({ reason: 'structure' })
-    }
+  async #hydrateChainsFromLoci(_rawLoci: Loci) {
+    // Chain hydration path is disabled: ensureAllResidues workflow is no longer used.
   }
   #handleDrag = (e: InteractivityManager.DragEvent) => {
     // console.debug('VIM - Drag', e.current.loci, e.current.repr)
@@ -613,13 +568,16 @@ export class VoraInteractionManager {
       for (const residue of residues) {
         if (residue.selection.state === 'all') continue
         if (surroundings.has(residue)) continue
-        if (residue.component == null) continue
+
+        const residueLoci = residue.toLoci()
+        if (residueLoci == null || StructureElement.Loci.isEmpty(residueLoci))
+          continue
 
         for (const ref of refs) {
           if (
-            this.vm.managers.structure.isComponentWithinDistance(
+            this.vm.managers.structure.isLociWithinDistance(
               ref,
-              residue.component,
+              residueLoci,
               distanceInAngstrom,
             )
           ) {
@@ -631,15 +589,8 @@ export class VoraInteractionManager {
       const locis = surroundings
         .values()
         .map((residue) => {
-          if (residue.component == null) return null
-          const lociOnComp = Structure.toStructureElementLoci(
-            residue.component.data!,
-          )
-
-          const lociOnStructure = StructureElement.Loci.remap(
-            lociOnComp,
-            residue.model.structure.data!,
-          )
+          const lociOnStructure = residue.toLoci(residue.model.structure.data)
+          if (lociOnStructure == null) return undefined
 
           return lociOnStructure
         })
@@ -672,6 +623,54 @@ export class VoraInteractionManager {
     }
   }
 
+  #logResidueComponentSelectionState = (loci: Loci) => {
+    const normalized = this.#normalizeLoci(loci)
+    if (normalized.kind !== 'element-loci') return
+
+    const matched = this.vm.managers.structure.entries
+      .flatMap((entry) => entry.models)
+      .flatMap((model) => [model.protein, model.nucleic])
+      .flatMap((entity) =>
+        entity.chains
+          .values()
+          .flatMap((chain) => chain.residues)
+          .toArray(),
+      )
+      .flatMap((residue) => {
+        const residueLociOnStructure = residue.toLoci(normalized.structure)
+        if (residueLociOnStructure == null) return []
+
+        if (StructureElement.Loci.isEmpty(residueLociOnStructure)) return []
+        if (
+          !StructureElement.Loci.areIntersecting(
+            normalized,
+            residueLociOnStructure,
+          )
+        ) {
+          return []
+        }
+
+        return [
+          {
+            model: residue.model.exportName,
+            chain: residue.chain.chain,
+            residue: `${residue.residue.labelCompId}_${residue.residue.authSeqId}`,
+            selectionState: residue.selection.state,
+            componentRef:
+              residue.component?.cell?.transform.ref ?? residue.component?.ref,
+            componentCellState: residue.component?.cell?.state,
+          },
+        ]
+      })
+
+    if (matched.length > 0) {
+      console.log(
+        '[VoraInteractionManager] residue click -> component select state',
+        matched,
+      )
+    }
+  }
+
   #normalizeLoci = (loci: Loci) => {
     const { granularity } = this.#plugin.managers.interactivity.props
     return Loci.normalize(
@@ -682,7 +681,9 @@ export class VoraInteractionManager {
   }
 
   #toElementLoci = (loci: Loci) => {
-    return (loci.kind === 'bond-loci' ? Bond.toStructureElementLoci(loci) : loci) as StructureElement.Loci
+    return (
+      loci.kind === 'bond-loci' ? Bond.toStructureElementLoci(loci) : loci
+    ) as StructureElement.Loci
   }
 
   #buildResidueRangeLoci = (residues: VoraResidue[]) => {
@@ -774,13 +775,16 @@ export class VoraInteractionManager {
     if (atomIndex == null) return null
 
     const model = firstElementLoci.unit.model
-    const residueIndex = model.atomicHierarchy.residueAtomSegments.index[atomIndex]
+    const residueIndex =
+      model.atomicHierarchy.residueAtomSegments.index[atomIndex]
     const chainIndex = model.atomicHierarchy.chainAtomSegments.index[atomIndex]
     if (residueIndex == null || chainIndex == null) return null
 
     const chainId = model.atomicHierarchy.chains.label_asym_id.value(chainIndex)
-    const authSeqId = model.atomicHierarchy.residues.auth_seq_id.value(residueIndex)
-    const labelSeqId = model.atomicHierarchy.residues.label_seq_id.value(residueIndex)
+    const authSeqId =
+      model.atomicHierarchy.residues.auth_seq_id.value(residueIndex)
+    const labelSeqId =
+      model.atomicHierarchy.residues.label_seq_id.value(residueIndex)
     const entryModel = this.vm.managers.structure.entries
       .flatMap((entry) => entry.models)
       .find((modelEntry) => modelEntry.model.data?.id === model.id)
@@ -818,8 +822,12 @@ export class VoraInteractionManager {
     }
 
     const visibleResidues = this.#getVisiblePolymerResidues()
-    const anchorIndex = visibleResidues.findIndex((residue) => residue === anchorResidue)
-    const clickedIndex = visibleResidues.findIndex((residue) => residue === clickedResidue)
+    const anchorIndex = visibleResidues.findIndex(
+      (residue) => residue === anchorResidue,
+    )
+    const clickedIndex = visibleResidues.findIndex(
+      (residue) => residue === clickedResidue,
+    )
     if (anchorIndex === -1 || clickedIndex === -1) {
       return false
     }

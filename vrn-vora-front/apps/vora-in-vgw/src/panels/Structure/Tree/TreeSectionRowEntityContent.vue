@@ -3,9 +3,12 @@ import type { EntityRow } from './TreeRowMaker'
 import { computed } from 'vue'
 import { CustomIcon, IconifyIcon } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../../../voramolstar/store'
+import type { ProteinNucleicHiddenResidueKey } from '@vrn-vora-front/components-molstar'
 
 const props = defineProps<{ row: EntityRow }>()
 const vm$ = useVoraMolstar()
+const vm = vm$.vm!
+
 const entityModelRef = computed(
   () => props.row.entity.chains.values().next().value?.model.model.ref,
 )
@@ -32,16 +35,54 @@ const icon = computed(() => {
 })
 
 const visible = computed(() => props.row.entity.visible)
+type ProteinNucleicResidueLike = {
+  model: { structure: { ref: string } }
+  residue: { chain: string; authSeqId: number }
+}
+
+function toHiddenResidueKey(
+  residue: ProteinNucleicResidueLike,
+): ProteinNucleicHiddenResidueKey {
+  return {
+    structureRef: residue.model.structure.ref,
+    chainId: residue.residue.chain,
+    authSeqId: residue.residue.authSeqId,
+  }
+}
+
 async function nextVisibility() {
-  const nextVisible = !(
-    visible.value === true || visible.value === 'indeterminate'
-  )
+  const nextVisible = visible.value !== true
+
   await vm$.withSessionHistory(
     `트리 엔티티 ${nextVisible ? '표시' : '숨김'}`,
     async () => {
-      const model = props.row.entity.chains.values().next().value?.model
-      if (model == null) return
-      await model.setTreeEntityVisibility(props.row.entity.type, nextVisible)
+      const residues: ProteinNucleicHiddenResidueKey[] = []
+      for (const chain of props.row.entity.chains.values()) {
+        for (const residue of chain.residues)
+          residues.push(toHiddenResidueKey(residue))
+      }
+
+      const structureManager = vm.managers.structure
+      if (nextVisible) {
+        structureManager.removeProteinNucleicTreeHiddenResidues(residues)
+      } else {
+        structureManager.addProteinNucleicTreeHiddenResidues(residues)
+      }
+
+      const isProteinOrNucleic =
+        props.row.entity.type === 'protein' ||
+        props.row.entity.type === 'nucleic'
+      if (isProteinOrNucleic) {
+        if (nextVisible) {
+          structureManager.removeProteinNucleicHiddenResidues(residues)
+        } else {
+          structureManager.addProteinNucleicHiddenResidues(residues)
+        }
+        await structureManager.reapplyProteinNucleicTransparency()
+      }
+
+      await structureManager.reapplyAtomRepresentations()
+      await structureManager.reapplyLabels()
     },
     {
       modelRefs:

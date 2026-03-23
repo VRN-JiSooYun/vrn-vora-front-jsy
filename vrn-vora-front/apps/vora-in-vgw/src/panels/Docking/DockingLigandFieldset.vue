@@ -3,7 +3,7 @@ import { reactive, ref, watchEffect } from 'vue'
 import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
 import MoleculeStructure from '../../rdkit/MoleculeStructure.vue'
 import { IconButton, IconifyIcon } from '@vrn-vora-front/components-base'
-import { virtualCDD } from '../../chemdraw/init'
+import { getVirtualCDD } from '../../chemdraw/init'
 import { dockingClient } from '../../clients/DockingClient'
 import type { LigandForDocking } from './types'
 import ChemDraw from '../../chemdraw/ChemDraw.vue'
@@ -208,7 +208,7 @@ function completeEdit() {
   editingDetails.isOpen = false
 }
 
-function handlePaste(event: ClipboardEvent) {
+async function handlePaste(event: ClipboardEvent) {
   const cdxmlOrSMILES = (event.clipboardData?.getData('text') ?? '').trim()
   const isXML = cdxmlOrSMILES.startsWith('<?xml')
 
@@ -255,6 +255,17 @@ function handlePaste(event: ClipboardEvent) {
   }
 
   if (isXML) {
+    const virtualCDD = await getVirtualCDD()
+    if (virtualCDD == null) {
+      noti$.push({
+        service: 'docking',
+        type: 'warning',
+        title: 'ChemDraw is not available',
+        detail: 'Please use plain SMILES text or check /static/chemdrawweb.',
+      })
+      return
+    }
+
     virtualCDD.clear()
     virtualCDD.loadCDXML(cdxmlOrSMILES)
     virtualCDD.getSMILES((smiles) => validateAndAddLigand(smiles))

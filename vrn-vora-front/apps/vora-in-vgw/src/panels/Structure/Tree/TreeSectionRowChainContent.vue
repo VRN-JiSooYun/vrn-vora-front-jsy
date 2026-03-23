@@ -3,20 +3,78 @@ import type { ChainRow } from './TreeRowMaker'
 import { computed } from 'vue'
 import { IconifyIcon } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../../../voramolstar/store'
+import type { ProteinNucleicHiddenResidueKey } from '@vrn-vora-front/components-molstar'
 
 const props = defineProps<{ row: ChainRow }>()
 const vm$ = useVoraMolstar()
+const vm = vm$.vm!
 
 const visible = computed(() => props.row.chain.visible)
+const residueCount = computed(() => props.row.chain.residues.length)
+const elementCount = computed(() =>
+  props.row.chain.residues.reduce(
+    (sum, residue) => sum + residue.elementCount,
+    0,
+  ),
+)
+type ProteinNucleicResidueLike = {
+  model: { structure: { ref: string } }
+  residue: { chain: string; authSeqId: number }
+}
+
+function toHiddenResidueKey(
+  residue: ProteinNucleicResidueLike,
+): ProteinNucleicHiddenResidueKey {
+  return {
+    structureRef: residue.model.structure.ref,
+    chainId: residue.residue.chain,
+    authSeqId: residue.residue.authSeqId,
+  }
+}
+
 async function nextVisibility() {
-  const nextVisible = !(visible.value === true || visible.value === 'indeterminate')
+  const nextVisible = visible.value !== true
+
   await vm$.withSessionHistory(
     `트리 체인 ${nextVisible ? '표시' : '숨김'}`,
     async () => {
-      await props.row.chain.model.setTreeChainVisibility(
-        props.row.chain.chain,
-        nextVisible,
+      const nextVisible = !(
+        visible.value === true || visible.value === 'indeterminate'
       )
+
+      const structureManager = vm.managers.structure
+      const residues = props.row.chain.residues.map(toHiddenResidueKey)
+      if (nextVisible) {
+        structureManager.removeChainHiddenResidues(residues)
+      } else {
+        structureManager.addChainHiddenResidues(residues)
+      }
+
+      const isProteinOrNucleic =
+        props.row.chain.entity.type === 'protein' ||
+        props.row.chain.entity.type === 'nucleic'
+
+      const entityHidden =
+        !!props.row.chain.entity.component.cell?.state.isHidden
+      if (nextVisible && entityHidden) {
+        props.row.chain.entity.setSubtreeVisibility(true)
+        for (const chain of props.row.chain.entity.chains.values()) {
+          chain.setSubtreeVisibility(chain === props.row.chain)
+        }
+      } else {
+        props.row.chain.setSubtreeVisibility(nextVisible)
+      }
+
+      if (isProteinOrNucleic) {
+        if (nextVisible) {
+          structureManager.removeProteinNucleicHiddenResidues(residues)
+        } else {
+          structureManager.addProteinNucleicHiddenResidues(residues)
+        }
+        await structureManager.reapplyProteinNucleicTransparency()
+      }
+      await structureManager.reapplyAtomRepresentations()
+      await structureManager.reapplyLabels()
     },
     {
       modelRefs: [props.row.chain.model.model.ref],
@@ -74,7 +132,7 @@ function handleVisibilityClick() {
       />
       <span
         class="group-hover/row:underline truncate"
-        :title="`Residues ${row.chain.component.data?.atomicResidueCount} | Elements ${row.chain.component.data?.elementCount}`"
+        :title="`Residues ${residueCount} | Elements ${elementCount}`"
       >
         {{ `Chain ${row.chain.chain}` }}
       </span>

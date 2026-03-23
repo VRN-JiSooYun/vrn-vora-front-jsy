@@ -66,9 +66,22 @@ function getRowExportName() {
 }
 
 function getRowExportTarget() {
-  return props.row.type === 'model' && props.row.model.transformedStructureRef
-    ? props.row.model.transformedStructureRef
-    : props.row.target
+  switch (props.row.type) {
+    case 'model':
+      return props.row.model.transformedStructureRef
+        ? props.row.model.transformedStructureRef
+        : props.row.target
+    case 'entity':
+      return props.row.entity.component
+    case 'chain':
+      return props.row.chain.component ?? props.row.chain.entity.component
+    case 'residue':
+      return (
+        props.row.residue.component ??
+        props.row.residue.chain.component ??
+        props.row.residue.chain.entity.component
+      )
+  }
 }
 
 function getVisibleResidueCountForChemicalExport() {
@@ -85,6 +98,7 @@ function getVisibleResidueCountForChemicalExport() {
             (residue) => !chain.model.isResidueDeleted(residue.residue),
           ),
         ).length
+
     case 'chain': {
       const row = props.row
       if (!smallMoleculeEntityTypes.has(row.chain.entity.type)) return 0
@@ -157,6 +171,7 @@ async function exportStructure(format: 'cif' | 'pdb' | 'mol' | 'mol2' | 'sdf') {
 
   const filename = getRowExportName()
   const target = getRowExportTarget()
+  if (target == null) return
   const rowModel = getRowModel(props.row)
   let visibleExport: VisibleExportLease | undefined
   const endBusy = format === 'pdb' ? vm$.beginIncludeBusy() : undefined
@@ -200,6 +215,22 @@ async function exportStructure(format: 'cif' | 'pdb' | 'mol' | 'mol2' | 'sdf') {
     endBusy?.()
     if (visibleExport) await visibleExport.dispose()
   }
+}
+
+function highlightRow() {
+  if (props.row.type === 'residue') {
+    const loci = props.row.residue.toLoci(props.row.entryTarget.data)
+    if (loci != null) props.vm.managers.interaction.highlightOnly(loci)
+    return
+  }
+  if (props.row.type === 'chain') {
+    const loci = props.row.chain.toLoci(props.row.entryTarget.data)
+    if (loci != null) props.vm.managers.interaction.highlightOnly(loci)
+    return
+  }
+
+  if (props.row.target)
+    props.vm.managers.interaction.highlightOnly(props.row.target)
 }
 
 async function exportToCif() {
@@ -255,9 +286,7 @@ async function deleteFromTreeContextMenu() {
       dblclick: (event) => emit('selectiondblclick', event),
     }"
     class="tree-section-row group/row text-xs px-2 flex items-center justify-between hover:bg-black/10 relative google-sans-code"
-    @mouseenter="
-      row.target && vm.managers.interaction.highlightOnly(row.target)
-    "
+    @mouseenter="highlightRow()"
     @mouseleave="vm.managers.interaction.clearHighlights()"
     @contextmenu="isFloatingOpened = true"
   >

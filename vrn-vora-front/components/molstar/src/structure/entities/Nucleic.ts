@@ -9,17 +9,8 @@ class VoraNucleicResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
     return await new VoraNucleicResidue(...params).initialized
   }
-  private constructor(
-    vm: VoraResidueCtorParams[0],
-    model: VoraResidueCtorParams[1],
-    chain: VoraResidueCtorParams[2],
-    residue: VoraResidueCtorParams[3],
-    options?: VoraResidueCtorParams[4],
-  ) {
-    super(vm, model, chain, residue, {
-      ...options,
-      lazyComponentInit: true,
-    })
+  private constructor(...params: VoraResidueCtorParams) {
+    super(...params)
   }
 
   get tag(): string {
@@ -67,6 +58,10 @@ class VoraNucleicEntity extends VoraEntity<
     return 'nucleic'
   }
 
+  protected get defaultEntityReprProps(): StructureRepresentationBuiltInProps {
+    return NucleicEntityDefaultProps
+  }
+
   get query() {
     return StructureSelectionQueries.nucleic
   }
@@ -98,6 +93,11 @@ const NucleicSecondaryStructureProps: StructureRepresentationBuiltInProps = {
     quality: 'highest', // TODO: use RenderingQuality type
   },
   color: 'secondary-structure',
+} as const
+
+const NucleicEntityDefaultProps: StructureRepresentationBuiltInProps = {
+  type: 'cartoon',
+  color: 'element-symbol',
 } as const
 
 export { VoraNucleicResidue, VoraNucleicChain, VoraNucleicEntity }

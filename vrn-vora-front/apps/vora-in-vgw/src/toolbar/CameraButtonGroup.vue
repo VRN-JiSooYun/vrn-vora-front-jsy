@@ -21,7 +21,7 @@ function goNextLigand() {
   )
 
   const lastLigandIndex = residues.findIndex(
-    (l) => l.component.ref === lastLigandRef,
+    (l) => l.exportName === lastLigandRef,
   )
 
   const nextLigand =
@@ -36,20 +36,12 @@ function goNextLigand() {
     return
   }
 
-  if (autoFitEnabled.value) {
-    vm$.vm!.managers.camera.focusObject({
-      targets: [
-        {
-          targetRef: nextLigand.component.ref,
-          radius: 10,
-        },
-      ],
-    })
-  } else {
-    vm$.vm!.managers.camera.center(nextLigand.component)
+  const loci = nextLigand.toLoci()
+  if (loci != null) {
+    vm$.vm!.managers.camera.focusLoci(loci, { durationMs: 250 })
   }
 
-  lastLigandRef = nextLigand.component.ref
+  lastLigandRef = nextLigand.exportName
 }
 </script>
 

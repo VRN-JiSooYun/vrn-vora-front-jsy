@@ -1,4 +1,9 @@
-import type { ElementIndex, Unit } from 'molstar/lib/mol-model/structure'
+import {
+  StructureElement,
+  StructureProperties,
+  type ElementIndex,
+  type Unit,
+} from 'molstar/lib/mol-model/structure'
 import type { Component, Residue } from '../types'
 
 /**
@@ -10,15 +15,30 @@ import type { Component, Residue } from '../types'
 export function getResidues(component: Component, chain: string): Residue[] {
   const structure = component.data!
   const model = structure.model
+  const loc = StructureElement.Location.create(structure)
 
   const all: Residue[] = []
   for (const unit of structure.units) {
     const elements = unit.elements as unknown as Int32Array
     const residues: Residue[] = Map.groupBy(
-      elements.values().map((eIdx) => ({
-        rIdx: (unit as Unit.Atomic).residueIndex[eIdx]!,
-        eIdx: eIdx as ElementIndex,
-      })),
+      elements
+        .values()
+        .map((eIdx) => {
+          loc.unit = unit
+          loc.element = eIdx as ElementIndex
+
+          const chainId =
+            StructureProperties.chain.auth_asym_id(loc) ||
+            StructureProperties.chain.label_asym_id(loc)
+          if (chainId !== chain) return undefined
+
+          return {
+            rIdx: (unit as Unit.Atomic).residueIndex[eIdx]!,
+            eIdx: eIdx as ElementIndex,
+            lAtomId: model.atomicHierarchy.atoms.label_atom_id.value(eIdx),
+          }
+        })
+        .filter((entry) => entry != null),
       (e) => e.rIdx,
     )
       .entries()
@@ -78,15 +98,13 @@ export function getResidueCountAndSeed(
         seed = {
           index: residueIndex,
           chain,
-          authSeqId: model.atomicHierarchy.residues.auth_seq_id.value(
-            residueIndex,
-          ),
+          authSeqId:
+            model.atomicHierarchy.residues.auth_seq_id.value(residueIndex),
           labelCompId: model.atomicHierarchy.atoms.label_comp_id.value(
             eIdx as ElementIndex,
           ),
-          labelSeqId: model.atomicHierarchy.residues.label_seq_id.value(
-            residueIndex,
-          ),
+          labelSeqId:
+            model.atomicHierarchy.residues.label_seq_id.value(residueIndex),
           elements: Int32Array.of(eIdx as ElementIndex),
         }
       }

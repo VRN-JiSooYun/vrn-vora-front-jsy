@@ -1,5 +1,9 @@
 export { default as VoraMolstarComponent } from './components/VoraMolstar.vue'
 export { VoraMolstar } from './VoraMolstar'
+export type {
+  VoraComponentListEntry,
+  VoraComponentRepresentationEntry,
+} from './VoraMolstar'
 
 export {
   VoraSSQOperators,
@@ -7,6 +11,9 @@ export {
 } from './structure/query'
 
 export { BasicColors } from './structure/Color'
+export type { ProteinNucleicHiddenResidueKey } from './structure/VoraStructureManager'
+export type { ResidueReprKey } from './structure/VoraStructureManager'
+export type { AtomReprResidueKey } from './structure/VoraStructureManager'
 
 export type { VoraStructureEntry } from './structure/VoraStructureEntry'
 export type { VoraChain } from './structure/entities/VoraChain'

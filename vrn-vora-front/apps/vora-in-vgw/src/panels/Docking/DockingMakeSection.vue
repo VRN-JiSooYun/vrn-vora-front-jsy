@@ -42,7 +42,9 @@ const DefaultValues = {
   pose: 20,
 } as const
 
-function getProteinChainIds(entry: (typeof vm.managers.structure.entriesIsPdbOrCif)[number]) {
+function getProteinChainIds(
+  entry: (typeof vm.managers.structure.entriesIsPdbOrCif)[number],
+) {
   return entry.firstModel.protein.chains
     .values()
     .map((chain) => chain.chain)
@@ -68,11 +70,31 @@ useSubscription(
     proteinChains.value = proteinChains.value.filter((pc) =>
       vm.managers.structure.entriesIsPdbOrCif.some(
         (e) =>
-          e.data.ref === pc.entryRef && getProteinChainIds(e).includes(pc.chain),
+          e.data.ref === pc.entryRef &&
+          getProteinChainIds(e).includes(pc.chain),
       ),
     )
   }),
 )
+
+function highlightProteinChain(option: {
+  chain: string
+  entryRef?: string
+  entry?: (typeof proteinChainOptions.value)[number]['entry']
+}) {
+  const entry =
+    option.entry ??
+    vm.managers.structure.entriesIsPdbOrCif.find(
+      (e) => e.data.ref === option.entryRef,
+    )
+  if (entry == null) return
+
+  const chain = entry.firstModel.protein.chains.get(option.chain)
+  if (chain == null) return
+
+  const loci = chain.toLoci()
+  if (loci != null) vm.managers.interaction.highlightOnly(loci)
+}
 
 function onInputProteinChainBySelector(event: Event) {
   const select = event.target as HTMLSelectElement
@@ -438,9 +460,9 @@ async function tryMakeDockingJob() {
   let file: File
   let exportLease:
     | {
-      structure: (typeof structures)[number]
-      dispose: () => Promise<void>
-    }
+        structure: (typeof structures)[number]
+        dispose: () => Promise<void>
+      }
     | undefined
   try {
     exportLease = await entry!.firstModel.createVisibleExportStructure(
@@ -658,13 +680,7 @@ defineExpose({
               .filter(Boolean)"
             :key="proteinChain!.id"
             class="group/row hover:bg-white/10 flex flex-row items-center justify-between"
-            @mouseenter="
-              vm$.vm?.managers.interaction.highlightOnly(
-                proteinChain!.entry.firstModel.protein.chains.get(
-                  proteinChain!.chain,
-                )!.component,
-              )
-            "
+            @mouseenter="highlightProteinChain(proteinChain!)"
             @mouseleave="vm$.vm?.managers.interaction.clearHighlights()"
           >
             <span>

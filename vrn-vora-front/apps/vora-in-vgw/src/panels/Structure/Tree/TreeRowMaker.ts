@@ -177,35 +177,21 @@ function getRowsFromChain(
     | VoraWaterChain,
   entryTarget: StateObjectSelector<PluginStateObject.Molecule.Structure>,
 ): Row[] {
-  if (chain.component == null) {
-    return []
-  }
-  if (chain.model.isChainDeleted(chain.chain)) {
-    return []
-  }
-  if (!chain.model.hasVisibleResiduesInChain(chain.chain, chain.residueCount)) {
-    return []
-  }
+  const target = chain.component ?? chain.entity.component
 
   const chainRow: ChainRow = {
     type: 'chain',
-    id: chain.component.cell!.transform.ref,
-    target: chain.component,
+    id: `chain:${chain.model.structure.ref}:${chain.entity.type}:${chain.chain}`,
+    target,
     entryTarget: entryTarget,
-    isCollapsed: !!chain.component.cell?.state.isCollapsed,
+    isCollapsed: chain.isCollapsed,
     chain,
   }
 
   if (chainRow.isCollapsed) {
     return [chainRow]
   } else {
-    const visibleResidues = chain.residues.filter(
-      (residue) => !chain.model.isResidueDeleted(residue.residue),
-    )
-    if (visibleResidues.length === 0) {
-      return [chainRow]
-    }
-    const rowsFromResidue = visibleResidues.flatMap((r) =>
+    const rowsFromResidue = chain.residues.flatMap((r) =>
       getRowsFromResidue(r, entryTarget),
     )
     rowsFromResidue.unshift(chainRow)
@@ -223,19 +209,12 @@ function getRowsFromResidue(
     | VoraWaterResidue,
   entryTarget: StateObjectSelector<PluginStateObject.Molecule.Structure>,
 ): Row[] {
-  if (residue.component == null) {
-    return []
-  }
-  if (residue.model.isResidueDeleted(residue.residue)) {
-    return []
-  }
-
   const residueRow: ResidueRow = {
     type: 'residue',
-    id: residue.component.cell!.transform.ref,
-    target: residue.component,
-    entryTarget: entryTarget,
-    isCollapsed: !!residue.component.cell?.state.isCollapsed,
+    id: `residue:${residue.model.structure.ref}:${residue.residue.chain}:${residue.residue.authSeqId}`,
+    target: residue.chain.component ?? residue.chain.entity.component,
+    entryTarget,
+    isCollapsed: false,
     residue,
   }
 

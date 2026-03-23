@@ -1,4 +1,5 @@
 import { type StructureSelectionQuery } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
+import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import type { Component } from '../../types'
 import type { VoraMolstar } from '../../VoraMolstar'
 import { type VoraChain, type VoraChainCtorParams } from './VoraChain'
@@ -7,6 +8,7 @@ import { mapAndExistsAsync } from '../../utils/async'
 import type { ElementIndex } from 'molstar/lib/mol-model/structure'
 import type { VoraModel } from './VoraModel'
 import { inChains } from '../query'
+import type { StateBuilder } from 'molstar/lib/mol-state'
 
 abstract class VoraEntity<
   VoraChainWithType extends VoraChain<VoraResidueWithType>,
@@ -49,6 +51,10 @@ abstract class VoraEntity<
     // @ts-expect-error asyncronous component creation
     this.component = component
 
+    if (this.component == null) {
+      return this
+    }
+
     await mapAndExistsAsync(chains, (chain) =>
       this.createChain(this.vm, this.model, this.component, this, chain),
     ).then((comps) => comps.forEach((c) => this.chains.set(c.chain, c)))
@@ -79,16 +85,14 @@ abstract class VoraEntity<
 
     for (const chainId of chainIds) {
       const chain = this.chains.get(chainId)
-      const chainResidueCount =
-        chain == null ? 0 : (chain.residueCount ?? chain.residues.length)
+      const chainResidueCount = chain == null ? 0 : chain.residues.length
       const chainElementCount =
-        chain?.component.data?.units.reduce(
+        chain?.component?.data?.units.reduce(
           (sum, unit) => sum + unit.elements.length,
           0,
         ) ?? 0
 
-      const exceedsChainLimit =
-        pendingChainIds.length >= chainGroupSize
+      const exceedsChainLimit = pendingChainIds.length >= chainGroupSize
       const exceedsResidueLimit =
         pendingChainIds.length > 0 &&
         pendingResidueCount + chainResidueCount > maxResiduesPerGroup
@@ -142,7 +146,10 @@ abstract class VoraEntity<
     const chainViews = this.chains
       .values()
       .filter((chain) =>
-        this.model.hasVisibleResiduesInChain(chain.chain, chain.residueCount),
+        this.model.hasVisibleResiduesInChain(
+          chain.chain,
+          chain.residues.length,
+        ),
       )
       .toArray()
     if (chainViews.length === 0) {
@@ -171,6 +178,62 @@ abstract class VoraEntity<
 
   get exportName() {
     return `${this.model.exportName}_${this.type}`
+  }
+
+  buildRepr(
+    builder: StateBuilder.Root,
+    props: StructureRepresentationBuiltInProps,
+    tag = this.type,
+  ) {
+    const repr =
+      this.vm.plugin.builders.structure.representation.buildRepresentation(
+        builder,
+        this.component,
+        props,
+        { tag, initialState: { isHidden: false } },
+      )
+
+    if (repr == null) return
+
+    this.vm.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
+    return repr
+  }
+
+  buildDefaultRepr(
+    builder: StateBuilder.Root,
+    _opts?: BuildDefaultReprOptions,
+  ) {
+    return this.buildRepr(
+      builder,
+      this.defaultEntityReprProps,
+      this.defaultEntityReprTag,
+    )
+  }
+
+  clearRepr(_builder?: StateBuilder.Root) {
+    const componentRef = this.component?.cell?.transform.ref
+    if (componentRef == null) return
+
+    const hierarchy = this.vm.plugin.managers.structure.hierarchy
+    const structures = [
+      ...hierarchy.current.structures,
+      ...hierarchy.selection.structures,
+    ]
+
+    const reprs = structures
+      .flatMap((structure) => structure.components ?? [])
+      .filter(
+        (component: any) => component?.cell?.transform?.ref === componentRef,
+      )
+      .flatMap((component: any) => component.representations ?? [])
+
+    const seen = new Set<string>()
+    for (const repr of reprs as any[]) {
+      const ref = repr?.cell?.transform.ref
+      if (ref == null || seen.has(ref)) continue
+      seen.add(ref)
+      this.vm.plugin.state.data.updateCellState(ref, { isHidden: true })
+    }
   }
 
   setSubtreeVisibility(visible: boolean) {
@@ -211,12 +274,39 @@ abstract class VoraEntity<
   }
 
   abstract get type(): string
+  protected abstract get defaultEntityReprProps(): StructureRepresentationBuiltInProps
+  protected get defaultEntityReprTag(): string {
+    return `${this.type}-default`
+  }
   protected abstract get query(): StructureSelectionQuery
   protected abstract createChain(
     ...params: VoraChainCtorParams<VoraResidueWithType>
   ): Promise<VoraChainWithType | undefined>
 }
 
+type BuildDefaultReprOptions = {
+  ligand?: {
+    simplified?: boolean
+    residueThreshold?: number
+    targetResidues?: readonly VoraResidue[]
+  }
+  water?: {
+    simplified?: boolean
+    residueThreshold?: number
+    targetResidues?: readonly VoraResidue[]
+  }
+  ion?: {
+    simplified?: boolean
+    residueThreshold?: number
+    targetResidues?: readonly VoraResidue[]
+  }
+  lipid?: {
+    simplified?: boolean
+    residueThreshold?: number
+    targetResidues?: readonly VoraResidue[]
+  }
+}
+
 type VoraEntityCtorParams = ConstructorParameters<typeof VoraEntity>
 
-export { VoraEntity, type VoraEntityCtorParams }
+export { VoraEntity, type VoraEntityCtorParams, type BuildDefaultReprOptions }

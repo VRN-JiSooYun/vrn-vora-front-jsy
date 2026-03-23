@@ -10,6 +10,7 @@ import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/
 import { Color } from 'molstar/lib/mol-util/color'
 import {
   BasicColors,
+  type ProteinNucleicHiddenResidueKey,
   VoraSSQOperators,
   VoraStructureSelectionQueries,
 } from '@vrn-vora-front/components-molstar'
@@ -74,6 +75,21 @@ function getVoraProteinNucleicResidues() {
     : allProteinNucleicResidues
 }
 
+type ProteinNucleicResidueLike = {
+  model: { structure: { ref: string } }
+  residue: { chain: string; authSeqId: number }
+}
+
+function toHiddenResidueKey(
+  residue: ProteinNucleicResidueLike,
+): ProteinNucleicHiddenResidueKey {
+  return {
+    structureRef: residue.model.structure.ref,
+    chainId: residue.residue.chain,
+    authSeqId: residue.residue.authSeqId,
+  }
+}
+
 function groupResiduesByModel(
   residues: ReturnType<typeof getVoraProteinNucleicResidues>,
 ) {
@@ -95,9 +111,7 @@ function groupResiduesByModel(
 function getPolymerColorTargetModels() {
   if (!vm$.vm!.managers.interaction.anySelection.value) {
     return vm$.includedModels.filter(
-      (model) =>
-        model.protein.chains.size > 0 ||
-        model.nucleic.chains.size > 0,
+      (model) => model.protein.chains.size > 0 || model.nucleic.chains.size > 0,
     )
   }
   return vm$.includedModels.filter((model) => model.selection.state !== 'none')
@@ -122,51 +136,33 @@ async function waitForBusyPaint() {
 }
 
 async function off() {
-  // Hide cartoon on current selection scope.
-  await vm$.vm!.plugin.managers.structure.component.applyTheme(
-    {
-      action: { name: 'transparency', params: { value: 1 } },
-      representations: proteinNucleicRepresentationTypes,
-      selection: getSelection(),
-    },
-    getTargets(),
-  )
+  const residues = getVoraProteinNucleicResidues()
+  if (residues.length === 0) return
 
-  // Keep legacy per-residue cartoon refs compatible when they already exist.
-  for (const r of getVoraProteinNucleicResidues()) r.offRepr('cartoon')
-  await reapplyDeletedMaskForIncludedModels()
+  const structureManager = vm$.vm!.managers.structure
+  structureManager.addProteinNucleicHiddenResidues(
+    residues.map(toHiddenResidueKey),
+  )
+  await structureManager.reapplyProteinNucleicTransparency()
 }
 
 async function on() {
-  // Show cartoon on current selection scope.
-  await vm$.vm!.plugin.managers.structure.component.applyTheme(
-    {
-      action: { name: 'transparency', params: { value: 0 } },
-      representations: proteinNucleicRepresentationTypes,
-      selection: getSelection(),
-    },
-    getTargets(),
-  )
+  const structureManager = vm$.vm!.managers.structure
+  const isSelecting = vm$.vm!.managers.interaction.anySelection.value
+
+  if (!isSelecting) {
+    structureManager.clearProteinNucleicHiddenResidues()
+    await structureManager.reapplyProteinNucleicTransparency()
+    return
+  }
 
   const residues = getVoraProteinNucleicResidues()
   if (residues.length === 0) return
 
-  // Keep legacy residue-level cartoon representations compatible.
-  vm$.vm!.managers.camera.updateOnPaused((update) => {
-    const hasCartoons = []
-    const noCartoons = []
-    for (const r of residues) {
-      if (r.hasRepr('cartoon')) hasCartoons.push(r)
-      else noCartoons.push(r)
-    }
-
-    for (const r of hasCartoons) {
-      const repr = r.getRepr('cartoon')!
-      vm$.vm!.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
-    }
-    for (const r of noCartoons) r.buildCartoonRepr(update)
-  })
-  await reapplyDeletedMaskForIncludedModels()
+  structureManager.removeProteinNucleicHiddenResidues(
+    residues.map(toHiddenResidueKey),
+  )
+  await structureManager.reapplyProteinNucleicTransparency()
 }
 
 const [show, toggle] = useToggle()
@@ -184,18 +180,16 @@ const recentColors = useLocalStorage<
 
 let changeColorDebounceTimeoutId: number | null = null
 let changeColorAnimationFrame: number | null = null
-let pendingPolymerColorHistoryCommit:
-  | {
-      beforeStates: {
-        ref: string
-        label: string
-        signature: string
-        polymerCartoonColors: ReturnType<
-          (typeof vm$.includedModels)[number]['capturePolymerCartoonColorHistorySnapshot']
-        >
-      }[]
-    }
-  | null = null
+let pendingPolymerColorHistoryCommit: {
+  beforeStates: {
+    ref: string
+    label: string
+    signature: string
+    polymerCartoonColors: ReturnType<
+      (typeof vm$.includedModels)[number]['capturePolymerCartoonColorHistorySnapshot']
+    >
+  }[]
+} | null = null
 
 async function flushPendingPolymerColorHistoryCommit() {
   if (pendingPolymerColorHistoryCommit == null) return
@@ -248,7 +242,8 @@ function changeColor(hexStyle: `#${string}`) {
           ref: model.model.ref,
           label: model.label,
           signature: model.capturePolymerCartoonColorHistorySignature(),
-          polymerCartoonColors: model.capturePolymerCartoonColorHistorySnapshot(),
+          polymerCartoonColors:
+            model.capturePolymerCartoonColorHistorySnapshot(),
         }))
 
       const color = Color.fromHexStyle(hexStyle)
@@ -279,7 +274,8 @@ function changeColor(hexStyle: `#${string}`) {
 
       vm$.vm?.managers.interaction.clearEveryMarks()
 
-      if (changeColorDebounceTimeoutId) clearTimeout(changeColorDebounceTimeoutId)
+      if (changeColorDebounceTimeoutId)
+        clearTimeout(changeColorDebounceTimeoutId)
 
       pendingPolymerColorHistoryCommit = {
         beforeStates,

@@ -42,9 +42,24 @@ type SessionHistorySnapshot = {
     snapshot: VoraModelSessionSnapshot
   }[]
 }
+type SessionHistoryLabelOverlayState = ReturnType<
+  VoraMolstar['managers']['structure']['captureLabelOverlayState']
+>
+type SessionHistoryAtomReprOverlayState = ReturnType<
+  VoraMolstar['managers']['structure']['captureAtomReprOverlayState']
+>
 type SessionHistoryExternalState = {
   pinnedRefs: string[]
+  labelOverlays?: SessionHistoryLabelOverlayState
+  atomReprs?: SessionHistoryAtomReprOverlayState
 }
+type SessionFileLabelOverlays = NonNullable<
+  SessionFileExternalState['labelOverlays']
+>
+type SessionFileLabelLevel =
+  | SessionFileLabelOverlays['residue']
+  | SessionFileLabelOverlays['atom']
+type SessionFileAtomReprs = NonNullable<SessionFileExternalState['atomReprs']>
 type SessionHistoryModelDelta = {
   ref: string
   label: string
@@ -57,7 +72,9 @@ type PerfSnapshot = {
   jsHeapUsedSize: number | null
   historyLength: number
   historyIndex: number
-  perfStats: ReturnType<VoraMolstar['managers']['structure']['getPerfStats']> | null
+  perfStats: ReturnType<
+    VoraMolstar['managers']['structure']['getPerfStats']
+  > | null
   models: {
     ref: string
     label: string
@@ -186,6 +203,142 @@ const READONLY_OVERLAY_CHAIN_THRESHOLD = 30
 const READONLY_OVERLAY_RESIDUE_THRESHOLD = 3000
 const READONLY_OVERLAY_ATOM_THRESHOLD = 30000
 
+function compareLabelOverlayResidueKey(
+  a: SessionHistoryLabelOverlayState['residue'][number],
+  b: SessionHistoryLabelOverlayState['residue'][number],
+) {
+  if (a.structureRef !== b.structureRef) {
+    return a.structureRef.localeCompare(b.structureRef)
+  }
+  if (a.chainId !== b.chainId) {
+    return a.chainId.localeCompare(b.chainId)
+  }
+  return a.authSeqId - b.authSeqId
+}
+
+function normalizeLabelOverlayState(
+  state: SessionHistoryLabelOverlayState | undefined,
+): SessionHistoryLabelOverlayState {
+  const normalizeLevel = (
+    residues: SessionHistoryLabelOverlayState['residue'] | undefined,
+  ) => {
+    if (residues == null)
+      return [] as SessionHistoryLabelOverlayState['residue']
+
+    const deduped = new Map<
+      string,
+      SessionHistoryLabelOverlayState['residue'][number]
+    >()
+    for (const residue of residues) {
+      const key = `${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`
+      deduped.set(key, {
+        structureRef: residue.structureRef,
+        chainId: residue.chainId,
+        authSeqId: residue.authSeqId,
+      })
+    }
+    return [...deduped.values()].sort(compareLabelOverlayResidueKey)
+  }
+
+  return {
+    residue: normalizeLevel(state?.residue),
+    atom: normalizeLevel(state?.atom),
+  }
+}
+
+function labelOverlayStateKey(
+  state: SessionHistoryLabelOverlayState | undefined,
+) {
+  const normalized = normalizeLabelOverlayState(state)
+  return [
+    normalized.residue
+      .map(
+        (residue) =>
+          `${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`,
+      )
+      .join(','),
+    normalized.atom
+      .map(
+        (residue) =>
+          `${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`,
+      )
+      .join(','),
+  ].join('|')
+}
+
+function compareAtomReprOverlayEntry(
+  a: SessionHistoryAtomReprOverlayState[number],
+  b: SessionHistoryAtomReprOverlayState[number],
+) {
+  if (a.structureRef !== b.structureRef) {
+    return a.structureRef.localeCompare(b.structureRef)
+  }
+  if (a.chainId !== b.chainId) {
+    return a.chainId.localeCompare(b.chainId)
+  }
+  if (a.authSeqId !== b.authSeqId) {
+    return a.authSeqId - b.authSeqId
+  }
+
+  const reprA = a.repr ?? ''
+  const reprB = b.repr ?? ''
+  if (reprA !== reprB) return reprA.localeCompare(reprB)
+
+  const colorA = a.color ?? -1
+  const colorB = b.color ?? -1
+  if (colorA !== colorB) return colorA - colorB
+
+  const colorTargetA = a.colorTarget ?? ''
+  const colorTargetB = b.colorTarget ?? ''
+  if (colorTargetA !== colorTargetB) {
+    return colorTargetA.localeCompare(colorTargetB)
+  }
+
+  const hydrogenModeA = a.hydrogenMode ?? ''
+  const hydrogenModeB = b.hydrogenMode ?? ''
+  return hydrogenModeA.localeCompare(hydrogenModeB)
+}
+
+function normalizeAtomReprOverlayState(
+  state: SessionHistoryAtomReprOverlayState | undefined,
+): SessionHistoryAtomReprOverlayState {
+  if (state == null) return [] as SessionHistoryAtomReprOverlayState
+
+  const deduped = new Map<string, SessionHistoryAtomReprOverlayState[number]>()
+  for (const residue of state) {
+    const key = `${residue.structureRef}:${residue.chainId}:${residue.authSeqId}`
+    deduped.set(key, {
+      structureRef: residue.structureRef,
+      chainId: residue.chainId,
+      authSeqId: residue.authSeqId,
+      repr: residue.repr,
+      color: residue.color,
+      colorTarget: residue.colorTarget,
+      hydrogenMode: residue.hydrogenMode,
+    })
+  }
+
+  return [...deduped.values()].sort(compareAtomReprOverlayEntry)
+}
+
+function atomReprOverlayStateKey(
+  state: SessionHistoryAtomReprOverlayState | undefined,
+) {
+  return normalizeAtomReprOverlayState(state)
+    .map((residue) =>
+      [
+        residue.structureRef,
+        residue.chainId,
+        residue.authSeqId,
+        residue.repr ?? '',
+        residue.color ?? '',
+        residue.colorTarget ?? '',
+        residue.hydrogenMode ?? '',
+      ].join(':'),
+    )
+    .join('|')
+}
+
 function normalizeHistoryLabel(label: string) {
   switch (label) {
     case '현재 상태':
@@ -219,6 +372,7 @@ function normalizeHistoryLabel(label: string) {
     case '라벨 residue':
       return 'Residue labels'
     case '라벨 element':
+    case '라벨 atom':
       return 'Element labels'
     case '원자 표현 끄기':
       return 'Atom repr off'
@@ -345,11 +499,14 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     if (refs.length === 0) return 'No model target'
 
     const labels = refs
-      .map((ref) => models.value.find((model) => model.model.ref === ref)?.label)
+      .map(
+        (ref) => models.value.find((model) => model.model.ref === ref)?.label,
+      )
       .filter((label): label is string => label != null)
 
     const firstLabel = labels[0]
-    if (labels.length === 0) return `${refs.length} model${refs.length > 1 ? 's' : ''}`
+    if (labels.length === 0)
+      return `${refs.length} model${refs.length > 1 ? 's' : ''}`
     if (firstLabel == null) return `${labels.length} models`
     if (labels.length === 1) return firstLabel
     return `${firstLabel} +${labels.length - 1} more`
@@ -422,7 +579,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       window.vs = useVoraMolstar()
       // @ts-expect-error for debugging purpose
       window.vperf = {
-        capture: (label = 'manual') => useVoraMolstar().capturePerfSnapshot(label),
+        capture: (label = 'manual') =>
+          useVoraMolstar().capturePerfSnapshot(label),
         measure: <T>(label: string, action: () => Promise<T> | T) =>
           useVoraMolstar().measurePerfAction(label, action),
       }
@@ -708,16 +866,30 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     }
     return {
       pinnedRefs: [...pinnedRefs].sort((a, b) => a.localeCompare(b)),
+      labelOverlays: vmRef.value?.managers.structure.captureLabelOverlayState(),
+      atomReprs: vmRef.value?.managers.structure.captureAtomReprOverlayState(),
     }
   }
 
   function externalHistoryStateKey(state: SessionHistoryExternalState) {
-    return state.pinnedRefs.join('|')
+    return `${state.pinnedRefs.join('|')}::${labelOverlayStateKey(
+      state.labelOverlays,
+    )}::${atomReprOverlayStateKey(state.atomReprs)}`
   }
 
   async function applyExternalHistoryState(state: SessionHistoryExternalState) {
     for (const apply of externalHistoryStateAppliers) {
       await apply(state)
+    }
+    if (state.labelOverlays != null) {
+      await vmRef.value?.managers.structure.applyLabelOverlayState(
+        state.labelOverlays,
+      )
+    }
+    if (state.atomReprs != null) {
+      await vmRef.value?.managers.structure.applyAtomReprOverlayState(
+        state.atomReprs,
+      )
     }
   }
 
@@ -758,11 +930,54 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     state: SessionHistoryExternalState,
     modelRefToKey: Map<string, SessionFileModelKey>,
   ): SessionFileExternalState {
+    const serializeLabelLevel = (
+      residues: SessionHistoryLabelOverlayState['residue'] | undefined,
+    ) =>
+      normalizeLabelOverlayState({
+        residue: residues ?? [],
+        atom: [],
+      })
+        .residue.map((residue) => {
+          const modelKey = modelRefToKey.get(residue.structureRef)
+          if (modelKey == null) return null
+          return {
+            modelKey,
+            chainId: residue.chainId,
+            authSeqId: residue.authSeqId,
+          }
+        })
+        .filter(
+          (residue): residue is NonNullable<typeof residue> => residue != null,
+        )
+
+    const atomReprs = normalizeAtomReprOverlayState(state.atomReprs)
+      .map((residue) => {
+        const modelKey = modelRefToKey.get(residue.structureRef)
+        if (modelKey == null) return null
+        return {
+          modelKey,
+          chainId: residue.chainId,
+          authSeqId: residue.authSeqId,
+          repr: residue.repr,
+          color: residue.color,
+          colorTarget: residue.colorTarget,
+          hydrogenMode: residue.hydrogenMode,
+        }
+      })
+      .filter(
+        (residue): residue is NonNullable<typeof residue> => residue != null,
+      )
+
     return {
       pinnedModelKeys: state.pinnedRefs
         .map((ref) => modelRefToKey.get(ref))
         .filter((key): key is SessionFileModelKey => key != null)
         .sort((a, b) => a.localeCompare(b)),
+      labelOverlays: {
+        residue: serializeLabelLevel(state.labelOverlays?.residue),
+        atom: serializeLabelLevel(state.labelOverlays?.atom),
+      },
+      atomReprs,
     }
   }
 
@@ -770,11 +985,52 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     state: SessionFileExternalState,
     modelKeyToRef: Map<SessionFileModelKey, string>,
   ): SessionHistoryExternalState {
+    const deserializeLabelLevel = (
+      residues: SessionFileLabelLevel | undefined,
+    ) =>
+      (residues ?? [])
+        .map((residue: SessionFileLabelLevel[number]) => {
+          const structureRef = modelKeyToRef.get(residue.modelKey)
+          if (structureRef == null) return null
+          return {
+            structureRef,
+            chainId: residue.chainId,
+            authSeqId: residue.authSeqId,
+          }
+        })
+        .filter(
+          (residue): residue is NonNullable<typeof residue> => residue != null,
+        )
+
+    const atomReprs = (state.atomReprs ?? [])
+      .map((residue: SessionFileAtomReprs[number]) => {
+        const structureRef = modelKeyToRef.get(residue.modelKey)
+        if (structureRef == null) return null
+        return {
+          structureRef,
+          chainId: residue.chainId,
+          authSeqId: residue.authSeqId,
+          repr: residue.repr,
+          color:
+            residue.color as SessionHistoryAtomReprOverlayState[number]['color'],
+          colorTarget: residue.colorTarget,
+          hydrogenMode: residue.hydrogenMode,
+        }
+      })
+      .filter(
+        (residue): residue is NonNullable<typeof residue> => residue != null,
+      )
+
     return {
       pinnedRefs: state.pinnedModelKeys
         .map((key) => modelKeyToRef.get(key))
         .filter((ref): ref is string => ref != null)
         .sort((a, b) => a.localeCompare(b)),
+      labelOverlays: normalizeLabelOverlayState({
+        residue: deserializeLabelLevel(state.labelOverlays?.residue),
+        atom: deserializeLabelLevel(state.labelOverlays?.atom),
+      }),
+      atomReprs: normalizeAtomReprOverlayState(atomReprs),
     }
   }
 
@@ -797,9 +1053,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
           }
         })
         .filter(
-          (
-            model,
-          ): model is SessionFileSerializedSnapshot['models'][number] =>
+          (model): model is SessionFileSerializedSnapshot['models'][number] =>
             model != null,
         ),
     }
@@ -820,9 +1074,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
         }
       })
       .filter(
-        (
-          model,
-        ): model is SessionHistorySnapshot['models'][number] => model != null,
+        (model): model is SessionHistorySnapshot['models'][number] =>
+          model != null,
       )
 
     return {
@@ -844,7 +1097,10 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
           modelKeys: entry.modelRefs
             .map((ref) => modelRefToKey.get(ref))
             .filter((key): key is SessionFileModelKey => key != null),
-          snapshot: serializeSnapshotForSessionFile(entry.snapshot, modelRefToKey),
+          snapshot: serializeSnapshotForSessionFile(
+            entry.snapshot,
+            modelRefToKey,
+          ),
           externalState: serializeExternalStateForSessionFile(
             entry.externalState,
             modelRefToKey,
@@ -867,7 +1123,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
                 after: delta.after,
               }
             })
-            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+            .filter(
+              (delta): delta is NonNullable<typeof delta> => delta != null,
+            ),
           externalBefore: serializeExternalStateForSessionFile(
             entry.externalBefore,
             modelRefToKey,
@@ -894,7 +1152,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
                 after: delta.after,
               }
             })
-            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+            .filter(
+              (delta): delta is NonNullable<typeof delta> => delta != null,
+            ),
         }
       case 'delete':
         return {
@@ -913,7 +1173,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
                 after: delta.after,
               }
             })
-            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+            .filter(
+              (delta): delta is NonNullable<typeof delta> => delta != null,
+            ),
         }
       case 'polymer-color':
         return {
@@ -932,7 +1194,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
                 after: delta.after,
               }
             })
-            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+            .filter(
+              (delta): delta is NonNullable<typeof delta> => delta != null,
+            ),
         }
     }
   }
@@ -974,7 +1238,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
                 after: delta.after,
               }
             })
-            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+            .filter(
+              (delta): delta is NonNullable<typeof delta> => delta != null,
+            ),
           externalBefore: deserializeExternalStateFromSessionFile(
             entry.externalBefore,
             modelKeyToRef,
@@ -1001,7 +1267,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
                 after: delta.after,
               }
             })
-            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+            .filter(
+              (delta): delta is NonNullable<typeof delta> => delta != null,
+            ),
         }
       case 'delete':
         return {
@@ -1020,7 +1288,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
                 after: delta.after,
               }
             })
-            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+            .filter(
+              (delta): delta is NonNullable<typeof delta> => delta != null,
+            ),
         }
       case 'polymer-color':
         return {
@@ -1039,16 +1309,16 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
                 after: delta.after,
               }
             })
-            .filter((delta): delta is NonNullable<typeof delta> => delta != null),
+            .filter(
+              (delta): delta is NonNullable<typeof delta> => delta != null,
+            ),
         }
     }
   }
 
-  function resolveHistoryTargetModels(
-    options?: {
-      modelRefs?: string[] | (() => string[])
-    },
-  ) {
+  function resolveHistoryTargetModels(options?: {
+    modelRefs?: string[] | (() => string[])
+  }) {
     const refs =
       typeof options?.modelRefs === 'function'
         ? options.modelRefs()
@@ -1168,7 +1438,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
           modelRefs: beforeStates.map((state) => state.ref),
         }),
       )
-      const afterByRef = new Map(afterStates.map((state) => [state.ref, state] as const))
+      const afterByRef = new Map(
+        afterStates.map((state) => [state.ref, state] as const),
+      )
       const deltas = beforeStates
         .map((before) => {
           const after = afterByRef.get(before.ref)
@@ -1194,23 +1466,23 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       }
 
       const nextEntries = trimSessionHistory(
-        sessionHistory.value
-          .slice(0, sessionHistoryIndex.value + 1)
-          .concat({
-            id: ++historySequence,
-            label: normalizeHistoryLabel(label),
-            detail:
-              typeof options?.detail === 'function'
-                ? options.detail()
-                : options?.detail,
-            createdAt: Date.now(),
-            kind: 'delta',
-            modelRefs:
-              afterRefsSignature.length === 0 ? [] : afterRefsSignature.split('|'),
-            deltas,
-            externalBefore,
-            externalAfter,
-          }),
+        sessionHistory.value.slice(0, sessionHistoryIndex.value + 1).concat({
+          id: ++historySequence,
+          label: normalizeHistoryLabel(label),
+          detail:
+            typeof options?.detail === 'function'
+              ? options.detail()
+              : options?.detail,
+          createdAt: Date.now(),
+          kind: 'delta',
+          modelRefs:
+            afterRefsSignature.length === 0
+              ? []
+              : afterRefsSignature.split('|'),
+          deltas,
+          externalBefore,
+          externalAfter,
+        }),
       )
 
       sessionHistory.value = nextEntries
@@ -1235,7 +1507,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
         modelRefs: beforeStates.map((state) => state.ref),
       }),
     )
-    const afterByRef = new Map(afterStates.map((state) => [state.ref, state] as const))
+    const afterByRef = new Map(
+      afterStates.map((state) => [state.ref, state] as const),
+    )
     const deltas = beforeStates
       .map((before) => {
         const after = afterByRef.get(before.ref)
@@ -1253,17 +1527,17 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     if (deltas.length === 0) return false
 
     const nextEntries = trimSessionHistory(
-      sessionHistory.value
-        .slice(0, sessionHistoryIndex.value + 1)
-        .concat({
-          id: ++historySequence,
-          label: normalizeHistoryLabel(label),
-          detail: options?.detail,
-          createdAt: Date.now(),
-          kind: 'atom-color',
-          modelRefs: currentModelRefsSignature().split('|').filter((ref) => ref.length > 0),
-          deltas,
-        }),
+      sessionHistory.value.slice(0, sessionHistoryIndex.value + 1).concat({
+        id: ++historySequence,
+        label: normalizeHistoryLabel(label),
+        detail: options?.detail,
+        createdAt: Date.now(),
+        kind: 'atom-color',
+        modelRefs: currentModelRefsSignature()
+          .split('|')
+          .filter((ref) => ref.length > 0),
+        deltas,
+      }),
     )
 
     sessionHistory.value = nextEntries
@@ -1285,7 +1559,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
         modelRefs: beforeStates.map((state) => state.ref),
       }),
     )
-    const afterByRef = new Map(afterStates.map((state) => [state.ref, state] as const))
+    const afterByRef = new Map(
+      afterStates.map((state) => [state.ref, state] as const),
+    )
     const deltas = beforeStates
       .map((before) => {
         const after = afterByRef.get(before.ref)
@@ -1303,17 +1579,17 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     if (deltas.length === 0) return false
 
     const nextEntries = trimSessionHistory(
-      sessionHistory.value
-        .slice(0, sessionHistoryIndex.value + 1)
-        .concat({
-          id: ++historySequence,
-          label: normalizeHistoryLabel(label),
-          detail: options?.detail,
-          createdAt: Date.now(),
-          kind: 'delete',
-          modelRefs: currentModelRefsSignature().split('|').filter((ref) => ref.length > 0),
-          deltas,
-        }),
+      sessionHistory.value.slice(0, sessionHistoryIndex.value + 1).concat({
+        id: ++historySequence,
+        label: normalizeHistoryLabel(label),
+        detail: options?.detail,
+        createdAt: Date.now(),
+        kind: 'delete',
+        modelRefs: currentModelRefsSignature()
+          .split('|')
+          .filter((ref) => ref.length > 0),
+        deltas,
+      }),
     )
 
     sessionHistory.value = nextEntries
@@ -1335,7 +1611,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
         modelRefs: beforeStates.map((state) => state.ref),
       }),
     )
-    const afterByRef = new Map(afterStates.map((state) => [state.ref, state] as const))
+    const afterByRef = new Map(
+      afterStates.map((state) => [state.ref, state] as const),
+    )
     const deltas = beforeStates
       .map((before) => {
         const after = afterByRef.get(before.ref)
@@ -1353,17 +1631,17 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     if (deltas.length === 0) return false
 
     const nextEntries = trimSessionHistory(
-      sessionHistory.value
-        .slice(0, sessionHistoryIndex.value + 1)
-        .concat({
-          id: ++historySequence,
-          label: normalizeHistoryLabel(label),
-          detail: options?.detail,
-          createdAt: Date.now(),
-          kind: 'polymer-color',
-          modelRefs: currentModelRefsSignature().split('|').filter((ref) => ref.length > 0),
-          deltas,
-        }),
+      sessionHistory.value.slice(0, sessionHistoryIndex.value + 1).concat({
+        id: ++historySequence,
+        label: normalizeHistoryLabel(label),
+        detail: options?.detail,
+        createdAt: Date.now(),
+        kind: 'polymer-color',
+        modelRefs: currentModelRefsSignature()
+          .split('|')
+          .filter((ref) => ref.length > 0),
+        deltas,
+      }),
     )
 
     sessionHistory.value = nextEntries
@@ -1373,7 +1651,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
 
   const canUndoSessionHistory = computed(() => sessionHistoryIndex.value > 0)
   const canRedoSessionHistory = computed(
-    () => sessionHistoryIndex.value >= 0 && sessionHistoryIndex.value < sessionHistory.value.length - 1,
+    () =>
+      sessionHistoryIndex.value >= 0 &&
+      sessionHistoryIndex.value < sessionHistory.value.length - 1,
   )
 
   async function applySessionHistoryIndex(nextIndex: number) {
@@ -1430,7 +1710,11 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       }
 
       if (nextIndex > sessionHistoryIndex.value) {
-        for (let index = sessionHistoryIndex.value + 1; index <= nextIndex; index += 1) {
+        for (
+          let index = sessionHistoryIndex.value + 1;
+          index <= nextIndex;
+          index += 1
+        ) {
           const step = sessionHistory.value[index]
           if (step?.kind === 'delta') {
             await applySnapshots(
@@ -1489,7 +1773,11 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
           }
         }
       } else {
-        for (let index = sessionHistoryIndex.value; index > nextIndex; index -= 1) {
+        for (
+          let index = sessionHistoryIndex.value;
+          index > nextIndex;
+          index -= 1
+        ) {
           const step = sessionHistory.value[index]
           if (step?.kind === 'delta') {
             await applySnapshots(
@@ -1535,9 +1823,12 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
             for (const delta of step.deltas) {
               const model = modelsByRef.get(delta.ref)
               if (model == null) continue
-              await model.applyPolymerCartoonColorHistorySnapshot(delta.before, {
-                emitChanged: false,
-              })
+              await model.applyPolymerCartoonColorHistorySnapshot(
+                delta.before,
+                {
+                  emitChanged: false,
+                },
+              )
               if (typeof window !== 'undefined' && 'scheduler' in window) {
                 // @ts-expect-error scheduler typing is not available in TS lib yet
                 await window.scheduler.yield()
@@ -1578,7 +1869,10 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
         await handler()
       }
     } finally {
-      beforeHistoryActionFlushDepth = Math.max(0, beforeHistoryActionFlushDepth - 1)
+      beforeHistoryActionFlushDepth = Math.max(
+        0,
+        beforeHistoryActionFlushDepth - 1,
+      )
     }
   }
 
@@ -1659,29 +1953,26 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
           .map((entry) =>
             serializeSessionHistoryEntryForSessionFile(entry, modelRefToKey),
           )
-          .filter(
-            (entry): entry is SessionFileHistoryEntry => entry != null,
-          ),
+          .filter((entry): entry is SessionFileHistoryEntry => entry != null),
         index: sessionHistoryIndex.value,
       },
     }
   }
 
-  async function exportSessionFile(
-    options?: {
-      password?: string
-      filename?: string
-      encryptionMode?: SessionFileEncryptionMode
-      overwrite?: boolean
-    },
-  ) {
+  async function exportSessionFile(options?: {
+    password?: string
+    filename?: string
+    encryptionMode?: SessionFileEncryptionMode
+    overwrite?: boolean
+  }) {
     const payload = await captureSessionFilePayload()
     const password =
       options?.encryptionMode === 'password' ? options.password : undefined
     const blob = await createSessionFileBlob(payload, {
       password,
     })
-    const nextFilename = options?.filename?.trim() || buildDefaultSessionFilename()
+    const nextFilename =
+      options?.filename?.trim() || buildDefaultSessionFilename()
     if (options?.overwrite && sessionFileHandle.value != null) {
       await overwriteSessionFile(sessionFileHandle.value, blob)
       sessionFileName.value = sessionFileHandle.value.name
@@ -1813,8 +2104,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
         0,
       )
       sessionFileHandle.value = options?.fileHandle ?? null
-      sessionFileName.value =
-        options?.fileHandle?.name ?? file.name
+      sessionFileName.value = options?.fileHandle?.name ?? file.name
       preferredDeleteScope.value = null
       vm.managers.structure.changed.next({ reason: 'structure' })
       vm.plugin.canvas3d?.requestDraw()
@@ -1834,7 +2124,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   )
 
   function getDeleteScopeFromGranularity(): DeleteScope {
-    const granularity = vmRef.value?.plugin.managers.interactivity.props.granularity
+    const granularity =
+      vmRef.value?.plugin.managers.interactivity.props.granularity
     switch (granularity) {
       case 'element':
       case 'elementInstances':
@@ -1853,9 +2144,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     }
   }
 
-  function hasVisibleStructureCompat(
-    model: (typeof models.value)[number],
-  ) {
+  function hasVisibleStructureCompat(model: (typeof models.value)[number]) {
     if (!model.modelVisible) return false
     return [
       model.protein,
@@ -1882,7 +2171,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     const entriesToDelete = allEntries.filter((entry) =>
       entry.models.every((model) => !hasVisibleStructureCompat(model)),
     )
-    const entryRefsToDelete = new Set(entriesToDelete.map((entry) => entry.data.ref))
+    const entryRefsToDelete = new Set(
+      entriesToDelete.map((entry) => entry.data.ref),
+    )
 
     const modelsToHide = allEntries
       .flatMap((entry) => entry.models)
@@ -1897,7 +2188,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     const fullyDeletedModels = entriesToDelete.flatMap((entry) => entry.models)
     const targetModelsToHide = [...modelsToHide, ...fullyDeletedModels].filter(
       (model, index, source) =>
-        source.findIndex((candidate) => candidate.model.ref === model.model.ref) === index,
+        source.findIndex(
+          (candidate) => candidate.model.ref === model.model.ref,
+        ) === index,
     )
 
     for (const model of targetModelsToHide) {
@@ -1970,7 +2263,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     includedModels.value.map((model) => {
       const proteinChains = model.protein.chains.size
       const proteinResidues = [...model.protein.chains.values()].reduce(
-        (sum, chain) => sum + (chain.residueCount ?? chain.residues.length),
+        (sum, chain) => sum + chain.residues.length,
         0,
       )
       const atomCount = model.model.data?.atomicHierarchy.atoms._rowCount ?? 0
@@ -2058,10 +2351,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     const proteinResidues = model.protein.chains
       .values()
       .toArray()
-      .reduce(
-        (sum, chain) => sum + (chain.residueCount ?? chain.residues.length),
-        0,
-      )
+      .reduce((sum, chain) => sum + chain.residues.length, 0)
     const atomCount = model.model.data?.atomicHierarchy.atoms._rowCount ?? 0
 
     return (
@@ -2081,20 +2371,6 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       if (!vm) return
       vm.managers.structure.chainOnlyMode.next(chainOnly)
       vm.managers.interaction.setGranularity(chainOnly ? 'chain' : 'element')
-
-      if (!chainOnly) {
-        void (async () => {
-          for (const model of vm.managers.structure.entries.flatMap((e) => e.models)) {
-            for (const chain of model.protein.chains.values()) {
-              await chain.ensureAllResidues()
-            }
-            for (const chain of model.nucleic.chains.values()) {
-              await chain.ensureAllResidues()
-            }
-          }
-          vm.managers.structure.changed.next({ reason: 'structure' })
-        })()
-      }
     },
     { immediate: true },
   )
@@ -2127,7 +2403,11 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
   )
 
   watch(
-    () => models.value.map((model) => model.model.ref).sort().join('|'),
+    () =>
+      models.value
+        .map((model) => model.model.ref)
+        .sort()
+        .join('|'),
     (signature, previous) => {
       if (historyApplying.value || sessionFileApplying.value) return
       if (vmRef.value == null) return
@@ -2167,7 +2447,9 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     supportsSessionFileOverwrite: computed(
       () => supportsFileSystemAccessApi() && sessionFileHandle.value != null,
     ),
-    supportsSessionFileFilePicker: computed(() => supportsFileSystemAccessApi()),
+    supportsSessionFileFilePicker: computed(() =>
+      supportsFileSystemAccessApi(),
+    ),
     sessionFileName,
     pushDeleteSessionHistory,
     pushAtomColorSessionHistory,

@@ -51,7 +51,8 @@ const treeVirtualStartIndex = computed(() => {
   if (!treeVirtualized.value) return 0
   return Math.max(
     0,
-    Math.floor(treeScrollTop.value / TREE_ROW_HEIGHT_PX) - TREE_VIRTUAL_OVERSCAN,
+    Math.floor(treeScrollTop.value / TREE_ROW_HEIGHT_PX) -
+      TREE_VIRTUAL_OVERSCAN,
   )
 })
 
@@ -90,6 +91,19 @@ async function yieldTreeHydration() {
 }
 
 let lastClickedSelected = null as Row | null
+function getRowLoci(row: Row) {
+  if (row.type === 'residue') {
+    return row.residue.toLoci(row.entryTarget.data)
+  }
+  if (row.type === 'chain') {
+    return row.chain.toLoci(row.entryTarget.data)
+  }
+
+  const structure = row.target?.data
+  if (!structure) return undefined
+  return StructureElement.Loci.all(structure)
+}
+
 let ensureResidueComponentsInFlight = false
 
 function getDeleteScopeFromRow(row: Row) {
@@ -144,7 +158,7 @@ watch(
         const batchSize = 4
         for (let i = 0; i < residues.length; i += batchSize) {
           const batch = residues.slice(i, i + batchSize)
-          await Promise.all(batch.map((residue) => residue.ensureComponent()))
+          if (batch.length === 0) continue
           props.vm.managers.structure.changed.next({ reason: 'ui' })
           await yieldTreeHydration()
         }
@@ -157,17 +171,17 @@ watch(
 )
 
 function handleSelectionCtrlClick(row: Row) {
-  if (row.target == null) return
-  void hydrateChainRowIfNeeded(row)
-  vm$.setPreferredDeleteScope(getDeleteScopeFromRow(row))
+  const loci = getRowLoci(row)
+  if (loci == null) return
 
-  props.vm.managers.interaction.selectToggle(row.target)
+  props.vm.managers.interaction.selectToggle(loci)
 
   lastClickedSelected = row
 }
 
 function handleSelectionShiftClick(row: Row) {
-  if (row.target == null) return
+  const loci = getRowLoci(row)
+  if (loci == null) return
   void hydrateChainRowIfNeeded(row)
   vm$.setPreferredDeleteScope(getDeleteScopeFromRow(row))
 
@@ -275,7 +289,9 @@ function handleSelectionShiftClick(row: Row) {
       const remappedBase = rows.at(0)!.entryTarget.data!
 
       const loci = rows.reduce((acc, cur) => {
-        const curLoci = StructureElement.Loci.all(cur.target.data!)
+        const curLoci = getRowLoci(cur)
+        if (curLoci == null) return acc
+
         const remapped = StructureElement.Loci.remap(curLoci, remappedBase)
         return StructureElement.Loci.union(acc, remapped)
       }, StructureElement.Loci.none(remappedBase))
@@ -286,14 +302,10 @@ function handleSelectionShiftClick(row: Row) {
 }
 
 function handleSelectionDblClick(row: Row, event: PointerEvent) {
-  void hydrateChainRowIfNeeded(row)
-  props.vm.managers.camera.focusObject({
-    targets: [
-      {
-        targetRef: row.target.ref,
-      },
-    ],
-    // default value for focusObject
+  const loci = getRowLoci(row)
+  if (loci == null) return
+
+  props.vm.managers.camera.focusLoci(loci, {
     durationMs: 250,
   })
   setTimeout(() => {
@@ -316,11 +328,10 @@ function handleSelectionDblClick(row: Row, event: PointerEvent) {
 }
 
 function handleSelectionClick(row: Row) {
-  if (row.target == null) return
-  void hydrateChainRowIfNeeded(row)
-  vm$.setPreferredDeleteScope(getDeleteScopeFromRow(row))
+  const loci = getRowLoci(row)
+  if (loci == null) return
 
-  props.vm.managers.interaction.selectOnly(row.target)
+  props.vm.managers.interaction.selectOnly(loci)
 
   lastClickedSelected = row
 }
@@ -331,9 +342,6 @@ async function hydrateChainRowIfNeeded(row: Row) {
 
   const entityType = row.chain.entity.type
   if (entityType !== 'protein' && entityType !== 'nucleic') return
-
-  await row.chain.ensureAllResidues()
-  props.vm.managers.structure.changed.next({ reason: 'structure' })
 }
 </script>
 
@@ -349,16 +357,16 @@ async function hydrateChainRowIfNeeded(row: Row) {
         :style="{ height: `${treeVirtualTopSpacerHeight}px` }"
       />
 
-    <TreeSectionRow
-      v-for="row in treeVirtualRows"
-      :key="row.id"
-      :vm="props.vm"
-      :row="row"
-      @selectionctrlclick="handleSelectionCtrlClick(row)"
-      @selectionshiftclick="handleSelectionShiftClick(row)"
-      @selectiondblclick="handleSelectionDblClick(row, $event)"
-      @selectionclick="handleSelectionClick(row)"
-    />
+      <TreeSectionRow
+        v-for="row in treeVirtualRows"
+        :key="row.id"
+        :vm="props.vm"
+        :row="row"
+        @selectionctrlclick="handleSelectionCtrlClick(row)"
+        @selectionshiftclick="handleSelectionShiftClick(row)"
+        @selectiondblclick="handleSelectionDblClick(row, $event)"
+        @selectionclick="handleSelectionClick(row)"
+      />
 
       <div
         v-if="treeVirtualized && treeVirtualBottomSpacerHeight > 0"

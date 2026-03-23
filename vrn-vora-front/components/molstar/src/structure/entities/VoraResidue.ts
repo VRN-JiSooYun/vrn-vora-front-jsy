@@ -3,11 +3,15 @@ import type { VoraMolstar } from '../../VoraMolstar'
 import type { Component, Representation, Residue } from '../../types'
 import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import { inResidue } from '../query'
-import type { ElementIndex } from 'molstar/lib/mol-model/structure'
+import {
+  type ElementIndex,
+  StructureElement,
+} from 'molstar/lib/mol-model/structure'
 import type { VoraModel } from './VoraModel'
 import type { StructureRepresentationRegistry } from 'molstar/lib/mol-repr/structure/registry'
 import { StateTransforms } from 'molstar/lib/mol-plugin-state/transforms'
 import type { VoraChain } from './VoraChain'
+import { OrderedSet } from 'molstar/lib/mol-data/int'
 
 type RepresentationKey =
   | StructureRepresentationRegistry.BuiltIn
@@ -15,116 +19,145 @@ type RepresentationKey =
   | `vora-label-${'element' | 'residue' | 'chain'}`
 
 abstract class VoraResidue {
-  static readonly EmptySelectionElements = new Set<ElementIndex>()
-
   readonly residue: Residue
-  readonly component!: Component
+  readonly component?: Component
 
   readonly selection = {
     state: 'none' as 'none' | 'partial' | 'all',
-    elements: VoraResidue.EmptySelectionElements as Set<ElementIndex>,
+    elements: new Set<ElementIndex>(),
   }
 
-  #representations: Map<RepresentationKey, Representation> | undefined
+  readonly representations = new Map<RepresentationKey, Representation>()
 
   protected readonly vm: VoraMolstar
   readonly model: VoraModel
   readonly chain: VoraChain<VoraResidue>
   protected readonly initialized: Promise<this>
-  readonly #lazyComponentInit: boolean
-  #componentInitPromise: Promise<Component | undefined> | null = null
 
   constructor(
     vm: VoraMolstar,
     model: VoraModel,
     chain: VoraChain<VoraResidue>,
     residue: Residue,
-    options?: {
-      lazyComponentInit?: boolean
-    },
   ) {
     this.vm = vm
     this.model = model
     this.chain = chain
     this.residue = residue
-    this.#lazyComponentInit = options?.lazyComponentInit === true
-    this.initialized = this.#initialize()
+    this.initialized = this.#initialize(
+      chain.component ?? chain.entity.component,
+    )
   }
 
-  async #initialize() {
-    if (!this.#lazyComponentInit) {
-      await this.ensureComponent()
-    }
-    return this
-  }
-
-  async ensureComponent() {
-    if (
-      this.model.metadata.largeStructureAuto &&
-      this.vm.managers.structure.chainOnlyMode.value &&
-      (this.tag === 'protein' || this.tag === 'nucleic')
-    ) {
-      return undefined
+  async #initialize(chainComponent: Component) {
+    if (!this.vm.managers.structure.createResidueComponents) {
+      return this
     }
 
-    if (this.component != null) {
-      return this.component
-    }
-
-    if (this.#componentInitPromise != null) {
-      return await this.#componentInitPromise
-    }
-
-    this.#componentInitPromise = this.#createComponent()
-    try {
-      return await this.#componentInitPromise
-    } finally {
-      this.#componentInitPromise = null
-    }
-  }
-
-  async #createComponent() {
     const query = inResidue(this.residue)
     const component =
       await this.vm.plugin.builders.structure.tryCreateComponentFromSelection(
-        this.chain.component,
+        chainComponent,
         query,
         query.label,
         undefined, // params
       )
 
-    if (component == null) return
+    if (component == null) return this
 
-    this.vm.plugin.state.data.updateCellState(component!.ref, {
+    this.vm.plugin.state.data.updateCellState(component.ref, {
       isCollapsed: true,
     })
+    ;(this as { component?: Component }).component = component
 
-    // @ts-expect-error asyncronous component creation
-    this.component = component
-    return component
+    return this
   }
 
   get visible(): boolean {
-    if (this.chain.component?.cell?.state.isHidden) {
-      return false
-    }
-    if (this.component == null) {
-      return !this.chain.component.cell?.state.isHidden
-    }
-    return !this.component.cell?.state.isHidden
+    if (this.component != null) return !this.component.cell?.state.isHidden
+
+    if (this.chain.component?.cell?.state.isHidden) return false
+    if (this.chain.entity.component.cell?.state.isHidden) return false
+
+    return !this.vm.managers.structure.isResidueHidden({
+      structureRef: this.model.structure.ref,
+      chainId: this.residue.chain,
+      authSeqId: this.residue.authSeqId,
+    })
   }
 
   get exportName() {
     return `${this.chain.exportName}_${this.residue.labelCompId}_${this.residue.authSeqId}`
   }
 
+  get elementCount() {
+    return this.residue.elements.length
+  }
+
+  toLoci(remapToStructure = this.model.structure.data) {
+    const sourceStructure =
+      this.chain.component?.data ?? this.chain.entity.component.data
+    if (sourceStructure == null || remapToStructure == null) return undefined
+
+    const elementIndexSet = new Set(this.residue.elements)
+    const elements = sourceStructure.units.flatMap((unit) => {
+      const indices: number[] = []
+      for (let i = 0; i < unit.elements.length; i++) {
+        const element = unit.elements[i]!
+        if (!elementIndexSet.has(element)) continue
+        indices.push(i)
+      }
+      if (indices.length === 0) return []
+
+      return [
+        {
+          unit,
+          indices: OrderedSet.ofSortedArray(indices as any),
+        },
+      ]
+    })
+
+    const loci = StructureElement.Loci(sourceStructure, elements as any)
+    if (sourceStructure === remapToStructure) return loci
+    return StructureElement.Loci.remap(loci, remapToStructure)
+  }
+
+  toStructure() {
+    const loci = this.toLoci()
+    if (loci == null || StructureElement.Loci.isEmpty(loci)) return undefined
+    return StructureElement.Loci.toStructure(loci)
+  }
+
   setSubtreeVisibility(visible: boolean) {
-    if (this.component == null) return
-    this.vm.cmd.setSubtreeVisibility(this.component, visible)
+    if (this.component != null) {
+      this.vm.cmd.setSubtreeVisibility(this.component, visible)
+      return
+    }
+
+    const key = {
+      structureRef: this.model.structure.ref,
+      chainId: this.residue.chain,
+      authSeqId: this.residue.authSeqId,
+    }
+    const isProteinOrNucleic =
+      this.chain.entity.type === 'protein' ||
+      this.chain.entity.type === 'nucleic'
+    if (visible) {
+      this.vm.managers.structure.removeChainHiddenResidues([key])
+      if (isProteinOrNucleic) {
+        this.vm.managers.structure.removeProteinNucleicTreeHiddenResidues([key])
+        this.vm.managers.structure.removeProteinNucleicHiddenResidues([key])
+      }
+    } else {
+      this.vm.managers.structure.addChainHiddenResidues([key])
+      if (isProteinOrNucleic) {
+        this.vm.managers.structure.addProteinNucleicTreeHiddenResidues([key])
+        this.vm.managers.structure.addProteinNucleicHiddenResidues([key])
+      }
+    }
   }
   toggleVisibility() {
-    if (this.component == null) return
-    this.vm.cmd.toggleVisibility(this.component)
+    this.setSubtreeVisibility(!this.visible)
   }
 
   toggleCollapsed() {
@@ -133,27 +166,16 @@ abstract class VoraResidue {
   }
 
   _refreshSelection(indices: Set<ElementIndex>) {
-    if (indices.size === 0) {
-      this.selection.elements = VoraResidue.EmptySelectionElements
-      this.selection.state = 'none'
-      return
-    }
+    const es = new Set(this.residue.elements)
+    const idxs = indices.intersection(es)
 
-    const selected = new Set<ElementIndex>()
-    const total = this.residue.elements.length
-    for (const elementIndex of this.residue.elements) {
-      if (indices.has(elementIndex as ElementIndex))
-        selected.add(elementIndex as ElementIndex)
-    }
-
-    this.selection.elements =
-      selected.size > 0 ? selected : VoraResidue.EmptySelectionElements
+    this.selection.elements = idxs
     this.selection.state =
-      selected.size === 0 ? 'none' : selected.size === total ? 'all' : 'partial'
+      idxs.size === 0 ? 'none' : idxs.size === es.size ? 'all' : 'partial'
   }
 
   offRepr(reprType: RepresentationKey) {
-    const repr = this.#representations?.get(reprType)
+    const repr = this.representations.get(reprType)
     if (repr) {
       // doesn't delete, just hide
       this.vm.plugin.state.data.updateCellState(repr.ref, {
@@ -168,36 +190,7 @@ abstract class VoraResidue {
     retainIsHidden = false,
   ) {
     if (this.component == null) return
-    return this.#buildReprOn(
-      builder,
-      this.component,
-      props,
-      retainIsHidden,
-      true,
-    )
-  }
 
-  buildDefaultReprOn(
-    builder: StateBuilder.Root,
-    component: Component,
-    retainIsHidden = false,
-  ) {
-    return this.#buildReprOn(
-      builder,
-      component,
-      this.defaultReprProps,
-      retainIsHidden,
-      false,
-    )
-  }
-
-  #buildReprOn(
-    builder: StateBuilder.Root,
-    component: Component,
-    props: StructureRepresentationBuiltInProps,
-    retainIsHidden: boolean,
-    trackOnResidue: boolean,
-  ) {
     const key: RepresentationKey = (() => {
       switch (props.type) {
         // AtomReprKeys
@@ -221,7 +214,7 @@ abstract class VoraResidue {
     const repr =
       this.vm.plugin.builders.structure.representation.buildRepresentation(
         builder,
-        component,
+        this.component,
         props,
         // tag is optional, BUT
         // if tag exists, molstar use applyOrUpdateTagged method to update exists repr
@@ -233,25 +226,7 @@ abstract class VoraResidue {
     if (!retainIsHidden)
       this.vm.plugin.state.data.updateCellState(repr.ref, { isHidden: false })
 
-    if (trackOnResidue) {
-      if (this.#representations == null) {
-        this.#representations = new Map()
-      }
-      this.#representations.set(key, repr)
-    }
-  }
-
-  hasRepr(reprType: RepresentationKey) {
-    return this.#representations?.has(reprType) ?? false
-  }
-
-  getRepr(reprType: RepresentationKey) {
-    return this.#representations?.get(reprType)
-  }
-
-  *iterRepresentations() {
-    if (this.#representations == null) return
-    yield* this.#representations.values()
+    this.representations.set(key, repr)
   }
 
   buildLabelRepr(builder: StateBuilder.Root, level: 'element' | 'residue') {
@@ -306,31 +281,35 @@ abstract class VoraResidue {
   }
 
   hideNonPolarHydrogens(builder: StateBuilder.Root) {
-    const repr = this.#representations?.get('vora-atom-reprs')
-    if (repr == null) return
-    builder
-      .to(repr.cell!)
-      .update(
-        StateTransforms.Representation.StructureRepresentation3D,
-        (old) => {
-          old.type.params.ignoreHydrogens = true
-          old.type.params.ignoreHydrogensVariant = 'non-polar'
-        },
-      )
+    for (const [, repr] of this.representations
+      .entries()
+      .filter(([key]) => key === 'vora-atom-reprs')) {
+      builder
+        .to(repr.cell!)
+        .update(
+          StateTransforms.Representation.StructureRepresentation3D,
+          (old) => {
+            old.type.params.ignoreHydrogens = true
+            old.type.params.ignoreHydrogensVariant = 'non-polar'
+          },
+        )
+    }
   }
 
   showAllHydrogens(builder: StateBuilder.Root) {
-    const repr = this.#representations?.get('vora-atom-reprs')
-    if (repr == null) return
-    builder
-      .to(repr.cell!)
-      .update(
-        StateTransforms.Representation.StructureRepresentation3D,
-        (old) => {
-          old.type.params.ignoreHydrogens = false
-          old.type.params.ignoreHydrogensVariant = 'all'
-        },
-      )
+    for (const [, repr] of this.representations
+      .entries()
+      .filter(([key]) => key === 'vora-atom-reprs')) {
+      builder
+        .to(repr.cell!)
+        .update(
+          StateTransforms.Representation.StructureRepresentation3D,
+          (old) => {
+            old.type.params.ignoreHydrogens = false
+            old.type.params.ignoreHydrogensVariant = 'all'
+          },
+        )
+    }
   }
 
   protected abstract get tag(): string

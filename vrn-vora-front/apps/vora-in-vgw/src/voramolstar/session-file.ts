@@ -17,6 +17,35 @@ export type SessionFileModelKey = string
 
 export type SessionFileExternalState = {
   pinnedModelKeys: SessionFileModelKey[]
+  labelOverlays?: {
+    residue: Array<{
+      modelKey: SessionFileModelKey
+      chainId: string
+      authSeqId: number
+    }>
+    atom: Array<{
+      modelKey: SessionFileModelKey
+      chainId: string
+      authSeqId: number
+    }>
+  }
+  atomReprs?: Array<{
+    modelKey: SessionFileModelKey
+    chainId: string
+    authSeqId: number
+    repr?:
+      | 'line'
+      | 'stick-very-thin'
+      | 'stick-thin'
+      | 'stick-medium'
+      | 'stick-thick'
+      | 'stick-very-thick'
+      | 'ball-and-stick'
+      | 'spacefill'
+    color?: number
+    colorTarget?: 'all' | 'carbon'
+    hydrogenMode?: 'all' | 'non-polar'
+  }>
 }
 
 export type SessionFileSnapshot = {
@@ -267,16 +296,17 @@ export async function createSessionFileBlob(
 
   if ((password == null || password.length === 0) && defaultKey == null) {
     const headerLength =
-      VORA_SESSION_FILE_MAGIC.length + 1 + 1 + VORA_SESSION_FILE_SALT_LENGTH + VORA_SESSION_FILE_IV_LENGTH
+      VORA_SESSION_FILE_MAGIC.length +
+      1 +
+      1 +
+      VORA_SESSION_FILE_SALT_LENGTH +
+      VORA_SESSION_FILE_IV_LENGTH
     const result = new Uint8Array(headerLength + plainBytes.length)
 
     result.set(new TextEncoder().encode(VORA_SESSION_FILE_MAGIC), 0)
     result[VORA_SESSION_FILE_MAGIC.length] = VORA_SESSION_FILE_VERSION
     result[VORA_SESSION_FILE_MAGIC.length + 1] = VORA_SESSION_FILE_MODE_PLAIN
-    result.set(
-      plainBytes,
-      headerLength,
-    )
+    result.set(plainBytes, headerLength)
 
     return new Blob([result], {
       type: 'application/octet-stream',
@@ -286,9 +316,8 @@ export async function createSessionFileBlob(
   const subtle = getSubtleCrypto()
   const salt = getRandomValues(VORA_SESSION_FILE_SALT_LENGTH)
   const iv = getRandomValues(VORA_SESSION_FILE_IV_LENGTH)
-  const encryptionSecret = password != null && password.length > 0
-    ? password
-    : defaultKey!
+  const encryptionSecret =
+    password != null && password.length > 0 ? password : defaultKey!
   const key = await deriveAesKey(encryptionSecret, salt)
   const cipherBuffer = await subtle.encrypt(
     {
@@ -304,20 +333,14 @@ export async function createSessionFileBlob(
     VORA_SESSION_FILE_MAGIC.length + 1 + 1 + salt.length + iv.length
   const result = new Uint8Array(headerLength + cipherBytes.length)
 
-  result.set(
-    new TextEncoder().encode(VORA_SESSION_FILE_MAGIC),
-    0,
-  )
+  result.set(new TextEncoder().encode(VORA_SESSION_FILE_MAGIC), 0)
   result[VORA_SESSION_FILE_MAGIC.length] = VORA_SESSION_FILE_VERSION
   result[VORA_SESSION_FILE_MAGIC.length + 1] =
     password != null && password.length > 0
       ? VORA_SESSION_FILE_MODE_PASSWORD
       : VORA_SESSION_FILE_MODE_APP_KEY
   result.set(salt, VORA_SESSION_FILE_MAGIC.length + 2)
-  result.set(
-    iv,
-    VORA_SESSION_FILE_MAGIC.length + 2 + salt.length,
-  )
+  result.set(iv, VORA_SESSION_FILE_MAGIC.length + 2 + salt.length)
   result.set(cipherBytes, headerLength)
 
   return new Blob([result], {
@@ -327,11 +350,17 @@ export async function createSessionFileBlob(
 
 export type SessionFileMode = 'plain' | 'password' | 'app_key' | 'unknown'
 
-export async function peekSessionFileMode(file: File): Promise<SessionFileMode> {
-  const bytes = new Uint8Array(await file.slice(0, VORA_SESSION_FILE_MAGIC.length + 2).arrayBuffer())
+export async function peekSessionFileMode(
+  file: File,
+): Promise<SessionFileMode> {
+  const bytes = new Uint8Array(
+    await file.slice(0, VORA_SESSION_FILE_MAGIC.length + 2).arrayBuffer(),
+  )
   if (bytes.length < VORA_SESSION_FILE_MAGIC.length + 2) return 'unknown'
 
-  const magic = new TextDecoder().decode(bytes.subarray(0, VORA_SESSION_FILE_MAGIC.length))
+  const magic = new TextDecoder().decode(
+    bytes.subarray(0, VORA_SESSION_FILE_MAGIC.length),
+  )
   if (magic !== VORA_SESSION_FILE_MAGIC) return 'unknown'
 
   const mode = bytes[VORA_SESSION_FILE_MAGIC.length + 1]
@@ -423,7 +452,9 @@ export async function readSessionFile(
       new TextDecoder().decode(new Uint8Array(plainBuffer)),
     ) as VoraSessionFilePayload
   } catch {
-    throw new Error('Failed to decrypt the session file. Please check the password.')
+    throw new Error(
+      'Failed to decrypt the session file. Please check the password.',
+    )
   }
 }
 

@@ -7,33 +7,24 @@ import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
 import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
 import type { StateBuilder } from 'molstar/lib/mol-state'
 import type { ChainIndex } from 'molstar/lib/mol-model/structure'
-import type { Color } from 'molstar/lib/mol-util/color'
 
 class VoraProteinResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
     return await new VoraProteinResidue(...params).initialized
   }
-  private constructor(
-    vm: VoraResidueCtorParams[0],
-    model: VoraResidueCtorParams[1],
-    chain: VoraResidueCtorParams[2],
-    residue: VoraResidueCtorParams[3],
-    options?: VoraResidueCtorParams[4],
-  ) {
-    super(vm, model, chain, residue, {
-      ...options,
-      lazyComponentInit: true,
-    })
+  private constructor(...params: VoraResidueCtorParams) {
+    super(...params)
   }
 
   get tag(): string {
     return 'protein'
   }
   get defaultReprProps() {
-    return getProteinCartoonProps(
-      this.model.entry.color,
-      this.vm.managers.structure.showPolymerGap.value,
-    )
+    const props = structuredClone(ProteinCartoonProps)
+    props.colorParams = {
+      value: this.model.entry.color,
+    }
+    return props
   }
 
   buildCartoonRepr(builder: StateBuilder.Root) {
@@ -115,11 +106,8 @@ class VoraProteinChain extends VoraChain<VoraProteinResidue> {
               chainIndex: idx,
             }
           })
+          .filter((c) => c.auth_asym_id === this.chain)
           .map((c) => {
-            const isTargetChain =
-              c.label_asym_id === this.chain || c.auth_asym_id === this.chain
-            if (!isTargetChain) return []
-
             const entityKey = model.atomicHierarchy.index.getEntityFromChain(
               c.chainIndex as ChainIndex,
             )
@@ -223,6 +211,7 @@ class VoraProteinChain extends VoraChain<VoraProteinResidue> {
     }
   }
 }
+// return StateObjectSelector for protein entity, which can be used to create component with StructureSelectionQueries.protein
 
 class VoraProteinEntity extends VoraEntity<
   VoraProteinChain,
@@ -234,6 +223,10 @@ class VoraProteinEntity extends VoraEntity<
 
   get type() {
     return 'protein'
+  }
+
+  protected get defaultEntityReprProps(): StructureRepresentationBuiltInProps {
+    return ProteinEntityDefaultProps
   }
 
   get query() {
@@ -256,19 +249,6 @@ const ProteinCartoonProps: StructureRepresentationBuiltInProps = {
   color: 'uniform',
 } as const
 
-function getProteinCartoonProps(
-  color: Color,
-  showPolymerGap: boolean,
-): StructureRepresentationBuiltInProps {
-  const props = structuredClone(ProteinCartoonProps)
-  props.colorParams = { value: color }
-  props.typeParams = {
-    ...props.typeParams,
-    visuals: showPolymerGap ? undefined : ['polymer-trace'],
-  }
-  return props
-}
-
 const ProteinSecondaryStructureProps: StructureRepresentationBuiltInProps = {
   type: 'cartoon',
   typeParams: {
@@ -279,6 +259,11 @@ const ProteinSecondaryStructureProps: StructureRepresentationBuiltInProps = {
     quality: 'highest', // TODO: use RenderingQuality type
   },
   color: 'secondary-structure',
+} as const
+
+const ProteinEntityDefaultProps: StructureRepresentationBuiltInProps = {
+  type: 'cartoon',
+  color: 'element-symbol',
 } as const
 // ,
 // sizeFactor: 1,

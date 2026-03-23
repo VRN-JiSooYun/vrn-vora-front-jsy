@@ -1,4 +1,10 @@
-import type { Component, Model, Representation, Residue, Structure } from '../../types'
+import type {
+  Component,
+  Model,
+  Representation,
+  Residue,
+  Structure,
+} from '../../types'
 import type { VoraMolstar } from '../../VoraMolstar'
 import { VoraIonEntity } from './Ion'
 import { VoraLigandEntity } from './Ligand'
@@ -6,6 +12,7 @@ import { VoraLipidEntity } from './Lipid'
 import { VoraNucleicEntity } from './Nucleic'
 import { VoraProteinEntity } from './Protein'
 import { VoraWaterEntity } from './Water'
+import type { BuildDefaultReprOptions } from './VoraEntity'
 import type { VoraStructureEntry } from '../VoraStructureEntry'
 import { Subject, type Subscription } from 'rxjs'
 import { OrderedSet } from 'molstar/lib/mol-data/int'
@@ -228,6 +235,17 @@ export class VoraModel {
     return false
   }
 
+  get allEntities() {
+    return [
+      this.protein,
+      this.nucleic,
+      this.ligand,
+      this.lipid,
+      this.ion,
+      this.water,
+    ] as const
+  }
+
   get #allEntities() {
     return [
       this.protein,
@@ -282,9 +300,11 @@ export class VoraModel {
 
     return treeVisibility.hiddenResidues.filter((key) => {
       const [entityType, chain, authSeqIdRaw] = key.split(':')
-      if (entityType == null || chain == null || authSeqIdRaw == null) return false
+      if (entityType == null || chain == null || authSeqIdRaw == null)
+        return false
       if (hiddenEntities.has(entityType)) return false
-      if (hiddenChains.has(this.#chainVisibilityKey(entityType, chain))) return false
+      if (hiddenChains.has(this.#chainVisibilityKey(entityType, chain)))
+        return false
       const authSeqId = Number(authSeqIdRaw)
       if (!Number.isFinite(authSeqId)) return false
       return !this.isResidueDeletedByKey(chain, authSeqId)
@@ -355,7 +375,10 @@ export class VoraModel {
 
   isResidueDeleted(residue: Residue) {
     if (this.#deletedChainIds.has(residue.chain)) return true
-    return this.#deletedResidueIds.get(residue.chain)?.has(residue.authSeqId) ?? false
+    return (
+      this.#deletedResidueIds.get(residue.chain)?.has(residue.authSeqId) ??
+      false
+    )
   }
 
   isResidueDeletedByKey(chain: string, authSeqId: number) {
@@ -403,13 +426,12 @@ export class VoraModel {
 
     const bundle = StructureElement.Bundle.fromLoci(loci)
     const update = this.#vm.plugin.build()
-    const selection = update.to(baseTarget).apply(
-      StateTransforms.Model.StructureSelectionFromBundle,
-      {
+    const selection = update
+      .to(baseTarget)
+      .apply(StateTransforms.Model.StructureSelectionFromBundle, {
         bundle,
         label,
-      },
-    )
+      })
     await update.commit()
 
     const selector = selection.selector
@@ -468,7 +490,9 @@ export class VoraModel {
 
         const residueIdx = atomicUnit.residueIndex[elementIdx]
         const authSeqId =
-          residueIdx == null ? undefined : residues.auth_seq_id.value(residueIdx)
+          residueIdx == null
+            ? undefined
+            : residues.auth_seq_id.value(residueIdx)
         if (
           authSeqId != null &&
           (this.#deletedResidueIds.get(chain)?.has(authSeqId) ?? false)
@@ -547,12 +571,19 @@ export class VoraModel {
   static readonly HIDE_RELEASE_DELAY_MS = 400
 
   #applyVisibilityToModelTree(isHidden: boolean) {
-    this.#vm.plugin.state.data.updateCellState(this.model!.cell!.transform.ref, {
-      isHidden,
-    })
+    this.#vm.plugin.state.data.updateCellState(
+      this.model!.cell!.transform.ref,
+      {
+        isHidden,
+      },
+    )
     this.#vm.plugin.state.data.updateCellState(this.structure.ref, { isHidden })
     // Force subtree visibility on structure so representation nodes are kept in sync.
-    setSubtreeVisibility(this.#vm.plugin.state.data, this.structure.ref, isHidden)
+    setSubtreeVisibility(
+      this.#vm.plugin.state.data,
+      this.structure.ref,
+      isHidden,
+    )
 
     const transformedRef = this.transformedStructureRef?.ref
     if (transformedRef) {
@@ -607,16 +638,21 @@ export class VoraModel {
         q
           .byRef(this.structure.cell!.transform.ref)
           .subtree()
-          .withTransformer(StateTransforms.Representation.StructureRepresentation3D),
+          .withTransformer(
+            StateTransforms.Representation.StructureRepresentation3D,
+          ),
       )
       .map((cell) => cell.transform.ref)
 
     for (const ref of Array.from(new Set(refs))) {
-      await this.#vm.plugin.commands.dispatch(PluginCommands.State.RemoveObject, {
-        state: this.#vm.plugin.state.data,
-        ref,
-        removeParentGhosts: false,
-      })
+      await this.#vm.plugin.commands.dispatch(
+        PluginCommands.State.RemoveObject,
+        {
+          state: this.#vm.plugin.state.data,
+          ref,
+          removeParentGhosts: false,
+        },
+      )
     }
   }
   setModelVisibility(
@@ -752,7 +788,9 @@ export class VoraModel {
 
   #getSelectedElementIndices() {
     const selectionEntry =
-      this.#vm.plugin.managers.structure.selection.entries.get(this.structure.ref)
+      this.#vm.plugin.managers.structure.selection.entries.get(
+        this.structure.ref,
+      )
     if (selectionEntry == null) return new Set<number>()
 
     const selectedElements = new Set<number>()
@@ -835,13 +873,13 @@ export class VoraModel {
         }
       }
 
-      if (groupedReprTargets.length > VoraModel.GROUPED_REPR_SYNC_RESIDUE_LIMIT) {
+      if (
+        groupedReprTargets.length > VoraModel.GROUPED_REPR_SYNC_RESIDUE_LIMIT
+      ) {
         groupedReprTargets = []
       }
       if (selectedResidues.length > 0) {
-        themeSelectionQuery = inMultiChainResidues(
-          residuesByChain,
-        )
+        themeSelectionQuery = inMultiChainResidues(residuesByChain)
       }
     } else {
       selectedElements = this.#getSelectedElementIndices()
@@ -878,7 +916,8 @@ export class VoraModel {
       const selectedChainIds = new Set(
         selectedChains.map((chain) => chain.chain),
       )
-      for (const chainId of selectedChainIds) this.#deletedChainIds.delete(chainId)
+      for (const chainId of selectedChainIds)
+        this.#deletedChainIds.delete(chainId)
     } else if (scope === 'residue') {
       const selectedResidues = this.#allResidues().filter(
         (residue) => residue.selection.state !== 'none',
@@ -917,8 +956,12 @@ export class VoraModel {
       visible: this.modelVisible,
       treeVisibility: this.#serializeTreeVisibility(),
       deleted: {
-        chains: Array.from(this.#deletedChainIds).sort((a, b) => a.localeCompare(b)),
-        residuesByChain: this.#serializeResiduesByChainMap(this.#deletedResidueIds),
+        chains: Array.from(this.#deletedChainIds).sort((a, b) =>
+          a.localeCompare(b),
+        ),
+        residuesByChain: this.#serializeResiduesByChainMap(
+          this.#deletedResidueIds,
+        ),
         atoms: Array.from(this.#deletedAtomElementIds).sort((a, b) => a - b),
       },
       labels: {
@@ -951,9 +994,7 @@ export class VoraModel {
               ),
             })),
           )
-          .sort((a, b) =>
-            JSON.stringify(a).localeCompare(JSON.stringify(b)),
-          ),
+          .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
       },
       atomColors: this.#serializeAtomColorStates(),
       polymerCartoonColors: this.#serializePolymerCartoonColorStates(),
@@ -965,15 +1006,23 @@ export class VoraModel {
       this.modelVisible ? '1' : '0',
       this.#treeVisibilitySnapshotKey(this.#serializeTreeVisibility()),
       this.#deletedSnapshotKey({
-        chains: Array.from(this.#deletedChainIds).sort((a, b) => a.localeCompare(b)),
-        residuesByChain: this.#serializeResiduesByChainMap(this.#deletedResidueIds),
+        chains: Array.from(this.#deletedChainIds).sort((a, b) =>
+          a.localeCompare(b),
+        ),
+        residuesByChain: this.#serializeResiduesByChainMap(
+          this.#deletedResidueIds,
+        ),
         atoms: Array.from(this.#deletedAtomElementIds).sort((a, b) => a - b),
       }),
       this.#groupedSnapshotListKey(
-        this.#serializeGroupedReprGroups(this.#groupedLabelGroups?.get('residue')),
+        this.#serializeGroupedReprGroups(
+          this.#groupedLabelGroups?.get('residue'),
+        ),
       ),
       this.#groupedSnapshotListKey(
-        this.#serializeGroupedReprGroups(this.#groupedLabelGroups?.get('element')),
+        this.#serializeGroupedReprGroups(
+          this.#groupedLabelGroups?.get('element'),
+        ),
       ),
       this.#groupedSnapshotListKey(
         this.#serializeGroupedReprGroups(this.#groupedLineGroups),
@@ -993,7 +1042,9 @@ export class VoraModel {
         ).flatMap(([level, groups]) =>
           groups.map((group) => ({
             level,
-            residuesByChain: this.#serializeResiduesByChainMap(group.residuesByChain),
+            residuesByChain: this.#serializeResiduesByChainMap(
+              group.residuesByChain,
+            ),
           })),
         ),
       ),
@@ -1012,8 +1063,12 @@ export class VoraModel {
     return {
       visible: this.modelVisible,
       deleted: {
-        chains: Array.from(this.#deletedChainIds).sort((a, b) => a.localeCompare(b)),
-        residuesByChain: this.#serializeResiduesByChainMap(this.#deletedResidueIds),
+        chains: Array.from(this.#deletedChainIds).sort((a, b) =>
+          a.localeCompare(b),
+        ),
+        residuesByChain: this.#serializeResiduesByChainMap(
+          this.#deletedResidueIds,
+        ),
         atoms: Array.from(this.#deletedAtomElementIds).sort((a, b) => a - b),
       },
     }
@@ -1162,7 +1217,9 @@ export class VoraModel {
     const treeVisibilityChanged =
       this.#treeVisibilitySnapshotKey(currentSnapshot.treeVisibility) !==
       this.#treeVisibilitySnapshotKey(snapshot.treeVisibility)
-    const deletedChanged = this.#deletedSnapshotKey(currentSnapshot.deleted) !== this.#deletedSnapshotKey(snapshot.deleted)
+    const deletedChanged =
+      this.#deletedSnapshotKey(currentSnapshot.deleted) !==
+      this.#deletedSnapshotKey(snapshot.deleted)
     const atomReprsChanged =
       this.#atomReprsSnapshotKey(currentSnapshot.atomReprs) !==
       this.#atomReprsSnapshotKey(snapshot.atomReprs)
@@ -1173,13 +1230,16 @@ export class VoraModel {
       this.#atomColorSnapshotKey(currentSnapshot.atomColors) !==
       this.#atomColorSnapshotKey(snapshot.atomColors)
     const polymerCartoonColorsChanged =
-      this.#polymerCartoonColorSnapshotKey(currentSnapshot.polymerCartoonColors) !==
-      this.#polymerCartoonColorSnapshotKey(snapshot.polymerCartoonColors)
+      this.#polymerCartoonColorSnapshotKey(
+        currentSnapshot.polymerCartoonColors,
+      ) !== this.#polymerCartoonColorSnapshotKey(snapshot.polymerCartoonColors)
     const visibleChanged = currentSnapshot.visible !== snapshot.visible
 
     if (colorOnlySnapshotChange) {
       await this.#applyAtomColorSnapshot(snapshot.atomColors)
-      await this.#applyPolymerCartoonColorSnapshot(snapshot.polymerCartoonColors)
+      await this.#applyPolymerCartoonColorSnapshot(
+        snapshot.polymerCartoonColors,
+      )
       if (emitChanged) {
         this.#vm.managers.structure.changed.next({ reason: 'structure' })
       }
@@ -1192,7 +1252,9 @@ export class VoraModel {
     if (atomReprsChanged) {
       await this.removeResiduesFromGroupedAtomRepr(allResidues)
       for (const grouped of snapshot.atomReprs.line) {
-        await this.#addResiduesToGroupedAtomLine(this.#getResiduesFromSnapshot(grouped))
+        await this.#addResiduesToGroupedAtomLine(
+          this.#getResiduesFromSnapshot(grouped),
+        )
       }
       for (const grouped of snapshot.atomReprs.ballAndStick) {
         await this.#addResiduesToGroupedBallAndStick(
@@ -1200,7 +1262,9 @@ export class VoraModel {
         )
       }
       for (const grouped of snapshot.atomReprs.spacefill) {
-        await this.#addResiduesToGroupedSpacefill(this.#getResiduesFromSnapshot(grouped))
+        await this.#addResiduesToGroupedSpacefill(
+          this.#getResiduesFromSnapshot(grouped),
+        )
       }
       for (const grouped of snapshot.atomReprs.stick) {
         await this.#addResiduesToGroupedStick(
@@ -1260,7 +1324,10 @@ export class VoraModel {
           ? nextDeletedSelection
           : nextDeletedSelection == null
             ? previousDeletedSelection
-            : VoraSSQOperators.Union(previousDeletedSelection, nextDeletedSelection)
+            : VoraSSQOperators.Union(
+                previousDeletedSelection,
+                nextDeletedSelection,
+              )
 
       if (this.modelVisible) {
         await this.#applyDeletedMaskTheme(
@@ -1292,7 +1359,9 @@ export class VoraModel {
       await this.#applyAtomColorSnapshot(snapshot.atomColors)
     }
     if (polymerCartoonColorsChanged) {
-      await this.#applyPolymerCartoonColorSnapshot(snapshot.polymerCartoonColors)
+      await this.#applyPolymerCartoonColorSnapshot(
+        snapshot.polymerCartoonColors,
+      )
     }
 
     if (visibleChanged) {
@@ -1446,9 +1515,10 @@ export class VoraModel {
     themeSelectionQuery?: StructureSelectionQuery,
     resetSelectionQuery?: StructureSelectionQuery,
   ) {
-    const targets = this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
-      (structure) => structure.cell.transform.ref === this.structure.ref,
-    )
+    const targets =
+      this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
+        (structure) => structure.cell.transform.ref === this.structure.ref,
+      )
     if (targets.length === 0) return
 
     if (resetSelectionQuery != null) {
@@ -1504,7 +1574,9 @@ export class VoraModel {
       residueCount = 0
     }
 
-    for (const [chain, encodedAuthSeqIds] of Object.entries(snapshot.residuesByChain)) {
+    for (const [chain, encodedAuthSeqIds] of Object.entries(
+      snapshot.residuesByChain,
+    )) {
       const authSeqIds = this.#decodeResidueIdRanges(encodedAuthSeqIds)
       for (let i = 0; i < authSeqIds.length; i += 200) {
         const chunk = authSeqIds.slice(i, i + 200)
@@ -1528,13 +1600,15 @@ export class VoraModel {
       | VoraModelSessionSnapshot['deleted']
       | VoraModelDeleteHistorySnapshot['deleted'],
   ) {
-    const targets = this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
-      (structure) => structure.cell.transform.ref === this.structure.ref,
-    )
+    const targets =
+      this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
+        (structure) => structure.cell.transform.ref === this.structure.ref,
+      )
     if (targets.length === 0) return
 
     if (previousDeleted != null) {
-      const resetQueries = this.#buildDeletedSelectionQueriesFromSnapshot(previousDeleted)
+      const resetQueries =
+        this.#buildDeletedSelectionQueriesFromSnapshot(previousDeleted)
       for (const query of resetQueries) {
         await this.#vm.plugin.managers.structure.component.applyTheme(
           {
@@ -1548,7 +1622,8 @@ export class VoraModel {
       }
     }
 
-    const nextQueries = this.#buildDeletedSelectionQueriesFromSnapshot(nextDeleted)
+    const nextQueries =
+      this.#buildDeletedSelectionQueriesFromSnapshot(nextDeleted)
     for (const query of nextQueries) {
       await this.#vm.plugin.managers.structure.component.applyTheme(
         {
@@ -1572,9 +1647,10 @@ export class VoraModel {
     themeSelectionQuery?: StructureSelectionQuery,
     resetSelectionQuery?: StructureSelectionQuery,
   ) {
-    const targets = this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
-      (structure) => structure.cell.transform.ref === this.structure.ref,
-    )
+    const targets =
+      this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
+        (structure) => structure.cell.transform.ref === this.structure.ref,
+      )
     if (targets.length === 0) return
 
     if (resetSelectionQuery != null) {
@@ -1607,7 +1683,11 @@ export class VoraModel {
     authSeqId: number,
     visible: boolean,
   ) {
-    const query = this.#buildSingleResidueSelectionQuery(entityType, chain, authSeqId)
+    const query = this.#buildSingleResidueSelectionQuery(
+      entityType,
+      chain,
+      authSeqId,
+    )
     if (query == null) return
 
     if (visible) {
@@ -1744,20 +1824,27 @@ export class VoraModel {
 
   async setTreeChainVisibility(chainId: string, visible: boolean) {
     const previousTreeVisibility = this.#serializeTreeVisibility()
-    const chain = this.#allChains().find((candidate) => candidate.chain === chainId)
+    const chain = this.#allChains().find(
+      (candidate) => candidate.chain === chainId,
+    )
     if (chain?.component == null) return
 
     chain.setSubtreeVisibility(visible)
 
     const nextTreeVisibility = this.#serializeTreeVisibility()
-    await this.#syncTreeHiddenResidueMask(previousTreeVisibility, nextTreeVisibility)
+    await this.#syncTreeHiddenResidueMask(
+      previousTreeVisibility,
+      nextTreeVisibility,
+    )
     this.#vm.managers.structure.changed.next({ reason: 'structure' })
     this.#vm.plugin.canvas3d?.requestDraw()
   }
 
   async setTreeEntityVisibility(entityType: string, visible: boolean) {
     const previousTreeVisibility = this.#serializeTreeVisibility()
-    const entity = this.#allEntities.find((candidate) => candidate.type === entityType)
+    const entity = this.#allEntities.find(
+      (candidate) => candidate.type === entityType,
+    )
     if (entity == null) return
 
     for (const chain of entity.chains.values()) {
@@ -1766,7 +1853,10 @@ export class VoraModel {
     }
 
     const nextTreeVisibility = this.#serializeTreeVisibility()
-    await this.#syncTreeHiddenResidueMask(previousTreeVisibility, nextTreeVisibility)
+    await this.#syncTreeHiddenResidueMask(
+      previousTreeVisibility,
+      nextTreeVisibility,
+    )
     this.#vm.managers.structure.changed.next({ reason: 'structure' })
     this.#vm.plugin.canvas3d?.requestDraw()
   }
@@ -1847,8 +1937,6 @@ export class VoraModel {
     // @ts-expect-error Awaited initialized
     this.structure = structure
 
-    // const quality: RenderingQuality = 'highest'
-
     const structureCell = StateObjectRef.resolveAndCheck(
       this.#vm.plugin.state.data,
       structure,
@@ -1903,22 +1991,6 @@ export class VoraModel {
       // @ts-expect-error Awaited initialized
       this.water = water
     })
-
-    const proteinChainCount = this.protein.chains.size
-    const proteinResidueCount = this.protein.chains
-      .values()
-      .toArray()
-      .reduce(
-        (sum, chain) => sum + (chain.residueCount ?? chain.residues.length),
-        0,
-      )
-    const atomCountAfterEntity =
-      this.model.data?.atomicHierarchy.atoms._rowCount ?? 0
-    this.metadata.largeStructureAuto =
-      proteinResidueCount >=
-        VoraModel.LARGE_STRUCTURE_PROTEIN_RESIDUE_THRESHOLD ||
-      proteinChainCount >= VoraModel.LARGE_STRUCTURE_PROTEIN_CHAIN_THRESHOLD ||
-      atomCountAfterEntity >= VoraModel.LARGE_STRUCTURE_ATOM_THRESHOLD
   }
 
   #subscriptions = new Set<Subscription>()
@@ -2212,7 +2284,9 @@ export class VoraModel {
     if (residues.length === 0) return
 
     const targetResiduesByChain = this.#toResiduesByChainMap(residues)
-    const shouldApplyToGroup = (group: GroupedReprGroup | GroupedStickGroup) => {
+    const shouldApplyToGroup = (
+      group: GroupedReprGroup | GroupedStickGroup,
+    ) => {
       for (const [chain, authSeqIds] of group.residuesByChain.entries()) {
         const targetIds = targetResiduesByChain.get(chain)
         if (targetIds == null) continue
@@ -2225,14 +2299,16 @@ export class VoraModel {
 
     const applyToRepr = (update: StateBuilder.Root, repr?: Representation) => {
       if (repr?.cell == null) return
-      update.to(repr.cell).update(
-        StateTransforms.Representation.StructureRepresentation3D,
-        (old) => {
-          const typeParams = old.type.params as Record<string, unknown>
-          typeParams.ignoreHydrogens = options.ignoreHydrogens
-          typeParams.ignoreHydrogensVariant = options.ignoreHydrogensVariant
-        },
-      )
+      update
+        .to(repr.cell)
+        .update(
+          StateTransforms.Representation.StructureRepresentation3D,
+          (old) => {
+            const typeParams = old.type.params as Record<string, unknown>
+            typeParams.ignoreHydrogens = options.ignoreHydrogens
+            typeParams.ignoreHydrogensVariant = options.ignoreHydrogensVariant
+          },
+        )
     }
 
     await this.#vm.managers.camera.updateOnPaused((update) => {
@@ -2248,7 +2324,9 @@ export class VoraModel {
         if (!shouldApplyToGroup(group)) continue
         applyToRepr(update, group.repr)
       }
-      for (const group of Array.from(this.#groupedStickGroups?.values() ?? []).flat()) {
+      for (const group of Array.from(
+        this.#groupedStickGroups?.values() ?? [],
+      ).flat()) {
         if (!shouldApplyToGroup(group)) continue
         applyToRepr(update, group.repr)
       }
@@ -2677,10 +2755,9 @@ export class VoraModel {
 
     const grouped = this.#filterDeletedFromGroupedResidues(
       new Map<string, number[]>(
-      Array.from(group.residuesByChain.entries()).map(([chain, authSeqIds]) => [
-        chain,
-        Array.from(authSeqIds),
-      ]),
+        Array.from(group.residuesByChain.entries()).map(
+          ([chain, authSeqIds]) => [chain, Array.from(authSeqIds)],
+        ),
       ),
     )
     if (grouped.size === 0) return
@@ -2751,10 +2828,9 @@ export class VoraModel {
 
     const grouped = this.#filterDeletedFromGroupedResidues(
       new Map<string, number[]>(
-      Array.from(group.residuesByChain.entries()).map(([chain, authSeqIds]) => [
-        chain,
-        Array.from(authSeqIds),
-      ]),
+        Array.from(group.residuesByChain.entries()).map(
+          ([chain, authSeqIds]) => [chain, Array.from(authSeqIds)],
+        ),
       ),
     )
     if (grouped.size === 0) return
@@ -2815,10 +2891,9 @@ export class VoraModel {
 
     const grouped = this.#filterDeletedFromGroupedResidues(
       new Map<string, number[]>(
-      Array.from(group.residuesByChain.entries()).map(([chain, authSeqIds]) => [
-        chain,
-        Array.from(authSeqIds),
-      ]),
+        Array.from(group.residuesByChain.entries()).map(
+          ([chain, authSeqIds]) => [chain, Array.from(authSeqIds)],
+        ),
       ),
     )
     if (grouped.size === 0) return
@@ -2879,10 +2954,9 @@ export class VoraModel {
 
     const grouped = this.#filterDeletedFromGroupedResidues(
       new Map<string, number[]>(
-      Array.from(group.residuesByChain.entries()).map(([chain, authSeqIds]) => [
-        chain,
-        Array.from(authSeqIds),
-      ]),
+        Array.from(group.residuesByChain.entries()).map(
+          ([chain, authSeqIds]) => [chain, Array.from(authSeqIds)],
+        ),
       ),
     )
     if (grouped.size === 0) return
@@ -2946,10 +3020,9 @@ export class VoraModel {
 
     const grouped = this.#filterDeletedFromGroupedResidues(
       new Map<string, number[]>(
-      Array.from(group.residuesByChain.entries()).map(([chain, authSeqIds]) => [
-        chain,
-        Array.from(authSeqIds),
-      ]),
+        Array.from(group.residuesByChain.entries()).map(
+          ([chain, authSeqIds]) => [chain, Array.from(authSeqIds)],
+        ),
       ),
     )
     if (grouped.size === 0) return
@@ -3156,10 +3229,15 @@ export class VoraModel {
   ): VoraModelGroupedResiduesSnapshot {
     return Object.fromEntries(
       Array.from(grouped.entries())
-        .map(([chain, authSeqIds]) => [
-          chain,
-          this.#encodeResidueIdRanges(Array.from(authSeqIds).sort((a, b) => a - b)),
-        ] as const)
+        .map(
+          ([chain, authSeqIds]) =>
+            [
+              chain,
+              this.#encodeResidueIdRanges(
+                Array.from(authSeqIds).sort((a, b) => a - b),
+              ),
+            ] as const,
+        )
         .sort(([a], [b]) => a.localeCompare(b)),
     )
   }
@@ -3225,7 +3303,9 @@ export class VoraModel {
       .concat(
         Array.from(grouped.values()).map((state) => ({
           scope: 'partial' as const,
-          residuesByChain: this.#serializeResiduesByChainMap(state.residuesByChain),
+          residuesByChain: this.#serializeResiduesByChainMap(
+            state.residuesByChain,
+          ),
           colorHex: state.colorHex,
           carbonOnly: state.carbonOnly,
         })),
@@ -3235,14 +3315,19 @@ export class VoraModel {
       )
   }
 
-  #entityVisibilityKey(entity: typeof this.protein | typeof this.nucleic | typeof this.ligand | typeof this.lipid | typeof this.ion | typeof this.water) {
+  #entityVisibilityKey(
+    entity:
+      | typeof this.protein
+      | typeof this.nucleic
+      | typeof this.ligand
+      | typeof this.lipid
+      | typeof this.ion
+      | typeof this.water,
+  ) {
     return entity.type
   }
 
-  #chainVisibilityKey(
-    entityType: string,
-    chainId: string,
-  ) {
+  #chainVisibilityKey(entityType: string, chainId: string) {
     return `${entityType}:${chainId}`
   }
 
@@ -3267,9 +3352,7 @@ export class VoraModel {
 
       for (const chain of entity.chains.values()) {
         if (chain.component?.cell?.state.isHidden) {
-          hiddenChains.push(
-            this.#chainVisibilityKey(entity.type, chain.chain),
-          )
+          hiddenChains.push(this.#chainVisibilityKey(entity.type, chain.chain))
           continue
         }
 
@@ -3351,8 +3434,9 @@ export class VoraModel {
       if (!Number.isFinite(authSeqId)) continue
       if (
         this.#polymerCartoonAllVisibleState != null &&
-        this.#polymerCartoonColorStateKey(this.#polymerCartoonAllVisibleState) ===
-          this.#polymerCartoonColorStateKey(state)
+        this.#polymerCartoonColorStateKey(
+          this.#polymerCartoonAllVisibleState,
+        ) === this.#polymerCartoonColorStateKey(state)
       ) {
         continue
       }
@@ -3375,12 +3459,16 @@ export class VoraModel {
               scope: 'partial',
               mode: 'manual',
               colorHex: group.state.colorHex,
-              residuesByChain: this.#serializeResiduesByChainMap(group.residuesByChain),
+              residuesByChain: this.#serializeResiduesByChainMap(
+                group.residuesByChain,
+              ),
             }
           : {
               scope: 'partial',
               mode: 'secondary',
-              residuesByChain: this.#serializeResiduesByChainMap(group.residuesByChain),
+              residuesByChain: this.#serializeResiduesByChainMap(
+                group.residuesByChain,
+              ),
             },
       )
     }
@@ -3551,8 +3639,12 @@ export class VoraModel {
   async #applyAtomColorSnapshot(
     atomColors: VoraModelSessionSnapshot['atomColors'],
   ) {
-    const allVisibleState = atomColors.find((group) => group.scope === 'all-visible')
-    const partialGroups = atomColors.filter((group) => group.scope === 'partial')
+    const allVisibleState = atomColors.find(
+      (group) => group.scope === 'all-visible',
+    )
+    const partialGroups = atomColors.filter(
+      (group) => group.scope === 'partial',
+    )
     const currentHasPartialOverrides = this.#atomColorStates.size > 0
     const targetHasPartialOverrides = partialGroups.length > 0
     const targetStates = new Map<
@@ -3653,9 +3745,10 @@ export class VoraModel {
           mode: 'reset'
         },
   ) {
-    const targets = this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
-      (structure) => structure.cell.transform.ref === this.structure.ref,
-    )
+    const targets =
+      this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
+        (structure) => structure.cell.transform.ref === this.structure.ref,
+      )
     if (targets.length === 0) return
 
     const chunks = this.#chunkGroupedResiduesSnapshot(grouped)
@@ -3711,9 +3804,10 @@ export class VoraModel {
           mode: 'reset'
         },
   ) {
-    const targets = this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
-      (structure) => structure.cell.transform.ref === this.structure.ref,
-    )
+    const targets =
+      this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
+        (structure) => structure.cell.transform.ref === this.structure.ref,
+      )
     if (targets.length === 0) return
 
     await this.#vm.plugin.managers.structure.component.applyTheme(
@@ -3728,9 +3822,10 @@ export class VoraModel {
                 },
               },
         representations: ['line', 'ball-and-stick', 'spacefill'],
-        selection: theme.mode === 'color' && theme.carbonOnly
-          ? VoraStructureSelectionQueries.Carbon
-          : StructureSelectionQueries.all,
+        selection:
+          theme.mode === 'color' && theme.carbonOnly
+            ? VoraStructureSelectionQueries.Carbon
+            : StructureSelectionQueries.all,
       },
       targets,
     )
@@ -3747,9 +3842,10 @@ export class VoraModel {
           mode: 'reset'
         },
   ) {
-    const targets = this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
-      (structure) => structure.cell.transform.ref === this.structure.ref,
-    )
+    const targets =
+      this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
+        (structure) => structure.cell.transform.ref === this.structure.ref,
+      )
     if (targets.length === 0) return
 
     const chunks = this.#chunkGroupedResiduesSnapshot(grouped)
@@ -3795,9 +3891,10 @@ export class VoraModel {
           mode: 'reset'
         },
   ) {
-    const targets = this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
-      (structure) => structure.cell.transform.ref === this.structure.ref,
-    )
+    const targets =
+      this.#vm.plugin.managers.structure.hierarchy.current.structures.filter(
+        (structure) => structure.cell.transform.ref === this.structure.ref,
+      )
     if (targets.length === 0) return
 
     await this.#vm.plugin.managers.structure.component.applyTheme(
@@ -3829,13 +3926,13 @@ export class VoraModel {
       mode: 'reset',
     })
 
-    const targets = this.#allPolymerResidues()
-      .filter((residue) =>
-        residues.some(
-          (target) =>
-            target.chain === residue.chain && target.authSeqId === residue.authSeqId,
-        ),
-      )
+    const targets = this.#allPolymerResidues().filter((residue) =>
+      residues.some(
+        (target) =>
+          target.chain === residue.chain &&
+          target.authSeqId === residue.authSeqId,
+      ),
+    )
     if (targets.length === 0) return
 
     await new Promise<void>((resolve) => {
@@ -3845,10 +3942,14 @@ export class VoraModel {
             const cartoonResidue =
               this.protein.chains
                 .get(residue.chain)
-                ?.residues.find((r) => r.residue.authSeqId === residue.authSeqId) ??
+                ?.residues.find(
+                  (r) => r.residue.authSeqId === residue.authSeqId,
+                ) ??
               this.nucleic.chains
                 .get(residue.chain)
-                ?.residues.find((r) => r.residue.authSeqId === residue.authSeqId)
+                ?.residues.find(
+                  (r) => r.residue.authSeqId === residue.authSeqId,
+                )
             cartoonResidue?.buildCartoonSecondaryStructureRepr(update)
           }
         },
@@ -3871,10 +3972,14 @@ export class VoraModel {
             const cartoonResidue =
               this.protein.chains
                 .get(residue.chain)
-                ?.residues.find((r) => r.residue.authSeqId === residue.authSeqId) ??
+                ?.residues.find(
+                  (r) => r.residue.authSeqId === residue.authSeqId,
+                ) ??
               this.nucleic.chains
                 .get(residue.chain)
-                ?.residues.find((r) => r.residue.authSeqId === residue.authSeqId)
+                ?.residues.find(
+                  (r) => r.residue.authSeqId === residue.authSeqId,
+                )
             cartoonResidue?.buildCartoonSecondaryStructureRepr(update)
           }
         },
@@ -3899,7 +4004,15 @@ export class VoraModel {
     treeVisibility: VoraModelSessionSnapshot['treeVisibility'],
     entities: readonly {
       type: string
-      chains: Map<string, { chain: string; component?: Component; residues: any[]; setSubtreeVisibility: (visible: boolean) => void }>
+      chains: Map<
+        string,
+        {
+          chain: string
+          component?: Component
+          residues: any[]
+          setSubtreeVisibility: (visible: boolean) => void
+        }
+      >
     }[],
   ) {
     const hiddenEntities = new Set(treeVisibility.hiddenEntities)
@@ -3929,7 +4042,10 @@ export class VoraModel {
       }
     }
 
-    await this.#syncTreeHiddenResidueMask(previousTreeVisibility, treeVisibility)
+    await this.#syncTreeHiddenResidueMask(
+      previousTreeVisibility,
+      treeVisibility,
+    )
   }
 
   async #yieldToBrowser() {
@@ -3959,9 +4075,10 @@ export class VoraModel {
 
         if (sliced.length > 0) {
           const existing = current[chain]
-          const merged = existing == null
-            ? sliced
-            : this.#decodeResidueIdRanges(existing).concat(sliced)
+          const merged =
+            existing == null
+              ? sliced
+              : this.#decodeResidueIdRanges(existing).concat(sliced)
           current[chain] = this.#encodeResidueIdRanges(merged)
           currentCount += sliced.length
         }
@@ -4094,7 +4211,10 @@ export class VoraModel {
     const previousResidues = this.#countDeletedResiduesSnapshot(previous)
     const nextResidues = this.#countDeletedResiduesSnapshot(next)
     const deltaResidues = Math.abs(nextResidues - previousResidues)
-    return deltaResidues > 0 && deltaResidues <= VoraModel.GROUPED_REPR_SYNC_RESIDUE_LIMIT
+    return (
+      deltaResidues > 0 &&
+      deltaResidues <= VoraModel.GROUPED_REPR_SYNC_RESIDUE_LIMIT
+    )
   }
 
   #labelsSnapshotKey(snapshot: VoraModelSessionSnapshot['labels']) {
@@ -4169,141 +4289,50 @@ export class VoraModel {
     ].join('||')
   }
 
-  buildDefaultRepr(reprs: StateBuilder.Root) {
-    for (const buildStep of this.getDefaultReprBuildSteps()) {
-      buildStep(reprs)
+  buildDefaultRepr(reprs: StateBuilder.Root, opts?: BuildDefaultReprOptions) {
+    // Canvas FPS에 직접적인 영향을 주는 부분.
+    // Residue 단위로 repr을 build 하면, 렌더링해야할 객체가 많아져서 FPS가 떨어짐.
+    for (const entity of [
+      this.protein,
+      this.ligand,
+      this.ion,
+      this.water,
+      this.nucleic,
+      this.lipid,
+    ]) {
+      entity.buildDefaultRepr(reprs, opts)
     }
   }
 
-  async rebuildDefaultRepr() {
-    const hasSchduler = 'scheduler' in window
-    const steps = this.getDefaultReprBuildSteps()
-    const commitSize = this.defaultReprCommitSize
-
-    for (let i = 0; i < steps.length; i += commitSize) {
-      const reprs = this.#vm.plugin.build()
-      const batch = steps.slice(i, i + commitSize)
-      for (const step of batch) step(reprs)
-
-      await reprs.commit()
-
-      if (hasSchduler) {
-        // @ts-expect-error ts has no type about scheduler
-        await window.scheduler.yield()
-      }
-    }
+  async rebuildDefaultRepr(opts?: BuildDefaultReprOptions) {
+    const reprs = this.#vm.plugin.build()
+    this.buildDefaultRepr(reprs, opts)
+    await reprs.commit()
 
     // rebuildDefaultRepr 은 entry.color 기반으로 repr 을 재생성하므로
     // 이전에 사용자가 적용한 색상/secondary 상태를 다시 덮어써야 한다.
     await this.#reapplyPolymerCartoonColorState()
+    await this.#reapplyAtomColorState()
   }
 
   async #reapplyPolymerCartoonColorState() {
-    if (this.#polymerCartoonAllVisibleState == null && this.#polymerCartoonStates.size === 0) return
+    if (
+      this.#polymerCartoonAllVisibleState == null &&
+      this.#polymerCartoonStates.size === 0
+    )
+      return
     const snapshot = this.#serializePolymerCartoonColorStates()
     await this.#applyPolymerCartoonColorSnapshot(snapshot)
   }
 
   async #reapplyAtomColorState() {
-    if (this.#atomColorAllVisibleState == null && this.#atomColorStates.size === 0) return
+    if (
+      this.#atomColorAllVisibleState == null &&
+      this.#atomColorStates.size === 0
+    )
+      return
     const snapshot = this.#serializeAtomColorStates()
     await this.#applyAtomColorSnapshot(snapshot)
-  }
-
-  get defaultReprCommitSize() {
-    const residueCount = this.protein.chains
-      .values()
-      .toArray()
-      .reduce(
-        (sum, chain) => sum + (chain.residueCount ?? chain.residues.length),
-        0,
-      )
-    return residueCount >= 100000 ? 1 : 8
-  }
-
-  getDefaultReprBuildSteps() {
-    const buildSteps = [] as ((reprs: StateBuilder.Root) => void)[]
-    const chainOnlyLargeMode =
-      this.metadata.largeStructureAuto &&
-      this.#vm.managers.structure.chainOnlyMode.value
-
-    if (chainOnlyLargeMode) {
-      // 대형(chain-only) 모드에서는 엔티티 그룹 컴포넌트가 여러 체인을 묶고 있어
-      // 삭제된 체인이 다시 그려질 수 있으므로 체인 컴포넌트 기준으로 빌드한다.
-      this.protein.chains.forEach((chain) => {
-        if (this.isChainDeleted(chain.chain)) return
-        const seed = chain.residues.find(
-          (residue) => !this.isResidueDeleted(residue.residue),
-        )
-        if (!seed) return
-        buildSteps.push((reprs) => seed.buildDefaultReprOn(reprs, chain.component))
-      })
-
-      this.nucleic.chains.forEach((chain) => {
-        if (this.isChainDeleted(chain.chain)) return
-        const seed = chain.residues.find(
-          (residue) => !this.isResidueDeleted(residue.residue),
-        )
-        if (!seed) return
-        buildSteps.push((reprs) => seed.buildDefaultReprOn(reprs, chain.component))
-      })
-    } else {
-      // Build default cartoon at chain level.
-      this.protein.chains.forEach((c) => {
-        if (this.isChainDeleted(c.chain)) return
-        const seed = c.residues.find((residue) => !this.isResidueDeleted(residue.residue))
-        if (!seed) return
-
-        const targets = c.defaultReprComponents ?? [c.component]
-        for (const target of targets) {
-          buildSteps.push((reprs) => seed.buildDefaultReprOn(reprs, target))
-        }
-      })
-
-      this.nucleic.chains.forEach((c) => {
-        if (this.isChainDeleted(c.chain)) return
-        const seed = c.residues.find((residue) => !this.isResidueDeleted(residue.residue))
-        if (!seed) return
-
-        const targets = c.defaultReprComponents ?? [c.component]
-        for (const target of targets) {
-          buildSteps.push((reprs) => seed.buildDefaultReprOn(reprs, target))
-        }
-      })
-    }
-
-    this.ligand.chains.forEach((c) =>
-      c.residues.forEach((r) =>
-        this.isResidueDeleted(r.residue)
-          ? undefined
-          : buildSteps.push((reprs) => r.buildDefaultRepr(reprs)),
-      ),
-    )
-
-    this.lipid.chains.forEach((c) =>
-      c.residues.forEach((r) =>
-        this.isResidueDeleted(r.residue)
-          ? undefined
-          : buildSteps.push((reprs) => r.buildDefaultRepr(reprs)),
-      ),
-    )
-    this.ion.chains.forEach((c) =>
-      c.residues.forEach((r) =>
-        this.isResidueDeleted(r.residue)
-          ? undefined
-          : buildSteps.push((reprs) => r.buildDefaultRepr(reprs)),
-      ),
-    )
-
-    this.water.chains.forEach((c) =>
-      c.residues.forEach((r) =>
-        this.isResidueDeleted(r.residue)
-          ? undefined
-          : buildSteps.push((reprs) => r.buildDefaultRepr(reprs)),
-      ),
-    )
-
-    return buildSteps
   }
 
   _refreshSelection() {
