@@ -51,9 +51,9 @@ export const VoraMolstarSpec: PluginSpec = {
         name: 'on',
         params: {
           minDistanceFactor: 0, // default 0, same as default
-          minDistancePadding: 0, // default 5
+          minDistancePadding: 5, // default 5
           maxDistanceFactor: 10, // default 10, same as default
-          maxDistanceMin: Number.POSITIVE_INFINITY, // default 20
+          maxDistanceMin: 20, // default 20
         },
       },
     },

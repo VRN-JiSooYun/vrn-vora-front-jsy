@@ -6,6 +6,10 @@ import { ParamDefinition as PD } from 'molstar/lib/mol-util/param-definition'
 import { BehaviorSubject } from 'rxjs'
 import { VoraMolstar } from '../VoraMolstar'
 import { VoraMolstarSpec } from '../VoraMolstarSpec'
+import {
+  getVoraCanvasPreset,
+  type VoraCanvasPresetName,
+} from './VoraCanvasPreset'
 
 export class VoraSettingManager {
   readonly vm: VoraMolstar
@@ -44,34 +48,64 @@ export class VoraSettingManager {
 
   // chek VoraMolstarSpec.config
   readonly pixelScale = new BehaviorSubject<number>(1)
+  readonly pickScale = new BehaviorSubject<number>(0.25)
+  readonly resolutionMode = new BehaviorSubject<'auto' | 'scaled' | 'native'>(
+    'auto',
+  )
+  readonly transparencyMode = new BehaviorSubject<
+    'blended' | 'wboit' | 'dpoit'
+  >('wboit')
+
+  readonly postprocessingEnabled = new BehaviorSubject<boolean>(true)
+  readonly antialiasingEnabled = new BehaviorSubject<boolean>(false)
+  readonly sharpeningEnabled = new BehaviorSubject<boolean>(false)
+  readonly bloomEnabled = new BehaviorSubject<boolean>(false)
+  readonly cameraFogEnabled = new BehaviorSubject<boolean>(false)
+  readonly dpoitIterations = new BehaviorSubject<number>(3)
+  readonly pickPadding = new BehaviorSubject<number>(10)
+  readonly multiSampleMode = new BehaviorSubject<string>('off')
+  readonly multiSampleSampleLevel = new BehaviorSubject<number>(0)
+  readonly multiSampleReduceFlicker = new BehaviorSubject<boolean>(false)
+  readonly multiSampleReuseOcclusion = new BehaviorSubject<boolean>(false)
+  readonly hiZEnabled = new BehaviorSubject<boolean>(false)
+  readonly illuminationEnabled = new BehaviorSubject<boolean>(false)
 
   constructor(vm: VoraMolstar) {
     this.vm = vm
 
     this.#plugin.events.canvas3d.settingsUpdated.subscribe(() => {
-      this.backgroundColor.next(
-        this.#plugin.canvas3d!.props.renderer.backgroundColor,
-      )
-      this.cameraMode.next(this.#plugin.canvas3d!.props.camera.mode)
-      this.occlusion.next(
-        this.#plugin.canvas3d!.props.postprocessing.occlusion.name,
-      )
-      this.shadow.next(this.#plugin.canvas3d!.props.postprocessing.shadow.name)
-      this.outline.next(
-        this.#plugin.canvas3d!.props.postprocessing.outline.name,
-      )
-      this.depthOfField.next(
-        this.#plugin.canvas3d!.props.postprocessing.dof.name,
-      )
+      const props = this.#plugin.canvas3d!.props
+      const pp = props.postprocessing
+      this.backgroundColor.next(props.renderer.backgroundColor)
+      this.cameraMode.next(props.camera.mode)
+      this.occlusion.next(pp.occlusion.name)
+      this.shadow.next(pp.shadow.name)
+      this.outline.next(pp.outline.name)
+      this.depthOfField.next(pp.dof.name)
+      this.postprocessingEnabled.next(pp.enabled)
+      this.antialiasingEnabled.next(pp.antialiasing.name !== 'off')
+      this.sharpeningEnabled.next(pp.sharpening.name !== 'off')
+      this.bloomEnabled.next(pp.bloom.name !== 'off')
+      this.cameraFogEnabled.next(props.cameraFog.name === 'on')
+      this.dpoitIterations.next(props.dpoitIterations)
+      this.pickPadding.next(props.pickPadding)
+      this.multiSampleMode.next(props.multiSample.mode)
+      this.multiSampleSampleLevel.next(props.multiSample.sampleLevel)
+      this.multiSampleReduceFlicker.next(props.multiSample.reduceFlicker)
+      this.multiSampleReuseOcclusion.next(props.multiSample.reuseOcclusion)
+      this.hiZEnabled.next(props.hiZ.enabled)
+      this.illuminationEnabled.next(props.illumination.enabled)
 
-      this.cameraAxisVisible.next(
-        this.#plugin.canvas3d!.props.camera.helper.axes.name,
-      )
+      this.cameraAxisVisible.next(props.camera.helper.axes.name)
     })
 
     this.#plugin.canvas3dInitialized.then(() => {
       this.#plugin.canvas3dContext!.changed!.subscribe(() => {
-        this.pixelScale.next(this.#plugin.canvas3dContext!.props.pixelScale)
+        const context = this.#plugin.canvas3dContext!.props
+        this.pixelScale.next(context.pixelScale)
+        this.pickScale.next(context.pickScale)
+        this.resolutionMode.next(context.resolutionMode)
+        this.transparencyMode.next(context.transparency)
       })
     })
   }
@@ -151,11 +185,13 @@ export class VoraSettingManager {
     const occlusion = enable
       ? VoraMolstarSpec.canvas3d!.postprocessing!.occlusion!
       : ({ name: 'off', params: {} } as const)
+    const currentPostprocessing = this.#plugin.canvas3d!.props.postprocessing
 
     this.#plugin.commands.dispatch(PluginCommands.Canvas3D.SetSettings, {
       settings: {
         postprocessing: {
-          ...this.#plugin.canvas3d!.props.postprocessing,
+          ...currentPostprocessing,
+          enabled: enable ? true : currentPostprocessing.enabled,
           occlusion,
         },
       },
@@ -177,10 +213,12 @@ export class VoraSettingManager {
           params: {},
         } as const)
 
+    const currentPostprocessing = this.#plugin.canvas3d!.props.postprocessing
     this.#plugin.commands.dispatch(PluginCommands.Canvas3D.SetSettings, {
       settings: {
         postprocessing: {
-          ...this.#plugin.canvas3d!.props.postprocessing,
+          ...currentPostprocessing,
+          enabled: enable ? true : currentPostprocessing.enabled,
           shadow,
         },
       },
@@ -203,10 +241,12 @@ export class VoraSettingManager {
           params: {},
         } as const)
 
+    const currentPostprocessing = this.#plugin.canvas3d!.props.postprocessing
     this.#plugin.commands.dispatch(PluginCommands.Canvas3D.SetSettings, {
       settings: {
         postprocessing: {
-          ...this.#plugin.canvas3d!.props.postprocessing,
+          ...currentPostprocessing,
+          enabled: enable ? true : currentPostprocessing.enabled,
           outline,
         },
       },
@@ -231,10 +271,12 @@ export class VoraSettingManager {
           params: {},
         } as const)
 
+    const currentPostprocessing = this.#plugin.canvas3d!.props.postprocessing
     this.#plugin.commands.dispatch(PluginCommands.Canvas3D.SetSettings, {
       settings: {
         postprocessing: {
-          ...this.#plugin.canvas3d!.props.postprocessing,
+          ...currentPostprocessing,
+          enabled: enable ? true : currentPostprocessing.enabled,
           dof,
         },
       },
@@ -301,6 +343,173 @@ export class VoraSettingManager {
     })
   }
 
+  setResolutionMode(mode: 'auto' | 'scaled' | 'native') {
+    this.#plugin.canvas3dContext!.setProps({
+      resolutionMode: mode,
+    })
+  }
+
+  setPostprocessingEnabled(enabled: boolean) {
+    this.#plugin.canvas3d!.setProps({
+      postprocessing: {
+        ...this.#plugin.canvas3d!.props.postprocessing,
+        enabled,
+      },
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setAntialiasingEnabled(enabled: boolean) {
+    const pp = this.#plugin.canvas3d!.props.postprocessing
+    const defaults = PD.getDefaultValues(PostprocessingParams)
+    const antialiasing = enabled
+      ? pp.antialiasing.name !== 'off'
+        ? pp.antialiasing
+        : defaults.antialiasing
+      : ({ name: 'off', params: {} } as const)
+
+    this.#plugin.canvas3d!.setProps({
+      postprocessing: {
+        ...pp,
+        enabled: enabled ? true : pp.enabled,
+        antialiasing,
+      },
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setSharpeningEnabled(enabled: boolean) {
+    const pp = this.#plugin.canvas3d!.props.postprocessing
+    const defaults = PD.getDefaultValues(PostprocessingParams)
+    const sharpening = enabled
+      ? pp.sharpening.name !== 'off'
+        ? pp.sharpening
+        : defaults.sharpening
+      : ({ name: 'off', params: {} } as const)
+
+    this.#plugin.canvas3d!.setProps({
+      postprocessing: {
+        ...pp,
+        enabled: enabled ? true : pp.enabled,
+        sharpening,
+      },
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setBloomEnabled(enabled: boolean) {
+    const pp = this.#plugin.canvas3d!.props.postprocessing
+    const defaults = PD.getDefaultValues(PostprocessingParams)
+    const bloom = enabled
+      ? pp.bloom.name !== 'off'
+        ? pp.bloom
+        : defaults.bloom
+      : ({ name: 'off', params: {} } as const)
+
+    this.#plugin.canvas3d!.setProps({
+      postprocessing: {
+        ...pp,
+        enabled: enabled ? true : pp.enabled,
+        bloom,
+      },
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setCameraFogEnabled(enabled: boolean) {
+    const current = this.#plugin.canvas3d!.props.cameraFog
+    const cameraFog = enabled
+      ? current.name === 'on'
+        ? current
+        : ({
+            name: 'on',
+            params: {
+              intensity: 15,
+            },
+          } as const)
+      : ({
+          name: 'off',
+          params: {},
+        } as const)
+
+    this.#plugin.canvas3d!.setProps({ cameraFog })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setDpoitIterations(value: number) {
+    this.#plugin.canvas3d!.setProps({
+      dpoitIterations: Math.max(0, Math.round(value)),
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setPickPadding(value: number) {
+    this.#plugin.canvas3d!.setProps({
+      pickPadding: Math.max(0, Math.round(value)),
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setMultiSampleMode(mode: string) {
+    this.#plugin.canvas3d!.setProps({
+      multiSample: {
+        ...this.#plugin.canvas3d!.props.multiSample,
+        mode,
+      },
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setMultiSampleSampleLevel(value: number) {
+    this.#plugin.canvas3d!.setProps({
+      multiSample: {
+        ...this.#plugin.canvas3d!.props.multiSample,
+        sampleLevel: Math.max(0, Math.round(value)),
+      },
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setMultiSampleReduceFlicker(enabled: boolean) {
+    this.#plugin.canvas3d!.setProps({
+      multiSample: {
+        ...this.#plugin.canvas3d!.props.multiSample,
+        reduceFlicker: enabled,
+      },
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setMultiSampleReuseOcclusion(enabled: boolean) {
+    this.#plugin.canvas3d!.setProps({
+      multiSample: {
+        ...this.#plugin.canvas3d!.props.multiSample,
+        reuseOcclusion: enabled,
+      },
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setHiZEnabled(enabled: boolean) {
+    this.#plugin.canvas3d!.setProps({
+      hiZ: {
+        ...this.#plugin.canvas3d!.props.hiZ,
+        enabled,
+      },
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
+  setIlluminationEnabled(enabled: boolean) {
+    this.#plugin.canvas3d!.setProps({
+      illumination: {
+        ...this.#plugin.canvas3d!.props.illumination,
+        enabled,
+      },
+    })
+    this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+  }
+
   /**
    * Selects the transparency rendering method.
    *
@@ -330,6 +539,24 @@ export class VoraSettingManager {
     })
   }
 
+  setCanvasPreset(name: VoraCanvasPresetName) {
+    const preset = getVoraCanvasPreset(name)
+    const context = {
+      ...preset.context,
+      ...(is_iOS() && preset.context.transparency === 'dpoit'
+        ? { transparency: 'wboit' as const }
+        : {}),
+    }
+    const canvasSettings = structuredClone(preset.canvas3d)
+
+    this.#plugin.canvas3dContext?.setProps(context)
+    this.#plugin.canvas3d?.setProps(canvasSettings)
+    // Canvas preset setProps can settle asynchronously; sync UI state on next frame.
+    requestAnimationFrame(() => {
+      this.#plugin.events.canvas3d.settingsUpdated.next(undefined)
+    })
+  }
+
   /**
    * @reference /molstar/src/mol-plugin-ui/structure/quick-styles.tsx line 130
    */
@@ -343,6 +570,7 @@ export class VoraSettingManager {
       const p = PD.getDefaultValues(PostprocessingParams)
       this.#plugin.canvas3d!.setProps({
         postprocessing: {
+          enabled: true,
           outline: p.outline,
           occlusion: p.occlusion,
           shadow: p.shadow,
@@ -357,6 +585,7 @@ export class VoraSettingManager {
       const pp = this.#plugin.canvas3d!.props.postprocessing
       this.#plugin.canvas3d!.setProps({
         postprocessing: {
+          enabled: true,
           outline: {
             name: 'on',
             params:
