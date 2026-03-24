@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { CustomIcon, IconifyIcon } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../../../voramolstar/store'
 import type { ProteinNucleicHiddenResidueKey } from '@vrn-vora-front/components-molstar'
+import { computedObservable } from '../../../utils/composable/rxjs'
 
 const props = defineProps<{ row: EntityRow }>()
 const vm$ = useVoraMolstar()
@@ -34,7 +35,10 @@ const icon = computed(() => {
   }
 })
 
-const visible = computed(() => props.row.entity.visible)
+const visible = computedObservable(
+  vm.managers.structure.changed,
+  () => props.row.entity.visible,
+)
 type ProteinNucleicResidueLike = {
   model: { structure: { ref: string } }
   residue: { chain: string; authSeqId: number }
@@ -56,6 +60,8 @@ async function nextVisibility() {
   await vm$.withSessionHistory(
     `트리 엔티티 ${nextVisible ? '표시' : '숨김'}`,
     async () => {
+      props.row.entity.setSubtreeVisibility(nextVisible)
+
       const residues: ProteinNucleicHiddenResidueKey[] = []
       for (const chain of props.row.entity.chains.values()) {
         for (const residue of chain.residues)
@@ -63,6 +69,12 @@ async function nextVisibility() {
       }
 
       const structureManager = vm.managers.structure
+      if (nextVisible) {
+        structureManager.removeChainHiddenResidues(residues)
+      } else {
+        structureManager.addChainHiddenResidues(residues)
+      }
+
       if (nextVisible) {
         structureManager.removeProteinNucleicTreeHiddenResidues(residues)
       } else {
@@ -83,6 +95,7 @@ async function nextVisibility() {
 
       await structureManager.reapplyAtomRepresentations()
       await structureManager.reapplyLabels()
+      vm.managers.structure.changed.next({ reason: 'ui' })
     },
     {
       modelRefs:

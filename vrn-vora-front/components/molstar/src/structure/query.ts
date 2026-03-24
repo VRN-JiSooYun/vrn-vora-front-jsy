@@ -44,10 +44,7 @@ export function inResidue(residue: Residue) {
   const label = `${residue.chain} ${residue.labelCompId} ${residue.authSeqId}`
 
   const expression = MS.struct.generator.atomGroups({
-    'chain-test': MS.core.rel.eq([
-      MS.struct.atomProperty.macromolecular.auth_asym_id(),
-      residue.chain,
-    ]),
+    'chain-test': specificChain(residue.chain),
     'residue-test': MS.core.rel.eq([
       MS.struct.atomProperty.macromolecular.auth_seq_id(),
       residue.authSeqId, // IMPORTANT

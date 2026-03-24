@@ -1,10 +1,18 @@
-import {
-  StructureElement,
-  StructureProperties,
-  type ElementIndex,
-  type Unit,
-} from 'molstar/lib/mol-model/structure'
+import { type ElementIndex, type Unit } from 'molstar/lib/mol-model/structure'
 import type { Component, Residue } from '../types'
+
+function normalizeChainId(chainId: string | undefined | null) {
+  const normalized = chainId?.trim()
+  if (
+    normalized == null ||
+    normalized.length === 0 ||
+    normalized === '.' ||
+    normalized === '?'
+  ) {
+    return undefined
+  }
+  return normalized
+}
 
 /**
  *
@@ -15,7 +23,8 @@ import type { Component, Residue } from '../types'
 export function getResidues(component: Component, chain: string): Residue[] {
   const structure = component.data!
   const model = structure.model
-  const loc = StructureElement.Location.create(structure)
+  const chains = model.atomicHierarchy.chains
+  const chainAtomSegments = model.atomicHierarchy.chainAtomSegments
 
   const all: Residue[] = []
   for (const unit of structure.units) {
@@ -24,12 +33,11 @@ export function getResidues(component: Component, chain: string): Residue[] {
       elements
         .values()
         .map((eIdx) => {
-          loc.unit = unit
-          loc.element = eIdx as ElementIndex
-
+          const chainIdx = chainAtomSegments.index[eIdx]
+          if (chainIdx == null) return undefined
           const chainId =
-            StructureProperties.chain.auth_asym_id(loc) ||
-            StructureProperties.chain.label_asym_id(loc)
+            normalizeChainId(chains.label_asym_id.value(chainIdx)) ??
+            normalizeChainId(chains.auth_asym_id.value(chainIdx))
           if (chainId !== chain) return undefined
 
           return {

@@ -159,6 +159,8 @@ export class VoraStructureManager {
   readonly #labelQueue = new PromiseQueue()
   // Atom representations have independent rebuild queue/state from label and cartoon groups.
   readonly #atomReprQueue = new PromiseQueue()
+  // Polymer gap toggle rebuild queue.
+  readonly #polymerGapQueue = new PromiseQueue()
   // Residues hidden by tree chain visibility (all entity types).
   readonly #chainHiddenResidues = new Map<string, ResidueReprKey>()
   // Hidden set controlled by Tree visibility interactions (protein/nucleic only).
@@ -176,7 +178,7 @@ export class VoraStructureManager {
   readonly #atomOverlayComponentRefs = new Map<string, string>()
   readonly #residueLabelResidues = new Map<string, LabelReprResidueKey>()
   readonly #atomLabelResidues = new Map<string, LabelReprResidueKey>()
-  // One overlay component per structure for each label level.
+  // One overlay component per entity for each label level.
   readonly #residueLabelOverlayComponentRefs = new Map<string, string>()
   readonly #atomLabelOverlayComponentRefs = new Map<string, string>()
   #lastAnySelection = false
@@ -342,6 +344,40 @@ export class VoraStructureManager {
     ).subscribe(() => {
       void this.reapplyProteinNucleicTransparency()
     })
+
+    this.showPolymerGap.pipe(distinctUntilChanged()).subscribe(() => {
+      void this.reapplyPolymerGap()
+    })
+  }
+
+  async reapplyPolymerGap() {
+    this.#polymerGapQueue.clear()
+    await this.#polymerGapQueue
+      .enqueue(async () => {
+        const models = this.getIncludedModels()
+        if (models.length === 0) return
+
+        for (const model of models) {
+          await model.rebuildDefaultRepr({
+            protein: { showPolymerGap: this.showPolymerGap.value },
+            nucleic: { showPolymerGap: this.showPolymerGap.value },
+          })
+        }
+
+        await this.reapplyProteinNucleicTransparency()
+        await this.reapplyAtomRepresentations()
+        await this.reapplyLabels()
+
+        for (const model of models) {
+          if (!model.hasDeletedTargets) continue
+          await model.reapplyDeletedMaskTheme()
+        }
+
+        this.changed.next({ reason: 'repr' })
+      })
+      .catch(() => {
+        // rejected by queue cleared
+      })
   }
 
   addProteinNucleicHiddenResidues(
@@ -467,7 +503,6 @@ export class VoraStructureManager {
 
           const grouped = new Map<string, ProteinNucleicHiddenResidueKey[]>()
           for (const residue of hiddenResidues.values()) {
-            4
             if (!structureByRef.has(residue.structureRef)) continue
 
             const bucket = grouped.get(residue.structureRef)
@@ -492,6 +527,12 @@ export class VoraStructureManager {
               [target],
             )
           }
+        }
+
+        // Transparency reset can unmask deleted targets; re-apply deleted mask.
+        for (const model of this.getIncludedModels()) {
+          if (!model.hasDeletedTargets) continue
+          await model.reapplyDeletedMaskTheme()
         }
 
         await this.interaction.clearInteractions().then(() => {
@@ -925,9 +966,26 @@ export class VoraStructureManager {
   removeLabels(residues: Iterable<ResidueReprKey>) {
     let changed = false
     for (const residue of residues) {
-      const key = residueReprKey(residue)
-      if (this.#residueLabelResidues.delete(key)) changed = true
-      if (this.#atomLabelResidues.delete(key)) changed = true
+      for (const [key, value] of this.#residueLabelResidues.entries()) {
+        if (
+          value.structureRef !== residue.structureRef ||
+          value.chainId !== residue.chainId ||
+          value.authSeqId !== residue.authSeqId
+        )
+          continue
+        this.#residueLabelResidues.delete(key)
+        changed = true
+      }
+      for (const [key, value] of this.#atomLabelResidues.entries()) {
+        if (
+          value.structureRef !== residue.structureRef ||
+          value.chainId !== residue.chainId ||
+          value.authSeqId !== residue.authSeqId
+        )
+          continue
+        this.#atomLabelResidues.delete(key)
+        changed = true
+      }
     }
     return changed
   }
@@ -991,14 +1049,33 @@ export class VoraStructureManager {
             structures.map((s) => [s.cell.transform.ref, s] as const),
           )
           const existingRefs = new Set(structureByRef.keys())
+          const entityByRef = new Map<string, Component>()
+          for (const entry of this.entries) {
+            for (const model of entry.models) {
+              for (const entity of model.allEntities) {
+                const component = entity.component
+                if (component == null) continue
+                if (!this.#plugin.state.data.cells.has(component.ref)) continue
+                entityByRef.set(component.ref, component)
+              }
+            }
+          }
 
-          // Keep state map clean when a structure was removed/reloaded.
+          // Keep state maps clean when structure/entity components changed.
           for (const [key, residue] of this.#residueLabelResidues.entries()) {
-            if (existingRefs.has(residue.structureRef)) continue
+            if (
+              existingRefs.has(residue.structureRef) &&
+              entityByRef.has(residue.entityRef)
+            )
+              continue
             this.#residueLabelResidues.delete(key)
           }
           for (const [key, residue] of this.#atomLabelResidues.entries()) {
-            if (existingRefs.has(residue.structureRef)) continue
+            if (
+              existingRefs.has(residue.structureRef) &&
+              entityByRef.has(residue.entityRef)
+            )
+              continue
             this.#atomLabelResidues.delete(key)
           }
 
@@ -1024,8 +1101,12 @@ export class VoraStructureManager {
           )
           const atomBuckets = groupLabelReprKeysByEntity(visibleAtomLabelKeys)
 
-          // Build one residue-label overlay per structure.
-          for (const [structureRef, residues] of residueBuckets.entries()) {
+          // Build one residue-label overlay per entity.
+          for (const [entityRef, residues] of residueBuckets.entries()) {
+            const structureRef = residues[0]?.structureRef
+            if (structureRef == null) continue
+            const targetEntity = entityByRef.get(entityRef)
+            if (!targetEntity) continue
             const targetStructure =
               structureByRef.get(structureRef)?.cell.obj?.data
             if (!targetStructure) continue
@@ -1033,7 +1114,7 @@ export class VoraStructureManager {
             if (!expression) continue
 
             const component = update
-              .to(structureRef)
+              .to(targetEntity.ref)
               .apply(StructureSelectionFromExpression, {
                 label: 'Vora Label Overlay Residue',
                 expression,
@@ -1047,14 +1128,15 @@ export class VoraStructureManager {
             )
             component.apply(StructureRepresentation3D, reprParams)
 
-            this.#residueLabelOverlayComponentRefs.set(
-              structureRef,
-              component.ref,
-            )
+            this.#residueLabelOverlayComponentRefs.set(entityRef, component.ref)
           }
 
-          // Build one atom-label overlay per structure.
-          for (const [structureRef, residues] of atomBuckets.entries()) {
+          // Build one atom-label overlay per entity.
+          for (const [entityRef, residues] of atomBuckets.entries()) {
+            const structureRef = residues[0]?.structureRef
+            if (structureRef == null) continue
+            const targetEntity = entityByRef.get(entityRef)
+            if (!targetEntity) continue
             const targetStructure =
               structureByRef.get(structureRef)?.cell.obj?.data
             if (!targetStructure) continue
@@ -1062,7 +1144,7 @@ export class VoraStructureManager {
             if (!expression) continue
 
             const component = update
-              .to(structureRef)
+              .to(targetEntity.ref)
               .apply(StructureSelectionFromExpression, {
                 label: 'Vora Label Overlay Atom',
                 expression,
@@ -1076,7 +1158,7 @@ export class VoraStructureManager {
             )
             component.apply(StructureRepresentation3D, reprParams)
 
-            this.#atomLabelOverlayComponentRefs.set(structureRef, component.ref)
+            this.#atomLabelOverlayComponentRefs.set(entityRef, component.ref)
           }
         })
         .catch(() => {
@@ -1089,8 +1171,17 @@ export class VoraStructureManager {
     const key = residueReprKey(residue)
     return (
       this.#chainHiddenResidues.has(key) ||
-      this.#proteinNucleicHiddenResidues.has(key)
+      this.#proteinNucleicHiddenResidues.has(key) ||
+      this.#isResidueDeleted(residue)
     )
+  }
+
+  #isResidueDeleted(residue: ResidueReprKey) {
+    const model = this.entries
+      .flatMap((entry) => entry.models)
+      .find((entryModel) => entryModel.structure.ref === residue.structureRef)
+    if (model == null) return false
+    return model.isResidueDeletedByKey(residue.chainId, residue.authSeqId)
   }
 
   isResidueHidden(residue: ResidueReprKey) {
@@ -1351,6 +1442,42 @@ export class VoraStructureManager {
     return this.#exportToLigandFormat(filename, structure, 'sdf', sourceModel)
   }
 
+  async #applyEntryDefaultPolymerColor(
+    entry: VoraStructureEntry,
+    colorHex: `#${string}`,
+  ) {
+    const polymerModels = entry.models.filter(
+      (model) => model.protein.chains.size > 0 || model.nucleic.chains.size > 0,
+    )
+    if (polymerModels.length === 0) return
+
+    const modelRefs = new Set(polymerModels.map((model) => model.structure.ref))
+    const targets =
+      this.#plugin.managers.structure.hierarchy.current.structures.filter(
+        (structure) =>
+          this.#plugin.state.data.cells.has(structure.cell.transform.ref) &&
+          modelRefs.has(structure.cell.transform.ref),
+      )
+
+    if (targets.length > 0) {
+      await this.#plugin.managers.structure.component.applyTheme(
+        {
+          action: {
+            name: 'color',
+            params: { color: Color.fromHexStyle(colorHex) },
+          },
+          representations: ['cartoon'],
+          selection: VoraStructureSelectionQueries.ProteinNucleic,
+        },
+        targets,
+      )
+    }
+
+    for (const model of polymerModels) {
+      model.rememberAllVisiblePolymerCartoonColor(colorHex)
+    }
+  }
+
   async #createEntry(
     url: string,
     label: string,
@@ -1369,15 +1496,15 @@ export class VoraStructureManager {
         { state: { isGhost: true }, tags: [] },
       )) as StateObjectSelector<PluginStateObject.Data.String>
 
-      const color = EntryColors.at(
+      const colorHex = EntryColors.at(
         this.#entryCreatedCount % EntryColors.length,
-      )!
+      )! as `#${string}`
       this.#entryCreatedCount += 1
       const entry = await VoraStructureEntry.create(
         this.vm,
         data,
         format,
-        Color.fromHexStyle(color),
+        Color.fromHexStyle(colorHex),
       )
       this.entries.push(entry)
 
@@ -1404,6 +1531,7 @@ export class VoraStructureManager {
           }),
         },
       })
+      await this.#applyEntryDefaultPolymerColor(entry, colorHex)
 
       // camera auto fit이 entry 생성과 동시에 여러 번 호출되는 것을 방지하기 위해, entry 생성 후 한 번만 호출하도록 변경
       this.changed.next({ reason: 'structure' })
@@ -1663,16 +1791,20 @@ function groupResidueReprKeysByStructure(keys: Iterable<ResidueReprKey>) {
   return grouped
 }
 
+function createChainTestExpression(chainId: string) {
+  return MS.core.rel.eq([
+    MS.struct.atomProperty.macromolecular.label_asym_id(),
+    chainId,
+  ])
+}
+
 function createResidueReprExpression(residues: ResidueReprKey[]) {
   if (residues.length === 0) return undefined
 
   // Build a union expression of residue predicates.
   const residueExpressions = residues.map((r) =>
     MS.struct.generator.atomGroups({
-      'chain-test': MS.core.rel.eq([
-        MS.struct.atomProperty.macromolecular.auth_asym_id(),
-        r.chainId,
-      ]),
+      'chain-test': createChainTestExpression(r.chainId),
       'residue-test': MS.core.rel.eq([
         MS.struct.atomProperty.macromolecular.auth_seq_id(),
         r.authSeqId,
@@ -1691,10 +1823,7 @@ function createResidueCarbonExpression(residues: ResidueReprKey[]) {
   // Carbon-only expression for per-residue overpaint layers.
   const residueExpressions = residues.map((r) =>
     MS.struct.generator.atomGroups({
-      'chain-test': MS.core.rel.eq([
-        MS.struct.atomProperty.macromolecular.auth_asym_id(),
-        r.chainId,
-      ]),
+      'chain-test': createChainTestExpression(r.chainId),
       'residue-test': MS.core.rel.eq([
         MS.struct.atomProperty.macromolecular.auth_seq_id(),
         r.authSeqId,
@@ -1805,10 +1934,7 @@ function createHiddenResiduesSelection(
 ) {
   const residueSelections = residues.map((r) =>
     MS.struct.generator.atomGroups({
-      'chain-test': MS.core.rel.eq([
-        MS.struct.atomProperty.macromolecular.auth_asym_id(),
-        r.chainId,
-      ]),
+      'chain-test': createChainTestExpression(r.chainId),
       'residue-test': MS.core.rel.eq([
         MS.struct.atomProperty.macromolecular.auth_seq_id(),
         r.authSeqId,

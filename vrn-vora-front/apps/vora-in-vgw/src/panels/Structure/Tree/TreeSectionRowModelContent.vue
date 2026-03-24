@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import type { ModelRow } from './TreeRowMaker'
-import { computed } from 'vue'
 import { IconifyIcon } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../../../voramolstar/store'
 import type { ProteinNucleicHiddenResidueKey } from '@vrn-vora-front/components-molstar'
+import { computedObservable } from '../../../utils/composable/rxjs'
 
 const props = defineProps<{ row: ModelRow }>()
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
 
-const visible = computed(() => props.row.model.structureVisible)
+const visible = computedObservable(
+  vm.managers.structure.changed,
+  () => props.row.model.structureVisible,
+)
 type ProteinNucleicResidueLike = {
   model: { structure: { ref: string } }
   residue: { chain: string; authSeqId: number }
@@ -44,6 +47,12 @@ async function nextVisibility() {
       }
 
       if (nextVisible) {
+        structureManager.removeChainHiddenResidues(allResidues)
+      } else {
+        structureManager.addChainHiddenResidues(allResidues)
+      }
+
+      if (nextVisible) {
         structureManager.removeProteinNucleicTreeHiddenResidues(allResidues)
       } else {
         structureManager.addProteinNucleicTreeHiddenResidues(allResidues)
@@ -68,6 +77,7 @@ async function nextVisibility() {
       await structureManager.reapplyProteinNucleicTransparency()
       await structureManager.reapplyAtomRepresentations()
       await structureManager.reapplyLabels()
+      vm.managers.structure.changed.next({ reason: 'ui' })
     },
     {
       modelRefs: [props.row.model.model.ref],

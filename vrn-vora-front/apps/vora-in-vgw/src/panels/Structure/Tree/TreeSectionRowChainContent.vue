@@ -4,12 +4,16 @@ import { computed } from 'vue'
 import { IconifyIcon } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../../../voramolstar/store'
 import type { ProteinNucleicHiddenResidueKey } from '@vrn-vora-front/components-molstar'
+import { computedObservable } from '../../../utils/composable/rxjs'
 
 const props = defineProps<{ row: ChainRow }>()
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
 
-const visible = computed(() => props.row.chain.visible)
+const visible = computedObservable(
+  vm.managers.structure.changed,
+  () => props.row.chain.visible,
+)
 const residueCount = computed(() => props.row.chain.residues.length)
 const elementCount = computed(() =>
   props.row.chain.residues.reduce(
@@ -75,6 +79,7 @@ async function nextVisibility() {
       }
       await structureManager.reapplyAtomRepresentations()
       await structureManager.reapplyLabels()
+      vm.managers.structure.changed.next({ reason: 'ui' })
     },
     {
       modelRefs: [props.row.chain.model.model.ref],

@@ -13,6 +13,7 @@ import voraClient from '../../../clients/VORAClient'
 import { useNotificationStore } from '../../../notification/store'
 import { vClickOrDblclick } from '../../../utils/directives/clickOrDblclick'
 import { useVoraMolstar } from '../../../voramolstar/store'
+import { StructureElement } from 'molstar/lib/mol-model/structure'
 
 const props = defineProps<{ vm: VoraMolstar; row: Row }>()
 const emit = defineEmits<{
@@ -82,6 +83,19 @@ function getRowExportTarget() {
         props.row.residue.chain.entity.component
       )
   }
+}
+
+function getRowLoci(row: Row) {
+  if (row.type === 'residue') {
+    return row.residue.toLoci(row.entryTarget.data)
+  }
+  if (row.type === 'chain') {
+    return row.chain.toLoci(row.entryTarget.data)
+  }
+
+  const structure = row.target?.data
+  if (!structure) return undefined
+  return StructureElement.Loci.all(structure)
 }
 
 function getVisibleResidueCountForChemicalExport() {
@@ -259,7 +273,9 @@ async function deleteFromTreeContextMenu() {
   const scope = props.row.type === 'residue' ? 'residue' : 'chain'
   vm$.setPreferredDeleteScope(scope)
   if (!isRowSelected()) {
-    props.vm.managers.interaction.selectOnly(props.row.target)
+    const loci = getRowLoci(props.row)
+    if (loci != null) props.vm.managers.interaction.selectOnly(loci)
+    else props.vm.managers.interaction.selectOnly(props.row.target)
     await new Promise((resolve) => setTimeout(resolve, 0))
   }
   await vm$.deleteSelectedTargets(scope)

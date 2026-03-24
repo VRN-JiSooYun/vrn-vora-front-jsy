@@ -1,9 +1,14 @@
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { VoraChain, type VoraChainCtorParams } from './VoraChain'
-import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
+import {
+  VoraEntity,
+  type BuildDefaultReprOptions,
+  type VoraEntityCtorParams,
+} from './VoraEntity'
 import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
 import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import type { StateBuilder } from 'molstar/lib/mol-state'
+import type { Color } from 'molstar/lib/mol-util/color'
 
 class VoraNucleicResidue extends VoraResidue {
   static async create(...params: VoraResidueCtorParams) {
@@ -59,7 +64,21 @@ class VoraNucleicEntity extends VoraEntity<
   }
 
   protected get defaultEntityReprProps(): StructureRepresentationBuiltInProps {
-    return NucleicEntityDefaultProps
+    return getNucleicEntityDefaultProps(false, this.model.entry.color)
+  }
+
+  override buildDefaultRepr(
+    builder: StateBuilder.Root,
+    opts?: BuildDefaultReprOptions,
+  ) {
+    return this.buildRepr(
+      builder,
+      getNucleicEntityDefaultProps(
+        opts?.nucleic?.showPolymerGap ?? false,
+        this.model.entry.color,
+      ),
+      this.defaultEntityReprTag,
+    )
   }
 
   get query() {
@@ -95,9 +114,36 @@ const NucleicSecondaryStructureProps: StructureRepresentationBuiltInProps = {
   color: 'secondary-structure',
 } as const
 
-const NucleicEntityDefaultProps: StructureRepresentationBuiltInProps = {
-  type: 'cartoon',
-  color: 'element-symbol',
-} as const
+const NucleicCartoonVisualsWithoutGap = [
+  'polymer-trace',
+  'nucleotide-ring',
+  'nucleotide-atomic-ring-fill',
+  'nucleotide-atomic-bond',
+  'nucleotide-atomic-element',
+]
+const NucleicCartoonVisualsWithGap = [
+  'polymer-trace',
+  'polymer-gap',
+  'nucleotide-ring',
+  'nucleotide-atomic-ring-fill',
+  'nucleotide-atomic-bond',
+  'nucleotide-atomic-element',
+]
+
+function getNucleicEntityDefaultProps(
+  showPolymerGap: boolean,
+  color: Color,
+): StructureRepresentationBuiltInProps {
+  return {
+    type: 'cartoon',
+    color: 'uniform',
+    colorParams: { value: color },
+    typeParams: {
+      visuals: showPolymerGap
+        ? NucleicCartoonVisualsWithGap
+        : NucleicCartoonVisualsWithoutGap,
+    },
+  } as StructureRepresentationBuiltInProps
+}
 
 export { VoraNucleicResidue, VoraNucleicChain, VoraNucleicEntity }

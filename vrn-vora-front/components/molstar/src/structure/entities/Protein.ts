@@ -1,9 +1,14 @@
 import type { StructureRepresentationBuiltInProps } from 'molstar/lib/mol-plugin-state/helpers/structure-representation-params'
 import { StructureSelectionQueries } from 'molstar/lib/mol-plugin-state/helpers/structure-selection-query'
 import { getProteinOneLetterCode } from 'molstar/lib/mol-model/sequence/constants'
+import type { Color } from 'molstar/lib/mol-util/color'
 
 import { VoraChain, type VoraChainCtorParams } from './VoraChain'
-import { VoraEntity, type VoraEntityCtorParams } from './VoraEntity'
+import {
+  VoraEntity,
+  type BuildDefaultReprOptions,
+  type VoraEntityCtorParams,
+} from './VoraEntity'
 import { VoraResidue, type VoraResidueCtorParams } from './VoraResidue'
 import type { StateBuilder } from 'molstar/lib/mol-state'
 import type { ChainIndex } from 'molstar/lib/mol-model/structure'
@@ -226,7 +231,21 @@ class VoraProteinEntity extends VoraEntity<
   }
 
   protected get defaultEntityReprProps(): StructureRepresentationBuiltInProps {
-    return ProteinEntityDefaultProps
+    return getProteinEntityDefaultProps(false, this.model.entry.color)
+  }
+
+  override buildDefaultRepr(
+    builder: StateBuilder.Root,
+    opts?: BuildDefaultReprOptions,
+  ) {
+    return this.buildRepr(
+      builder,
+      getProteinEntityDefaultProps(
+        opts?.protein?.showPolymerGap ?? false,
+        this.model.entry.color,
+      ),
+      this.defaultEntityReprTag,
+    )
   }
 
   get query() {
@@ -261,19 +280,23 @@ const ProteinSecondaryStructureProps: StructureRepresentationBuiltInProps = {
   color: 'secondary-structure',
 } as const
 
-const ProteinEntityDefaultProps: StructureRepresentationBuiltInProps = {
-  type: 'cartoon',
-  color: 'element-symbol',
-} as const
-// ,
-// sizeFactor: 1,
-// visuals: [
-//   'polymer-trace',
-//   //  'polymer-gap',
-//   'nucleotide-ring',
-//   'nucleotide-atomic-ring-fill',
-//   'nucleotide-atomic-bond',
-//   'nucleotide-atomic-element',
-// ],
+const ProteinCartoonVisualsWithoutGap = ['polymer-trace']
+const ProteinCartoonVisualsWithGap = ['polymer-trace', 'polymer-gap']
+
+function getProteinEntityDefaultProps(
+  showPolymerGap: boolean,
+  color: Color,
+): StructureRepresentationBuiltInProps {
+  return {
+    type: 'cartoon',
+    color: 'uniform',
+    colorParams: { value: color },
+    typeParams: {
+      visuals: showPolymerGap
+        ? ProteinCartoonVisualsWithGap
+        : ProteinCartoonVisualsWithoutGap,
+    },
+  } as StructureRepresentationBuiltInProps
+}
 
 export { VoraProteinResidue, VoraProteinChain, VoraProteinEntity }

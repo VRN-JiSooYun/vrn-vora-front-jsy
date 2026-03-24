@@ -1,11 +1,55 @@
 import { MolScriptBuilder as MS } from 'molstar/lib/mol-script/language/builder'
-import type { Model } from '../types'
+import {
+  StructureElement,
+  StructureProperties,
+  type ElementIndex,
+} from 'molstar/lib/mol-model/structure'
+import type { Structure } from '../types'
 
-export function getChainEntries(model: Model) {
-  return model
-    .data!.properties.structAsymMap.keys()
-    .toArray()
-    .sort((a, b) => a.localeCompare(b))
+function normalizeChainId(chainId: string | undefined | null) {
+  const normalized = chainId?.trim()
+  if (
+    normalized == null ||
+    normalized.length === 0 ||
+    normalized === '.' ||
+    normalized === '?'
+  ) {
+    return undefined
+  }
+  return normalized
+}
+
+export function getChainEntries(structure: Structure) {
+  const data = structure.data
+  if (data == null) return []
+
+  const loc = StructureElement.Location.create(data)
+
+  const entries = new Set<string>()
+  for (let unitIdx = 0; unitIdx < data.units.length; unitIdx += 1) {
+    const unit = data.units[unitIdx]!
+    for (
+      let elementIdx = 0;
+      elementIdx < unit.elements.length;
+      elementIdx += 1
+    ) {
+      const element = unit.elements[elementIdx]!
+      loc.unit = unit
+      loc.element = element as ElementIndex
+
+      const authAsymId = normalizeChainId(
+        StructureProperties.chain.auth_asym_id(loc),
+      )
+      const labelAsymId = normalizeChainId(
+        StructureProperties.chain.label_asym_id(loc),
+      )
+      const chainId = labelAsymId ?? authAsymId
+      if (chainId == null) continue
+      entries.add(chainId)
+    }
+  }
+
+  return Array.from(entries).sort((a, b) => a.localeCompare(b))
 }
 // export function getChainEntries(model: Model): Chain[] {
 //   return model
@@ -21,8 +65,6 @@ export function getChainEntries(model: Model) {
 // }
 
 export function specificChain(chain: string) {
-  // We build chain entries from label_asym_id, so match by label_asym_id only.
-  // Using auth_asym_id here can over-select multiple chains on large mmCIF files.
   return MS.core.rel.eq([
     MS.struct.atomProperty.macromolecular.label_asym_id(),
     chain,

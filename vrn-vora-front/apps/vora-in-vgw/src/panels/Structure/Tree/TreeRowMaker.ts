@@ -177,6 +177,17 @@ function getRowsFromChain(
     | VoraWaterChain,
   entryTarget: StateObjectSelector<PluginStateObject.Molecule.Structure>,
 ): Row[] {
+  if (chain.model.isChainDeleted(chain.chain)) {
+    return []
+  }
+
+  const visibleResidues = chain.residues.filter(
+    (residue) => !chain.model.isResidueDeleted(residue.residue),
+  )
+  if (visibleResidues.length === 0) {
+    return []
+  }
+
   const target = chain.component ?? chain.entity.component
 
   const chainRow: ChainRow = {
@@ -191,7 +202,7 @@ function getRowsFromChain(
   if (chainRow.isCollapsed) {
     return [chainRow]
   } else {
-    const rowsFromResidue = chain.residues.flatMap((r) =>
+    const rowsFromResidue = visibleResidues.flatMap((r) =>
       getRowsFromResidue(r, entryTarget),
     )
     rowsFromResidue.unshift(chainRow)
@@ -209,6 +220,10 @@ function getRowsFromResidue(
     | VoraWaterResidue,
   entryTarget: StateObjectSelector<PluginStateObject.Molecule.Structure>,
 ): Row[] {
+  if (residue.model.isResidueDeleted(residue.residue)) {
+    return []
+  }
+
   const residueRow: ResidueRow = {
     type: 'residue',
     id: `residue:${residue.model.structure.ref}:${residue.residue.chain}:${residue.residue.authSeqId}`,

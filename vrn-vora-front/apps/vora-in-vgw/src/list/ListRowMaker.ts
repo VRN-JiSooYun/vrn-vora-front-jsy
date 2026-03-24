@@ -84,7 +84,6 @@ function modelHasVisibleContent(model: VoraModel) {
   for (const entity of entities) {
     if (entity.component == null) continue
     for (const chain of entity.chains.values()) {
-      if (chain.component == null) continue
       if (model.isChainDeleted(chain.chain)) continue
 
       const hasVisibleResidue = chain.residues.some(
@@ -101,7 +100,9 @@ function getRowsFromEntry(
   entry: VoraStructureEntry,
   pinneds: Set<string>,
 ): Row[] {
-  const visibleModels = entry.models.filter((model) => modelHasVisibleContent(model))
+  const visibleModels = entry.models.filter((model) =>
+    modelHasVisibleContent(model),
+  )
   if (visibleModels.length === 0) return []
 
   return visibleModels.length > 1

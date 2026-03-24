@@ -77,6 +77,7 @@ abstract class VoraChain<VoraResidueWithType extends VoraResidue> {
       getResidues(residueSource, chain),
       (residue) => this.createResidue(this.vm, this.model, this, residue),
     )
+    if (residues.length === 0) return undefined
 
     // @ts-expect-error asyncronous component creation
     this.residues = residues

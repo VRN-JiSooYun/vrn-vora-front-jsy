@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import type { ResidueRow } from './TreeRowMaker'
-import { computed } from 'vue'
 import { CustomIcon } from '@vrn-vora-front/components-base'
 import { useVoraMolstar } from '../../../voramolstar/store'
 import type { ProteinNucleicHiddenResidueKey } from '@vrn-vora-front/components-molstar'
+import { computedObservable } from '../../../utils/composable/rxjs'
 
 const props = defineProps<{ row: ResidueRow }>()
 const vm$ = useVoraMolstar()
 const vm = vm$.vm!
 
-const visible = computed(() => props.row.residue.visible)
+const visible = computedObservable(
+  vm.managers.structure.changed,
+  () => props.row.residue.visible,
+)
 type ProteinNucleicResidueLike = {
   model: { structure: { ref: string } }
   residue: { chain: string; authSeqId: number }
@@ -81,6 +84,7 @@ async function nextVisibility() {
       }
       await structureManager.reapplyAtomRepresentations()
       await structureManager.reapplyLabels()
+      vm.managers.structure.changed.next({ reason: 'ui' })
     },
     {
       modelRefs: [props.row.residue.model.model.ref],

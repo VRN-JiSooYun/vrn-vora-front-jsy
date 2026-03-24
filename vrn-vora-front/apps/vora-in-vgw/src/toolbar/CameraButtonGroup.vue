@@ -15,7 +15,9 @@ function goNextLigand() {
       .flatMap((m) =>
         m.ligand.chains
           .values()
-          .flatMap((chain) => chain.residues)
+          .flatMap((chain) =>
+            chain.residues.filter((residue) => residue.visible),
+          )
           .toArray(),
       ),
   )

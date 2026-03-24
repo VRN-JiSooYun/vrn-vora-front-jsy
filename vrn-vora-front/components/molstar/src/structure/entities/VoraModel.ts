@@ -485,8 +485,30 @@ export class VoraModel {
 
         const chainIdx = chainAtomSegments.index[elementIdx]
         if (chainIdx == null) continue
-        const chain = chains.label_asym_id.value(chainIdx)
-        if (this.#deletedChainIds.has(chain)) continue
+
+        const labelChain = (() => {
+          const id = chains.label_asym_id.value(chainIdx)?.trim()
+          if (id == null || id.length === 0 || id === '.' || id === '?') {
+            return undefined
+          }
+          return id
+        })()
+        const authChain = (() => {
+          const id = chains.auth_asym_id.value(chainIdx)?.trim()
+          if (id == null || id.length === 0 || id === '.' || id === '?') {
+            return undefined
+          }
+          return id
+        })()
+        const chain = labelChain ?? authChain
+        if (chain == null) continue
+        if (
+          this.#deletedChainIds.has(chain) ||
+          (authChain != null && this.#deletedChainIds.has(authChain)) ||
+          (labelChain != null && this.#deletedChainIds.has(labelChain))
+        ) {
+          continue
+        }
 
         const residueIdx = atomicUnit.residueIndex[elementIdx]
         const authSeqId =
@@ -495,7 +517,13 @@ export class VoraModel {
             : residues.auth_seq_id.value(residueIdx)
         if (
           authSeqId != null &&
-          (this.#deletedResidueIds.get(chain)?.has(authSeqId) ?? false)
+          ((this.#deletedResidueIds.get(chain)?.has(authSeqId) ?? false) ||
+            (authChain != null &&
+              (this.#deletedResidueIds.get(authChain)?.has(authSeqId) ??
+                false)) ||
+            (labelChain != null &&
+              (this.#deletedResidueIds.get(labelChain)?.has(authSeqId) ??
+                false)))
         ) {
           continue
         }
@@ -1525,7 +1553,13 @@ export class VoraModel {
       await this.#vm.plugin.managers.structure.component.applyTheme(
         {
           action: { name: 'transparency', params: { value: 0 } },
-          representations: ['cartoon', 'line', 'ball-and-stick', 'spacefill'],
+          representations: [
+            'cartoon',
+            'line',
+            'ball-and-stick',
+            'spacefill',
+            'label',
+          ],
           selection: resetSelectionQuery,
         },
         targets,
@@ -1543,7 +1577,13 @@ export class VoraModel {
     await this.#vm.plugin.managers.structure.component.applyTheme(
       {
         action: { name: 'transparency', params: { value: 1 } },
-        representations: ['cartoon', 'line', 'ball-and-stick', 'spacefill'],
+        representations: [
+          'cartoon',
+          'line',
+          'ball-and-stick',
+          'spacefill',
+          'label',
+        ],
         selection: deletedSelection,
       },
       targets,
@@ -1613,7 +1653,13 @@ export class VoraModel {
         await this.#vm.plugin.managers.structure.component.applyTheme(
           {
             action: { name: 'transparency', params: { value: 0 } },
-            representations: ['cartoon', 'line', 'ball-and-stick', 'spacefill'],
+            representations: [
+              'cartoon',
+              'line',
+              'ball-and-stick',
+              'spacefill',
+              'label',
+            ],
             selection: query,
           },
           targets,
@@ -1628,7 +1674,13 @@ export class VoraModel {
       await this.#vm.plugin.managers.structure.component.applyTheme(
         {
           action: { name: 'transparency', params: { value: 1 } },
-          representations: ['cartoon', 'line', 'ball-and-stick', 'spacefill'],
+          representations: [
+            'cartoon',
+            'line',
+            'ball-and-stick',
+            'spacefill',
+            'label',
+          ],
           selection: query,
         },
         targets,
@@ -1657,7 +1709,13 @@ export class VoraModel {
       await this.#vm.plugin.managers.structure.component.applyTheme(
         {
           action: { name: 'transparency', params: { value: 0 } },
-          representations: ['cartoon', 'line', 'ball-and-stick', 'spacefill'],
+          representations: [
+            'cartoon',
+            'line',
+            'ball-and-stick',
+            'spacefill',
+            'label',
+          ],
           selection: resetSelectionQuery,
         },
         targets,
@@ -1670,7 +1728,13 @@ export class VoraModel {
     await this.#vm.plugin.managers.structure.component.applyTheme(
       {
         action: { name: 'transparency', params: { value: 1 } },
-        representations: ['cartoon', 'line', 'ball-and-stick', 'spacefill'],
+        representations: [
+          'cartoon',
+          'line',
+          'ball-and-stick',
+          'spacefill',
+          'label',
+        ],
         selection: themeSelectionQuery,
       },
       targets,
@@ -1943,7 +2007,7 @@ export class VoraModel {
     )
     if (structureCell == null) throw new Error('Structure not found')
 
-    const chains = getChainEntries(model)
+    const chains = getChainEntries(structure)
     // @ts-expect-error Awaited initialized
     this.chains = chains
 
@@ -4289,7 +4353,30 @@ export class VoraModel {
     ].join('||')
   }
 
+  #resolveBuildDefaultReprOptions(
+    opts?: BuildDefaultReprOptions,
+  ): BuildDefaultReprOptions {
+    const showPolymerGap =
+      opts?.protein?.showPolymerGap ??
+      opts?.nucleic?.showPolymerGap ??
+      this.#vm.managers.structure.showPolymerGap.value
+
+    return {
+      ...opts,
+      protein: {
+        ...opts?.protein,
+        showPolymerGap,
+      },
+      nucleic: {
+        ...opts?.nucleic,
+        showPolymerGap,
+      },
+    }
+  }
+
   buildDefaultRepr(reprs: StateBuilder.Root, opts?: BuildDefaultReprOptions) {
+    const resolvedOpts = this.#resolveBuildDefaultReprOptions(opts)
+
     // Canvas FPS에 직접적인 영향을 주는 부분.
     // Residue 단위로 repr을 build 하면, 렌더링해야할 객체가 많아져서 FPS가 떨어짐.
     for (const entity of [
@@ -4300,7 +4387,7 @@ export class VoraModel {
       this.nucleic,
       this.lipid,
     ]) {
-      entity.buildDefaultRepr(reprs, opts)
+      entity.buildDefaultRepr(reprs, resolvedOpts)
     }
   }
 

@@ -2,14 +2,42 @@
 import { computed } from 'vue'
 import type {
   VoraMolstar,
+  VoraNucleicChain,
   VoraProteinChain,
 } from '@vrn-vora-front/components-molstar'
 import { vClickOrDblclick } from '../../utils/directives/clickOrDblclick'
-import { computedObservable } from '../../utils/composable/rxjs'
+
+type SequenceChain = VoraProteinChain | VoraNucleicChain
+
+type SequencePresentPart = {
+  missing: false
+  code: string
+  labelAsymId: string
+  labelCompId: string
+  labelSeqId: number
+  authSeqId: number
+  residue: {
+    toLoci: (...args: any[]) => any
+    selection: {
+      state: 'none' | 'partial' | 'all'
+    }
+  }
+}
+
+type SequenceMissingPart = {
+  missing: true
+  code: string
+  title: string
+}
+
+type SequencePart = SequencePresentPart | SequenceMissingPart
 
 const props = defineProps<{
   vm: VoraMolstar
-  protein: VoraProteinChain
+  row: {
+    chain: SequenceChain
+    parts: SequencePart[]
+  }
 }>()
 
 const emit = defineEmits<{
@@ -19,30 +47,17 @@ const emit = defineEmits<{
   selectionclick: [index: number]
 }>()
 
-const entryLabel = computedObservable(
-  props.vm.managers.structure.changed,
-  () => props.protein.model.entry.label,
+const entryLabel = computed(() => props.row.chain.model.entry.label)
+
+const multiModels = computed(
+  () => props.row.chain.model.entry.models.length > 1,
 )
+const modelNum = computed(() => props.row.chain.model.model.data!.modelNum)
+const chainId = computed(() => props.row.chain.chain)
 
-// edit here when editing feature is implemented
-const multiModels = computed(() => props.protein.model.entry.models.length > 1)
-const modelNum = computed(() => props.protein.model.model.data!.modelNum)
-const chainId = computed(() => props.protein.chain)
+const parts = computed(() => props.row.parts)
 
-const parts = computedObservable(props.vm.managers.structure.changed, () => {
-  return props.protein.sequence
-    .filter((part) =>
-      part.missing
-        ? true
-        : !props.protein.model.isResidueDeleted(part.residue.residue),
-    )
-    .map((part) => ({
-      ...part,
-      selected: part.missing ? false : part.residue.selection.state !== 'none',
-    }))
-})
-
-function handleResidueMouseEnter(part: (typeof parts.value)[number]) {
+function handleResidueMouseEnter(part: SequencePart) {
   if (part.missing) return
 
   const loci = part.residue.toLoci()
@@ -50,27 +65,26 @@ function handleResidueMouseEnter(part: (typeof parts.value)[number]) {
   props.vm.managers.interaction.highlightOnly(loci)
 }
 
-function handleProteinMouseEnter() {
-  const loci = props.protein.toLoci()
+function handleChainMouseEnter() {
+  const loci = props.row.chain.toLoci()
   if (loci == null) return
   props.vm.managers.interaction.highlightOnly(loci)
 }
 
-function handleProteinSelectToggle() {
-  const loci = props.protein.toLoci()
+function handleChainSelectToggle() {
+  const loci = props.row.chain.toLoci()
   if (loci == null) return
   props.vm.managers.interaction.selectToggle(loci)
 }
 
-function handleProteinSelectOnly() {
-  const loci = props.protein.toLoci()
+function handleChainSelectOnly() {
+  const loci = props.row.chain.toLoci()
   if (loci == null) return
   props.vm.managers.interaction.selectOnly(loci)
 }
 </script>
 
 <template>
-  <!-- Header Column -->
   <div class="h-[2em] sticky left-0 z-1 flex flex-row px-1 bg-[#283136]">
     <span
       class="self-end font-semibold leading-none w-full flex flex-row items-center justify-between"
@@ -79,15 +93,15 @@ function handleProteinSelectOnly() {
           ? `${entryLabel}\nModel Num: ${modelNum}\nChain: ${chainId}`
           : `${entryLabel}\nChain: ${chainId}`
       "
-      @mouseenter="handleProteinMouseEnter"
+      @mouseenter="handleChainMouseEnter"
       @mouseleave="vm.managers.interaction.clearHighlights()"
-      @click.ctrl.exact="handleProteinSelectToggle"
-      @click.exact="handleProteinSelectOnly"
+      @click.ctrl.exact="handleChainSelectToggle"
+      @click.exact="handleChainSelectOnly"
     >
       <span class="inline-block truncate max-w-[60px]"
         >{{ entryLabel
         }}<span
-          v-if="props.protein.model.entry.models.length > 1"
+          v-if="props.row.chain.model.entry.models.length > 1"
           class="inline-block ml-1"
           >{{ modelNum }}</span
         ></span
@@ -97,11 +111,14 @@ function handleProteinSelectOnly() {
     </span>
   </div>
 
-  <!-- Sequence Column -->
   <div class="h-[2em] flex flex-row flex-nowrap items-end">
     <template
       v-for="(part, index) in parts"
-      :key="part.missing ? `${part.code}|${index}` : part.labelSeqId"
+      :key="
+        part.missing
+          ? `missing-${index}-${part.code}`
+          : `${part.labelAsymId}:${part.labelSeqId}:${part.authSeqId}`
+      "
     >
       <ruby
         v-if="part.missing"
@@ -131,7 +148,7 @@ function handleProteinSelectOnly() {
           selected: part.residue.selection.state !== 'none',
         }"
         :data-code="part.code"
-        :title="`${props.protein.chain}: ${part.labelCompId} ${part.authSeqId}`"
+        :title="`${props.row.chain.chain}: ${part.labelCompId} ${part.authSeqId}`"
         @mouseenter="handleResidueMouseEnter(part)"
         @mouseleave="vm.managers.interaction.clearHighlights()"
         ><rt
@@ -163,10 +180,6 @@ ruby {
 
   background-color: black;
 }
-/*
-ruby.selected[data-code='D' i] {
-  background-color: black;
-} */
 
 ruby.missing {
   color: gray;
@@ -191,14 +204,12 @@ ruby rt.auth-seq-id {
 
 ruby[data-code='D' i],
 ruby[data-code='E' i] {
-  /* acidic, hydrophilic */
   --seq-color-base: red;
 }
 
 ruby[data-code='H' i],
 ruby[data-code='K' i],
 ruby[data-code='R' i] {
-  /* basic, hydrophilic */
   --seq-color-base: blue;
 }
 
@@ -208,14 +219,12 @@ ruby[data-code='I' i],
 ruby[data-code='L' i],
 ruby[data-code='M' i],
 ruby[data-code='V' i] {
-  /* neutral, hydrophobic, aliphatic */
   --seq-color-base: green;
 }
 
 ruby[data-code='F' i],
 ruby[data-code='W' i],
 ruby[data-code='Y' i] {
-  /* neutral, hydrophobic, aromatic */
   --seq-color-base: orange;
 }
 
@@ -223,17 +232,14 @@ ruby[data-code='N' i],
 ruby[data-code='S' i],
 ruby[data-code='T' i],
 ruby[data-code='Q' i] {
-  /* neutral, hydrophilic */
   --seq-color-base: cyan;
 }
 
 ruby[data-code='C' i] {
-  /* primary thiol */
   --seq-color-base: yellow;
 }
 
 ruby[data-code='P' i] {
-  /* imino acid */
   --seq-color-base: darkgray;
 }
 
@@ -272,8 +278,4 @@ ruby[data-code] {
     }
   }
 }
-
-/* Plan B: Mol* Color Palette */
-/* src/mol-theme/color/residue-name.ts */
-/* protein colors from Jmol http://jmol.sourceforge.net/jscolors/ */
 </style>

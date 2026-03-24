@@ -285,6 +285,12 @@ abstract class VoraEntity<
 }
 
 type BuildDefaultReprOptions = {
+  protein?: {
+    showPolymerGap?: boolean
+  }
+  nucleic?: {
+    showPolymerGap?: boolean
+  }
   ligand?: {
     simplified?: boolean
     residueThreshold?: number

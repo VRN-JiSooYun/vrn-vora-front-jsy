@@ -1407,16 +1407,19 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
     action: () => Promise<T> | T,
     options?: {
       force?: boolean
+      showBusy?: boolean
       modelRefs?: string[] | (() => string[])
       beforeStates?: SessionHistoryCapturedModelState[]
       detail?: string | (() => string)
     },
   ) {
     if (vmRef.value == null || historyApplying.value) return action()
-    const endBusy = beginIncludeBusy()
+    const endBusy = options?.showBusy === true ? beginIncludeBusy() : undefined
 
     try {
-      await waitForBusyPaint()
+      if (options?.showBusy === true) {
+        await waitForBusyPaint()
+      }
       if (beforeHistoryActionFlushDepth === 0) {
         await flushBeforeHistoryActions()
       }
@@ -1489,7 +1492,7 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
       sessionHistoryIndex.value = nextEntries.length - 1
       return result
     } finally {
-      endBusy()
+      endBusy?.()
     }
   }
 
@@ -2247,6 +2250,8 @@ export const useVoraMolstar = defineStore('voramolstar', () => {
         }
       }
       await cleanupFullyDeletedStructures()
+      await vm.managers.structure.reapplyAtomRepresentations()
+      await vm.managers.structure.reapplyLabels()
       vm.managers.interaction.clearSelections()
       preferredDeleteScope.value = null
       vm.managers.structure.changed.next({ reason: 'soft-delete' })
